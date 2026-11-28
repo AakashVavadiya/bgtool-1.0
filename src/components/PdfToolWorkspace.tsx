@@ -132,6 +132,10 @@ export function PdfToolWorkspace({ tool }: { tool: Tool }) {
     tool.slug === "merge-pdf" ||
     tool.slug === "images-to-pdf" ||
     tool.slug === "image-to-pdf" ||
+    tool.slug === "jpg-to-pdf" ||
+    tool.slug === "png-to-pdf" ||
+    tool.slug === "webp-to-pdf" ||
+    tool.slug === "heic-to-pdf" ||
     tool.slug === "compare-pdfs";
 
   // Split tool state
@@ -2808,16 +2812,17 @@ export function PdfToolWorkspace({ tool }: { tool: Tool }) {
           </div>
 
           <h2 className="mt-8 font-display text-3xl font-extrabold md:text-4xl text-foreground">
-            {tool.slug === "image-to-pdf" ||
-              tool.slug === "images-to-pdf" ||
-              tool.slug === "jpg-to-pdf" ||
-              tool.slug === "png-to-pdf" ||
-              tool.slug === "webp-to-pdf" ||
-              tool.slug === "heic-to-pdf"
-              ? "Select Images or Drag & Drop Multiple Photos Here"
-              : isMultiFileTool
-                ? "Select PDF Files or Drag & Drop Multiple PDFs Here"
-                : `Select PDF File or Drag & Drop Here`}
+            {tool.slug === "webp-to-pdf"
+              ? "Select WEBP Images or Drag & Drop Here"
+              : tool.slug === "image-to-pdf" ||
+                tool.slug === "images-to-pdf" ||
+                tool.slug === "jpg-to-pdf" ||
+                tool.slug === "png-to-pdf" ||
+                tool.slug === "heic-to-pdf"
+                ? "Select Images or Drag & Drop Multiple Photos Here"
+                : isMultiFileTool
+                  ? "Select PDF Files or Drag & Drop Multiple PDFs Here"
+                  : `Select PDF File or Drag & Drop Here`}
           </h2>
 
           <p className="mt-3 max-w-md text-sm font-semibold text-muted-foreground md:text-base">
@@ -2835,16 +2840,17 @@ export function PdfToolWorkspace({ tool }: { tool: Tool }) {
               className="inline-flex items-center gap-3 rounded-full bg-foreground px-8 sm:px-10 py-4 sm:py-5 text-base font-extrabold text-background shadow-2xl transition-all hover:scale-105 cursor-pointer"
             >
               <span>
-                {tool.slug === "image-to-pdf" ||
-                  tool.slug === "images-to-pdf" ||
-                  tool.slug === "jpg-to-pdf" ||
-                  tool.slug === "png-to-pdf" ||
-                  tool.slug === "webp-to-pdf" ||
-                  tool.slug === "heic-to-pdf"
-                  ? "Select Images"
-                  : isMultiFileTool
-                    ? "Select PDF Files"
-                    : "Select PDF Document"}
+                {tool.slug === "webp-to-pdf"
+                  ? "Select WEBP Images"
+                  : tool.slug === "image-to-pdf" ||
+                    tool.slug === "images-to-pdf" ||
+                    tool.slug === "jpg-to-pdf" ||
+                    tool.slug === "png-to-pdf" ||
+                    tool.slug === "heic-to-pdf"
+                    ? "Select Images"
+                    : isMultiFileTool
+                      ? "Select PDF Files"
+                      : "Select PDF Document"}
               </span>
               <span aria-hidden>→</span>
             </button>

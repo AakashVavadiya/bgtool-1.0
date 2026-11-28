@@ -1758,7 +1758,59 @@ export async function convertImagesToPdf(
       try {
         embeddedImg = await pdfDoc.embedJpg(img.buffer);
       } catch {
-        embeddedImg = await pdfDoc.embedPng(img.buffer);
+        try {
+          embeddedImg = await pdfDoc.embedPng(img.buffer);
+        } catch {
+          // If native pdf-lib decoders fail (e.g. for WebP, BMP, etc.), rasterize via canvas
+        }
+      }
+    }
+
+    // Canvas fallback for modern web formats like WEBP that pdf-lib cannot decode natively
+    if (!embeddedImg && typeof document !== "undefined") {
+      try {
+        const mimeType = img.type || (img.name.toLowerCase().endsWith(".webp") ? "image/webp" : "image/png");
+        const blob = new Blob([img.buffer], { type: mimeType });
+        const blobUrl = URL.createObjectURL(blob);
+        const pngBuffer = await new Promise<ArrayBuffer | null>((resolve) => {
+          const imageEl = new Image();
+          imageEl.onload = () => {
+            try {
+              const canvas = document.createElement("canvas");
+              canvas.width = imageEl.naturalWidth || imageEl.width || 800;
+              canvas.height = imageEl.naturalHeight || imageEl.height || 600;
+              const ctx = canvas.getContext("2d");
+              if (!ctx) {
+                URL.revokeObjectURL(blobUrl);
+                resolve(null);
+                return;
+              }
+              ctx.drawImage(imageEl, 0, 0);
+              canvas.toBlob((b) => {
+                URL.revokeObjectURL(blobUrl);
+                if (!b) {
+                  resolve(null);
+                  return;
+                }
+                b.arrayBuffer().then(resolve).catch(() => resolve(null));
+              }, "image/png");
+            } catch {
+              URL.revokeObjectURL(blobUrl);
+              resolve(null);
+            }
+          };
+          imageEl.onerror = () => {
+            URL.revokeObjectURL(blobUrl);
+            resolve(null);
+          };
+          imageEl.src = blobUrl;
+        });
+
+        if (pngBuffer) {
+          embeddedImg = await pdfDoc.embedPng(pngBuffer);
+        }
+      } catch (err) {
+        console.warn("Failed to rasterize WEBP/image via canvas for PDF conversion:", err);
       }
     }
 

@@ -779,7 +779,7 @@ export const pdfLayoutTools: Tool[] = [
     category: "PDF Tools",
     icon: FileImage,
     blurb: "Convert modern web format WEBP images into universally compatible PDF pages.",
-    accepts: "WEBP",
+    accepts: "WEBP Images",
     outputs: "PDF Document",
     seo: {
       title: "WEBP to PDF Online Free — Convert Google WEBP Images to PDF",

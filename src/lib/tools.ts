@@ -30,6 +30,7 @@ export const LEGACY_TOOL_SLUG_ALIASES: Record<string, string> = {
   "create-invoice-visually": "create-invoice",
   "pdf-converter": "pdf-to-word",
   "pdf-to-images": "pdf-to-jpg",
+  "webpage-to-pdf": "webp-to-pdf",
 };
 
 export const resolveCanonicalToolSlug = (slug: string): string =>

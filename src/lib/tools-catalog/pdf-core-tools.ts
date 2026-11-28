@@ -1,5 +1,5 @@
 // Core PDF workspace tools (merge, split, compress, edit, sign, security, office exports).
-import { Minimize2, Crop, FileImage, ScanText, FileType2, FileText, Presentation, Code2, FileDown, Table2, FileSpreadsheet, MonitorPlay, Stamp, RotateCw, FileCode, Hash, Merge, SplitSquareVertical, FilePlus, FilePen, FileSignature, FileOutput, Images, Globe, ClipboardList, Briefcase, Receipt, FileX, BookOpen, Layers, Lock, Unlock, ShieldOff, GitCompare, Wrench, Zap, Shield, BookMarked, FileSearch, ArrowLeftRight } from "lucide-react";
+import { Minimize2, Crop, FileImage, ScanText, FileType2, FileText, Presentation, Code2, FileDown, Table2, FileSpreadsheet, MonitorPlay, Stamp, RotateCw, FileCode, Hash, Merge, SplitSquareVertical, FilePlus, FilePen, FileSignature, FileOutput, Images, ClipboardList, Briefcase, Receipt, FileX, BookOpen, Layers, Lock, Unlock, ShieldOff, GitCompare, Wrench, Zap, Shield, BookMarked, FileSearch, ArrowLeftRight } from "lucide-react";
 
 import type { Tool } from "./types";
 
@@ -221,35 +221,6 @@ export const pdfCoreTools: Tool[] = [
   },
 
 
-  // Webpage to PDF
-  {
-    slug: "webpage-to-pdf",
-    name: "Webpage to PDF",
-    category: "PDF Tools",
-    icon: Globe,
-    blurb: "Convert any URL or webpage into a well-formatted, printable PDF document.",
-    accepts: "URL",
-    outputs: "PDF",
-    seo: {
-      title: "Webpage to PDF Online Free — Convert URL to PDF",
-      description: "Convert any webpage or URL to a PDF online for free. Capture full page, articles, or custom sections as a PDF document.",
-      keywords: ["webpage to pdf", "url to pdf", "website to pdf", "convert website to pdf", "save webpage as pdf"],
-      article: {
-        intro: "Save any webpage as a PDF for offline reading, archiving, or sharing. Paste a URL and get a print-ready PDF with full formatting in seconds.",
-        howTo: ["Enter the URL of the webpage.", "Choose full page or article mode.", "Click Convert.", "Download the PDF."],
-        benefits: [
-          { heading: "Full Page Capture", body: "Capture the entire page scroll, not just the visible area." },
-          { heading: "Article Mode", body: "Extract only the main article content without ads or nav." },
-          { heading: "Instant Conversion", body: "Most pages render in under 15 seconds." },
-          { heading: "Offline Reading", body: "Save any web content for reading without internet." },
-        ],
-        faqs: [
-          { q: "Will JavaScript-rendered content be captured?", a: "Yes, the page is fully rendered before capture." },
-          { q: "Can I convert login-protected pages?", a: "Only publicly accessible pages can be converted." },
-        ],
-      },
-    },
-  },
 
   // Create Fillable PDF Form
   {
