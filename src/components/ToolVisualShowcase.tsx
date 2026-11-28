@@ -81,7 +81,7 @@ function detectToolVisualMode(tool: Tool): ToolVisualMode {
     return "pdf-split";
   }
   if (s === "compress-pdf" || s === "web-optimize-pdf") return "pdf-compress";
-  if (s === "edit-pdf" || s === "annotate-pdf" || s === "fill-pdf" || s === "create-fillable-pdf") {
+  if (s === "edit-pdf" || s === "annotate-pdf" || s === "fill-pdf") {
     return "pdf-edit";
   }
   if (s === "sign-pdf" || s === "validate-signature-pdf") return "pdf-sign";

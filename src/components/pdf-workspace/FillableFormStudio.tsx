@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
+import { createPortal } from "react-dom";
 import {
   FileText,
   Type,
@@ -676,6 +677,15 @@ export function FillableFormStudio({
     }
   };
 
+  // Lock body overflow so page behind full screen cannot scroll
+  useEffect(() => {
+    const origOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = origOverflow;
+    };
+  }, []);
+
   // Trigger real PDF creation
   const handleCreatePdf = () => {
     if (elements.length === 0) {
@@ -688,8 +698,10 @@ export function FillableFormStudio({
     });
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-[#0f1117] text-neutral-100 select-none overflow-hidden font-sans">
+  if (typeof document === "undefined") return null;
+
+  return createPortal(
+    <div className="fixed inset-0 z-[99999] flex flex-col bg-[#0f1117] text-neutral-100 select-none overflow-hidden font-sans h-screen w-screen">
       {/* 1. TOP HEADER TOOLBAR */}
       <header className="h-14 border-b border-white/10 bg-[#161822] px-3 sm:px-4 flex items-center justify-between gap-2 shrink-0 z-30 shadow-md">
         {/* Left: Logo & Core Actions */}
@@ -2145,6 +2157,7 @@ export function FillableFormStudio({
           </div>
         </div>
       )}
-    </div>
+    </div>,
+    document.body
   );
 }

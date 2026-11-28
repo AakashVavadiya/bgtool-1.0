@@ -1437,6 +1437,7 @@ export function PdfToolWorkspace({ tool }: { tool: Tool }) {
   const isPdfInvoiceToEInvoiceTool = tool.slug === "pdf-invoice-to-einvoice";
   const isXmlEInvoiceToPdfTool = tool.slug === "xml-einvoice-to-pdf";
   const isCreateFillablePdfTool = tool.slug === "create-fillable-pdf" || tool.slug === "pdf-job-application";
+  const [isFillableStudioOpen, setIsFillableStudioOpen] = useState(true);
   const [einvoiceStandard, setEinvoiceStandard] = useState<"ubl-2.1" | "factur-x" | "peppol-bis">("ubl-2.1");
   const [resultXmlText, setResultXmlText] = useState<string>("");
 
@@ -2947,11 +2948,35 @@ export function PdfToolWorkspace({ tool }: { tool: Tool }) {
       {/* 2. ACTIVE SETTINGS & CONFIGURATION WORKSPACE */}
       {(!hasProcessed && (files.length > 0 || isInvoiceTool || isCreateFillablePdfTool)) && (
         isCreateFillablePdfTool ? (
-          <FillableFormStudio
-            tool={tool}
-            processing={processing}
-            onGeneratePdf={handleGenerateFillablePdf}
-          />
+          <>
+            {isFillableStudioOpen && (
+              <FillableFormStudio
+                tool={tool}
+                processing={processing}
+                onGeneratePdf={handleGenerateFillablePdf}
+                onClose={() => setIsFillableStudioOpen(false)}
+              />
+            )}
+            <div className="flex flex-col items-center justify-center text-center rounded-3xl border border-border bg-card/60 p-12 sm:p-16 shadow-lg my-6">
+              <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-[#0070f3] text-white shadow-xl mb-6">
+                <FileText className="h-10 w-10" />
+              </div>
+              <h2 className="font-display text-3xl font-extrabold text-foreground">
+                Create Fillable PDF Form Studio
+              </h2>
+              <p className="mt-3 max-w-lg text-sm text-muted-foreground">
+                Design professional interactive AcroForm PDF forms with drag and drop, custom fields, live test mode, and instant PDF download.
+              </p>
+              <button
+                type="button"
+                onClick={() => setIsFillableStudioOpen(true)}
+                className="mt-8 inline-flex items-center gap-3 rounded-full bg-[#0070f3] hover:bg-[#0060df] px-8 py-4 text-sm font-extrabold text-white shadow-xl hover:scale-105 transition-all cursor-pointer"
+              >
+                <Maximize2 className="h-4 w-4" />
+                <span>Launch Full-Screen Studio</span>
+              </button>
+            </div>
+          </>
         ) : isEditTool ? (
           /* DEDICATED FULL-SCREEN PDF EDITOR STUDIO */
           <>
