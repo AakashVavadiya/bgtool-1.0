@@ -55,6 +55,8 @@ import {
   Image as ImageIcon,
   Table as TableIcon,
   Upload,
+  Sun,
+  Moon,
 } from "lucide-react";
 import {
   generateFillableFormPdf,
@@ -66,7 +68,7 @@ import {
 import { type Tool } from "@/lib/tools";
 import { toast } from "sonner";
 
-// Pre-packaged Starter Form: Exactly matches the user's PDF24 "Registration" reference screenshot
+// Pre-packaged Starter Form matching reference
 const INITIAL_REGISTRATION_ELEMENTS: FormElementItem[] = [
   {
     id: "el_h1",
@@ -173,6 +175,7 @@ const INITIAL_REGISTRATION_ELEMENTS: FormElementItem[] = [
   },
 ];
 
+// Brand theme: White, Orange (#ff5500) and Black
 const INITIAL_SETTINGS: FillableFormPageSettings = {
   title: "Registration",
   pageSize: "a4",
@@ -181,7 +184,7 @@ const INITIAL_SETTINGS: FillableFormPageSettings = {
   headerText: "Registration Form",
   footerText: "Registration",
   showPageNumbers: true,
-  accentColor: "#0070f3",
+  accentColor: "#ff5500", // Brand Orange
 };
 
 interface DragSourceData {
@@ -206,6 +209,12 @@ export function FillableFormStudio({
   onGeneratePdf,
   onClose,
 }: FillableFormStudioProps) {
+  // Theme state: Day Mode (White/Light) vs Night Mode (Black/Dark)
+  const [isNightMode, setIsNightMode] = useState<boolean>(() => {
+    if (typeof document === "undefined") return false;
+    return document.documentElement.classList.contains("dark");
+  });
+
   const [settings, setSettings] = useState<FillableFormPageSettings>(INITIAL_SETTINGS);
   const [elements, setElements] = useState<FormElementItem[]>(INITIAL_REGISTRATION_ELEMENTS);
   const [selectedId, setSelectedId] = useState<string | null>("el_first_name");
@@ -227,6 +236,43 @@ export function FillableFormStudio({
   const logoInputRef = useRef<HTMLInputElement>(null);
 
   const selectedElement = elements.find((e) => e.id === selectedId) || null;
+
+  // Sync theme with document class (observes html.dark class changes)
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const updateTheme = () => {
+      setIsNightMode(document.documentElement.classList.contains("dark"));
+    };
+    updateTheme();
+    const observer = new MutationObserver(updateTheme);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    return () => observer.disconnect();
+  }, []);
+
+  // Lock body overflow so page behind full screen cannot scroll
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const origOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = origOverflow;
+    };
+  }, []);
+
+  // Toggle Day Mode (White) / Night Mode (Black)
+  const toggleDayNightMode = () => {
+    const nextDark = !isNightMode;
+    setIsNightMode(nextDark);
+    if (typeof document !== "undefined") {
+      if (nextDark) {
+        document.documentElement.classList.add("dark");
+        localStorage.setItem("bg.theme.v1", "dark");
+      } else {
+        document.documentElement.classList.remove("dark");
+        localStorage.setItem("bg.theme.v1", "light");
+      }
+    }
+  };
 
   // Sync active right tab when element is selected
   useEffect(() => {
@@ -300,7 +346,7 @@ export function FillableFormStudio({
         name = "logo_image";
         break;
       case "text_field":
-        label = defaultLabel || "Text Field";
+        label = defaultLabel || "Text field";
         name = "text_input";
         placeholder = "Enter text...";
         break;
@@ -365,7 +411,7 @@ export function FillableFormStudio({
       case "radio_group":
         label = defaultLabel || "Meal choice";
         name = "choice";
-        options = ["Choice 1", "Choice 2", "Choice 3"];
+        options = ["Meat", "Vegetarian", "Vegan"];
         break;
       case "dropdown":
         label = defaultLabel || "Number of persons";
@@ -677,15 +723,6 @@ export function FillableFormStudio({
     }
   };
 
-  // Lock body overflow so page behind full screen cannot scroll
-  useEffect(() => {
-    const origOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = origOverflow;
-    };
-  }, []);
-
   // Trigger real PDF creation
   const handleCreatePdf = () => {
     if (elements.length === 0) {
@@ -701,16 +738,30 @@ export function FillableFormStudio({
   if (typeof document === "undefined") return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[99999] flex flex-col bg-[#0f1117] text-neutral-100 select-none overflow-hidden font-sans h-screen w-screen">
-      {/* 1. TOP HEADER TOOLBAR */}
-      <header className="h-14 border-b border-white/10 bg-[#161822] px-3 sm:px-4 flex items-center justify-between gap-2 shrink-0 z-30 shadow-md">
-        {/* Left: Logo & Core Actions */}
+    <div
+      className={`fixed inset-0 z-[99999] flex flex-col h-screen w-screen select-none overflow-hidden font-sans transition-colors duration-200 ${
+        isNightMode ? "bg-[#0a0a0c] text-neutral-100" : "bg-[#f8fafc] text-slate-900"
+      }`}
+    >
+      {/* 1. TOP HEADER TOOLBAR (White in Day Mode, Deep Black in Night Mode) */}
+      <header
+        className={`h-14 border-b px-3 sm:px-4 flex items-center justify-between gap-2 shrink-0 z-30 transition-colors duration-200 ${
+          isNightMode
+            ? "bg-[#121215] border-white/10 text-white shadow-md"
+            : "bg-white border-slate-200 text-slate-900 shadow-xs"
+        }`}
+      >
+        {/* Left: Close, New, Open, Save, Undo, Redo, Editable Title */}
         <div className="flex items-center gap-1 sm:gap-2">
           {onClose && (
             <button
               type="button"
               onClick={onClose}
-              className="mr-1.5 p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-white/10 transition-all cursor-pointer"
+              className={`mr-1 p-1.5 rounded-lg transition-all cursor-pointer ${
+                isNightMode
+                  ? "text-neutral-400 hover:text-white hover:bg-white/10"
+                  : "text-slate-500 hover:text-slate-900 hover:bg-slate-100"
+              }`}
               title="Close Fullscreen Studio"
             >
               <X className="h-4 w-4" />
@@ -721,10 +772,14 @@ export function FillableFormStudio({
           <button
             type="button"
             onClick={() => setShowTemplateModal(true)}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-neutral-300 hover:text-white hover:bg-white/10 transition-all cursor-pointer"
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              isNightMode
+                ? "text-neutral-300 hover:text-white hover:bg-white/10"
+                : "text-slate-700 hover:text-slate-950 hover:bg-slate-100"
+            }`}
             title="Start New Form or Pick Template"
           >
-            <Plus className="h-3.5 w-3.5 text-blue-400" />
+            <Plus className="h-3.5 w-3.5 text-[#ff5500]" />
             <span className="hidden sm:inline">New</span>
           </button>
 
@@ -732,10 +787,14 @@ export function FillableFormStudio({
           <button
             type="button"
             onClick={() => fileInputImportRef.current?.click()}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-neutral-300 hover:text-white hover:bg-white/10 transition-all cursor-pointer"
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              isNightMode
+                ? "text-neutral-300 hover:text-white hover:bg-white/10"
+                : "text-slate-700 hover:text-slate-950 hover:bg-slate-100"
+            }`}
             title="Open / Import JSON Template"
           >
-            <FolderOpen className="h-3.5 w-3.5 text-amber-400" />
+            <FolderOpen className="h-3.5 w-3.5 text-[#ff5500]" />
             <span className="hidden sm:inline">Open</span>
           </button>
           <input
@@ -750,20 +809,32 @@ export function FillableFormStudio({
           <button
             type="button"
             onClick={handleExportJson}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-neutral-300 hover:text-white hover:bg-white/10 transition-all cursor-pointer"
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              isNightMode
+                ? "text-neutral-300 hover:text-white hover:bg-white/10"
+                : "text-slate-700 hover:text-slate-950 hover:bg-slate-100"
+            }`}
             title="Save Template File (.json)"
           >
-            <Save className="h-3.5 w-3.5 text-emerald-400" />
+            <Save className="h-3.5 w-3.5 text-[#ff5500]" />
             <span className="hidden sm:inline">Save</span>
           </button>
 
           {/* Undo / Redo */}
-          <div className="h-4 w-[1px] bg-white/15 mx-1 hidden sm:block" />
+          <div
+            className={`h-4 w-[1px] mx-1 hidden sm:block ${
+              isNightMode ? "bg-white/15" : "bg-slate-200"
+            }`}
+          />
           <button
             type="button"
             onClick={handleUndo}
             disabled={historyIndex <= 0}
-            className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer"
+            className={`p-1.5 rounded-lg disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer ${
+              isNightMode
+                ? "text-neutral-400 hover:text-white hover:bg-white/10"
+                : "text-slate-500 hover:text-slate-900 hover:bg-slate-100"
+            }`}
             title="Undo"
           >
             <Undo2 className="h-3.5 w-3.5" />
@@ -772,39 +843,80 @@ export function FillableFormStudio({
             type="button"
             onClick={handleRedo}
             disabled={historyIndex >= history.length - 1}
-            className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer"
+            className={`p-1.5 rounded-lg disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer ${
+              isNightMode
+                ? "text-neutral-400 hover:text-white hover:bg-white/10"
+                : "text-slate-500 hover:text-slate-900 hover:bg-slate-100"
+            }`}
             title="Redo"
           >
             <Redo2 className="h-3.5 w-3.5" />
           </button>
 
           {/* Editable Form Title */}
-          <div className="h-4 w-[1px] bg-white/15 mx-1" />
+          <div
+            className={`h-4 w-[1px] mx-1 ${isNightMode ? "bg-white/15" : "bg-slate-200"}`}
+          />
           <input
             type="text"
             value={settings.title}
             onChange={(e) => setSettings({ ...settings, title: e.target.value })}
-            className="bg-transparent hover:bg-white/5 focus:bg-white/10 text-white font-bold text-xs sm:text-sm px-2 py-1 rounded-md border border-transparent focus:border-white/20 outline-none max-w-[140px] sm:max-w-[200px] truncate"
+            className={`font-bold text-xs sm:text-sm px-2 py-1 rounded-md border outline-none max-w-[130px] sm:max-w-[200px] truncate transition-colors ${
+              isNightMode
+                ? "bg-transparent text-white border-transparent hover:bg-white/5 focus:bg-white/10 focus:border-white/20"
+                : "bg-transparent text-slate-900 border-transparent hover:bg-slate-100 focus:bg-white focus:border-slate-300"
+            }`}
             title="Click to rename form title"
           />
         </div>
 
-        {/* Right: Zoom, Preview Mode, Page Design & Create PDF */}
+        {/* Right: Day/Night Toggle, Zoom, Fullscreen, Page & Design, Try it out, Create PDF */}
         <div className="flex items-center gap-1.5 sm:gap-2">
+          {/* Day / Night Theme Toggle */}
+          <button
+            type="button"
+            onClick={toggleDayNightMode}
+            className={`p-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+              isNightMode
+                ? "bg-white/10 text-amber-300 hover:bg-white/15 border border-white/10"
+                : "bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-300"
+            }`}
+            title={`Switch to ${isNightMode ? "Day Mode (White)" : "Night Mode (Black)"}`}
+          >
+            {isNightMode ? <Sun className="h-3.5 w-3.5 text-amber-400" /> : <Moon className="h-3.5 w-3.5 text-slate-800" />}
+            <span className="hidden lg:inline text-[11px] font-semibold">
+              {isNightMode ? "Day Mode" : "Night Mode"}
+            </span>
+          </button>
+
           {/* Zoom controls */}
-          <div className="hidden md:flex items-center bg-white/5 rounded-lg border border-white/10 px-1 text-xs">
+          <div
+            className={`hidden md:flex items-center rounded-lg border px-1 text-xs ${
+              isNightMode ? "bg-white/5 border-white/10" : "bg-slate-100 border-slate-300"
+            }`}
+          >
             <button
               type="button"
               onClick={() => setZoomLevel(Math.max(60, zoomLevel - 15))}
-              className="px-2 py-1 text-neutral-400 hover:text-white"
+              className={`px-2 py-1 font-bold ${
+                isNightMode ? "text-neutral-400 hover:text-white" : "text-slate-600 hover:text-slate-900"
+              }`}
             >
               -
             </button>
-            <span className="font-mono text-[11px] px-1 text-neutral-300 font-semibold">{zoomLevel}%</span>
+            <span
+              className={`font-mono text-[11px] px-1 font-bold ${
+                isNightMode ? "text-neutral-300" : "text-slate-800"
+              }`}
+            >
+              {zoomLevel}%
+            </span>
             <button
               type="button"
               onClick={() => setZoomLevel(Math.min(160, zoomLevel + 15))}
-              className="px-2 py-1 text-neutral-400 hover:text-white"
+              className={`px-2 py-1 font-bold ${
+                isNightMode ? "text-neutral-400 hover:text-white" : "text-slate-600 hover:text-slate-900"
+              }`}
             >
               +
             </button>
@@ -814,8 +926,12 @@ export function FillableFormStudio({
           <button
             type="button"
             onClick={toggleFullscreen}
-            className="p-2 rounded-lg text-neutral-400 hover:text-white hover:bg-white/10 transition-all cursor-pointer"
-            title="Toggle Fullscreen"
+            className={`p-2 rounded-lg transition-all cursor-pointer ${
+              isNightMode
+                ? "text-neutral-400 hover:text-white hover:bg-white/10"
+                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+            }`}
+            title="Toggle Browser Fullscreen"
           >
             {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
           </button>
@@ -829,11 +945,13 @@ export function FillableFormStudio({
             }}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
               showRightInspector && activeRightTab === "page"
-                ? "bg-white/20 text-white border border-white/30"
-                : "bg-white/5 text-neutral-300 hover:bg-white/10 border border-white/10"
+                ? "bg-[#ff5500]/15 text-[#ff5500] border border-[#ff5500]/40 font-black"
+                : isNightMode
+                ? "bg-white/5 text-neutral-300 hover:bg-white/10 border border-white/10"
+                : "bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-300"
             }`}
           >
-            <Sliders className="h-3.5 w-3.5 text-blue-400" />
+            <Sliders className="h-3.5 w-3.5 text-[#ff5500]" />
             <span className="hidden sm:inline">Page &amp; design</span>
           </button>
 
@@ -843,21 +961,23 @@ export function FillableFormStudio({
             onClick={() => setIsTryItOutMode(!isTryItOutMode)}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
               isTryItOutMode
-                ? "bg-emerald-500 text-white shadow-lg"
-                : "bg-white/5 text-neutral-300 hover:bg-white/10 border border-white/10"
+                ? "bg-[#ff5500] text-white shadow-md shadow-orange-500/25"
+                : isNightMode
+                ? "bg-white/5 text-neutral-300 hover:bg-white/10 border border-white/10"
+                : "bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-300"
             }`}
             title="Test filling this form interactively before exporting"
           >
-            <Eye className="h-3.5 w-3.5 text-emerald-400" />
+            <Eye className="h-3.5 w-3.5" />
             <span>{isTryItOutMode ? "Edit form" : "Try it out"}</span>
           </button>
 
-          {/* Create PDF Primary Action */}
+          {/* Create PDF Primary Action (Brand Orange #ff5500) */}
           <button
             type="button"
             onClick={handleCreatePdf}
             disabled={processing}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0070f3] hover:bg-[#0060df] text-white px-4 sm:px-5 py-2 text-xs sm:text-sm font-extrabold shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#ff5500] hover:bg-[#e04b00] text-white px-4 sm:px-5 py-2 text-xs sm:text-sm font-black shadow-lg shadow-orange-500/25 hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer disabled:opacity-50"
           >
             <FileDown className="h-4 w-4" />
             <span>Create PDF</span>
@@ -867,30 +987,44 @@ export function FillableFormStudio({
 
       {/* 2. MAIN WORKSPACE BODY (3-Column Layout: Left Palette | Center Canvas | Right Inspector) */}
       <div className="flex-1 flex overflow-hidden relative">
-        {/* A. LEFT SIDEBAR: ELEMENTS PALETTE (PDF24 Styled with Drag-and-Drop) */}
+        {/* A. LEFT SIDEBAR: ELEMENTS PALETTE (White in Day Mode, Deep Black in Night Mode) */}
         {!isTryItOutMode && (
-          <aside className="w-64 sm:w-72 border-r border-white/10 bg-[#141620] overflow-y-auto flex flex-col shrink-0 custom-scrollbar z-20">
-            <div className="p-3 text-[11px] font-extrabold uppercase tracking-wider text-neutral-400 border-b border-white/10 flex items-center justify-between">
+          <aside
+            className={`w-64 sm:w-72 border-r overflow-y-auto flex flex-col shrink-0 custom-scrollbar z-20 transition-colors duration-200 ${
+              isNightMode ? "bg-[#121215] border-white/10" : "bg-white border-slate-200"
+            }`}
+          >
+            <div
+              className={`p-3 text-[11px] font-extrabold uppercase tracking-wider border-b flex items-center justify-between ${
+                isNightMode
+                  ? "text-neutral-400 border-white/10"
+                  : "text-slate-600 border-slate-200 bg-slate-50/50"
+              }`}
+            >
               <span>Form Elements</span>
-              <span className="text-[10px] text-neutral-500 font-normal">Click or Drag to Form</span>
+              <span className="text-[10px] text-[#ff5500] font-bold">Drag or Click</span>
             </div>
 
             <div className="p-3 space-y-5">
               {/* Category 1: TEXT AND LAYOUT */}
               <div className="space-y-1">
-                <span className="text-[10px] uppercase font-black tracking-wider text-neutral-500 px-2 block">
+                <span
+                  className={`text-[10px] uppercase font-black tracking-wider px-2 block ${
+                    isNightMode ? "text-neutral-500" : "text-slate-400"
+                  }`}
+                >
                   Text and Layout
                 </span>
                 <div className="space-y-0.5">
                   {[
-                    { kind: "h1" as FormElementKind, label: "H1 Heading", icon: Heading1, color: "text-blue-400" },
-                    { kind: "h2" as FormElementKind, label: "H2 Subheading", icon: Heading2, color: "text-indigo-400" },
-                    { kind: "text" as FormElementKind, label: "Text", icon: Type, color: "text-neutral-400" },
-                    { kind: "line" as FormElementKind, label: "Line", icon: Minus, color: "text-neutral-400" },
-                    { kind: "space" as FormElementKind, label: "Space", icon: MoveVertical, color: "text-neutral-400" },
-                    { kind: "image" as FormElementKind, label: "Picture / logo", icon: ImageIcon, color: "text-teal-400" },
-                    { kind: "page_break" as FormElementKind, label: "Page break", icon: Scissors, color: "text-rose-400" },
-                  ].map(({ kind, label, icon: Icon, color }) => (
+                    { kind: "h1" as FormElementKind, label: "H1 Heading", icon: Heading1 },
+                    { kind: "h2" as FormElementKind, label: "H2 Subheading", icon: Heading2 },
+                    { kind: "text" as FormElementKind, label: "Text", icon: Type },
+                    { kind: "line" as FormElementKind, label: "Line", icon: Minus },
+                    { kind: "space" as FormElementKind, label: "Space", icon: MoveVertical },
+                    { kind: "image" as FormElementKind, label: "Picture / logo", icon: ImageIcon },
+                    { kind: "page_break" as FormElementKind, label: "Page break", icon: Scissors },
+                  ].map(({ kind, label, icon: Icon }) => (
                     <button
                       key={kind}
                       type="button"
@@ -907,14 +1041,22 @@ export function FillableFormStudio({
                         setDragOverIndex(null);
                       }}
                       onClick={() => handleAddElement(kind, label, "full")}
-                      className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-semibold text-neutral-300 hover:text-white hover:bg-white/10 text-left transition-all cursor-grab active:cursor-grabbing group"
+                      className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-semibold text-left transition-all cursor-grab active:cursor-grabbing group ${
+                        isNightMode
+                          ? "text-neutral-300 hover:text-white hover:bg-white/10"
+                          : "text-slate-700 hover:text-slate-950 hover:bg-slate-100"
+                      }`}
                       title={`Click or drag ${label} onto the page`}
                     >
                       <div className="flex items-center gap-2.5">
-                        <Icon className={`h-4 w-4 ${color} shrink-0`} />
+                        <Icon className="h-4 w-4 text-[#ff5500] shrink-0" />
                         <span>{label}</span>
                       </div>
-                      <GripVertical className="h-3 w-3 text-neutral-600 opacity-0 group-hover:opacity-100 transition-opacity" />
+                      <GripVertical
+                        className={`h-3 w-3 opacity-0 group-hover:opacity-100 transition-opacity ${
+                          isNightMode ? "text-neutral-600" : "text-slate-400"
+                        }`}
+                      />
                     </button>
                   ))}
                 </div>
@@ -922,7 +1064,11 @@ export function FillableFormStudio({
 
               {/* Category 2: FIELDS (Fillable Inputs) */}
               <div className="space-y-1">
-                <span className="text-[10px] uppercase font-black tracking-wider text-neutral-500 px-2 block">
+                <span
+                  className={`text-[10px] uppercase font-black tracking-wider px-2 block ${
+                    isNightMode ? "text-neutral-500" : "text-slate-400"
+                  }`}
+                >
                   Fields
                 </span>
                 <div className="space-y-0.5">
@@ -961,14 +1107,22 @@ export function FillableFormStudio({
                         setDragOverIndex(null);
                       }}
                       onClick={() => handleAddElement(kind, label, width)}
-                      className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-semibold text-neutral-300 hover:text-white hover:bg-white/10 text-left transition-all cursor-grab active:cursor-grabbing group"
+                      className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-semibold text-left transition-all cursor-grab active:cursor-grabbing group ${
+                        isNightMode
+                          ? "text-neutral-300 hover:text-white hover:bg-white/10"
+                          : "text-slate-700 hover:text-slate-950 hover:bg-slate-100"
+                      }`}
                       title={`Click or drag ${label} onto the page`}
                     >
                       <div className="flex items-center gap-2.5">
-                        <Icon className="h-4 w-4 text-emerald-400 shrink-0" />
+                        <Icon className="h-4 w-4 text-[#ff5500] shrink-0" />
                         <span>{label}</span>
                       </div>
-                      <GripVertical className="h-3 w-3 text-neutral-600 opacity-0 group-hover:opacity-100 transition-opacity" />
+                      <GripVertical
+                        className={`h-3 w-3 opacity-0 group-hover:opacity-100 transition-opacity ${
+                          isNightMode ? "text-neutral-600" : "text-slate-400"
+                        }`}
+                      />
                     </button>
                   ))}
                 </div>
@@ -976,40 +1130,60 @@ export function FillableFormStudio({
 
               {/* Category 3: READY-MADE GROUPS */}
               <div className="space-y-1">
-                <span className="text-[10px] uppercase font-black tracking-wider text-neutral-500 px-2 block">
+                <span
+                  className={`text-[10px] uppercase font-black tracking-wider px-2 block ${
+                    isNightMode ? "text-neutral-500" : "text-slate-400"
+                  }`}
+                >
                   Ready-Made Groups
                 </span>
                 <div className="space-y-0.5">
                   <button
                     type="button"
                     onClick={() => handleAddReadyMadeGroup("name")}
-                    className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-neutral-300 hover:text-white hover:bg-white/10 text-left transition-all cursor-pointer group"
+                    className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-left transition-all cursor-pointer ${
+                      isNightMode
+                        ? "text-neutral-300 hover:text-white hover:bg-white/10"
+                        : "text-slate-700 hover:text-slate-950 hover:bg-slate-100"
+                    }`}
                   >
-                    <Users className="h-4 w-4 text-amber-400 shrink-0" />
+                    <Users className="h-4 w-4 text-[#ff5500] shrink-0" />
                     <span>First &amp; Last Name</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => handleAddReadyMadeGroup("email_phone")}
-                    className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-neutral-300 hover:text-white hover:bg-white/10 text-left transition-all cursor-pointer group"
+                    className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-left transition-all cursor-pointer ${
+                      isNightMode
+                        ? "text-neutral-300 hover:text-white hover:bg-white/10"
+                        : "text-slate-700 hover:text-slate-950 hover:bg-slate-100"
+                    }`}
                   >
-                    <Mail className="h-4 w-4 text-amber-400 shrink-0" />
+                    <Mail className="h-4 w-4 text-[#ff5500] shrink-0" />
                     <span>Email and phone</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => handleAddReadyMadeGroup("address")}
-                    className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-neutral-300 hover:text-white hover:bg-white/10 text-left transition-all cursor-pointer group"
+                    className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-left transition-all cursor-pointer ${
+                      isNightMode
+                        ? "text-neutral-300 hover:text-white hover:bg-white/10"
+                        : "text-slate-700 hover:text-slate-950 hover:bg-slate-100"
+                    }`}
                   >
-                    <MapPin className="h-4 w-4 text-amber-400 shrink-0" />
+                    <MapPin className="h-4 w-4 text-[#ff5500] shrink-0" />
                     <span>Address</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => handleAddReadyMadeGroup("table_total")}
-                    className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-neutral-300 hover:text-white hover:bg-white/10 text-left transition-all cursor-pointer group"
+                    className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-left transition-all cursor-pointer ${
+                      isNightMode
+                        ? "text-neutral-300 hover:text-white hover:bg-white/10"
+                        : "text-slate-700 hover:text-slate-950 hover:bg-slate-100"
+                    }`}
                   >
-                    <TableIcon className="h-4 w-4 text-amber-400 shrink-0" />
+                    <TableIcon className="h-4 w-4 text-[#ff5500] shrink-0" />
                     <span>Table with total</span>
                   </button>
                 </div>
@@ -1018,13 +1192,17 @@ export function FillableFormStudio({
           </aside>
         )}
 
-        {/* B. MIDDLE CANVAS: THE WHITE A4/LETTER SHEET */}
-        <main className="flex-1 bg-[#1a1d28] overflow-y-auto p-4 sm:p-8 flex flex-col items-center custom-scrollbar">
+        {/* B. MIDDLE CANVAS: PAPER SHEET (Adaptive background) */}
+        <main
+          className={`flex-1 overflow-y-auto p-4 sm:p-8 flex flex-col items-center custom-scrollbar transition-colors duration-200 ${
+            isNightMode ? "bg-[#18181c]" : "bg-slate-100/90"
+          }`}
+        >
           {/* Try It Out Banner */}
           {isTryItOutMode && (
-            <div className="w-full max-w-3xl mb-4 bg-emerald-500/15 border border-emerald-500/30 rounded-xl p-3 flex items-center justify-between text-xs text-emerald-300">
+            <div className="w-full max-w-3xl mb-4 bg-orange-500/10 border border-[#ff5500]/30 rounded-xl p-3 flex items-center justify-between text-xs text-[#ff5500]">
               <div className="flex items-center gap-2">
-                <Eye className="h-4 w-4 text-emerald-400" />
+                <Eye className="h-4 w-4 text-[#ff5500]" />
                 <span>
                   <strong>Interactive Test Mode Active:</strong> You can type in fields, pick options, and test this form live.
                 </span>
@@ -1032,7 +1210,7 @@ export function FillableFormStudio({
               <button
                 type="button"
                 onClick={() => setIsTryItOutMode(false)}
-                className="px-3 py-1 bg-emerald-500 text-white rounded-lg font-bold hover:bg-emerald-600 transition-all cursor-pointer"
+                className="px-3 py-1 bg-[#ff5500] text-white rounded-lg font-bold hover:bg-[#e04b00] transition-all cursor-pointer"
               >
                 Back to Edit Mode
               </button>
@@ -1046,7 +1224,7 @@ export function FillableFormStudio({
               transformOrigin: "top center",
               transition: "transform 0.15s ease",
             }}
-            className="w-full max-w-[800px] bg-white text-neutral-900 rounded-sm shadow-2xl min-h-[1050px] p-8 sm:p-12 flex flex-col justify-between my-2 relative"
+            className="w-full max-w-[800px] bg-white text-neutral-900 rounded-sm shadow-2xl min-h-[1050px] p-8 sm:p-12 flex flex-col justify-between my-2 relative border border-slate-200/80"
           >
             {/* Header section of page */}
             <div>
@@ -1070,12 +1248,12 @@ export function FillableFormStudio({
                   onDrop={(e) => handleDropAtIndex(0, e)}
                   className={`min-h-[300px] border-2 border-dashed rounded-xl flex flex-col items-center justify-center p-8 text-center transition-all ${
                     dragOverIndex === 0
-                      ? "border-blue-500 bg-blue-50/50 text-blue-600"
-                      : "border-neutral-300 text-neutral-400 hover:border-neutral-400"
+                      ? "border-[#ff5500] bg-orange-50/50 text-[#ff5500]"
+                      : "border-neutral-300 text-neutral-400 hover:border-[#ff5500]/50"
                   }`}
                 >
-                  <Sparkles className="h-8 w-8 mb-2 opacity-50" />
-                  <div className="font-bold text-sm">Your form is empty</div>
+                  <Sparkles className="h-8 w-8 mb-2 opacity-50 text-[#ff5500]" />
+                  <div className="font-bold text-sm text-neutral-800">Your form is empty</div>
                   <p className="text-xs text-neutral-500 mt-1 max-w-sm">
                     Drag elements from the left palette and drop them here, or click any element in the palette to add it.
                   </p>
@@ -1095,8 +1273,8 @@ export function FillableFormStudio({
                       onDrop={(e) => handleDropAtIndex(0, e)}
                       className={`transition-all duration-150 ${
                         dragOverIndex === 0
-                          ? "h-8 bg-blue-500/20 border-2 border-dashed border-blue-500 rounded-lg flex items-center justify-center text-xs font-bold text-blue-600 gap-1"
-                          : "h-2 -my-1 opacity-0 hover:opacity-100 bg-blue-100/50 border-t border-dashed border-blue-300"
+                          ? "h-8 bg-orange-500/15 border-2 border-dashed border-[#ff5500] rounded-lg flex items-center justify-center text-xs font-bold text-[#ff5500] gap-1"
+                          : "h-2 -my-1 opacity-0 hover:opacity-100 bg-orange-100/50 border-t border-dashed border-orange-300"
                       }`}
                     >
                       {dragOverIndex === 0 && (
@@ -1170,8 +1348,8 @@ export function FillableFormStudio({
                                   className={`relative group rounded-lg p-2.5 transition-all ${
                                     !isTryItOutMode
                                       ? isSelected
-                                        ? "ring-2 ring-blue-500 bg-blue-50/40 shadow-sm"
-                                        : "hover:ring-1 hover:ring-blue-300 hover:bg-neutral-50/60 cursor-pointer"
+                                        ? "ring-2 ring-[#ff5500] bg-orange-50/40 shadow-sm"
+                                        : "hover:ring-1 hover:ring-[#ff5500]/50 hover:bg-neutral-50/60 cursor-pointer"
                                       : ""
                                   }`}
                                 >
@@ -1191,7 +1369,7 @@ export function FillableFormStudio({
                                           handleMove(itemIndex, "up");
                                         }}
                                         disabled={itemIndex === 0}
-                                        className="p-1 hover:text-blue-400 disabled:opacity-30 cursor-pointer"
+                                        className="p-1 hover:text-[#ff5500] disabled:opacity-30 cursor-pointer"
                                         title="Move Up"
                                       >
                                         <ArrowUp className="h-3 w-3" />
@@ -1203,7 +1381,7 @@ export function FillableFormStudio({
                                           handleMove(itemIndex, "down");
                                         }}
                                         disabled={itemIndex === elements.length - 1}
-                                        className="p-1 hover:text-blue-400 disabled:opacity-30 cursor-pointer"
+                                        className="p-1 hover:text-[#ff5500] disabled:opacity-30 cursor-pointer"
                                         title="Move Down"
                                       >
                                         <ArrowDown className="h-3 w-3" />
@@ -1214,7 +1392,7 @@ export function FillableFormStudio({
                                           e.stopPropagation();
                                           handleToggleWidth(item.id);
                                         }}
-                                        className="p-1 hover:text-blue-400 cursor-pointer font-mono font-bold"
+                                        className="p-1 hover:text-[#ff5500] cursor-pointer font-mono font-bold"
                                         title={
                                           item.width === "half"
                                             ? "Make Full Width (100%)"
@@ -1302,7 +1480,7 @@ export function FillableFormStudio({
                                       <label className="block text-xs font-bold text-neutral-700">
                                         {item.label}
                                       </label>
-                                      <div className="w-full h-9 rounded-md border border-blue-200 bg-blue-50/50 px-3 flex items-center text-xs font-mono font-bold text-blue-900">
+                                      <div className="w-full h-9 rounded-md border border-orange-200 bg-orange-50/50 px-3 flex items-center text-xs font-mono font-bold text-orange-950">
                                         {item.placeholder || "0.00"}
                                       </div>
                                     </div>
@@ -1322,7 +1500,7 @@ export function FillableFormStudio({
                                           }
                                         }}
                                         readOnly={!isTryItOutMode}
-                                        className="w-full h-9 rounded-md border border-neutral-300 bg-white px-3 font-mono text-xs text-neutral-800 placeholder:text-neutral-400 focus:border-blue-500 focus:outline-none"
+                                        className="w-full h-9 rounded-md border border-neutral-300 bg-white px-3 font-mono text-xs text-neutral-800 placeholder:text-neutral-400 focus:border-[#ff5500] focus:outline-none"
                                       />
                                     </div>
                                   ) : item.kind === "character_boxes" ? (
@@ -1358,7 +1536,7 @@ export function FillableFormStudio({
                                           }
                                         }}
                                         disabled={!isTryItOutMode}
-                                        className="h-4 w-4 rounded border-neutral-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                                        className="h-4 w-4 rounded border-neutral-300 text-[#ff5500] focus:ring-[#ff5500] cursor-pointer"
                                       />
                                       <span>
                                         {item.label}
@@ -1398,7 +1576,7 @@ export function FillableFormStudio({
                                                 }
                                               }}
                                               disabled={!isTryItOutMode}
-                                              className="h-4 w-4 rounded border-neutral-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                                              className="h-4 w-4 rounded border-neutral-300 text-[#ff5500] focus:ring-[#ff5500] cursor-pointer"
                                             />
                                             <span>{opt}</span>
                                           </label>
@@ -1412,7 +1590,7 @@ export function FillableFormStudio({
                                         {item.required && <span className="text-red-500 ml-0.5">*</span>}
                                       </span>
                                       <div className="flex flex-wrap gap-5 pt-1">
-                                        {(item.options || ["Option A", "Option B"]).map((opt) => (
+                                        {(item.options || ["Meat", "Vegetarian", "Vegan"]).map((opt) => (
                                           <label
                                             key={opt}
                                             className="inline-flex items-center gap-2 text-xs font-medium text-neutral-800 cursor-pointer"
@@ -1428,7 +1606,7 @@ export function FillableFormStudio({
                                                 }
                                               }}
                                               disabled={!isTryItOutMode}
-                                              className="h-4 w-4 border-neutral-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                                              className="h-4 w-4 border-neutral-300 text-[#ff5500] focus:ring-[#ff5500] cursor-pointer"
                                             />
                                             <span>{opt}</span>
                                           </label>
@@ -1449,7 +1627,7 @@ export function FillableFormStudio({
                                           }
                                         }}
                                         disabled={!isTryItOutMode}
-                                        className="w-full h-9 rounded-md border border-neutral-300 bg-white px-3 text-xs text-neutral-800 focus:border-blue-500 focus:outline-none"
+                                        className="w-full h-9 rounded-md border border-neutral-300 bg-white px-3 text-xs text-neutral-800 focus:border-[#ff5500] focus:outline-none"
                                       >
                                         <option value="" disabled>
                                           Select an option...
@@ -1477,7 +1655,7 @@ export function FillableFormStudio({
                                           }
                                         }}
                                         readOnly={!isTryItOutMode}
-                                        className="w-full rounded-md border border-neutral-300 bg-white p-2.5 text-xs text-neutral-800 placeholder:text-neutral-400 focus:border-blue-500 focus:outline-none resize-none"
+                                        className="w-full rounded-md border border-neutral-300 bg-white p-2.5 text-xs text-neutral-800 placeholder:text-neutral-400 focus:border-[#ff5500] focus:outline-none resize-none"
                                       />
                                     </div>
                                   ) : item.kind === "signature" ? (
@@ -1488,7 +1666,7 @@ export function FillableFormStudio({
                                       </label>
                                       <div className="h-14 rounded-md border-2 border-dashed border-neutral-300 bg-neutral-50 flex items-center justify-between px-4 text-neutral-400 text-xs">
                                         <span>Signature / Stamp</span>
-                                        <PenTool className="h-4 w-4" />
+                                        <PenTool className="h-4 w-4 text-[#ff5500]" />
                                       </div>
                                     </div>
                                   ) : (
@@ -1520,7 +1698,7 @@ export function FillableFormStudio({
                                           }
                                         }}
                                         readOnly={!isTryItOutMode}
-                                        className="w-full h-9 rounded-md border border-neutral-300 bg-white px-3 text-xs text-neutral-800 placeholder:text-neutral-400 focus:border-blue-500 focus:outline-none"
+                                        className="w-full h-9 rounded-md border border-neutral-300 bg-white px-3 text-xs text-neutral-800 placeholder:text-neutral-400 focus:border-[#ff5500] focus:outline-none"
                                       />
                                     </div>
                                   )}
@@ -1542,8 +1720,8 @@ export function FillableFormStudio({
                               onDrop={(e) => handleDropAtIndex(nextInsertIdx, e)}
                               className={`transition-all duration-150 ${
                                 dragOverIndex === nextInsertIdx
-                                  ? "h-8 bg-blue-500/20 border-2 border-dashed border-blue-500 rounded-lg flex items-center justify-center text-xs font-bold text-blue-600 gap-1"
-                                  : "h-2 -my-1 opacity-0 hover:opacity-100 bg-blue-100/50 border-t border-dashed border-blue-300"
+                                  ? "h-8 bg-orange-500/15 border-2 border-dashed border-[#ff5500] rounded-lg flex items-center justify-center text-xs font-bold text-[#ff5500] gap-1"
+                                  : "h-2 -my-1 opacity-0 hover:opacity-100 bg-orange-100/50 border-t border-dashed border-orange-300"
                               }`}
                             >
                               {dragOverIndex === nextInsertIdx && (
@@ -1569,18 +1747,30 @@ export function FillableFormStudio({
           </div>
         </main>
 
-        {/* C. RIGHT SIDEBAR: PAGE DESIGN & ELEMENT INSPECTOR */}
+        {/* C. RIGHT SIDEBAR: PAGE DESIGN & ELEMENT INSPECTOR (White in Day Mode, Deep Black in Night Mode) */}
         {showRightInspector && !isTryItOutMode && (
-          <aside className="w-72 sm:w-80 border-l border-white/10 bg-[#141620] overflow-y-auto flex flex-col shrink-0 custom-scrollbar z-20">
+          <aside
+            className={`w-72 sm:w-80 border-l overflow-y-auto flex flex-col shrink-0 custom-scrollbar z-20 transition-colors duration-200 ${
+              isNightMode ? "bg-[#121215] border-white/10" : "bg-white border-slate-200"
+            }`}
+          >
             {/* Tab switch buttons */}
-            <div className="grid grid-cols-2 border-b border-white/10 bg-white/5 text-xs font-bold text-neutral-400">
+            <div
+              className={`grid grid-cols-2 border-b text-xs font-bold ${
+                isNightMode
+                  ? "bg-white/5 border-white/10 text-neutral-400"
+                  : "bg-slate-50 border-slate-200 text-slate-500"
+              }`}
+            >
               <button
                 type="button"
                 onClick={() => setActiveRightTab("element")}
                 className={`py-3 text-center border-b-2 transition-all cursor-pointer ${
                   activeRightTab === "element"
-                    ? "border-blue-500 text-white bg-white/5"
-                    : "border-transparent hover:text-white"
+                    ? "border-[#ff5500] text-[#ff5500] font-black bg-orange-500/5"
+                    : isNightMode
+                    ? "border-transparent hover:text-white"
+                    : "border-transparent hover:text-slate-900"
                 }`}
               >
                 Field Settings
@@ -1590,8 +1780,10 @@ export function FillableFormStudio({
                 onClick={() => setActiveRightTab("page")}
                 className={`py-3 text-center border-b-2 transition-all cursor-pointer ${
                   activeRightTab === "page"
-                    ? "border-blue-500 text-white bg-white/5"
-                    : "border-transparent hover:text-white"
+                    ? "border-[#ff5500] text-[#ff5500] font-black bg-orange-500/5"
+                    : isNightMode
+                    ? "border-transparent hover:text-white"
+                    : "border-transparent hover:text-slate-900"
                 }`}
               >
                 Page &amp; Design
@@ -1602,32 +1794,52 @@ export function FillableFormStudio({
             {activeRightTab === "element" && selectedElement && (
               <div className="p-4 space-y-5 text-xs">
                 <div className="flex items-center justify-between">
-                  <span className="font-extrabold text-white uppercase text-[11px] tracking-wider">
+                  <span
+                    className={`font-black uppercase text-[11px] tracking-wider ${
+                      isNightMode ? "text-white" : "text-slate-900"
+                    }`}
+                  >
                     {selectedElement.kind.replace("_", " ")}
                   </span>
-                  <span className="px-2 py-0.5 rounded bg-white/10 text-neutral-300 font-mono text-[10px]">
+                  <span
+                    className={`px-2 py-0.5 rounded font-mono text-[10px] ${
+                      isNightMode ? "bg-white/10 text-neutral-300" : "bg-slate-100 text-slate-600"
+                    }`}
+                  >
                     ID: {selectedElement.id.slice(-6)}
                   </span>
                 </div>
 
                 {/* Field Label */}
                 <div className="space-y-1.5">
-                  <label className="font-bold text-neutral-300">Label / Heading Text</label>
+                  <label
+                    className={`font-bold ${isNightMode ? "text-neutral-300" : "text-slate-700"}`}
+                  >
+                    Label / Heading Text
+                  </label>
                   <input
                     type="text"
                     value={selectedElement.label}
                     onChange={(e) => handleUpdateSelected({ label: e.target.value })}
                     onBlur={commitHistory}
-                    className="w-full bg-[#1e2230] border border-white/15 rounded-lg px-3 py-2 text-white focus:border-blue-500 outline-none"
+                    className={`w-full border rounded-lg px-3 py-2 outline-none focus:border-[#ff5500] transition-colors ${
+                      isNightMode
+                        ? "bg-[#1c1c22] border-white/15 text-white"
+                        : "bg-slate-50 border-slate-300 text-slate-900"
+                    }`}
                   />
                 </div>
 
                 {/* Field Name / PDF Key */}
                 {!["h1", "h2", "text", "line", "space", "page_break"].includes(selectedElement.kind) && (
                   <div className="space-y-1.5">
-                    <label className="font-bold text-neutral-300 flex items-center justify-between">
+                    <label
+                      className={`font-bold flex items-center justify-between ${
+                        isNightMode ? "text-neutral-300" : "text-slate-700"
+                      }`}
+                    >
                       <span>Field Key Name</span>
-                      <span className="text-[10px] text-neutral-500 font-normal">AcroForm ID</span>
+                      <span className="text-[10px] text-neutral-400 font-normal">AcroForm ID</span>
                     </label>
                     <input
                       type="text"
@@ -1638,7 +1850,11 @@ export function FillableFormStudio({
                         })
                       }
                       onBlur={commitHistory}
-                      className="w-full bg-[#1e2230] border border-white/15 rounded-lg px-3 py-2 text-white font-mono text-[11px] focus:border-blue-500 outline-none"
+                      className={`w-full border rounded-lg px-3 py-2 font-mono text-[11px] outline-none focus:border-[#ff5500] transition-colors ${
+                        isNightMode
+                          ? "bg-[#1c1c22] border-white/15 text-white"
+                          : "bg-slate-50 border-slate-300 text-slate-900"
+                      }`}
                     />
                   </div>
                 )}
@@ -1657,21 +1873,33 @@ export function FillableFormStudio({
                   "iban",
                 ].includes(selectedElement.kind) && (
                   <div className="space-y-1.5">
-                    <label className="font-bold text-neutral-300">Placeholder Text</label>
+                    <label
+                      className={`font-bold ${isNightMode ? "text-neutral-300" : "text-slate-700"}`}
+                    >
+                      Placeholder Text
+                    </label>
                     <input
                       type="text"
                       value={selectedElement.placeholder || ""}
                       onChange={(e) => handleUpdateSelected({ placeholder: e.target.value })}
                       onBlur={commitHistory}
                       placeholder="e.g. Enter details..."
-                      className="w-full bg-[#1e2230] border border-white/15 rounded-lg px-3 py-2 text-white focus:border-blue-500 outline-none"
+                      className={`w-full border rounded-lg px-3 py-2 outline-none focus:border-[#ff5500] transition-colors ${
+                        isNightMode
+                          ? "bg-[#1c1c22] border-white/15 text-white placeholder:text-neutral-500"
+                          : "bg-slate-50 border-slate-300 text-slate-900 placeholder:text-slate-400"
+                      }`}
                     />
                   </div>
                 )}
 
                 {/* Width Layout Selector (Full vs Half) */}
                 <div className="space-y-1.5">
-                  <label className="font-bold text-neutral-300">Layout Width</label>
+                  <label
+                    className={`font-bold ${isNightMode ? "text-neutral-300" : "text-slate-700"}`}
+                  >
+                    Layout Width
+                  </label>
                   <div className="grid grid-cols-2 gap-2">
                     <button
                       type="button"
@@ -1681,8 +1909,10 @@ export function FillableFormStudio({
                       }}
                       className={`py-2 rounded-lg font-bold border transition-all cursor-pointer ${
                         selectedElement.width === "half"
-                          ? "bg-blue-600 text-white border-blue-500 shadow-sm"
-                          : "bg-white/5 text-neutral-400 border-white/10 hover:text-white"
+                          ? "bg-[#ff5500] text-white border-[#ff5500] shadow-sm"
+                          : isNightMode
+                          ? "bg-white/5 text-neutral-400 border-white/10 hover:text-white"
+                          : "bg-slate-100 text-slate-600 border-slate-300 hover:text-slate-900"
                       }`}
                     >
                       Half (50%)
@@ -1695,14 +1925,16 @@ export function FillableFormStudio({
                       }}
                       className={`py-2 rounded-lg font-bold border transition-all cursor-pointer ${
                         selectedElement.width === "full"
-                          ? "bg-blue-600 text-white border-blue-500 shadow-sm"
-                          : "bg-white/5 text-neutral-400 border-white/10 hover:text-white"
+                          ? "bg-[#ff5500] text-white border-[#ff5500] shadow-sm"
+                          : isNightMode
+                          ? "bg-white/5 text-neutral-400 border-white/10 hover:text-white"
+                          : "bg-slate-100 text-slate-600 border-slate-300 hover:text-slate-900"
                       }`}
                     >
                       Full (100%)
                     </button>
                   </div>
-                  <p className="text-[10px] text-neutral-500 leading-tight">
+                  <p className="text-[10px] text-neutral-400 leading-tight">
                     Two consecutive 50% fields will automatically arrange side-by-side in a 2-column row.
                   </p>
                 </div>
@@ -1719,7 +1951,13 @@ export function FillableFormStudio({
                   "button",
                   "calculation",
                 ].includes(selectedElement.kind) && (
-                  <label className="flex items-center gap-2.5 p-3 rounded-lg bg-white/5 border border-white/10 cursor-pointer">
+                  <label
+                    className={`flex items-center gap-2.5 p-3 rounded-lg border cursor-pointer transition-colors ${
+                      isNightMode
+                        ? "bg-white/5 border-white/10"
+                        : "bg-slate-50 border-slate-200"
+                    }`}
+                  >
                     <input
                       type="checkbox"
                       checked={!!selectedElement.required}
@@ -1727,21 +1965,35 @@ export function FillableFormStudio({
                         handleUpdateSelected({ required: e.target.checked });
                         commitHistory();
                       }}
-                      className="h-4 w-4 rounded border-white/20 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                      className="h-4 w-4 rounded border-neutral-300 text-[#ff5500] focus:ring-[#ff5500] cursor-pointer"
                     />
                     <div className="flex-1">
-                      <span className="font-bold text-white block">Required Field (*)</span>
-                      <span className="text-[10px] text-neutral-400">Mark with red asterisk on the PDF</span>
+                      <span
+                        className={`font-bold block ${isNightMode ? "text-white" : "text-slate-900"}`}
+                      >
+                        Required Field (*)
+                      </span>
+                      <span className="text-[10px] text-neutral-400">
+                        Mark with red asterisk on the PDF
+                      </span>
                     </div>
                   </label>
                 )}
 
                 {/* Options Editor (for dropdown, radio_group, checkbox_group) */}
                 {["dropdown", "radio_group", "checkbox_group"].includes(selectedElement.kind) && (
-                  <div className="space-y-2 pt-2 border-t border-white/10">
-                    <label className="font-bold text-neutral-300 flex items-center justify-between">
+                  <div
+                    className={`space-y-2 pt-2 border-t ${
+                      isNightMode ? "border-white/10" : "border-slate-200"
+                    }`}
+                  >
+                    <label
+                      className={`font-bold flex items-center justify-between ${
+                        isNightMode ? "text-neutral-300" : "text-slate-700"
+                      }`}
+                    >
                       <span>Choices / Options</span>
-                      <span className="text-[10px] text-neutral-500">
+                      <span className="text-[10px] text-neutral-400">
                         {(selectedElement.options || []).length} items
                       </span>
                     </label>
@@ -1758,7 +2010,11 @@ export function FillableFormStudio({
                               handleUpdateSelected({ options: newOpts });
                             }}
                             onBlur={commitHistory}
-                            className="flex-1 bg-[#1e2230] border border-white/15 rounded-lg px-2.5 py-1.5 text-white text-xs outline-none focus:border-blue-500"
+                            className={`flex-1 border rounded-lg px-2.5 py-1.5 text-xs outline-none focus:border-[#ff5500] transition-colors ${
+                              isNightMode
+                                ? "bg-[#1c1c22] border-white/15 text-white"
+                                : "bg-slate-50 border-slate-300 text-slate-900"
+                            }`}
                           />
                           <button
                             type="button"
@@ -1767,7 +2023,7 @@ export function FillableFormStudio({
                               handleUpdateSelected({ options: newOpts });
                               commitHistory();
                             }}
-                            className="p-1.5 text-neutral-500 hover:text-rose-400 cursor-pointer"
+                            className="p-1.5 text-neutral-400 hover:text-rose-500 cursor-pointer"
                             title="Remove option"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
@@ -1786,20 +2042,24 @@ export function FillableFormStudio({
                         handleUpdateSelected({ options: newOpts });
                         commitHistory();
                       }}
-                      className="w-full py-1.5 rounded-lg border border-dashed border-white/20 text-neutral-400 hover:text-white hover:border-white/40 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer mt-1"
+                      className={`w-full py-1.5 rounded-lg border border-dashed text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer mt-1 ${
+                        isNightMode
+                          ? "border-white/20 text-neutral-400 hover:text-white hover:border-[#ff5500]"
+                          : "border-slate-300 text-slate-600 hover:text-slate-950 hover:border-[#ff5500]"
+                      }`}
                     >
-                      <Plus className="h-3 w-3" />
+                      <Plus className="h-3 w-3 text-[#ff5500]" />
                       <span>Add Option</span>
                     </button>
                   </div>
                 )}
 
                 {/* Delete button */}
-                <div className="pt-4 border-t border-white/10">
+                <div className={`pt-4 border-t ${isNightMode ? "border-white/10" : "border-slate-200"}`}>
                   <button
                     type="button"
                     onClick={() => handleDelete(selectedElement.id)}
-                    className="w-full py-2 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 rounded-lg font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
+                    className="w-full py-2 bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 border border-rose-500/30 rounded-lg font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                     <span>Delete This Field</span>
@@ -1813,30 +2073,54 @@ export function FillableFormStudio({
               <div className="p-4 space-y-6 text-xs">
                 {/* Form Title */}
                 <div className="space-y-1.5">
-                  <label className="font-bold text-neutral-300">Document Title</label>
+                  <label
+                    className={`font-bold ${isNightMode ? "text-neutral-300" : "text-slate-700"}`}
+                  >
+                    Document Title
+                  </label>
                   <input
                     type="text"
                     value={settings.title}
                     onChange={(e) => setSettings({ ...settings, title: e.target.value })}
-                    className="w-full bg-[#1e2230] border border-white/15 rounded-lg px-3 py-2 text-white font-bold outline-none focus:border-blue-500"
+                    className={`w-full border rounded-lg px-3 py-2 font-bold outline-none focus:border-[#ff5500] transition-colors ${
+                      isNightMode
+                        ? "bg-[#1c1c22] border-white/15 text-white"
+                        : "bg-slate-50 border-slate-300 text-slate-900"
+                    }`}
                   />
                 </div>
 
                 {/* PAGE SETTINGS */}
-                <div className="space-y-3 pt-2 border-t border-white/10">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-neutral-500 block">
+                <div
+                  className={`space-y-3 pt-2 border-t ${
+                    isNightMode ? "border-white/10" : "border-slate-200"
+                  }`}
+                >
+                  <span
+                    className={`text-[10px] font-black uppercase tracking-wider block ${
+                      isNightMode ? "text-neutral-500" : "text-slate-400"
+                    }`}
+                  >
                     Page Format
                   </span>
 
                   {/* Paper size */}
                   <div className="space-y-1">
-                    <label className="font-semibold text-neutral-400">Paper size</label>
+                    <label
+                      className={`font-semibold ${isNightMode ? "text-neutral-400" : "text-slate-600"}`}
+                    >
+                      Paper size
+                    </label>
                     <select
                       value={settings.pageSize}
                       onChange={(e) =>
                         setSettings({ ...settings, pageSize: e.target.value as "a4" | "letter" })
                       }
-                      className="w-full bg-[#1e2230] border border-white/15 rounded-lg px-3 py-2 text-white outline-none focus:border-blue-500"
+                      className={`w-full border rounded-lg px-3 py-2 outline-none focus:border-[#ff5500] transition-colors ${
+                        isNightMode
+                          ? "bg-[#1c1c22] border-white/15 text-white"
+                          : "bg-slate-50 border-slate-300 text-slate-900"
+                      }`}
                     >
                       <option value="a4">A4 (210 × 297 mm)</option>
                       <option value="letter">US Letter (8.5 × 11 in)</option>
@@ -1851,17 +2135,25 @@ export function FillableFormStudio({
                       onChange={(e) =>
                         setSettings({ ...settings, orientation: e.target.checked ? "landscape" : "portrait" })
                       }
-                      className="h-4 w-4 rounded border-white/20 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                      className="h-4 w-4 rounded border-neutral-300 text-[#ff5500] focus:ring-[#ff5500] cursor-pointer"
                     />
-                    <span className="text-neutral-300 font-medium">Landscape Orientation</span>
+                    <span
+                      className={`font-medium ${isNightMode ? "text-neutral-300" : "text-slate-700"}`}
+                    >
+                      Landscape Orientation
+                    </span>
                   </label>
 
                   {/* Margins */}
                   <div className="space-y-1.5 pt-2">
-                    <label className="font-semibold text-neutral-400">Margins (mm)</label>
+                    <label
+                      className={`font-semibold ${isNightMode ? "text-neutral-400" : "text-slate-600"}`}
+                    >
+                      Margins (mm)
+                    </label>
                     <div className="grid grid-cols-2 gap-2">
                       <div>
-                        <span className="text-[10px] text-neutral-500 block mb-0.5">Top (mm)</span>
+                        <span className="text-[10px] text-neutral-400 block mb-0.5">Top (mm)</span>
                         <input
                           type="number"
                           value={settings.margins.top}
@@ -1871,11 +2163,15 @@ export function FillableFormStudio({
                               margins: { ...settings.margins, top: parseInt(e.target.value, 10) || 10 },
                             })
                           }
-                          className="w-full bg-[#1e2230] border border-white/15 rounded-lg px-2.5 py-1.5 text-white font-mono text-center outline-none focus:border-blue-500"
+                          className={`w-full border rounded-lg px-2.5 py-1.5 font-mono text-center outline-none focus:border-[#ff5500] transition-colors ${
+                            isNightMode
+                              ? "bg-[#1c1c22] border-white/15 text-white"
+                              : "bg-slate-50 border-slate-300 text-slate-900"
+                          }`}
                         />
                       </div>
                       <div>
-                        <span className="text-[10px] text-neutral-500 block mb-0.5">Right (mm)</span>
+                        <span className="text-[10px] text-neutral-400 block mb-0.5">Right (mm)</span>
                         <input
                           type="number"
                           value={settings.margins.right}
@@ -1885,11 +2181,15 @@ export function FillableFormStudio({
                               margins: { ...settings.margins, right: parseInt(e.target.value, 10) || 10 },
                             })
                           }
-                          className="w-full bg-[#1e2230] border border-white/15 rounded-lg px-2.5 py-1.5 text-white font-mono text-center outline-none focus:border-blue-500"
+                          className={`w-full border rounded-lg px-2.5 py-1.5 font-mono text-center outline-none focus:border-[#ff5500] transition-colors ${
+                            isNightMode
+                              ? "bg-[#1c1c22] border-white/15 text-white"
+                              : "bg-slate-50 border-slate-300 text-slate-900"
+                          }`}
                         />
                       </div>
                       <div>
-                        <span className="text-[10px] text-neutral-500 block mb-0.5">Bottom (mm)</span>
+                        <span className="text-[10px] text-neutral-400 block mb-0.5">Bottom (mm)</span>
                         <input
                           type="number"
                           value={settings.margins.bottom}
@@ -1899,11 +2199,15 @@ export function FillableFormStudio({
                               margins: { ...settings.margins, bottom: parseInt(e.target.value, 10) || 10 },
                             })
                           }
-                          className="w-full bg-[#1e2230] border border-white/15 rounded-lg px-2.5 py-1.5 text-white font-mono text-center outline-none focus:border-blue-500"
+                          className={`w-full border rounded-lg px-2.5 py-1.5 font-mono text-center outline-none focus:border-[#ff5500] transition-colors ${
+                            isNightMode
+                              ? "bg-[#1c1c22] border-white/15 text-white"
+                              : "bg-slate-50 border-slate-300 text-slate-900"
+                          }`}
                         />
                       </div>
                       <div>
-                        <span className="text-[10px] text-neutral-500 block mb-0.5">Left (mm)</span>
+                        <span className="text-[10px] text-neutral-400 block mb-0.5">Left (mm)</span>
                         <input
                           type="number"
                           value={settings.margins.left}
@@ -1913,7 +2217,11 @@ export function FillableFormStudio({
                               margins: { ...settings.margins, left: parseInt(e.target.value, 10) || 10 },
                             })
                           }
-                          className="w-full bg-[#1e2230] border border-white/15 rounded-lg px-2.5 py-1.5 text-white font-mono text-center outline-none focus:border-blue-500"
+                          className={`w-full border rounded-lg px-2.5 py-1.5 font-mono text-center outline-none focus:border-[#ff5500] transition-colors ${
+                            isNightMode
+                              ? "bg-[#1c1c22] border-white/15 text-white"
+                              : "bg-slate-50 border-slate-300 text-slate-900"
+                          }`}
                         />
                       </div>
                     </div>
@@ -1921,30 +2229,54 @@ export function FillableFormStudio({
                 </div>
 
                 {/* HEADER & FOOTER */}
-                <div className="space-y-3 pt-2 border-t border-white/10">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-neutral-500 block">
+                <div
+                  className={`space-y-3 pt-2 border-t ${
+                    isNightMode ? "border-white/10" : "border-slate-200"
+                  }`}
+                >
+                  <span
+                    className={`text-[10px] font-black uppercase tracking-wider block ${
+                      isNightMode ? "text-neutral-500" : "text-slate-400"
+                    }`}
+                  >
                     Header &amp; Footer
                   </span>
 
                   <div className="space-y-1">
-                    <label className="font-semibold text-neutral-400">Header Text (every page)</label>
+                    <label
+                      className={`font-semibold ${isNightMode ? "text-neutral-400" : "text-slate-600"}`}
+                    >
+                      Header Text (every page)
+                    </label>
                     <input
                       type="text"
                       value={settings.headerText || ""}
                       onChange={(e) => setSettings({ ...settings, headerText: e.target.value })}
-                      placeholder="e.g. Acme Corp · Client Intake"
-                      className="w-full bg-[#1e2230] border border-white/15 rounded-lg px-3 py-2 text-white outline-none focus:border-blue-500"
+                      placeholder="e.g. Company Name · Intake Form"
+                      className={`w-full border rounded-lg px-3 py-2 outline-none focus:border-[#ff5500] transition-colors ${
+                        isNightMode
+                          ? "bg-[#1c1c22] border-white/15 text-white"
+                          : "bg-slate-50 border-slate-300 text-slate-900"
+                      }`}
                     />
                   </div>
 
                   <div className="space-y-1">
-                    <label className="font-semibold text-neutral-400">Footer Text</label>
+                    <label
+                      className={`font-semibold ${isNightMode ? "text-neutral-400" : "text-slate-600"}`}
+                    >
+                      Footer Text
+                    </label>
                     <input
                       type="text"
                       value={settings.footerText || ""}
                       onChange={(e) => setSettings({ ...settings, footerText: e.target.value })}
                       placeholder="e.g. Confidential · All Rights Reserved"
-                      className="w-full bg-[#1e2230] border border-white/15 rounded-lg px-3 py-2 text-white outline-none focus:border-blue-500"
+                      className={`w-full border rounded-lg px-3 py-2 outline-none focus:border-[#ff5500] transition-colors ${
+                        isNightMode
+                          ? "bg-[#1c1c22] border-white/15 text-white"
+                          : "bg-slate-50 border-slate-300 text-slate-900"
+                      }`}
                     />
                   </div>
 
@@ -1953,28 +2285,40 @@ export function FillableFormStudio({
                       type="checkbox"
                       checked={settings.showPageNumbers}
                       onChange={(e) => setSettings({ ...settings, showPageNumbers: e.target.checked })}
-                      className="h-4 w-4 rounded border-white/20 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                      className="h-4 w-4 rounded border-neutral-300 text-[#ff5500] focus:ring-[#ff5500] cursor-pointer"
                     />
-                    <span className="text-neutral-300 font-medium">Include Page Numbers ("Page 1 of 1")</span>
+                    <span
+                      className={`font-medium ${isNightMode ? "text-neutral-300" : "text-slate-700"}`}
+                    >
+                      Include Page Numbers ("Page 1 of 1")
+                    </span>
                   </label>
 
-                  {/* Logo Upload (matching PDF24) */}
+                  {/* Logo Upload */}
                   <div className="space-y-1 pt-1">
-                    <label className="font-semibold text-neutral-400">Header Logo</label>
+                    <label
+                      className={`font-semibold ${isNightMode ? "text-neutral-400" : "text-slate-600"}`}
+                    >
+                      Header Logo
+                    </label>
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => logoInputRef.current?.click()}
-                        className="flex-1 py-1.5 px-3 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 text-neutral-300 text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer"
+                        className={`flex-1 py-1.5 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                          isNightMode
+                            ? "border-white/15 bg-white/5 hover:bg-white/10 text-neutral-300"
+                            : "border-slate-300 bg-slate-100 hover:bg-slate-200 text-slate-700"
+                        }`}
                       >
-                        <Upload className="h-3.5 w-3.5 text-blue-400" />
+                        <Upload className="h-3.5 w-3.5 text-[#ff5500]" />
                         <span>{settings.logoUrl ? "Change logo" : "Choose a logo"}</span>
                       </button>
                       {settings.logoUrl && (
                         <button
                           type="button"
                           onClick={() => setSettings({ ...settings, logoUrl: undefined })}
-                          className="p-1.5 rounded-lg text-neutral-500 hover:text-rose-400 cursor-pointer"
+                          className="p-1.5 rounded-lg text-neutral-400 hover:text-rose-500 cursor-pointer"
                           title="Remove logo"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
@@ -2001,47 +2345,65 @@ export function FillableFormStudio({
                   </div>
                 </div>
 
-                {/* DESIGN & COLOUR */}
-                <div className="space-y-3 pt-2 border-t border-white/10">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-neutral-500 block">
+                {/* DESIGN & COLOUR (Brand Theme: White, Orange, and Black) */}
+                <div
+                  className={`space-y-3 pt-2 border-t ${
+                    isNightMode ? "border-white/10" : "border-slate-200"
+                  }`}
+                >
+                  <span
+                    className={`text-[10px] font-black uppercase tracking-wider block ${
+                      isNightMode ? "text-neutral-500" : "text-slate-400"
+                    }`}
+                  >
                     Design Theme
                   </span>
 
                   <div className="space-y-1.5">
-                    <label className="font-semibold text-neutral-400">Primary Colour</label>
+                    <label
+                      className={`font-semibold ${isNightMode ? "text-neutral-400" : "text-slate-600"}`}
+                    >
+                      Primary Colour
+                    </label>
                     <div className="flex items-center gap-2">
                       <input
                         type="color"
                         value={settings.accentColor}
                         onChange={(e) => setSettings({ ...settings, accentColor: e.target.value })}
-                        className="h-9 w-9 rounded-lg border border-white/20 bg-transparent cursor-pointer p-0.5"
+                        className="h-9 w-9 rounded-lg border border-neutral-300 bg-transparent cursor-pointer p-0.5"
                       />
                       <input
                         type="text"
                         value={settings.accentColor}
                         onChange={(e) => setSettings({ ...settings, accentColor: e.target.value })}
-                        className="flex-1 bg-[#1e2230] border border-white/15 rounded-lg px-3 py-1.5 text-white font-mono uppercase text-xs outline-none focus:border-blue-500"
+                        className={`flex-1 border rounded-lg px-3 py-1.5 font-mono uppercase text-xs outline-none focus:border-[#ff5500] transition-colors ${
+                          isNightMode
+                            ? "bg-[#1c1c22] border-white/15 text-white"
+                            : "bg-slate-50 border-slate-300 text-slate-900"
+                        }`}
                       />
                     </div>
                   </div>
 
-                  {/* Preset color swatches */}
+                  {/* Brand Theme Swatches: Orange, Black, Slate, Amber, Ruby, Emerald */}
                   <div className="flex items-center gap-2 pt-1">
                     {[
-                      { hex: "#0070f3", name: "PDF24 Blue" },
                       { hex: "#ff5500", name: "Brand Orange" },
-                      { hex: "#10b981", name: "Emerald" },
-                      { hex: "#8b5cf6", name: "Purple" },
-                      { hex: "#d97706", name: "Amber" },
-                      { hex: "#1e293b", name: "Slate Navy" },
+                      { hex: "#111827", name: "Deep Black" },
+                      { hex: "#475569", name: "Slate Grey" },
+                      { hex: "#d97706", name: "Warm Amber" },
+                      { hex: "#dc2626", name: "Ruby Red" },
+                      { hex: "#059669", name: "Emerald" },
                     ].map((c) => (
                       <button
                         key={c.hex}
                         type="button"
                         onClick={() => setSettings({ ...settings, accentColor: c.hex })}
                         style={{ backgroundColor: c.hex }}
-                        className={`h-6 w-6 rounded-full transition-transform cursor-pointer ${
-                          settings.accentColor === c.hex ? "ring-2 ring-white scale-110" : "hover:scale-105"
+                        className={`h-6 w-6 rounded-full transition-transform cursor-pointer border ${
+                          settings.accentColor === c.hex
+                            ? "ring-2 ring-[#ff5500] scale-110 border-white"
+                            : "hover:scale-105 border-neutral-300/40"
                         }`}
                         title={c.name}
                       />
@@ -2056,17 +2418,29 @@ export function FillableFormStudio({
 
       {/* 3. TEMPLATES PICKER MODAL */}
       {showTemplateModal && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-[#181a24] border border-white/15 rounded-2xl max-w-lg w-full p-6 text-white shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+        <div className="fixed inset-0 z-[100000] bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+          <div
+            className={`border rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 ${
+              isNightMode
+                ? "bg-[#18181c] border-white/15 text-white"
+                : "bg-white border-slate-200 text-slate-900"
+            }`}
+          >
+            <div
+              className={`flex items-center justify-between border-b pb-3 ${
+                isNightMode ? "border-white/10" : "border-slate-200"
+              }`}
+            >
               <div className="flex items-center gap-2">
-                <Sparkles className="h-5 w-5 text-blue-400" />
+                <Sparkles className="h-5 w-5 text-[#ff5500]" />
                 <h3 className="font-extrabold text-base">Select Form Template</h3>
               </div>
               <button
                 type="button"
                 onClick={() => setShowTemplateModal(false)}
-                className="p-1 text-neutral-400 hover:text-white cursor-pointer"
+                className={`p-1 cursor-pointer ${
+                  isNightMode ? "text-neutral-400 hover:text-white" : "text-slate-400 hover:text-slate-800"
+                }`}
               >
                 <X className="h-4 w-4" />
               </button>
@@ -2082,10 +2456,10 @@ export function FillableFormStudio({
                   setShowTemplateModal(false);
                   toast.success("Loaded Registration Form template!");
                 }}
-                className="w-full text-left p-3.5 rounded-xl border border-blue-500/40 bg-blue-500/10 hover:bg-blue-500/20 transition-all cursor-pointer space-y-1"
+                className="w-full text-left p-3.5 rounded-xl border border-orange-500/40 bg-orange-500/10 hover:bg-orange-500/20 transition-all cursor-pointer space-y-1"
               >
-                <div className="font-bold text-sm text-blue-300">1. Registration Form (Standard)</div>
-                <p className="text-xs text-neutral-400">
+                <div className="font-bold text-sm text-[#ff5500]">1. Registration Form (Standard)</div>
+                <p className={`text-xs ${isNightMode ? "text-neutral-400" : "text-slate-600"}`}>
                   Full name, email, phone, birth date, guests dropdown, meal choices, and terms agreement.
                 </p>
               </button>
@@ -2128,10 +2502,14 @@ export function FillableFormStudio({
                   setShowTemplateModal(false);
                   toast.success("Loaded Contact Form template!");
                 }}
-                className="w-full text-left p-3.5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 transition-all cursor-pointer space-y-1"
+                className={`w-full text-left p-3.5 rounded-xl border transition-all cursor-pointer space-y-1 ${
+                  isNightMode
+                    ? "border-white/10 bg-white/5 hover:bg-white/10 text-white"
+                    : "border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-900"
+                }`}
               >
-                <div className="font-bold text-sm text-white">2. Contact &amp; Support Request</div>
-                <p className="text-xs text-neutral-400">
+                <div className="font-bold text-sm">2. Contact &amp; Support Request</div>
+                <p className={`text-xs ${isNightMode ? "text-neutral-400" : "text-slate-600"}`}>
                   Clean inquiry form with email, subject category dropdown, and multi-line message box.
                 </p>
               </button>
@@ -2146,10 +2524,14 @@ export function FillableFormStudio({
                   setShowTemplateModal(false);
                   toast.info("Created blank form.");
                 }}
-                className="w-full text-left p-3.5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 transition-all cursor-pointer space-y-1"
+                className={`w-full text-left p-3.5 rounded-xl border transition-all cursor-pointer space-y-1 ${
+                  isNightMode
+                    ? "border-white/10 bg-white/5 hover:bg-white/10 text-neutral-300"
+                    : "border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700"
+                }`}
               >
-                <div className="font-bold text-sm text-neutral-300">3. Blank Form (Start from Scratch)</div>
-                <p className="text-xs text-neutral-400">
+                <div className="font-bold text-sm">3. Blank Form (Start from Scratch)</div>
+                <p className={`text-xs ${isNightMode ? "text-neutral-400" : "text-slate-600"}`}>
                   Empty canvas ready for completely custom drag-and-drop form building.
                 </p>
               </button>

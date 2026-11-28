@@ -3126,7 +3126,7 @@ export async function generateFillableFormPdf(
   const gap = 16;
   const halfW = (contentW - gap) / 2;
 
-  const [tr, tg, tb] = parseHexToRgb(settings.accentColor || "#0070f3", [0, 0.44, 0.95]);
+  const [tr, tg, tb] = parseHexToRgb(settings.accentColor || "#ff5500", [1.0, 0.33, 0.0]);
   const accentRgb = rgb(tr, tg, tb);
   const darkText = rgb(0.12, 0.15, 0.2);
   const mutedText = rgb(0.42, 0.46, 0.52);

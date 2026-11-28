@@ -2958,7 +2958,7 @@ export function PdfToolWorkspace({ tool }: { tool: Tool }) {
               />
             )}
             <div className="flex flex-col items-center justify-center text-center rounded-3xl border border-border bg-card/60 p-12 sm:p-16 shadow-lg my-6">
-              <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-[#0070f3] text-white shadow-xl mb-6">
+              <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-[#ff5500] text-white shadow-xl mb-6">
                 <FileText className="h-10 w-10" />
               </div>
               <h2 className="font-display text-3xl font-extrabold text-foreground">
@@ -2970,7 +2970,7 @@ export function PdfToolWorkspace({ tool }: { tool: Tool }) {
               <button
                 type="button"
                 onClick={() => setIsFillableStudioOpen(true)}
-                className="mt-8 inline-flex items-center gap-3 rounded-full bg-[#0070f3] hover:bg-[#0060df] px-8 py-4 text-sm font-extrabold text-white shadow-xl hover:scale-105 transition-all cursor-pointer"
+                className="mt-8 inline-flex items-center gap-3 rounded-full bg-[#ff5500] hover:bg-[#e04b00] px-8 py-4 text-sm font-extrabold text-white shadow-xl hover:scale-105 transition-all cursor-pointer"
               >
                 <Maximize2 className="h-4 w-4" />
                 <span>Launch Full-Screen Studio</span>
