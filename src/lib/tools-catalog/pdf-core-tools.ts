@@ -1,5 +1,5 @@
 // Core PDF workspace tools (merge, split, compress, edit, sign, security, office exports).
-import { Minimize2, Crop, FileImage, ScanText, FileType2, FileText, Presentation, Code2, FileDown, Table2, FileSpreadsheet, MonitorPlay, Stamp, RotateCw, FileCode, Hash, Merge, SplitSquareVertical, FilePlus, FilePen, FileSignature, FileOutput, Images, Camera, Globe, ClipboardList, Briefcase, QrCode, Receipt, FileX, BookOpen, Layers, Lock, Unlock, ShieldOff, GitCompare, Wrench, Zap, Shield, BookMarked, FileSearch, ArrowLeftRight } from "lucide-react";
+import { Minimize2, Crop, FileImage, ScanText, FileType2, FileText, Presentation, Code2, FileDown, Table2, FileSpreadsheet, MonitorPlay, Stamp, RotateCw, FileCode, Hash, Merge, SplitSquareVertical, FilePlus, FilePen, FileSignature, FileOutput, Images, Globe, ClipboardList, Briefcase, Receipt, FileX, BookOpen, Layers, Lock, Unlock, ShieldOff, GitCompare, Wrench, Zap, Shield, BookMarked, FileSearch, ArrowLeftRight } from "lucide-react";
 
 import type { Tool } from "./types";
 
@@ -220,35 +220,6 @@ export const pdfCoreTools: Tool[] = [
     },
   },
 
-  // Create PDF with Camera
-  {
-    slug: "create-pdf-camera",
-    name: "Create PDF with Camera",
-    category: "PDF Tools",
-    icon: Camera,
-    blurb: "Capture documents with your camera and instantly convert them into a clean PDF.",
-    accepts: "Camera / Image",
-    outputs: "PDF",
-    seo: {
-      title: "Create PDF with Camera Online Free — Scan Document to PDF",
-      description: "Use your device camera to scan documents and convert them to PDF online for free. Instant scanning, perspective correction, clean output.",
-      keywords: ["scan document to pdf", "camera to pdf", "scan pdf", "document scanner online", "create pdf from camera"],
-      article: {
-        intro: "Turn your device into a portable document scanner. Capture pages with your camera and instantly get a clean, aligned PDF — great for contracts, receipts, and notes.",
-        howTo: ["Allow camera access.", "Point at the document.", "Capture and crop.", "Download as PDF."],
-        benefits: [
-          { heading: "Instant Scanning", body: "Scan and convert in seconds without any hardware scanner." },
-          { heading: "Perspective Correction", body: "Automatic edge detection straightens skewed pages." },
-          { heading: "Multi-Page", body: "Scan multiple pages into one PDF document." },
-          { heading: "Works on Mobile", body: "Optimised for use on smartphones and tablets." },
-        ],
-        faqs: [
-          { q: "Does it work on iPhone?", a: "Yes, it works on any device with a camera and a modern browser." },
-          { q: "Is image enhancement applied?", a: "Yes, automatic contrast and sharpness is applied for clean scans." },
-        ],
-      },
-    },
-  },
 
   // Webpage to PDF
   {
@@ -340,35 +311,6 @@ export const pdfCoreTools: Tool[] = [
     },
   },
 
-  // Generate QR Code
-  {
-    slug: "generate-qr-code",
-    name: "Generate QR Code",
-    category: "PDF Tools",
-    icon: QrCode,
-    blurb: "Create a custom QR code for URLs, text, vCards, or Wi-Fi — embed in PDFs instantly.",
-    accepts: "URL / Text",
-    outputs: "QR Code PNG / PDF",
-    seo: {
-      title: "Generate QR Code Online Free — Custom QR Code Maker",
-      description: "Generate custom QR codes for URLs, text, email, Wi-Fi and vCards online for free. Download as PNG or embed in a PDF.",
-      keywords: ["qr code generator", "create qr code", "qr code maker online", "free qr code", "qr code pdf"],
-      article: {
-        intro: "Generate QR codes for any URL, contact card, Wi-Fi network, or plain text. Customise the colour and embed the QR code directly into a PDF document.",
-        howTo: ["Enter your URL or text.", "Customise colour and size.", "Click Generate QR Code.", "Download as PNG or PDF."],
-        benefits: [
-          { heading: "Multiple QR Types", body: "URL, email, phone, Wi-Fi, vCard and plain text." },
-          { heading: "Custom Colours", body: "Match QR code colours to your brand." },
-          { heading: "High Resolution", body: "Download crisp, print-ready QR codes." },
-          { heading: "PDF Embed", body: "Embed the QR code directly into a PDF file." },
-        ],
-        faqs: [
-          { q: "Can I add a logo inside the QR code?", a: "Yes, upload a logo to embed it in the centre." },
-          { q: "How large can the QR code be?", a: "Up to 2048×2048 pixels for print quality." },
-        ],
-      },
-    },
-  },
 
   // Create Invoice
   {

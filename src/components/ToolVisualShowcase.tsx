@@ -2,7 +2,7 @@ import { useState } from "react";
 import girlBefore from "@/assets/girl-before.jpg";
 import girlAfter from "@/assets/girl-after.png";
 import type { Tool } from "@/lib/tools";
-import { Zap, ShieldCheck, ArrowUpRight, CheckCircle2, FileText, Crop, Scaling, Minimize2, RotateCw, FlipHorizontal, FlipVertical, Lock, Unlock, Merge, FileSignature, QrCode, ScanText, Table2, Presentation, Code2, EyeOff } from "lucide-react";
+import { Zap, ShieldCheck, ArrowUpRight, CheckCircle2, FileText, Crop, Scaling, Minimize2, RotateCw, FlipHorizontal, FlipVertical, Lock, Unlock, Merge, FileSignature, ScanText, Table2, Presentation, Code2, EyeOff } from "lucide-react";
 
 const softCheckerStyle: React.CSSProperties = {
   backgroundImage:
@@ -38,7 +38,6 @@ type ToolVisualMode =
   | "pdf-edit"
   | "pdf-sign"
   | "pdf-security"
-  | "pdf-qr"
   | "pdf-invoice"
   | "pdf-general";
 
@@ -94,7 +93,6 @@ function detectToolVisualMode(tool: Tool): ToolVisualMode {
   ) {
     return "pdf-security";
   }
-  if (s === "generate-qr-code") return "pdf-qr";
   if (s.includes("invoice") || s.includes("receipt")) return "pdf-invoice";
   if (tool.category === "PDF Tools" || s.includes("pdf")) return "pdf-general";
   return "format-converter";
@@ -1457,7 +1455,7 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
                           Click any line of text or photo on the PDF to edit without shifting layout
                         </p>
                       </div>
-                      <QrCode className="h-10 w-10 text-foreground dark:text-white shrink-0" />
+                      <FileText className="h-10 w-10 text-foreground dark:text-white shrink-0" />
                     </div>
                     <div className="grid grid-cols-3 gap-2 text-[11px]">
                       <div className="rounded-lg bg-secondary/70 dark:bg-white/5 p-2 font-bold text-emerald-600 dark:text-emerald-400">✓ Same Font &amp; Size</div>
