@@ -16,6 +16,8 @@ import { PdfCompletedView } from "@/components/pdf-workspace/PdfCompletedView";
 import { PdfActiveWorkspaceGrid } from "@/components/pdf-workspace/PdfActiveWorkspaceGrid";
 import { RefrensInvoiceStudio } from "@/components/pdf-workspace/RefrensInvoiceStudio";
 import { PdfToEInvoiceStudio } from "@/components/pdf-workspace/PdfToEInvoiceStudio";
+import { FillableFormStudio } from "@/components/pdf-workspace/FillableFormStudio";
+import { generateFillableFormPdf, type FillableFormConfig } from "@/lib/pdf-engine";
 
 interface UploadedPdfItem {
   id: string;
@@ -1434,12 +1436,13 @@ export function PdfToolWorkspace({ tool }: { tool: Tool }) {
   const isInvoiceTool = tool.slug === "create-invoice";
   const isPdfInvoiceToEInvoiceTool = tool.slug === "pdf-invoice-to-einvoice";
   const isXmlEInvoiceToPdfTool = tool.slug === "xml-einvoice-to-pdf";
+  const isCreateFillablePdfTool = tool.slug === "create-fillable-pdf" || tool.slug === "pdf-job-application";
   const [einvoiceStandard, setEinvoiceStandard] = useState<"ubl-2.1" | "factur-x" | "peppol-bis">("ubl-2.1");
   const [resultXmlText, setResultXmlText] = useState<string>("");
 
   // Calculate accepted MIME types dynamically based on tool
   const acceptedFileExtensions = useMemo(() => {
-    if (isInvoiceTool) return ".pdf,.xml,.json";
+    if (isInvoiceTool || isCreateFillablePdfTool) return ".pdf,.xml,.json";
     if (isPdfInvoiceToEInvoiceTool) return ".pdf,application/pdf";
     if (isXmlEInvoiceToPdfTool) return ".xml,.json,text/xml,application/xml,application/json";
     if (
@@ -2062,10 +2065,88 @@ export function PdfToolWorkspace({ tool }: { tool: Tool }) {
     setSigImageDataUrl("");
   };
 
+  // Execute fillable PDF form generation from builder studio
+  const handleGenerateFillablePdf = async (formConfig: FillableFormConfig) => {
+    const cost = AdminStore.getToolCreditCost(tool.slug);
+    const isFree = cost === 0;
+
+    if (!isFree) {
+      if (!AuthUser.isLoggedIn()) {
+        if (AuthUser.getGuestRemainingUses() <= 0) {
+          if (typeof window !== "undefined") {
+            window.dispatchEvent(
+              new CustomEvent("bg:show_guest_login_dialog", {
+                detail: {
+                  toolName: tool.name,
+                  toolSlug: tool.slug,
+                },
+              })
+            );
+          }
+          return;
+        }
+      } else if (!AuthUser.hasCredits(cost)) {
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(
+            new CustomEvent("bg:show_add_credits_dialog", {
+              detail: {
+                toolName: tool.name,
+                toolSlug: tool.slug,
+                creditCost: cost,
+                currentCredits: AuthUser.getCredits(),
+              },
+            })
+          );
+        }
+        return;
+      }
+    }
+
+    setProcessing(true);
+    try {
+      const res = await generateFillableFormPdf(formConfig);
+      const cleanTitle = (formConfig.settings.title || "Fillable_Form").replace(/[^a-zA-Z0-9_-]/g, "_");
+      const outName = `${cleanTitle}.pdf`;
+      const outBuffer = res.pdfBytes.buffer.slice(
+        res.pdfBytes.byteOffset,
+        res.pdfBytes.byteOffset + res.pdfBytes.byteLength
+      ) as ArrayBuffer;
+      const blob = new Blob([new Uint8Array(outBuffer)], { type: "application/pdf" });
+
+      setResultBlob(blob);
+      setResultBuffer(outBuffer);
+      setResultFileName(outName);
+      setResultSize(blob.size);
+      setOriginalTotalSize(blob.size);
+      setResultPageCount(res.pageCount);
+      setHasProcessed(true);
+
+      // Decrement credits or guest quota
+      try {
+        Telemetry.trackToolUsage(tool.slug, tool.name);
+        const cost = AdminStore.getToolCreditCost(tool.slug);
+        if (cost > 0) {
+          AuthUser.deductCredit(cost, tool.slug);
+        }
+        AdminStore.recordToolDailyUsage(tool.slug);
+      } catch (trackErr) {
+        console.warn("Tracking error:", trackErr);
+      }
+
+      fireConfetti();
+      toast.success("Fillable PDF Form created successfully!");
+    } catch (err: any) {
+      console.error(err);
+      toast.error(err.message || "Failed to create fillable PDF form.");
+    } finally {
+      setProcessing(false);
+    }
+  };
+
   // Execute processing according to current tool
   const handleProcess = async () => {
-    // Invoice tools don't require an uploaded file
-    if (!isInvoiceTool && files.length === 0) {
+    // Invoice and form builder tools don't require an uploaded file
+    if (!isInvoiceTool && !isCreateFillablePdfTool && files.length === 0) {
       toast.error("Please upload at least one file to process.");
       return;
     }
@@ -2795,7 +2876,7 @@ export function PdfToolWorkspace({ tool }: { tool: Tool }) {
       />
 
       {/* 1. UPLOAD VIEW (When no file uploaded or editing) */}
-      {!hasProcessed && files.length === 0 && !isInvoiceTool && (
+      {!hasProcessed && files.length === 0 && !isInvoiceTool && !isCreateFillablePdfTool && (
         <div
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
@@ -2864,8 +2945,14 @@ export function PdfToolWorkspace({ tool }: { tool: Tool }) {
       )}
 
       {/* 2. ACTIVE SETTINGS & CONFIGURATION WORKSPACE */}
-      {(!hasProcessed && (files.length > 0 || isInvoiceTool)) && (
-        isEditTool ? (
+      {(!hasProcessed && (files.length > 0 || isInvoiceTool || isCreateFillablePdfTool)) && (
+        isCreateFillablePdfTool ? (
+          <FillableFormStudio
+            tool={tool}
+            processing={processing}
+            onGeneratePdf={handleGenerateFillablePdf}
+          />
+        ) : isEditTool ? (
           /* DEDICATED FULL-SCREEN PDF EDITOR STUDIO */
           <>
             {/* Hidden Image Input for Inserting Images / Signatures onto PDF Page */}

@@ -3035,4 +3035,810 @@ export async function signPdfDocument(
   return { pdfBytes, pageCount: totalPages };
 }
 
+// ---------------------------------------------------------------------------
+// 15. CREATE FILLABLE PDF FORM ENGINE (AcroForm Interactive Inputs)
+// ---------------------------------------------------------------------------
+
+export type FormElementKind =
+  | "h1"
+  | "h2"
+  | "text"
+  | "line"
+  | "space"
+  | "page_break"
+  | "image"
+  | "text_field"
+  | "text_box"
+  | "number"
+  | "amount"
+  | "calculation"
+  | "date"
+  | "time"
+  | "email"
+  | "phone"
+  | "iban"
+  | "character_boxes"
+  | "checkbox"
+  | "checkbox_group"
+  | "radio_group"
+  | "dropdown"
+  | "signature"
+  | "button";
+
+export interface FormElementItem {
+  id: string;
+  kind: FormElementKind;
+  label: string;
+  name: string;
+  placeholder?: string | undefined;
+  defaultValue?: string | undefined;
+  required?: boolean | undefined;
+  width: "full" | "half";
+  options?: string[] | undefined;
+  currencySymbol?: string | undefined;
+  helpText?: string | undefined;
+}
+
+export interface FillableFormPageSettings {
+  title: string;
+  pageSize: "a4" | "letter";
+  orientation: "portrait" | "landscape";
+  margins: { top: number; right: number; bottom: number; left: number };
+  headerText?: string | undefined;
+  footerText?: string | undefined;
+  showPageNumbers: boolean;
+  accentColor: string;
+  logoUrl?: string | undefined;
+}
+
+export interface FillableFormConfig {
+  settings: FillableFormPageSettings;
+  elements: FormElementItem[];
+}
+
+export async function generateFillableFormPdf(
+  config: FillableFormConfig
+): Promise<{ pdfBytes: Uint8Array; pageCount: number }> {
+  const doc = await PDFDocument.create();
+  const form = doc.getForm();
+
+  const fontRegular = await doc.embedFont(StandardFonts.Helvetica);
+  const fontBold = await doc.embedFont(StandardFonts.HelveticaBold);
+
+  const { settings, elements } = config;
+  const isLandscape = settings.orientation === "landscape";
+
+  const standardSizes = {
+    a4: [595.28, 841.89] as [number, number],
+    letter: [612.0, 792.0] as [number, number],
+  };
+  const [baseW, baseH] = standardSizes[settings.pageSize || "a4"] || standardSizes.a4;
+  const pageW = isLandscape ? baseH : baseW;
+  const pageH = isLandscape ? baseW : baseH;
+
+  const mmToPt = 72 / 25.4;
+  const marginT = Math.max(20, (settings.margins?.top ?? 18) * mmToPt);
+  const marginR = Math.max(20, (settings.margins?.right ?? 20) * mmToPt);
+  const marginB = Math.max(20, (settings.margins?.bottom ?? 18) * mmToPt);
+  const marginL = Math.max(20, (settings.margins?.left ?? 20) * mmToPt);
+
+  const contentW = pageW - marginL - marginR;
+  const gap = 16;
+  const halfW = (contentW - gap) / 2;
+
+  const [tr, tg, tb] = parseHexToRgb(settings.accentColor || "#0070f3", [0, 0.44, 0.95]);
+  const accentRgb = rgb(tr, tg, tb);
+  const darkText = rgb(0.12, 0.15, 0.2);
+  const mutedText = rgb(0.42, 0.46, 0.52);
+  const borderRgb = rgb(0.8, 0.83, 0.88);
+  const redAsterisk = rgb(0.88, 0.15, 0.15);
+  const bgLight = rgb(0.98, 0.985, 0.995);
+
+  const pages: any[] = [];
+  let currentPage = doc.addPage([pageW, pageH]);
+  pages.push(currentPage);
+
+  let curY = pageH - marginT;
+
+  const checkPageBreak = (neededHeight: number) => {
+    if (curY - neededHeight < marginB + 20) {
+      currentPage = doc.addPage([pageW, pageH]);
+      pages.push(currentPage);
+      curY = pageH - marginT;
+      return true;
+    }
+    return false;
+  };
+
+  const getEstimatedHeight = (item: FormElementItem): number => {
+    switch (item.kind) {
+      case "page_break":
+        return 0;
+      case "h1":
+        return 36;
+      case "h2":
+        return 28;
+      case "text":
+        return 22;
+      case "line":
+        return 14;
+      case "space":
+        return 18;
+      case "image":
+        return 74;
+      case "text_box":
+        return 88;
+      case "checkbox":
+        return 24;
+      case "checkbox_group":
+      case "radio_group":
+        return 24 + ((item.options?.length || 1) > 3 ? (item.options?.length || 1) * 20 : 26);
+      case "signature":
+        return 74;
+      case "button":
+        return 44;
+      default:
+        return 52; // text_field, number, amount, calculation, date, time, email, phone, iban, character_boxes, dropdown
+    }
+  };
+
+  const renderSingleElement = (
+    item: FormElementItem,
+    targetX: number,
+    targetW: number,
+    advanceCursor: boolean = true
+  ) => {
+    const fieldKey = (item.name || item.id || `field_${Math.random()}`).replace(/[^a-zA-Z0-9_-]/g, "_");
+
+    switch (item.kind) {
+      case "h1": {
+        checkPageBreak(36);
+        currentPage.drawText(item.label || "Heading", {
+          x: targetX,
+          y: curY - 20,
+          size: 20,
+          font: fontBold,
+          color: accentRgb,
+        });
+        if (advanceCursor) curY -= 32;
+        break;
+      }
+
+      case "h2": {
+        checkPageBreak(28);
+        currentPage.drawText(item.label || "Subheading", {
+          x: targetX,
+          y: curY - 14,
+          size: 14,
+          font: fontBold,
+          color: accentRgb,
+        });
+        if (advanceCursor) curY -= 24;
+        break;
+      }
+
+      case "text": {
+        checkPageBreak(22);
+        currentPage.drawText(item.label || "Instructions or paragraph text", {
+          x: targetX,
+          y: curY - 10,
+          size: 9.5,
+          font: fontRegular,
+          color: mutedText,
+        });
+        if (advanceCursor) curY -= 18;
+        break;
+      }
+
+      case "line": {
+        checkPageBreak(14);
+        currentPage.drawLine({
+          start: { x: targetX, y: curY - 6 },
+          end: { x: targetX + targetW, y: curY - 6 },
+          thickness: 1,
+          color: borderRgb,
+        });
+        if (advanceCursor) curY -= 14;
+        break;
+      }
+
+      case "space": {
+        if (advanceCursor) curY -= 18;
+        break;
+      }
+
+      case "text_box": {
+        checkPageBreak(88);
+        // Label
+        currentPage.drawText(item.label || "Comments", {
+          x: targetX,
+          y: curY - 9,
+          size: 9.5,
+          font: fontBold,
+          color: darkText,
+        });
+        if (item.required) {
+          const lblW = fontBold.widthOfTextAtSize(item.label || "Comments", 9.5);
+          currentPage.drawText(" *", {
+            x: targetX + lblW,
+            y: curY - 9,
+            size: 9.5,
+            font: fontBold,
+            color: redAsterisk,
+          });
+        }
+        // Multi-line Text Field
+        try {
+          const tf = form.createTextField(fieldKey);
+          tf.enableMultiline();
+          if (item.defaultValue) tf.setText(item.defaultValue);
+          tf.addToPage(currentPage, {
+            x: targetX,
+            y: curY - 9 - 4 - 60,
+            width: targetW,
+            height: 60,
+            borderColor: borderRgb,
+            borderWidth: 1,
+            backgroundColor: bgLight,
+          });
+        } catch {
+          // ignore duplicate keys
+        }
+        if (advanceCursor) curY -= (14 + 60 + 12);
+        break;
+      }
+
+      case "checkbox": {
+        checkPageBreak(24);
+        try {
+          const cb = form.createCheckBox(fieldKey);
+          cb.addToPage(currentPage, {
+            x: targetX,
+            y: curY - 14,
+            width: 14,
+            height: 14,
+            borderColor: borderRgb,
+            borderWidth: 1,
+            backgroundColor: bgLight,
+          });
+        } catch {
+          // fallback
+        }
+        currentPage.drawText(item.label || "Checkbox option", {
+          x: targetX + 20,
+          y: curY - 11,
+          size: 9.5,
+          font: fontRegular,
+          color: darkText,
+        });
+        if (item.required) {
+          const lblW = fontRegular.widthOfTextAtSize(item.label || "Checkbox option", 9.5);
+          currentPage.drawText(" *", {
+            x: targetX + 20 + lblW,
+            y: curY - 11,
+            size: 9.5,
+            font: fontBold,
+            color: redAsterisk,
+          });
+        }
+        if (advanceCursor) curY -= 24;
+        break;
+      }
+
+      case "checkbox_group": {
+        const opts = item.options?.length ? item.options : ["Option 1", "Option 2", "Option 3"];
+        const isInline = opts.length <= 4 && targetW >= 300;
+        const neededH = isInline ? 44 : 20 + opts.length * 20;
+        checkPageBreak(neededH);
+
+        // Header label
+        currentPage.drawText(item.label || "Check all that apply", {
+          x: targetX,
+          y: curY - 9,
+          size: 9.5,
+          font: fontBold,
+          color: darkText,
+        });
+        if (item.required) {
+          const lblW = fontBold.widthOfTextAtSize(item.label || "Check all that apply", 9.5);
+          currentPage.drawText(" *", {
+            x: targetX + lblW,
+            y: curY - 9,
+            size: 9.5,
+            font: fontBold,
+            color: redAsterisk,
+          });
+        }
+        curY -= 14;
+
+        if (isInline) {
+          const optColW = targetW / opts.length;
+          opts.forEach((opt, optIdx) => {
+            const optX = targetX + optIdx * optColW;
+            try {
+              const cb = form.createCheckBox(`${fieldKey}_${optIdx}`);
+              cb.addToPage(currentPage, {
+                x: optX,
+                y: curY - 14,
+                width: 13,
+                height: 13,
+                borderColor: borderRgb,
+                borderWidth: 1,
+                backgroundColor: bgLight,
+              });
+            } catch {}
+            currentPage.drawText(opt, {
+              x: optX + 18,
+              y: curY - 11,
+              size: 9,
+              font: fontRegular,
+              color: darkText,
+            });
+          });
+          if (advanceCursor) curY -= 22;
+        } else {
+          opts.forEach((opt, optIdx) => {
+            try {
+              const cb = form.createCheckBox(`${fieldKey}_${optIdx}`);
+              cb.addToPage(currentPage, {
+                x: targetX,
+                y: curY - 13,
+                width: 13,
+                height: 13,
+                borderColor: borderRgb,
+                borderWidth: 1,
+                backgroundColor: bgLight,
+              });
+            } catch {}
+            currentPage.drawText(opt, {
+              x: targetX + 18,
+              y: curY - 10,
+              size: 9,
+              font: fontRegular,
+              color: darkText,
+            });
+            curY -= 18;
+          });
+          if (advanceCursor) curY -= 6;
+        }
+        break;
+      }
+
+      case "radio_group": {
+        const opts = item.options?.length ? item.options : ["Option A", "Option B", "Option C"];
+        const isInline = opts.length <= 4 && targetW >= 300;
+        const neededH = isInline ? 44 : 20 + opts.length * 20;
+        checkPageBreak(neededH);
+
+        // Header label
+        currentPage.drawText(item.label || "Select an option", {
+          x: targetX,
+          y: curY - 9,
+          size: 9.5,
+          font: fontBold,
+          color: darkText,
+        });
+        if (item.required) {
+          const lblW = fontBold.widthOfTextAtSize(item.label || "Select an option", 9.5);
+          currentPage.drawText(" *", {
+            x: targetX + lblW,
+            y: curY - 9,
+            size: 9.5,
+            font: fontBold,
+            color: redAsterisk,
+          });
+        }
+        curY -= 14;
+
+        let rg: any;
+        try {
+          rg = form.createRadioGroup(fieldKey);
+        } catch {}
+
+        if (isInline) {
+          const optColW = targetW / opts.length;
+          opts.forEach((opt, optIdx) => {
+            const optX = targetX + optIdx * optColW;
+            if (rg) {
+              try {
+                rg.addOptionToPage(opt, currentPage, {
+                  x: optX,
+                  y: curY - 13,
+                  width: 13,
+                  height: 13,
+                });
+              } catch {}
+            } else {
+              currentPage.drawCircle({
+                x: optX + 6.5,
+                y: curY - 6.5,
+                size: 6.5,
+                borderColor: borderRgb,
+                borderWidth: 1,
+                color: bgLight,
+              });
+            }
+            currentPage.drawText(opt, {
+              x: optX + 18,
+              y: curY - 10,
+              size: 9,
+              font: fontRegular,
+              color: darkText,
+            });
+          });
+          if (advanceCursor) curY -= 22;
+        } else {
+          opts.forEach((opt) => {
+            if (rg) {
+              try {
+                rg.addOptionToPage(opt, currentPage, {
+                  x: targetX,
+                  y: curY - 13,
+                  width: 13,
+                  height: 13,
+                });
+              } catch {}
+            } else {
+              currentPage.drawCircle({
+                x: targetX + 6.5,
+                y: curY - 6.5,
+                size: 6.5,
+                borderColor: borderRgb,
+                borderWidth: 1,
+                color: bgLight,
+              });
+            }
+            currentPage.drawText(opt, {
+              x: targetX + 18,
+              y: curY - 10,
+              size: 9,
+              font: fontRegular,
+              color: darkText,
+            });
+            curY -= 18;
+          });
+          if (advanceCursor) curY -= 6;
+        }
+        break;
+      }
+
+      case "dropdown": {
+        checkPageBreak(52);
+        currentPage.drawText(item.label || "Select", {
+          x: targetX,
+          y: curY - 9,
+          size: 9.5,
+          font: fontBold,
+          color: darkText,
+        });
+        if (item.required) {
+          const lblW = fontBold.widthOfTextAtSize(item.label || "Select", 9.5);
+          currentPage.drawText(" *", {
+            x: targetX + lblW,
+            y: curY - 9,
+            size: 9.5,
+            font: fontBold,
+            color: redAsterisk,
+          });
+        }
+        try {
+          const dd = form.createDropdown(fieldKey);
+          if (item.options?.length) {
+            dd.addOptions(item.options);
+            dd.select(item.options[0]!);
+          } else {
+            dd.addOptions(["Select option"]);
+          }
+          dd.addToPage(currentPage, {
+            x: targetX,
+            y: curY - 9 - 4 - 24,
+            width: targetW,
+            height: 24,
+            borderColor: borderRgb,
+            borderWidth: 1,
+            backgroundColor: bgLight,
+          });
+        } catch {}
+        if (advanceCursor) curY -= (14 + 24 + 12);
+        break;
+      }
+
+      case "signature": {
+        checkPageBreak(74);
+        currentPage.drawText(item.label || "Signature", {
+          x: targetX,
+          y: curY - 9,
+          size: 9.5,
+          font: fontBold,
+          color: darkText,
+        });
+        if (item.required) {
+          const lblW = fontBold.widthOfTextAtSize(item.label || "Signature", 9.5);
+          currentPage.drawText(" *", {
+            x: targetX + lblW,
+            y: curY - 9,
+            size: 9.5,
+            font: fontBold,
+            color: redAsterisk,
+          });
+        }
+        // Draw dashed signature container
+        currentPage.drawRectangle({
+          x: targetX,
+          y: curY - 9 - 4 - 44,
+          width: targetW,
+          height: 44,
+          borderColor: borderRgb,
+          borderWidth: 1,
+          color: bgLight,
+        });
+        currentPage.drawText("X ________________________________________________", {
+          x: targetX + 12,
+          y: curY - 9 - 4 - 36,
+          size: 9,
+          font: fontRegular,
+          color: borderRgb,
+        });
+        if (advanceCursor) curY -= (14 + 44 + 12);
+        break;
+      }
+
+      case "page_break": {
+        currentPage = doc.addPage([pageW, pageH]);
+        pages.push(currentPage);
+        curY = pageH - marginT;
+        break;
+      }
+
+      case "image": {
+        checkPageBreak(74);
+        currentPage.drawRectangle({
+          x: targetX,
+          y: curY - 60,
+          width: targetW,
+          height: 60,
+          borderColor: borderRgb,
+          borderWidth: 1,
+          color: bgLight,
+        });
+        const imgLabel = item.label || "Picture / Logo Container";
+        const lblW = fontRegular.widthOfTextAtSize(imgLabel, 9);
+        currentPage.drawText(imgLabel, {
+          x: targetX + (targetW - lblW) / 2,
+          y: curY - 34,
+          size: 9,
+          font: fontRegular,
+          color: mutedText,
+        });
+        if (advanceCursor) curY -= 70;
+        break;
+      }
+
+      case "calculation": {
+        checkPageBreak(52);
+        currentPage.drawText(item.label || "Calculation / Total", {
+          x: targetX,
+          y: curY - 9,
+          size: 9.5,
+          font: fontBold,
+          color: darkText,
+        });
+        currentPage.drawRectangle({
+          x: targetX,
+          y: curY - 9 - 4 - 24,
+          width: targetW,
+          height: 24,
+          borderColor: accentRgb,
+          borderWidth: 1,
+          color: rgb(0.96, 0.98, 1),
+        });
+        try {
+          const tf = form.createTextField(fieldKey);
+          tf.enableReadOnly();
+          if (item.defaultValue) tf.setText(item.defaultValue);
+          else tf.setText("0.00");
+          tf.addToPage(currentPage, {
+            x: targetX,
+            y: curY - 9 - 4 - 24,
+            width: targetW,
+            height: 24,
+            borderWidth: 0,
+            backgroundColor: rgb(0.96, 0.98, 1),
+          });
+        } catch {}
+        if (advanceCursor) curY -= (14 + 24 + 12);
+        break;
+      }
+
+      case "character_boxes": {
+        checkPageBreak(52);
+        currentPage.drawText(item.label || "Character boxes", {
+          x: targetX,
+          y: curY - 9,
+          size: 9.5,
+          font: fontBold,
+          color: darkText,
+        });
+        if (item.required) {
+          const lblW = fontBold.widthOfTextAtSize(item.label || "Character boxes", 9.5);
+          currentPage.drawText(" *", {
+            x: targetX + lblW,
+            y: curY - 9,
+            size: 9.5,
+            font: fontBold,
+            color: redAsterisk,
+          });
+        }
+        const boxCount = Math.min(12, Math.max(4, Math.floor(targetW / 26)));
+        const boxSize = 22;
+        const boxGap = 4;
+        for (let b = 0; b < boxCount; b++) {
+          const bx = targetX + b * (boxSize + boxGap);
+          currentPage.drawRectangle({
+            x: bx,
+            y: curY - 9 - 4 - boxSize,
+            width: boxSize,
+            height: boxSize,
+            borderColor: borderRgb,
+            borderWidth: 1,
+            color: bgLight,
+          });
+          try {
+            const tf = form.createTextField(`${fieldKey}_${b}`);
+            tf.setMaxLength(1);
+            tf.addToPage(currentPage, {
+              x: bx,
+              y: curY - 9 - 4 - boxSize,
+              width: boxSize,
+              height: boxSize,
+              borderWidth: 0,
+            });
+          } catch {}
+        }
+        if (advanceCursor) curY -= (14 + boxSize + 12);
+        break;
+      }
+
+      case "button": {
+        checkPageBreak(44);
+        const btnW = Math.min(targetW, 140);
+        currentPage.drawRectangle({
+          x: targetX,
+          y: curY - 30,
+          width: btnW,
+          height: 28,
+          color: accentRgb,
+          borderColor: accentRgb,
+          borderWidth: 1,
+        });
+        const btnText = item.label || "Submit";
+        const btnTW = fontBold.widthOfTextAtSize(btnText, 10);
+        currentPage.drawText(btnText, {
+          x: targetX + (btnW - btnTW) / 2,
+          y: curY - 30 + 9,
+          size: 10,
+          font: fontBold,
+          color: rgb(1, 1, 1),
+        });
+        if (advanceCursor) curY -= 40;
+        break;
+      }
+
+      // Default: single-line text fields (text_field, number, amount, date, time, email, phone, iban)
+      default: {
+        checkPageBreak(52);
+        currentPage.drawText(item.label || "Text field", {
+          x: targetX,
+          y: curY - 9,
+          size: 9.5,
+          font: fontBold,
+          color: darkText,
+        });
+        if (item.required) {
+          const lblW = fontBold.widthOfTextAtSize(item.label || "Text field", 9.5);
+          currentPage.drawText(" *", {
+            x: targetX + lblW,
+            y: curY - 9,
+            size: 9.5,
+            font: fontBold,
+            color: redAsterisk,
+          });
+        }
+        try {
+          const tf = form.createTextField(fieldKey);
+          if (item.defaultValue) tf.setText(item.defaultValue);
+          tf.addToPage(currentPage, {
+            x: targetX,
+            y: curY - 9 - 4 - 24,
+            width: targetW,
+            height: 24,
+            borderColor: borderRgb,
+            borderWidth: 1,
+            backgroundColor: bgLight,
+          });
+        } catch {}
+        if (advanceCursor) curY -= (14 + 24 + 12);
+        break;
+      }
+    }
+  };
+
+  // Group elements into 2-column rows for consecutive "half" elements
+  const rows: FormElementItem[][] = [];
+  let idx = 0;
+  while (idx < elements.length) {
+    const el = elements[idx]!;
+    if (el.width === "half" && idx + 1 < elements.length && elements[idx + 1]!.width === "half") {
+      rows.push([el, elements[idx + 1]!]);
+      idx += 2;
+    } else {
+      rows.push([el]);
+      idx += 1;
+    }
+  }
+
+  // Render each row
+  for (const row of rows) {
+    if (row.length === 1) {
+      const item = row[0]!;
+      const targetW = item.width === "half" ? halfW : contentW;
+      renderSingleElement(item, marginL, targetW, true);
+    } else {
+      const leftItem = row[0]!;
+      const rightItem = row[1]!;
+
+      const leftH = getEstimatedHeight(leftItem);
+      const rightH = getEstimatedHeight(rightItem);
+      const rowH = Math.max(leftH, rightH);
+
+      checkPageBreak(rowH + 10);
+      const rowTopY = curY;
+
+      // Render left column
+      renderSingleElement(leftItem, marginL, halfW, false);
+
+      // Render right column at the same baseline Y
+      curY = rowTopY;
+      renderSingleElement(rightItem, marginL + halfW + gap, halfW, false);
+
+      // Advance cursor past the tallest item
+      curY = rowTopY - rowH - 10;
+    }
+  }
+
+  // Draw Header & Footer on each page
+  const totalPages = pages.length;
+  for (let pIdx = 0; pIdx < totalPages; pIdx++) {
+    const page = pages[pIdx]!;
+
+    if (settings.headerText) {
+      page.drawText(settings.headerText, {
+        x: marginL,
+        y: pageH - (marginT / 2),
+        size: 8,
+        font: fontRegular,
+        color: mutedText,
+      });
+    }
+
+    let footerLine = settings.footerText || "";
+    if (settings.showPageNumbers) {
+      const pageNumStr = `Page ${pIdx + 1} of ${totalPages}`;
+      footerLine = footerLine ? `${footerLine} · ${pageNumStr}` : pageNumStr;
+    }
+    if (footerLine) {
+      page.drawText(footerLine, {
+        x: marginL,
+        y: Math.max(12, marginB / 2),
+        size: 8,
+        font: fontRegular,
+        color: mutedText,
+      });
+    }
+  }
+
+  const pdfBytes = await doc.save();
+  return { pdfBytes, pageCount: totalPages };
+}
+
 

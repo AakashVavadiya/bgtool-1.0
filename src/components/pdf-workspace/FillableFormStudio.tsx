@@ -1,0 +1,2150 @@
+import React, { useState, useRef, useEffect } from "react";
+import {
+  FileText,
+  Type,
+  Heading1,
+  Heading2,
+  Minus,
+  MoveVertical,
+  TextCursorInput,
+  AlignLeft,
+  Hash,
+  Coins,
+  Calendar,
+  Clock,
+  Mail,
+  Phone,
+  CheckSquare,
+  ListChecks,
+  CircleDot,
+  ChevronDownSquare,
+  PenTool,
+  Plus,
+  Trash2,
+  Copy,
+  ArrowUp,
+  ArrowDown,
+  Maximize2,
+  Minimize2,
+  Eye,
+  FileDown,
+  RotateCcw,
+  Undo2,
+  Redo2,
+  Settings2,
+  Sliders,
+  FolderOpen,
+  Save,
+  Sparkles,
+  GripVertical,
+  Check,
+  X,
+  Layers,
+  ChevronRight,
+  HelpCircle,
+  Users,
+  MapPin,
+  Columns2,
+  Square,
+  Scissors,
+  Calculator,
+  Landmark,
+  Grid3X3,
+  MousePointerClick,
+  Image as ImageIcon,
+  Table as TableIcon,
+  Upload,
+} from "lucide-react";
+import {
+  generateFillableFormPdf,
+  type FillableFormConfig,
+  type FormElementItem,
+  type FormElementKind,
+  type FillableFormPageSettings,
+} from "@/lib/pdf-engine";
+import { type Tool } from "@/lib/tools";
+import { toast } from "sonner";
+
+// Pre-packaged Starter Form: Exactly matches the user's PDF24 "Registration" reference screenshot
+const INITIAL_REGISTRATION_ELEMENTS: FormElementItem[] = [
+  {
+    id: "el_h1",
+    kind: "h1",
+    label: "Registration",
+    name: "form_title",
+    width: "full",
+  },
+  {
+    id: "el_intro",
+    kind: "text",
+    label: "Please fill in this form and send it back to us. Fields marked with * are required.",
+    name: "form_intro",
+    width: "full",
+  },
+  {
+    id: "el_first_name",
+    kind: "text_field",
+    label: "First name",
+    name: "first_name",
+    placeholder: "Enter first name",
+    required: true,
+    width: "half",
+  },
+  {
+    id: "el_last_name",
+    kind: "text_field",
+    label: "Last name",
+    name: "last_name",
+    placeholder: "Enter last name",
+    required: true,
+    width: "half",
+  },
+  {
+    id: "el_email",
+    kind: "email",
+    label: "Email",
+    name: "email",
+    placeholder: "your.email@example.com",
+    required: true,
+    width: "half",
+  },
+  {
+    id: "el_phone",
+    kind: "phone",
+    label: "Phone",
+    name: "phone",
+    placeholder: "+1 (555) 000-0000",
+    required: false,
+    width: "half",
+  },
+  {
+    id: "el_dob",
+    kind: "date",
+    label: "Date of birth",
+    name: "date_of_birth",
+    placeholder: "dd/mm/yyyy",
+    required: false,
+    width: "half",
+  },
+  {
+    id: "el_persons",
+    kind: "dropdown",
+    label: "Number of persons",
+    name: "number_of_persons",
+    required: false,
+    width: "half",
+    options: ["1 person", "2 persons", "3 persons", "4+ persons"],
+  },
+  {
+    id: "el_meal",
+    kind: "radio_group",
+    label: "Meal",
+    name: "meal_choice",
+    required: false,
+    width: "full",
+    options: ["Meat", "Vegetarian", "Vegan"],
+  },
+  {
+    id: "el_bring",
+    kind: "checkbox_group",
+    label: "I will bring",
+    name: "bring_items",
+    required: false,
+    width: "full",
+    options: ["Salad", "Cake", "Drinks"],
+  },
+  {
+    id: "el_comments",
+    kind: "text_box",
+    label: "Comments",
+    name: "comments",
+    placeholder: "Write any special notes or dietary requirements here...",
+    required: false,
+    width: "full",
+  },
+  {
+    id: "el_agree",
+    kind: "checkbox",
+    label: "I agree that my details are used to organise the event.",
+    name: "terms_agree",
+    required: true,
+    width: "full",
+  },
+];
+
+const INITIAL_SETTINGS: FillableFormPageSettings = {
+  title: "Registration",
+  pageSize: "a4",
+  orientation: "portrait",
+  margins: { top: 18, right: 20, bottom: 18, left: 20 },
+  headerText: "Registration Form",
+  footerText: "Registration",
+  showPageNumbers: true,
+  accentColor: "#0070f3",
+};
+
+interface DragSourceData {
+  type: "palette" | "canvas";
+  kind?: FormElementKind | undefined;
+  label?: string | undefined;
+  width?: "full" | "half" | undefined;
+  id?: string | undefined;
+  index?: number | undefined;
+}
+
+interface FillableFormStudioProps {
+  tool: Tool;
+  processing: boolean;
+  onGeneratePdf: (config: FillableFormConfig) => void;
+  onClose?: () => void;
+}
+
+export function FillableFormStudio({
+  tool,
+  processing,
+  onGeneratePdf,
+  onClose,
+}: FillableFormStudioProps) {
+  const [settings, setSettings] = useState<FillableFormPageSettings>(INITIAL_SETTINGS);
+  const [elements, setElements] = useState<FormElementItem[]>(INITIAL_REGISTRATION_ELEMENTS);
+  const [selectedId, setSelectedId] = useState<string | null>("el_first_name");
+  const [isTryItOutMode, setIsTryItOutMode] = useState<boolean>(false);
+  const [tryItOutValues, setTryItOutValues] = useState<Record<string, any>>({});
+  const [zoomLevel, setZoomLevel] = useState<number>(100);
+  const [showRightInspector, setShowRightInspector] = useState<boolean>(true);
+  const [activeRightTab, setActiveRightTab] = useState<"element" | "page">("element");
+  const [history, setHistory] = useState<FormElementItem[][]>([INITIAL_REGISTRATION_ELEMENTS]);
+  const [historyIndex, setHistoryIndex] = useState<number>(0);
+  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+  const [showTemplateModal, setShowTemplateModal] = useState<boolean>(false);
+
+  // Drag & drop state
+  const [dragSource, setDragSource] = useState<DragSourceData | null>(null);
+  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
+
+  const fileInputImportRef = useRef<HTMLInputElement>(null);
+  const logoInputRef = useRef<HTMLInputElement>(null);
+
+  const selectedElement = elements.find((e) => e.id === selectedId) || null;
+
+  // Sync active right tab when element is selected
+  useEffect(() => {
+    if (selectedId) {
+      setActiveRightTab("element");
+    }
+  }, [selectedId]);
+
+  // History state updates for Undo / Redo
+  const pushHistory = (newElements: FormElementItem[]) => {
+    const updated = history.slice(0, historyIndex + 1);
+    updated.push(newElements);
+    setHistory(updated);
+    setHistoryIndex(updated.length - 1);
+    setElements(newElements);
+  };
+
+  const handleUndo = () => {
+    if (historyIndex > 0) {
+      setHistoryIndex(historyIndex - 1);
+      setElements(history[historyIndex - 1]!);
+    }
+  };
+
+  const handleRedo = () => {
+    if (historyIndex < history.length - 1) {
+      setHistoryIndex(historyIndex + 1);
+      setElements(history[historyIndex + 1]!);
+    }
+  };
+
+  // Helper factory for creating new FormElementItem
+  const buildNewElement = (
+    kind: FormElementKind,
+    defaultLabel?: string,
+    width: "full" | "half" = "full"
+  ): FormElementItem => {
+    const id = `el_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
+    let label = defaultLabel || "New Field";
+    let name = label.toLowerCase().replace(/[^a-z0-9]/g, "_");
+    let options: string[] | undefined = undefined;
+    let placeholder: string | undefined = undefined;
+
+    switch (kind) {
+      case "h1":
+        label = defaultLabel || "Heading Title";
+        name = "heading";
+        break;
+      case "h2":
+        label = defaultLabel || "Subheading Section";
+        name = "subheading";
+        break;
+      case "text":
+        label = defaultLabel || "Please enter your information below. Fields marked with * are required.";
+        name = "info_text";
+        break;
+      case "line":
+        label = "Divider Line";
+        name = "divider";
+        break;
+      case "space":
+        label = "Spacer";
+        name = "spacer";
+        break;
+      case "page_break":
+        label = "Page Break";
+        name = "page_break";
+        break;
+      case "image":
+        label = defaultLabel || "Picture / Logo Container";
+        name = "logo_image";
+        break;
+      case "text_field":
+        label = defaultLabel || "Text Field";
+        name = "text_input";
+        placeholder = "Enter text...";
+        break;
+      case "text_box":
+        label = defaultLabel || "Comments / Multi-line Box";
+        name = "comments";
+        placeholder = "Enter notes or comments...";
+        break;
+      case "number":
+        label = defaultLabel || "Number";
+        name = "number_input";
+        placeholder = "0";
+        break;
+      case "amount":
+        label = defaultLabel || "Amount";
+        name = "amount_input";
+        placeholder = "0.00";
+        break;
+      case "calculation":
+        label = defaultLabel || "Calculation / Total";
+        name = "calculation_total";
+        placeholder = "Calculated sum";
+        break;
+      case "date":
+        label = defaultLabel || "Date of birth";
+        name = "date_input";
+        placeholder = "dd/mm/yyyy";
+        break;
+      case "time":
+        label = defaultLabel || "Time";
+        name = "time_input";
+        placeholder = "hh:mm";
+        break;
+      case "email":
+        label = defaultLabel || "Email";
+        name = "email_address";
+        placeholder = "name@example.com";
+        break;
+      case "phone":
+        label = defaultLabel || "Phone";
+        name = "phone_number";
+        placeholder = "+1 (555) 000-0000";
+        break;
+      case "iban":
+        label = defaultLabel || "IBAN";
+        name = "iban_account";
+        placeholder = "DE89 3704 0044 0532 0130 00";
+        break;
+      case "character_boxes":
+        label = defaultLabel || "Character boxes";
+        name = "code_boxes";
+        break;
+      case "checkbox":
+        label = defaultLabel || "I agree to the terms and conditions";
+        name = "agree_terms";
+        break;
+      case "checkbox_group":
+        label = defaultLabel || "I will bring";
+        name = "selected_options";
+        options = ["Option A", "Option B", "Option C"];
+        break;
+      case "radio_group":
+        label = defaultLabel || "Meal choice";
+        name = "choice";
+        options = ["Choice 1", "Choice 2", "Choice 3"];
+        break;
+      case "dropdown":
+        label = defaultLabel || "Number of persons";
+        name = "selection";
+        options = ["1 person", "2 persons", "3 persons", "4+ persons"];
+        break;
+      case "signature":
+        label = defaultLabel || "Authorized Signature & Date";
+        name = "signature";
+        break;
+      case "button":
+        label = defaultLabel || "Submit Form";
+        name = "submit_btn";
+        break;
+    }
+
+    return {
+      id,
+      kind,
+      label,
+      name,
+      width,
+      required: false,
+      options,
+      placeholder,
+    };
+  };
+
+  // Add a new element from the left palette (click)
+  const handleAddElement = (
+    kind: FormElementKind,
+    defaultLabel?: string,
+    width: "full" | "half" = "full"
+  ) => {
+    const newItem = buildNewElement(kind, defaultLabel, width);
+    const updated = [...elements, newItem];
+    pushHistory(updated);
+    setSelectedId(newItem.id);
+    toast.success(`Added ${newItem.label}`);
+  };
+
+  // Handle drop at a specific index from palette OR canvas
+  const handleDropAtIndex = (targetIndex: number, e: React.DragEvent) => {
+    e.preventDefault();
+    setDragOverIndex(null);
+
+    let data: DragSourceData | null = dragSource;
+    if (!data) {
+      try {
+        const raw = e.dataTransfer.getData("application/json");
+        if (raw) data = JSON.parse(raw);
+      } catch {}
+    }
+
+    if (!data) return;
+
+    if (data.type === "palette" && data.kind) {
+      const newItem = buildNewElement(data.kind, data.label, data.width || "full");
+      const updated = [...elements];
+      const safeIndex = Math.max(0, Math.min(targetIndex, updated.length));
+      updated.splice(safeIndex, 0, newItem);
+      pushHistory(updated);
+      setSelectedId(newItem.id);
+      toast.success(`Inserted ${newItem.label}`);
+    } else if (data.type === "canvas" && data.id) {
+      const fromIndex = elements.findIndex((el) => el.id === data.id);
+      if (fromIndex === -1) return;
+      const updated = [...elements];
+      const [itemToMove] = updated.splice(fromIndex, 1);
+      if (!itemToMove) return;
+      const adjustedTarget = targetIndex > fromIndex ? targetIndex - 1 : targetIndex;
+      const safeIndex = Math.max(0, Math.min(adjustedTarget, updated.length));
+      updated.splice(safeIndex, 0, itemToMove);
+      pushHistory(updated);
+      setSelectedId(itemToMove.id);
+      toast.success(`Moved ${itemToMove.label}`);
+    }
+
+    setDragSource(null);
+  };
+
+  // Add ready-made grouped presets
+  const handleAddReadyMadeGroup = (groupType: "name" | "email_phone" | "address" | "table_total") => {
+    const timestamp = Date.now();
+    let newItems: FormElementItem[] = [];
+
+    if (groupType === "name") {
+      newItems = [
+        {
+          id: `el_${timestamp}_fn`,
+          kind: "text_field",
+          label: "First name",
+          name: "first_name",
+          placeholder: "First name",
+          required: true,
+          width: "half",
+        },
+        {
+          id: `el_${timestamp}_ln`,
+          kind: "text_field",
+          label: "Last name",
+          name: "last_name",
+          placeholder: "Last name",
+          required: true,
+          width: "half",
+        },
+      ];
+    } else if (groupType === "email_phone") {
+      newItems = [
+        {
+          id: `el_${timestamp}_em`,
+          kind: "email",
+          label: "Email",
+          name: "email",
+          placeholder: "example@email.com",
+          required: true,
+          width: "half",
+        },
+        {
+          id: `el_${timestamp}_ph`,
+          kind: "phone",
+          label: "Phone",
+          name: "phone",
+          placeholder: "+1 (555) 000-0000",
+          required: false,
+          width: "half",
+        },
+      ];
+    } else if (groupType === "address") {
+      newItems = [
+        {
+          id: `el_${timestamp}_str`,
+          kind: "text_field",
+          label: "Street Address",
+          name: "street_address",
+          placeholder: "123 Main St, Suite 400",
+          required: false,
+          width: "full",
+        },
+        {
+          id: `el_${timestamp}_city`,
+          kind: "text_field",
+          label: "City",
+          name: "city",
+          placeholder: "New York",
+          required: false,
+          width: "half",
+        },
+        {
+          id: `el_${timestamp}_zip`,
+          kind: "text_field",
+          label: "Postal / ZIP Code",
+          name: "postal_code",
+          placeholder: "10001",
+          required: false,
+          width: "half",
+        },
+      ];
+    } else if (groupType === "table_total") {
+      newItems = [
+        {
+          id: `el_${timestamp}_item_desc`,
+          kind: "text_field",
+          label: "Item Description",
+          name: "item_description",
+          placeholder: "Product or Service description",
+          required: true,
+          width: "half",
+        },
+        {
+          id: `el_${timestamp}_item_qty`,
+          kind: "number",
+          label: "Quantity",
+          name: "item_quantity",
+          placeholder: "1",
+          required: true,
+          width: "half",
+        },
+        {
+          id: `el_${timestamp}_unit_price`,
+          kind: "amount",
+          label: "Unit Price ($)",
+          name: "unit_price",
+          placeholder: "0.00",
+          required: true,
+          width: "half",
+        },
+        {
+          id: `el_${timestamp}_calc_total`,
+          kind: "calculation",
+          label: "Total Amount ($)",
+          name: "total_amount",
+          placeholder: "0.00",
+          width: "half",
+        },
+      ];
+    }
+
+    const updated = [...elements, ...newItems];
+    pushHistory(updated);
+    if (newItems[0]) setSelectedId(newItems[0].id);
+    toast.success("Added ready-made group");
+  };
+
+  // Move element Up or Down
+  const handleMove = (index: number, direction: "up" | "down") => {
+    const targetIndex = direction === "up" ? index - 1 : index + 1;
+    if (targetIndex < 0 || targetIndex >= elements.length) return;
+    const updated = [...elements];
+    const item = updated[index]!;
+    updated[index] = updated[targetIndex]!;
+    updated[targetIndex] = item;
+    pushHistory(updated);
+  };
+
+  // Toggle width between half (50%) and full (100%)
+  const handleToggleWidth = (id: string) => {
+    const updated = elements.map((e) =>
+      e.id === id ? { ...e, width: (e.width === "half" ? "full" : "half") as "full" | "half" } : e
+    );
+    pushHistory(updated);
+  };
+
+  // Duplicate an element
+  const handleDuplicate = (id: string) => {
+    const idx = elements.findIndex((e) => e.id === id);
+    if (idx === -1) return;
+    const original = elements[idx]!;
+    const duplicate: FormElementItem = {
+      ...original,
+      id: `el_${Date.now()}_copy`,
+      name: `${original.name}_copy`,
+      label: `${original.label} (Copy)`,
+    };
+    const updated = [...elements.slice(0, idx + 1), duplicate, ...elements.slice(idx + 1)];
+    pushHistory(updated);
+    setSelectedId(duplicate.id);
+    toast.success("Element duplicated");
+  };
+
+  // Delete an element
+  const handleDelete = (id: string) => {
+    const updated = elements.filter((e) => e.id !== id);
+    pushHistory(updated);
+    if (selectedId === id) {
+      setSelectedId(updated[0]?.id || null);
+    }
+    toast.success("Element deleted");
+  };
+
+  // Update selected element property
+  const handleUpdateSelected = (patch: Partial<FormElementItem>) => {
+    if (!selectedId) return;
+    const updated = elements.map((e) => (e.id === selectedId ? { ...e, ...patch } : e));
+    setElements(updated);
+  };
+
+  // Save changes to history on blur
+  const commitHistory = () => {
+    pushHistory([...elements]);
+  };
+
+  // Export form design as JSON file
+  const handleExportJson = () => {
+    const config: FillableFormConfig = { settings, elements };
+    const blob = new Blob([JSON.stringify(config, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${settings.title || "Form"}_template.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success("Saved form template (.json)");
+  };
+
+  // Import form design from JSON file
+  const handleImportJson = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      try {
+        const parsed = JSON.parse(event.target?.result as string) as FillableFormConfig;
+        if (parsed.settings && Array.isArray(parsed.elements)) {
+          setSettings(parsed.settings);
+          setElements(parsed.elements);
+          pushHistory(parsed.elements);
+          setSelectedId(parsed.elements[0]?.id || null);
+          toast.success("Loaded form template!");
+        } else {
+          toast.error("Invalid form template format.");
+        }
+      } catch {
+        toast.error("Failed to parse JSON form template.");
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  };
+
+  // Toggle native browser fullscreen
+  const toggleFullscreen = () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {});
+      setIsFullscreen(true);
+    } else {
+      document.exitFullscreen().catch(() => {});
+      setIsFullscreen(false);
+    }
+  };
+
+  // Trigger real PDF creation
+  const handleCreatePdf = () => {
+    if (elements.length === 0) {
+      toast.error("Please add at least one field to create your PDF form.");
+      return;
+    }
+    onGeneratePdf({
+      settings,
+      elements,
+    });
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex flex-col bg-[#0f1117] text-neutral-100 select-none overflow-hidden font-sans">
+      {/* 1. TOP HEADER TOOLBAR */}
+      <header className="h-14 border-b border-white/10 bg-[#161822] px-3 sm:px-4 flex items-center justify-between gap-2 shrink-0 z-30 shadow-md">
+        {/* Left: Logo & Core Actions */}
+        <div className="flex items-center gap-1 sm:gap-2">
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              className="mr-1.5 p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-white/10 transition-all cursor-pointer"
+              title="Close Fullscreen Studio"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
+
+          {/* New / Reset */}
+          <button
+            type="button"
+            onClick={() => setShowTemplateModal(true)}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-neutral-300 hover:text-white hover:bg-white/10 transition-all cursor-pointer"
+            title="Start New Form or Pick Template"
+          >
+            <Plus className="h-3.5 w-3.5 text-blue-400" />
+            <span className="hidden sm:inline">New</span>
+          </button>
+
+          {/* Open / Import */}
+          <button
+            type="button"
+            onClick={() => fileInputImportRef.current?.click()}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-neutral-300 hover:text-white hover:bg-white/10 transition-all cursor-pointer"
+            title="Open / Import JSON Template"
+          >
+            <FolderOpen className="h-3.5 w-3.5 text-amber-400" />
+            <span className="hidden sm:inline">Open</span>
+          </button>
+          <input
+            ref={fileInputImportRef}
+            type="file"
+            accept=".json,application/json"
+            onChange={handleImportJson}
+            className="hidden"
+          />
+
+          {/* Save / Export */}
+          <button
+            type="button"
+            onClick={handleExportJson}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-neutral-300 hover:text-white hover:bg-white/10 transition-all cursor-pointer"
+            title="Save Template File (.json)"
+          >
+            <Save className="h-3.5 w-3.5 text-emerald-400" />
+            <span className="hidden sm:inline">Save</span>
+          </button>
+
+          {/* Undo / Redo */}
+          <div className="h-4 w-[1px] bg-white/15 mx-1 hidden sm:block" />
+          <button
+            type="button"
+            onClick={handleUndo}
+            disabled={historyIndex <= 0}
+            className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer"
+            title="Undo"
+          >
+            <Undo2 className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={handleRedo}
+            disabled={historyIndex >= history.length - 1}
+            className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer"
+            title="Redo"
+          >
+            <Redo2 className="h-3.5 w-3.5" />
+          </button>
+
+          {/* Editable Form Title */}
+          <div className="h-4 w-[1px] bg-white/15 mx-1" />
+          <input
+            type="text"
+            value={settings.title}
+            onChange={(e) => setSettings({ ...settings, title: e.target.value })}
+            className="bg-transparent hover:bg-white/5 focus:bg-white/10 text-white font-bold text-xs sm:text-sm px-2 py-1 rounded-md border border-transparent focus:border-white/20 outline-none max-w-[140px] sm:max-w-[200px] truncate"
+            title="Click to rename form title"
+          />
+        </div>
+
+        {/* Right: Zoom, Preview Mode, Page Design & Create PDF */}
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          {/* Zoom controls */}
+          <div className="hidden md:flex items-center bg-white/5 rounded-lg border border-white/10 px-1 text-xs">
+            <button
+              type="button"
+              onClick={() => setZoomLevel(Math.max(60, zoomLevel - 15))}
+              className="px-2 py-1 text-neutral-400 hover:text-white"
+            >
+              -
+            </button>
+            <span className="font-mono text-[11px] px-1 text-neutral-300 font-semibold">{zoomLevel}%</span>
+            <button
+              type="button"
+              onClick={() => setZoomLevel(Math.min(160, zoomLevel + 15))}
+              className="px-2 py-1 text-neutral-400 hover:text-white"
+            >
+              +
+            </button>
+          </div>
+
+          {/* Fullscreen toggle */}
+          <button
+            type="button"
+            onClick={toggleFullscreen}
+            className="p-2 rounded-lg text-neutral-400 hover:text-white hover:bg-white/10 transition-all cursor-pointer"
+            title="Toggle Fullscreen"
+          >
+            {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+          </button>
+
+          {/* Page & Design Settings Toggle */}
+          <button
+            type="button"
+            onClick={() => {
+              setShowRightInspector(!showRightInspector);
+              setActiveRightTab("page");
+            }}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              showRightInspector && activeRightTab === "page"
+                ? "bg-white/20 text-white border border-white/30"
+                : "bg-white/5 text-neutral-300 hover:bg-white/10 border border-white/10"
+            }`}
+          >
+            <Sliders className="h-3.5 w-3.5 text-blue-400" />
+            <span className="hidden sm:inline">Page &amp; design</span>
+          </button>
+
+          {/* "Try it out" Mode Toggle */}
+          <button
+            type="button"
+            onClick={() => setIsTryItOutMode(!isTryItOutMode)}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              isTryItOutMode
+                ? "bg-emerald-500 text-white shadow-lg"
+                : "bg-white/5 text-neutral-300 hover:bg-white/10 border border-white/10"
+            }`}
+            title="Test filling this form interactively before exporting"
+          >
+            <Eye className="h-3.5 w-3.5 text-emerald-400" />
+            <span>{isTryItOutMode ? "Edit form" : "Try it out"}</span>
+          </button>
+
+          {/* Create PDF Primary Action */}
+          <button
+            type="button"
+            onClick={handleCreatePdf}
+            disabled={processing}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0070f3] hover:bg-[#0060df] text-white px-4 sm:px-5 py-2 text-xs sm:text-sm font-extrabold shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer disabled:opacity-50"
+          >
+            <FileDown className="h-4 w-4" />
+            <span>Create PDF</span>
+          </button>
+        </div>
+      </header>
+
+      {/* 2. MAIN WORKSPACE BODY (3-Column Layout: Left Palette | Center Canvas | Right Inspector) */}
+      <div className="flex-1 flex overflow-hidden relative">
+        {/* A. LEFT SIDEBAR: ELEMENTS PALETTE (PDF24 Styled with Drag-and-Drop) */}
+        {!isTryItOutMode && (
+          <aside className="w-64 sm:w-72 border-r border-white/10 bg-[#141620] overflow-y-auto flex flex-col shrink-0 custom-scrollbar z-20">
+            <div className="p-3 text-[11px] font-extrabold uppercase tracking-wider text-neutral-400 border-b border-white/10 flex items-center justify-between">
+              <span>Form Elements</span>
+              <span className="text-[10px] text-neutral-500 font-normal">Click or Drag to Form</span>
+            </div>
+
+            <div className="p-3 space-y-5">
+              {/* Category 1: TEXT AND LAYOUT */}
+              <div className="space-y-1">
+                <span className="text-[10px] uppercase font-black tracking-wider text-neutral-500 px-2 block">
+                  Text and Layout
+                </span>
+                <div className="space-y-0.5">
+                  {[
+                    { kind: "h1" as FormElementKind, label: "H1 Heading", icon: Heading1, color: "text-blue-400" },
+                    { kind: "h2" as FormElementKind, label: "H2 Subheading", icon: Heading2, color: "text-indigo-400" },
+                    { kind: "text" as FormElementKind, label: "Text", icon: Type, color: "text-neutral-400" },
+                    { kind: "line" as FormElementKind, label: "Line", icon: Minus, color: "text-neutral-400" },
+                    { kind: "space" as FormElementKind, label: "Space", icon: MoveVertical, color: "text-neutral-400" },
+                    { kind: "image" as FormElementKind, label: "Picture / logo", icon: ImageIcon, color: "text-teal-400" },
+                    { kind: "page_break" as FormElementKind, label: "Page break", icon: Scissors, color: "text-rose-400" },
+                  ].map(({ kind, label, icon: Icon, color }) => (
+                    <button
+                      key={kind}
+                      type="button"
+                      draggable
+                      onDragStart={(e) => {
+                        e.dataTransfer.setData(
+                          "application/json",
+                          JSON.stringify({ type: "palette", kind, label, width: "full" })
+                        );
+                        setDragSource({ type: "palette", kind, label, width: "full" });
+                      }}
+                      onDragEnd={() => {
+                        setDragSource(null);
+                        setDragOverIndex(null);
+                      }}
+                      onClick={() => handleAddElement(kind, label, "full")}
+                      className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-semibold text-neutral-300 hover:text-white hover:bg-white/10 text-left transition-all cursor-grab active:cursor-grabbing group"
+                      title={`Click or drag ${label} onto the page`}
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <Icon className={`h-4 w-4 ${color} shrink-0`} />
+                        <span>{label}</span>
+                      </div>
+                      <GripVertical className="h-3 w-3 text-neutral-600 opacity-0 group-hover:opacity-100 transition-opacity" />
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Category 2: FIELDS (Fillable Inputs) */}
+              <div className="space-y-1">
+                <span className="text-[10px] uppercase font-black tracking-wider text-neutral-500 px-2 block">
+                  Fields
+                </span>
+                <div className="space-y-0.5">
+                  {[
+                    { kind: "text_field" as FormElementKind, label: "Text field", width: "half" as const, icon: TextCursorInput },
+                    { kind: "text_box" as FormElementKind, label: "Text box", width: "full" as const, icon: AlignLeft },
+                    { kind: "number" as FormElementKind, label: "Number", width: "half" as const, icon: Hash },
+                    { kind: "amount" as FormElementKind, label: "Amount", width: "half" as const, icon: Coins },
+                    { kind: "calculation" as FormElementKind, label: "Calculation", width: "half" as const, icon: Calculator },
+                    { kind: "date" as FormElementKind, label: "Date", width: "half" as const, icon: Calendar },
+                    { kind: "time" as FormElementKind, label: "Time", width: "half" as const, icon: Clock },
+                    { kind: "email" as FormElementKind, label: "Email", width: "half" as const, icon: Mail },
+                    { kind: "phone" as FormElementKind, label: "Phone", width: "half" as const, icon: Phone },
+                    { kind: "iban" as FormElementKind, label: "IBAN", width: "full" as const, icon: Landmark },
+                    { kind: "character_boxes" as FormElementKind, label: "Character boxes", width: "full" as const, icon: Grid3X3 },
+                    { kind: "checkbox" as FormElementKind, label: "Checkbox", width: "full" as const, icon: CheckSquare },
+                    { kind: "checkbox_group" as FormElementKind, label: "Checkbox group", width: "full" as const, icon: ListChecks },
+                    { kind: "radio_group" as FormElementKind, label: "Single choice", width: "full" as const, icon: CircleDot },
+                    { kind: "dropdown" as FormElementKind, label: "Dropdown list", width: "half" as const, icon: ChevronDownSquare },
+                    { kind: "signature" as FormElementKind, label: "Signature", width: "full" as const, icon: PenTool },
+                    { kind: "button" as FormElementKind, label: "Button", width: "half" as const, icon: MousePointerClick },
+                  ].map(({ kind, label, width, icon: Icon }) => (
+                    <button
+                      key={kind}
+                      type="button"
+                      draggable
+                      onDragStart={(e) => {
+                        e.dataTransfer.setData(
+                          "application/json",
+                          JSON.stringify({ type: "palette", kind, label, width })
+                        );
+                        setDragSource({ type: "palette", kind, label, width });
+                      }}
+                      onDragEnd={() => {
+                        setDragSource(null);
+                        setDragOverIndex(null);
+                      }}
+                      onClick={() => handleAddElement(kind, label, width)}
+                      className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-semibold text-neutral-300 hover:text-white hover:bg-white/10 text-left transition-all cursor-grab active:cursor-grabbing group"
+                      title={`Click or drag ${label} onto the page`}
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <Icon className="h-4 w-4 text-emerald-400 shrink-0" />
+                        <span>{label}</span>
+                      </div>
+                      <GripVertical className="h-3 w-3 text-neutral-600 opacity-0 group-hover:opacity-100 transition-opacity" />
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Category 3: READY-MADE GROUPS */}
+              <div className="space-y-1">
+                <span className="text-[10px] uppercase font-black tracking-wider text-neutral-500 px-2 block">
+                  Ready-Made Groups
+                </span>
+                <div className="space-y-0.5">
+                  <button
+                    type="button"
+                    onClick={() => handleAddReadyMadeGroup("name")}
+                    className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-neutral-300 hover:text-white hover:bg-white/10 text-left transition-all cursor-pointer group"
+                  >
+                    <Users className="h-4 w-4 text-amber-400 shrink-0" />
+                    <span>First &amp; Last Name</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleAddReadyMadeGroup("email_phone")}
+                    className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-neutral-300 hover:text-white hover:bg-white/10 text-left transition-all cursor-pointer group"
+                  >
+                    <Mail className="h-4 w-4 text-amber-400 shrink-0" />
+                    <span>Email and phone</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleAddReadyMadeGroup("address")}
+                    className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-neutral-300 hover:text-white hover:bg-white/10 text-left transition-all cursor-pointer group"
+                  >
+                    <MapPin className="h-4 w-4 text-amber-400 shrink-0" />
+                    <span>Address</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleAddReadyMadeGroup("table_total")}
+                    className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-neutral-300 hover:text-white hover:bg-white/10 text-left transition-all cursor-pointer group"
+                  >
+                    <TableIcon className="h-4 w-4 text-amber-400 shrink-0" />
+                    <span>Table with total</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </aside>
+        )}
+
+        {/* B. MIDDLE CANVAS: THE WHITE A4/LETTER SHEET */}
+        <main className="flex-1 bg-[#1a1d28] overflow-y-auto p-4 sm:p-8 flex flex-col items-center custom-scrollbar">
+          {/* Try It Out Banner */}
+          {isTryItOutMode && (
+            <div className="w-full max-w-3xl mb-4 bg-emerald-500/15 border border-emerald-500/30 rounded-xl p-3 flex items-center justify-between text-xs text-emerald-300">
+              <div className="flex items-center gap-2">
+                <Eye className="h-4 w-4 text-emerald-400" />
+                <span>
+                  <strong>Interactive Test Mode Active:</strong> You can type in fields, pick options, and test this form live.
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsTryItOutMode(false)}
+                className="px-3 py-1 bg-emerald-500 text-white rounded-lg font-bold hover:bg-emerald-600 transition-all cursor-pointer"
+              >
+                Back to Edit Mode
+              </button>
+            </div>
+          )}
+
+          {/* Paper Canvas (Scaled with Zoom) */}
+          <div
+            style={{
+              transform: `scale(${zoomLevel / 100})`,
+              transformOrigin: "top center",
+              transition: "transform 0.15s ease",
+            }}
+            className="w-full max-w-[800px] bg-white text-neutral-900 rounded-sm shadow-2xl min-h-[1050px] p-8 sm:p-12 flex flex-col justify-between my-2 relative"
+          >
+            {/* Header section of page */}
+            <div>
+              {settings.headerText && (
+                <div className="border-b border-neutral-200 pb-2 mb-6 text-xs text-neutral-400 font-semibold tracking-wide flex items-center justify-between">
+                  <span>{settings.headerText}</span>
+                  {settings.logoUrl && (
+                    <img src={settings.logoUrl} alt="Logo" className="h-6 object-contain" />
+                  )}
+                </div>
+              )}
+
+              {/* Form Content Elements */}
+              {elements.length === 0 ? (
+                <div
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setDragOverIndex(0);
+                  }}
+                  onDragLeave={() => setDragOverIndex(null)}
+                  onDrop={(e) => handleDropAtIndex(0, e)}
+                  className={`min-h-[300px] border-2 border-dashed rounded-xl flex flex-col items-center justify-center p-8 text-center transition-all ${
+                    dragOverIndex === 0
+                      ? "border-blue-500 bg-blue-50/50 text-blue-600"
+                      : "border-neutral-300 text-neutral-400 hover:border-neutral-400"
+                  }`}
+                >
+                  <Sparkles className="h-8 w-8 mb-2 opacity-50" />
+                  <div className="font-bold text-sm">Your form is empty</div>
+                  <p className="text-xs text-neutral-500 mt-1 max-w-sm">
+                    Drag elements from the left palette and drop them here, or click any element in the palette to add it.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  {/* Drop zone at the very top (index 0) */}
+                  {!isTryItOutMode && (
+                    <div
+                      onDragOver={(e) => {
+                        e.preventDefault();
+                        setDragOverIndex(0);
+                      }}
+                      onDragLeave={() => {
+                        if (dragOverIndex === 0) setDragOverIndex(null);
+                      }}
+                      onDrop={(e) => handleDropAtIndex(0, e)}
+                      className={`transition-all duration-150 ${
+                        dragOverIndex === 0
+                          ? "h-8 bg-blue-500/20 border-2 border-dashed border-blue-500 rounded-lg flex items-center justify-center text-xs font-bold text-blue-600 gap-1"
+                          : "h-2 -my-1 opacity-0 hover:opacity-100 bg-blue-100/50 border-t border-dashed border-blue-300"
+                      }`}
+                    >
+                      {dragOverIndex === 0 && (
+                        <span className="flex items-center gap-1">
+                          <Plus className="h-3 w-3" /> Drop to insert at top
+                        </span>
+                      )}
+                    </div>
+                  )}
+
+                  {(() => {
+                    // Pair consecutive half-width elements into rows
+                    const rows: { items: FormElementItem[]; startIdx: number }[] = [];
+                    let i = 0;
+                    while (i < elements.length) {
+                      const el = elements[i]!;
+                      if (el.width === "half" && i + 1 < elements.length && elements[i + 1]!.width === "half") {
+                        rows.push({ items: [el, elements[i + 1]!], startIdx: i });
+                        i += 2;
+                      } else {
+                        rows.push({ items: [el], startIdx: i });
+                        i += 1;
+                      }
+                    }
+
+                    return rows.map((row, rowIdx) => {
+                      const isDual = row.items.length === 2;
+                      const nextInsertIdx = row.startIdx + row.items.length;
+
+                      return (
+                        <React.Fragment key={`row_wrap_${rowIdx}`}>
+                          <div
+                            className={
+                              isDual ? "grid grid-cols-1 sm:grid-cols-2 gap-4 items-start" : "w-full"
+                            }
+                          >
+                            {row.items.map((item) => {
+                              const isSelected = selectedId === item.id;
+                              const itemIndex = elements.findIndex((e) => e.id === item.id);
+
+                              return (
+                                <div
+                                  key={item.id}
+                                  draggable={!isTryItOutMode}
+                                  onDragStart={(e) => {
+                                    if (isTryItOutMode) return;
+                                    e.dataTransfer.setData(
+                                      "application/json",
+                                      JSON.stringify({
+                                        type: "canvas",
+                                        id: item.id,
+                                        index: itemIndex,
+                                      })
+                                    );
+                                    setDragSource({
+                                      type: "canvas",
+                                      id: item.id,
+                                      index: itemIndex,
+                                    });
+                                  }}
+                                  onDragEnd={() => {
+                                    setDragSource(null);
+                                    setDragOverIndex(null);
+                                  }}
+                                  onClick={() => {
+                                    if (!isTryItOutMode) {
+                                      setSelectedId(item.id);
+                                      setShowRightInspector(true);
+                                    }
+                                  }}
+                                  className={`relative group rounded-lg p-2.5 transition-all ${
+                                    !isTryItOutMode
+                                      ? isSelected
+                                        ? "ring-2 ring-blue-500 bg-blue-50/40 shadow-sm"
+                                        : "hover:ring-1 hover:ring-blue-300 hover:bg-neutral-50/60 cursor-pointer"
+                                      : ""
+                                  }`}
+                                >
+                                  {/* Hover Toolbar (Edit Mode only) */}
+                                  {!isTryItOutMode && (
+                                    <div className="absolute -top-3.5 right-2 opacity-0 group-hover:opacity-100 transition-opacity bg-neutral-900 text-white px-2 py-0.5 rounded-md shadow-lg flex items-center gap-1.5 text-[11px] z-10">
+                                      <span
+                                        className="cursor-grab active:cursor-grabbing p-1 text-neutral-400 hover:text-white"
+                                        title="Drag to reorder"
+                                      >
+                                        <GripVertical className="h-3 w-3" />
+                                      </span>
+                                      <button
+                                        type="button"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          handleMove(itemIndex, "up");
+                                        }}
+                                        disabled={itemIndex === 0}
+                                        className="p-1 hover:text-blue-400 disabled:opacity-30 cursor-pointer"
+                                        title="Move Up"
+                                      >
+                                        <ArrowUp className="h-3 w-3" />
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          handleMove(itemIndex, "down");
+                                        }}
+                                        disabled={itemIndex === elements.length - 1}
+                                        className="p-1 hover:text-blue-400 disabled:opacity-30 cursor-pointer"
+                                        title="Move Down"
+                                      >
+                                        <ArrowDown className="h-3 w-3" />
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          handleToggleWidth(item.id);
+                                        }}
+                                        className="p-1 hover:text-blue-400 cursor-pointer font-mono font-bold"
+                                        title={
+                                          item.width === "half"
+                                            ? "Make Full Width (100%)"
+                                            : "Make Half Width (50%)"
+                                        }
+                                      >
+                                        {item.width === "half" ? (
+                                          <Square className="h-3 w-3" />
+                                        ) : (
+                                          <Columns2 className="h-3 w-3" />
+                                        )}
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          handleDuplicate(item.id);
+                                        }}
+                                        className="p-1 hover:text-emerald-400 cursor-pointer"
+                                        title="Duplicate Field"
+                                      >
+                                        <Copy className="h-3 w-3" />
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          handleDelete(item.id);
+                                        }}
+                                        className="p-1 hover:text-rose-400 cursor-pointer"
+                                        title="Delete Field"
+                                      >
+                                        <Trash2 className="h-3 w-3" />
+                                      </button>
+                                    </div>
+                                  )}
+
+                                  {/* Element Rendering based on Kind */}
+                                  {item.kind === "h1" ? (
+                                    <h1
+                                      style={{ color: settings.accentColor }}
+                                      className="text-2xl sm:text-3xl font-black tracking-tight"
+                                    >
+                                      {item.label}
+                                    </h1>
+                                  ) : item.kind === "h2" ? (
+                                    <h2
+                                      style={{ color: settings.accentColor }}
+                                      className="text-lg sm:text-xl font-bold tracking-tight mt-1"
+                                    >
+                                      {item.label}
+                                    </h2>
+                                  ) : item.kind === "text" ? (
+                                    <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
+                                      {item.label}
+                                    </p>
+                                  ) : item.kind === "line" ? (
+                                    <div className="border-b border-neutral-300 my-1 w-full" />
+                                  ) : item.kind === "space" ? (
+                                    <div className="h-6 w-full" />
+                                  ) : item.kind === "page_break" ? (
+                                    <div className="py-2 flex items-center gap-2 text-rose-500 font-mono text-[11px] font-bold">
+                                      <Scissors className="h-3.5 w-3.5" />
+                                      <span className="border-b border-dashed border-rose-300 flex-1">
+                                        PAGE BREAK (Next Page)
+                                      </span>
+                                    </div>
+                                  ) : item.kind === "image" ? (
+                                    <div className="h-16 rounded-md border-2 border-dashed border-neutral-300 bg-neutral-50 flex items-center justify-center gap-2 text-neutral-400 text-xs">
+                                      <ImageIcon className="h-4 w-4" />
+                                      <span>{item.label || "Picture / Logo Container"}</span>
+                                    </div>
+                                  ) : item.kind === "button" ? (
+                                    <div className="pt-1">
+                                      <button
+                                        type="button"
+                                        style={{ backgroundColor: settings.accentColor }}
+                                        className="px-4 py-2 text-white font-bold text-xs rounded-md shadow-sm"
+                                      >
+                                        {item.label || "Submit"}
+                                      </button>
+                                    </div>
+                                  ) : item.kind === "calculation" ? (
+                                    <div className="space-y-1">
+                                      <label className="block text-xs font-bold text-neutral-700">
+                                        {item.label}
+                                      </label>
+                                      <div className="w-full h-9 rounded-md border border-blue-200 bg-blue-50/50 px-3 flex items-center text-xs font-mono font-bold text-blue-900">
+                                        {item.placeholder || "0.00"}
+                                      </div>
+                                    </div>
+                                  ) : item.kind === "iban" ? (
+                                    <div className="space-y-1">
+                                      <label className="block text-xs font-bold text-neutral-700">
+                                        {item.label}
+                                        {item.required && <span className="text-red-500 ml-0.5">*</span>}
+                                      </label>
+                                      <input
+                                        type="text"
+                                        placeholder={item.placeholder || "DE89 3704 0044 0532 0130 00"}
+                                        value={isTryItOutMode ? tryItOutValues[item.name] || "" : ""}
+                                        onChange={(e) => {
+                                          if (isTryItOutMode) {
+                                            setTryItOutValues({ ...tryItOutValues, [item.name]: e.target.value });
+                                          }
+                                        }}
+                                        readOnly={!isTryItOutMode}
+                                        className="w-full h-9 rounded-md border border-neutral-300 bg-white px-3 font-mono text-xs text-neutral-800 placeholder:text-neutral-400 focus:border-blue-500 focus:outline-none"
+                                      />
+                                    </div>
+                                  ) : item.kind === "character_boxes" ? (
+                                    <div className="space-y-1.5">
+                                      <label className="block text-xs font-bold text-neutral-700">
+                                        {item.label}
+                                        {item.required && <span className="text-red-500 ml-0.5">*</span>}
+                                      </label>
+                                      <div className="flex gap-1.5">
+                                        {[...Array(8)].map((_, bIdx) => (
+                                          <div
+                                            key={bIdx}
+                                            className="h-8 w-8 rounded border border-neutral-300 bg-white flex items-center justify-center font-mono text-xs font-bold text-neutral-700"
+                                          >
+                                            {isTryItOutMode && tryItOutValues[item.name]?.[bIdx]
+                                              ? tryItOutValues[item.name][bIdx]
+                                              : ""}
+                                          </div>
+                                        ))}
+                                      </div>
+                                    </div>
+                                  ) : item.kind === "checkbox" ? (
+                                    <label className="flex items-center gap-2.5 text-xs sm:text-sm font-medium text-neutral-800 cursor-pointer">
+                                      <input
+                                        type="checkbox"
+                                        checked={isTryItOutMode ? !!tryItOutValues[item.name] : false}
+                                        onChange={(e) => {
+                                          if (isTryItOutMode) {
+                                            setTryItOutValues({
+                                              ...tryItOutValues,
+                                              [item.name]: e.target.checked,
+                                            });
+                                          }
+                                        }}
+                                        disabled={!isTryItOutMode}
+                                        className="h-4 w-4 rounded border-neutral-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                                      />
+                                      <span>
+                                        {item.label}
+                                        {item.required && <span className="text-red-500 ml-0.5">*</span>}
+                                      </span>
+                                    </label>
+                                  ) : item.kind === "checkbox_group" ? (
+                                    <div className="space-y-1.5">
+                                      <span className="block text-xs font-bold text-neutral-700">
+                                        {item.label}
+                                        {item.required && <span className="text-red-500 ml-0.5">*</span>}
+                                      </span>
+                                      <div className="flex flex-wrap gap-4 pt-1">
+                                        {(item.options || ["Option 1", "Option 2"]).map((opt) => (
+                                          <label
+                                            key={opt}
+                                            className="inline-flex items-center gap-2 text-xs font-medium text-neutral-800 cursor-pointer"
+                                          >
+                                            <input
+                                              type="checkbox"
+                                              checked={
+                                                isTryItOutMode && Array.isArray(tryItOutValues[item.name])
+                                                  ? tryItOutValues[item.name].includes(opt)
+                                                  : false
+                                              }
+                                              onChange={(e) => {
+                                                if (isTryItOutMode) {
+                                                  const curr = Array.isArray(tryItOutValues[item.name])
+                                                    ? [...tryItOutValues[item.name]]
+                                                    : [];
+                                                  if (e.target.checked) curr.push(opt);
+                                                  else {
+                                                    const idx = curr.indexOf(opt);
+                                                    if (idx >= 0) curr.splice(idx, 1);
+                                                  }
+                                                  setTryItOutValues({ ...tryItOutValues, [item.name]: curr });
+                                                }
+                                              }}
+                                              disabled={!isTryItOutMode}
+                                              className="h-4 w-4 rounded border-neutral-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                                            />
+                                            <span>{opt}</span>
+                                          </label>
+                                        ))}
+                                      </div>
+                                    </div>
+                                  ) : item.kind === "radio_group" ? (
+                                    <div className="space-y-1.5">
+                                      <span className="block text-xs font-bold text-neutral-700">
+                                        {item.label}
+                                        {item.required && <span className="text-red-500 ml-0.5">*</span>}
+                                      </span>
+                                      <div className="flex flex-wrap gap-5 pt-1">
+                                        {(item.options || ["Option A", "Option B"]).map((opt) => (
+                                          <label
+                                            key={opt}
+                                            className="inline-flex items-center gap-2 text-xs font-medium text-neutral-800 cursor-pointer"
+                                          >
+                                            <input
+                                              type="radio"
+                                              name={item.name}
+                                              value={opt}
+                                              checked={isTryItOutMode ? tryItOutValues[item.name] === opt : false}
+                                              onChange={() => {
+                                                if (isTryItOutMode) {
+                                                  setTryItOutValues({ ...tryItOutValues, [item.name]: opt });
+                                                }
+                                              }}
+                                              disabled={!isTryItOutMode}
+                                              className="h-4 w-4 border-neutral-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                                            />
+                                            <span>{opt}</span>
+                                          </label>
+                                        ))}
+                                      </div>
+                                    </div>
+                                  ) : item.kind === "dropdown" ? (
+                                    <div className="space-y-1">
+                                      <label className="block text-xs font-bold text-neutral-700">
+                                        {item.label}
+                                        {item.required && <span className="text-red-500 ml-0.5">*</span>}
+                                      </label>
+                                      <select
+                                        value={isTryItOutMode ? tryItOutValues[item.name] || "" : ""}
+                                        onChange={(e) => {
+                                          if (isTryItOutMode) {
+                                            setTryItOutValues({ ...tryItOutValues, [item.name]: e.target.value });
+                                          }
+                                        }}
+                                        disabled={!isTryItOutMode}
+                                        className="w-full h-9 rounded-md border border-neutral-300 bg-white px-3 text-xs text-neutral-800 focus:border-blue-500 focus:outline-none"
+                                      >
+                                        <option value="" disabled>
+                                          Select an option...
+                                        </option>
+                                        {(item.options || []).map((opt) => (
+                                          <option key={opt} value={opt}>
+                                            {opt}
+                                          </option>
+                                        ))}
+                                      </select>
+                                    </div>
+                                  ) : item.kind === "text_box" ? (
+                                    <div className="space-y-1">
+                                      <label className="block text-xs font-bold text-neutral-700">
+                                        {item.label}
+                                        {item.required && <span className="text-red-500 ml-0.5">*</span>}
+                                      </label>
+                                      <textarea
+                                        rows={3}
+                                        placeholder={item.placeholder || "Enter text here..."}
+                                        value={isTryItOutMode ? tryItOutValues[item.name] || "" : ""}
+                                        onChange={(e) => {
+                                          if (isTryItOutMode) {
+                                            setTryItOutValues({ ...tryItOutValues, [item.name]: e.target.value });
+                                          }
+                                        }}
+                                        readOnly={!isTryItOutMode}
+                                        className="w-full rounded-md border border-neutral-300 bg-white p-2.5 text-xs text-neutral-800 placeholder:text-neutral-400 focus:border-blue-500 focus:outline-none resize-none"
+                                      />
+                                    </div>
+                                  ) : item.kind === "signature" ? (
+                                    <div className="space-y-1">
+                                      <label className="block text-xs font-bold text-neutral-700">
+                                        {item.label}
+                                        {item.required && <span className="text-red-500 ml-0.5">*</span>}
+                                      </label>
+                                      <div className="h-14 rounded-md border-2 border-dashed border-neutral-300 bg-neutral-50 flex items-center justify-between px-4 text-neutral-400 text-xs">
+                                        <span>Signature / Stamp</span>
+                                        <PenTool className="h-4 w-4" />
+                                      </div>
+                                    </div>
+                                  ) : (
+                                    /* Standard single-line inputs */
+                                    <div className="space-y-1">
+                                      <label className="block text-xs font-bold text-neutral-700">
+                                        {item.label}
+                                        {item.required && <span className="text-red-500 ml-0.5">*</span>}
+                                      </label>
+                                      <input
+                                        type={
+                                          item.kind === "email"
+                                            ? "email"
+                                            : item.kind === "phone"
+                                            ? "tel"
+                                            : item.kind === "number" || item.kind === "amount"
+                                            ? "number"
+                                            : item.kind === "date"
+                                            ? "date"
+                                            : item.kind === "time"
+                                            ? "time"
+                                            : "text"
+                                        }
+                                        placeholder={item.placeholder || `Enter ${item.label.toLowerCase()}...`}
+                                        value={isTryItOutMode ? tryItOutValues[item.name] || "" : ""}
+                                        onChange={(e) => {
+                                          if (isTryItOutMode) {
+                                            setTryItOutValues({ ...tryItOutValues, [item.name]: e.target.value });
+                                          }
+                                        }}
+                                        readOnly={!isTryItOutMode}
+                                        className="w-full h-9 rounded-md border border-neutral-300 bg-white px-3 text-xs text-neutral-800 placeholder:text-neutral-400 focus:border-blue-500 focus:outline-none"
+                                      />
+                                    </div>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+
+                          {/* Drop zone after this row */}
+                          {!isTryItOutMode && (
+                            <div
+                              onDragOver={(e) => {
+                                e.preventDefault();
+                                setDragOverIndex(nextInsertIdx);
+                              }}
+                              onDragLeave={() => {
+                                if (dragOverIndex === nextInsertIdx) setDragOverIndex(null);
+                              }}
+                              onDrop={(e) => handleDropAtIndex(nextInsertIdx, e)}
+                              className={`transition-all duration-150 ${
+                                dragOverIndex === nextInsertIdx
+                                  ? "h-8 bg-blue-500/20 border-2 border-dashed border-blue-500 rounded-lg flex items-center justify-center text-xs font-bold text-blue-600 gap-1"
+                                  : "h-2 -my-1 opacity-0 hover:opacity-100 bg-blue-100/50 border-t border-dashed border-blue-300"
+                              }`}
+                            >
+                              {dragOverIndex === nextInsertIdx && (
+                                <span className="flex items-center gap-1">
+                                  <Plus className="h-3 w-3" /> Drop to insert here
+                                </span>
+                              )}
+                            </div>
+                          )}
+                        </React.Fragment>
+                      );
+                    });
+                  })()}
+                </div>
+              )}
+            </div>
+
+            {/* Footer section of page */}
+            <div className="border-t border-neutral-200 pt-3 mt-8 flex items-center justify-between text-[11px] text-neutral-400">
+              <span>{settings.footerText || settings.title}</span>
+              {settings.showPageNumbers && <span>Page 1 of 1</span>}
+            </div>
+          </div>
+        </main>
+
+        {/* C. RIGHT SIDEBAR: PAGE DESIGN & ELEMENT INSPECTOR */}
+        {showRightInspector && !isTryItOutMode && (
+          <aside className="w-72 sm:w-80 border-l border-white/10 bg-[#141620] overflow-y-auto flex flex-col shrink-0 custom-scrollbar z-20">
+            {/* Tab switch buttons */}
+            <div className="grid grid-cols-2 border-b border-white/10 bg-white/5 text-xs font-bold text-neutral-400">
+              <button
+                type="button"
+                onClick={() => setActiveRightTab("element")}
+                className={`py-3 text-center border-b-2 transition-all cursor-pointer ${
+                  activeRightTab === "element"
+                    ? "border-blue-500 text-white bg-white/5"
+                    : "border-transparent hover:text-white"
+                }`}
+              >
+                Field Settings
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveRightTab("page")}
+                className={`py-3 text-center border-b-2 transition-all cursor-pointer ${
+                  activeRightTab === "page"
+                    ? "border-blue-500 text-white bg-white/5"
+                    : "border-transparent hover:text-white"
+                }`}
+              >
+                Page &amp; Design
+              </button>
+            </div>
+
+            {/* TAB CONTENT 1: ELEMENT INSPECTOR */}
+            {activeRightTab === "element" && selectedElement && (
+              <div className="p-4 space-y-5 text-xs">
+                <div className="flex items-center justify-between">
+                  <span className="font-extrabold text-white uppercase text-[11px] tracking-wider">
+                    {selectedElement.kind.replace("_", " ")}
+                  </span>
+                  <span className="px-2 py-0.5 rounded bg-white/10 text-neutral-300 font-mono text-[10px]">
+                    ID: {selectedElement.id.slice(-6)}
+                  </span>
+                </div>
+
+                {/* Field Label */}
+                <div className="space-y-1.5">
+                  <label className="font-bold text-neutral-300">Label / Heading Text</label>
+                  <input
+                    type="text"
+                    value={selectedElement.label}
+                    onChange={(e) => handleUpdateSelected({ label: e.target.value })}
+                    onBlur={commitHistory}
+                    className="w-full bg-[#1e2230] border border-white/15 rounded-lg px-3 py-2 text-white focus:border-blue-500 outline-none"
+                  />
+                </div>
+
+                {/* Field Name / PDF Key */}
+                {!["h1", "h2", "text", "line", "space", "page_break"].includes(selectedElement.kind) && (
+                  <div className="space-y-1.5">
+                    <label className="font-bold text-neutral-300 flex items-center justify-between">
+                      <span>Field Key Name</span>
+                      <span className="text-[10px] text-neutral-500 font-normal">AcroForm ID</span>
+                    </label>
+                    <input
+                      type="text"
+                      value={selectedElement.name}
+                      onChange={(e) =>
+                        handleUpdateSelected({
+                          name: e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, "_"),
+                        })
+                      }
+                      onBlur={commitHistory}
+                      className="w-full bg-[#1e2230] border border-white/15 rounded-lg px-3 py-2 text-white font-mono text-[11px] focus:border-blue-500 outline-none"
+                    />
+                  </div>
+                )}
+
+                {/* Placeholder (for input fields) */}
+                {[
+                  "text_field",
+                  "text_box",
+                  "number",
+                  "amount",
+                  "calculation",
+                  "date",
+                  "time",
+                  "email",
+                  "phone",
+                  "iban",
+                ].includes(selectedElement.kind) && (
+                  <div className="space-y-1.5">
+                    <label className="font-bold text-neutral-300">Placeholder Text</label>
+                    <input
+                      type="text"
+                      value={selectedElement.placeholder || ""}
+                      onChange={(e) => handleUpdateSelected({ placeholder: e.target.value })}
+                      onBlur={commitHistory}
+                      placeholder="e.g. Enter details..."
+                      className="w-full bg-[#1e2230] border border-white/15 rounded-lg px-3 py-2 text-white focus:border-blue-500 outline-none"
+                    />
+                  </div>
+                )}
+
+                {/* Width Layout Selector (Full vs Half) */}
+                <div className="space-y-1.5">
+                  <label className="font-bold text-neutral-300">Layout Width</label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        handleUpdateSelected({ width: "half" });
+                        commitHistory();
+                      }}
+                      className={`py-2 rounded-lg font-bold border transition-all cursor-pointer ${
+                        selectedElement.width === "half"
+                          ? "bg-blue-600 text-white border-blue-500 shadow-sm"
+                          : "bg-white/5 text-neutral-400 border-white/10 hover:text-white"
+                      }`}
+                    >
+                      Half (50%)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        handleUpdateSelected({ width: "full" });
+                        commitHistory();
+                      }}
+                      className={`py-2 rounded-lg font-bold border transition-all cursor-pointer ${
+                        selectedElement.width === "full"
+                          ? "bg-blue-600 text-white border-blue-500 shadow-sm"
+                          : "bg-white/5 text-neutral-400 border-white/10 hover:text-white"
+                      }`}
+                    >
+                      Full (100%)
+                    </button>
+                  </div>
+                  <p className="text-[10px] text-neutral-500 leading-tight">
+                    Two consecutive 50% fields will automatically arrange side-by-side in a 2-column row.
+                  </p>
+                </div>
+
+                {/* Required Toggle */}
+                {![
+                  "h1",
+                  "h2",
+                  "text",
+                  "line",
+                  "space",
+                  "page_break",
+                  "image",
+                  "button",
+                  "calculation",
+                ].includes(selectedElement.kind) && (
+                  <label className="flex items-center gap-2.5 p-3 rounded-lg bg-white/5 border border-white/10 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={!!selectedElement.required}
+                      onChange={(e) => {
+                        handleUpdateSelected({ required: e.target.checked });
+                        commitHistory();
+                      }}
+                      className="h-4 w-4 rounded border-white/20 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                    />
+                    <div className="flex-1">
+                      <span className="font-bold text-white block">Required Field (*)</span>
+                      <span className="text-[10px] text-neutral-400">Mark with red asterisk on the PDF</span>
+                    </div>
+                  </label>
+                )}
+
+                {/* Options Editor (for dropdown, radio_group, checkbox_group) */}
+                {["dropdown", "radio_group", "checkbox_group"].includes(selectedElement.kind) && (
+                  <div className="space-y-2 pt-2 border-t border-white/10">
+                    <label className="font-bold text-neutral-300 flex items-center justify-between">
+                      <span>Choices / Options</span>
+                      <span className="text-[10px] text-neutral-500">
+                        {(selectedElement.options || []).length} items
+                      </span>
+                    </label>
+
+                    <div className="space-y-1.5">
+                      {(selectedElement.options || []).map((opt, optIdx) => (
+                        <div key={optIdx} className="flex items-center gap-1.5">
+                          <input
+                            type="text"
+                            value={opt}
+                            onChange={(e) => {
+                              const newOpts = [...(selectedElement.options || [])];
+                              newOpts[optIdx] = e.target.value;
+                              handleUpdateSelected({ options: newOpts });
+                            }}
+                            onBlur={commitHistory}
+                            className="flex-1 bg-[#1e2230] border border-white/15 rounded-lg px-2.5 py-1.5 text-white text-xs outline-none focus:border-blue-500"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const newOpts = (selectedElement.options || []).filter((_, i) => i !== optIdx);
+                              handleUpdateSelected({ options: newOpts });
+                              commitHistory();
+                            }}
+                            className="p-1.5 text-neutral-500 hover:text-rose-400 cursor-pointer"
+                            title="Remove option"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const newOpts = [
+                          ...(selectedElement.options || []),
+                          `Option ${(selectedElement.options || []).length + 1}`,
+                        ];
+                        handleUpdateSelected({ options: newOpts });
+                        commitHistory();
+                      }}
+                      className="w-full py-1.5 rounded-lg border border-dashed border-white/20 text-neutral-400 hover:text-white hover:border-white/40 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer mt-1"
+                    >
+                      <Plus className="h-3 w-3" />
+                      <span>Add Option</span>
+                    </button>
+                  </div>
+                )}
+
+                {/* Delete button */}
+                <div className="pt-4 border-t border-white/10">
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(selectedElement.id)}
+                    className="w-full py-2 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 rounded-lg font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    <span>Delete This Field</span>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* TAB CONTENT 2: PAGE & DESIGN SETTINGS */}
+            {(activeRightTab === "page" || !selectedElement) && (
+              <div className="p-4 space-y-6 text-xs">
+                {/* Form Title */}
+                <div className="space-y-1.5">
+                  <label className="font-bold text-neutral-300">Document Title</label>
+                  <input
+                    type="text"
+                    value={settings.title}
+                    onChange={(e) => setSettings({ ...settings, title: e.target.value })}
+                    className="w-full bg-[#1e2230] border border-white/15 rounded-lg px-3 py-2 text-white font-bold outline-none focus:border-blue-500"
+                  />
+                </div>
+
+                {/* PAGE SETTINGS */}
+                <div className="space-y-3 pt-2 border-t border-white/10">
+                  <span className="text-[10px] font-black uppercase tracking-wider text-neutral-500 block">
+                    Page Format
+                  </span>
+
+                  {/* Paper size */}
+                  <div className="space-y-1">
+                    <label className="font-semibold text-neutral-400">Paper size</label>
+                    <select
+                      value={settings.pageSize}
+                      onChange={(e) =>
+                        setSettings({ ...settings, pageSize: e.target.value as "a4" | "letter" })
+                      }
+                      className="w-full bg-[#1e2230] border border-white/15 rounded-lg px-3 py-2 text-white outline-none focus:border-blue-500"
+                    >
+                      <option value="a4">A4 (210 × 297 mm)</option>
+                      <option value="letter">US Letter (8.5 × 11 in)</option>
+                    </select>
+                  </div>
+
+                  {/* Landscape orientation */}
+                  <label className="flex items-center gap-2.5 cursor-pointer pt-1">
+                    <input
+                      type="checkbox"
+                      checked={settings.orientation === "landscape"}
+                      onChange={(e) =>
+                        setSettings({ ...settings, orientation: e.target.checked ? "landscape" : "portrait" })
+                      }
+                      className="h-4 w-4 rounded border-white/20 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                    />
+                    <span className="text-neutral-300 font-medium">Landscape Orientation</span>
+                  </label>
+
+                  {/* Margins */}
+                  <div className="space-y-1.5 pt-2">
+                    <label className="font-semibold text-neutral-400">Margins (mm)</label>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <span className="text-[10px] text-neutral-500 block mb-0.5">Top (mm)</span>
+                        <input
+                          type="number"
+                          value={settings.margins.top}
+                          onChange={(e) =>
+                            setSettings({
+                              ...settings,
+                              margins: { ...settings.margins, top: parseInt(e.target.value, 10) || 10 },
+                            })
+                          }
+                          className="w-full bg-[#1e2230] border border-white/15 rounded-lg px-2.5 py-1.5 text-white font-mono text-center outline-none focus:border-blue-500"
+                        />
+                      </div>
+                      <div>
+                        <span className="text-[10px] text-neutral-500 block mb-0.5">Right (mm)</span>
+                        <input
+                          type="number"
+                          value={settings.margins.right}
+                          onChange={(e) =>
+                            setSettings({
+                              ...settings,
+                              margins: { ...settings.margins, right: parseInt(e.target.value, 10) || 10 },
+                            })
+                          }
+                          className="w-full bg-[#1e2230] border border-white/15 rounded-lg px-2.5 py-1.5 text-white font-mono text-center outline-none focus:border-blue-500"
+                        />
+                      </div>
+                      <div>
+                        <span className="text-[10px] text-neutral-500 block mb-0.5">Bottom (mm)</span>
+                        <input
+                          type="number"
+                          value={settings.margins.bottom}
+                          onChange={(e) =>
+                            setSettings({
+                              ...settings,
+                              margins: { ...settings.margins, bottom: parseInt(e.target.value, 10) || 10 },
+                            })
+                          }
+                          className="w-full bg-[#1e2230] border border-white/15 rounded-lg px-2.5 py-1.5 text-white font-mono text-center outline-none focus:border-blue-500"
+                        />
+                      </div>
+                      <div>
+                        <span className="text-[10px] text-neutral-500 block mb-0.5">Left (mm)</span>
+                        <input
+                          type="number"
+                          value={settings.margins.left}
+                          onChange={(e) =>
+                            setSettings({
+                              ...settings,
+                              margins: { ...settings.margins, left: parseInt(e.target.value, 10) || 10 },
+                            })
+                          }
+                          className="w-full bg-[#1e2230] border border-white/15 rounded-lg px-2.5 py-1.5 text-white font-mono text-center outline-none focus:border-blue-500"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* HEADER & FOOTER */}
+                <div className="space-y-3 pt-2 border-t border-white/10">
+                  <span className="text-[10px] font-black uppercase tracking-wider text-neutral-500 block">
+                    Header &amp; Footer
+                  </span>
+
+                  <div className="space-y-1">
+                    <label className="font-semibold text-neutral-400">Header Text (every page)</label>
+                    <input
+                      type="text"
+                      value={settings.headerText || ""}
+                      onChange={(e) => setSettings({ ...settings, headerText: e.target.value })}
+                      placeholder="e.g. Acme Corp · Client Intake"
+                      className="w-full bg-[#1e2230] border border-white/15 rounded-lg px-3 py-2 text-white outline-none focus:border-blue-500"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="font-semibold text-neutral-400">Footer Text</label>
+                    <input
+                      type="text"
+                      value={settings.footerText || ""}
+                      onChange={(e) => setSettings({ ...settings, footerText: e.target.value })}
+                      placeholder="e.g. Confidential · All Rights Reserved"
+                      className="w-full bg-[#1e2230] border border-white/15 rounded-lg px-3 py-2 text-white outline-none focus:border-blue-500"
+                    />
+                  </div>
+
+                  <label className="flex items-center gap-2.5 cursor-pointer pt-1">
+                    <input
+                      type="checkbox"
+                      checked={settings.showPageNumbers}
+                      onChange={(e) => setSettings({ ...settings, showPageNumbers: e.target.checked })}
+                      className="h-4 w-4 rounded border-white/20 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                    />
+                    <span className="text-neutral-300 font-medium">Include Page Numbers ("Page 1 of 1")</span>
+                  </label>
+
+                  {/* Logo Upload (matching PDF24) */}
+                  <div className="space-y-1 pt-1">
+                    <label className="font-semibold text-neutral-400">Header Logo</label>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => logoInputRef.current?.click()}
+                        className="flex-1 py-1.5 px-3 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 text-neutral-300 text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer"
+                      >
+                        <Upload className="h-3.5 w-3.5 text-blue-400" />
+                        <span>{settings.logoUrl ? "Change logo" : "Choose a logo"}</span>
+                      </button>
+                      {settings.logoUrl && (
+                        <button
+                          type="button"
+                          onClick={() => setSettings({ ...settings, logoUrl: undefined })}
+                          className="p-1.5 rounded-lg text-neutral-500 hover:text-rose-400 cursor-pointer"
+                          title="Remove logo"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                    </div>
+                    <input
+                      ref={logoInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) {
+                          const reader = new FileReader();
+                          reader.onload = (ev) => {
+                            setSettings({ ...settings, logoUrl: ev.target?.result as string });
+                            toast.success("Logo uploaded");
+                          };
+                          reader.readAsDataURL(file);
+                        }
+                      }}
+                      className="hidden"
+                    />
+                  </div>
+                </div>
+
+                {/* DESIGN & COLOUR */}
+                <div className="space-y-3 pt-2 border-t border-white/10">
+                  <span className="text-[10px] font-black uppercase tracking-wider text-neutral-500 block">
+                    Design Theme
+                  </span>
+
+                  <div className="space-y-1.5">
+                    <label className="font-semibold text-neutral-400">Primary Colour</label>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="color"
+                        value={settings.accentColor}
+                        onChange={(e) => setSettings({ ...settings, accentColor: e.target.value })}
+                        className="h-9 w-9 rounded-lg border border-white/20 bg-transparent cursor-pointer p-0.5"
+                      />
+                      <input
+                        type="text"
+                        value={settings.accentColor}
+                        onChange={(e) => setSettings({ ...settings, accentColor: e.target.value })}
+                        className="flex-1 bg-[#1e2230] border border-white/15 rounded-lg px-3 py-1.5 text-white font-mono uppercase text-xs outline-none focus:border-blue-500"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Preset color swatches */}
+                  <div className="flex items-center gap-2 pt-1">
+                    {[
+                      { hex: "#0070f3", name: "PDF24 Blue" },
+                      { hex: "#ff5500", name: "Brand Orange" },
+                      { hex: "#10b981", name: "Emerald" },
+                      { hex: "#8b5cf6", name: "Purple" },
+                      { hex: "#d97706", name: "Amber" },
+                      { hex: "#1e293b", name: "Slate Navy" },
+                    ].map((c) => (
+                      <button
+                        key={c.hex}
+                        type="button"
+                        onClick={() => setSettings({ ...settings, accentColor: c.hex })}
+                        style={{ backgroundColor: c.hex }}
+                        className={`h-6 w-6 rounded-full transition-transform cursor-pointer ${
+                          settings.accentColor === c.hex ? "ring-2 ring-white scale-110" : "hover:scale-105"
+                        }`}
+                        title={c.name}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+          </aside>
+        )}
+      </div>
+
+      {/* 3. TEMPLATES PICKER MODAL */}
+      {showTemplateModal && (
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-[#181a24] border border-white/15 rounded-2xl max-w-lg w-full p-6 text-white shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+              <div className="flex items-center gap-2">
+                <Sparkles className="h-5 w-5 text-blue-400" />
+                <h3 className="font-extrabold text-base">Select Form Template</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowTemplateModal(false)}
+                className="p-1 text-neutral-400 hover:text-white cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="space-y-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setSettings({ ...INITIAL_SETTINGS, title: "Registration" });
+                  setElements(INITIAL_REGISTRATION_ELEMENTS);
+                  pushHistory(INITIAL_REGISTRATION_ELEMENTS);
+                  setShowTemplateModal(false);
+                  toast.success("Loaded Registration Form template!");
+                }}
+                className="w-full text-left p-3.5 rounded-xl border border-blue-500/40 bg-blue-500/10 hover:bg-blue-500/20 transition-all cursor-pointer space-y-1"
+              >
+                <div className="font-bold text-sm text-blue-300">1. Registration Form (Standard)</div>
+                <p className="text-xs text-neutral-400">
+                  Full name, email, phone, birth date, guests dropdown, meal choices, and terms agreement.
+                </p>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  const contactElements: FormElementItem[] = [
+                    { id: "c_h1", kind: "h1", label: "Contact & Support Request", name: "title", width: "full" },
+                    {
+                      id: "c_text",
+                      kind: "text",
+                      label: "Please complete this form and our support team will respond within 24 hours.",
+                      name: "intro",
+                      width: "full",
+                    },
+                    { id: "c_fn", kind: "text_field", label: "Full Name", name: "full_name", required: true, width: "half" },
+                    { id: "c_em", kind: "email", label: "Email Address", name: "email", required: true, width: "half" },
+                    {
+                      id: "c_subj",
+                      kind: "dropdown",
+                      label: "Inquiry Type",
+                      name: "subject",
+                      options: ["General Inquiry", "Billing Support", "Technical Bug", "Partnership"],
+                      width: "full",
+                    },
+                    {
+                      id: "c_msg",
+                      kind: "text_box",
+                      label: "Detailed Message",
+                      name: "message",
+                      placeholder: "Explain your inquiry...",
+                      required: true,
+                      width: "full",
+                    },
+                  ];
+                  setSettings({ ...INITIAL_SETTINGS, title: "Contact & Support" });
+                  setElements(contactElements);
+                  pushHistory(contactElements);
+                  setShowTemplateModal(false);
+                  toast.success("Loaded Contact Form template!");
+                }}
+                className="w-full text-left p-3.5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 transition-all cursor-pointer space-y-1"
+              >
+                <div className="font-bold text-sm text-white">2. Contact &amp; Support Request</div>
+                <p className="text-xs text-neutral-400">
+                  Clean inquiry form with email, subject category dropdown, and multi-line message box.
+                </p>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setSettings({ ...INITIAL_SETTINGS, title: "Untitled Form" });
+                  setElements([]);
+                  pushHistory([]);
+                  setSelectedId(null);
+                  setShowTemplateModal(false);
+                  toast.info("Created blank form.");
+                }}
+                className="w-full text-left p-3.5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 transition-all cursor-pointer space-y-1"
+              >
+                <div className="font-bold text-sm text-neutral-300">3. Blank Form (Start from Scratch)</div>
+                <p className="text-xs text-neutral-400">
+                  Empty canvas ready for completely custom drag-and-drop form building.
+                </p>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
