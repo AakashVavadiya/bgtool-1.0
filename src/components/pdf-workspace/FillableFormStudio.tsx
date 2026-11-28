@@ -9,6 +9,8 @@ import {
   MoveVertical,
   TextCursorInput,
   AlignLeft,
+  AlignCenter,
+  AlignRight,
   Hash,
   Coins,
   Calendar,
@@ -315,19 +317,28 @@ export function FillableFormStudio({
     let name = label.toLowerCase().replace(/[^a-z0-9]/g, "_");
     let options: string[] | undefined = undefined;
     let placeholder: string | undefined = undefined;
+    let characterCount: number | undefined = undefined;
+    let currencySymbol: string | undefined = undefined;
+    let buttonText: string | undefined = undefined;
+    let buttonAction: "submit" | "print" | "reset" | undefined = undefined;
+    let textAlign: "left" | "center" | "right" | undefined = undefined;
+    let spaceHeight: "sm" | "md" | "lg" | undefined = undefined;
 
     switch (kind) {
       case "h1":
         label = defaultLabel || "Heading Title";
         name = "heading";
+        textAlign = "left";
         break;
       case "h2":
         label = defaultLabel || "Subheading Section";
         name = "subheading";
+        textAlign = "left";
         break;
       case "text":
         label = defaultLabel || "Please enter your information below. Fields marked with * are required.";
         name = "info_text";
+        textAlign = "left";
         break;
       case "line":
         label = "Divider Line";
@@ -336,6 +347,7 @@ export function FillableFormStudio({
       case "space":
         label = "Spacer";
         name = "spacer";
+        spaceHeight = "md";
         break;
       case "page_break":
         label = "Page Break";
@@ -364,11 +376,13 @@ export function FillableFormStudio({
         label = defaultLabel || "Amount";
         name = "amount_input";
         placeholder = "0.00";
+        currencySymbol = "$";
         break;
       case "calculation":
         label = defaultLabel || "Calculation / Total";
         name = "calculation_total";
-        placeholder = "Calculated sum";
+        placeholder = "0.00";
+        currencySymbol = "$";
         break;
       case "date":
         label = defaultLabel || "Date of birth";
@@ -398,6 +412,7 @@ export function FillableFormStudio({
       case "character_boxes":
         label = defaultLabel || "Character boxes";
         name = "code_boxes";
+        characterCount = 8;
         break;
       case "checkbox":
         label = defaultLabel || "I agree to the terms and conditions";
@@ -425,6 +440,8 @@ export function FillableFormStudio({
       case "button":
         label = defaultLabel || "Submit Form";
         name = "submit_btn";
+        buttonText = defaultLabel || "Submit Form";
+        buttonAction = "submit";
         break;
     }
 
@@ -437,6 +454,12 @@ export function FillableFormStudio({
       required: false,
       options,
       placeholder,
+      characterCount,
+      currencySymbol,
+      buttonText,
+      buttonAction,
+      textAlign,
+      spaceHeight,
     };
   };
 
@@ -663,15 +686,27 @@ export function FillableFormStudio({
   };
 
   // Update selected element property
-  const handleUpdateSelected = (patch: Partial<FormElementItem>) => {
+  const handleUpdateSelected = (patch: Partial<FormElementItem>, commitImmediately = false) => {
     if (!selectedId) return;
     const updated = elements.map((e) => (e.id === selectedId ? { ...e, ...patch } : e));
     setElements(updated);
+    if (commitImmediately) {
+      const updatedHistory = history.slice(0, historyIndex + 1);
+      updatedHistory.push(updated);
+      setHistory(updatedHistory);
+      setHistoryIndex(updatedHistory.length - 1);
+    }
   };
 
   // Save changes to history on blur
   const commitHistory = () => {
-    pushHistory([...elements]);
+    const currentHead = history[historyIndex];
+    if (!currentHead || JSON.stringify(currentHead) !== JSON.stringify(elements)) {
+      const updatedHistory = history.slice(0, historyIndex + 1);
+      updatedHistory.push(elements);
+      setHistory(updatedHistory);
+      setHistoryIndex(updatedHistory.length - 1);
+    }
   };
 
   // Export form design as JSON file
@@ -1217,534 +1252,839 @@ export function FillableFormStudio({
             </div>
           )}
 
-          {/* Paper Canvas (Scaled with Zoom) */}
-          <div
-            style={{
-              transform: `scale(${zoomLevel / 100})`,
-              transformOrigin: "top center",
-              transition: "transform 0.15s ease",
-            }}
-            className="w-full max-w-[800px] bg-white text-neutral-900 rounded-sm shadow-2xl min-h-[1050px] p-8 sm:p-12 flex flex-col justify-between my-2 relative border border-slate-200/80"
-          >
-            {/* Header section of page */}
-            <div>
-              {settings.headerText && (
-                <div className="border-b border-neutral-200 pb-2 mb-6 text-xs text-neutral-400 font-semibold tracking-wide flex items-center justify-between">
-                  <span>{settings.headerText}</span>
-                  {settings.logoUrl && (
-                    <img src={settings.logoUrl} alt="Logo" className="h-6 object-contain" />
-                  )}
-                </div>
-              )}
+          {/* Paper Canvas Multi-Page Container (Scaled with Zoom) */}
+          {(() => {
+            // Helper to get element estimated height
+            const getItemEstimatedHeight = (item: FormElementItem): number => {
+              switch (item.kind) {
+                case "page_break":
+                  return 0;
+                case "h1":
+                  return 48;
+                case "h2":
+                  return 40;
+                case "text":
+                  return 32;
+                case "line":
+                  return 16;
+                case "space":
+                  return item.spaceHeight === "lg" ? 48 : item.spaceHeight === "sm" ? 14 : 26;
+                case "image":
+                  return 84;
+                case "text_box":
+                  return 104;
+                case "signature":
+                  return 80;
+                case "button":
+                  return 48;
+                case "character_boxes":
+                  return 68;
+                case "checkbox":
+                  return 32;
+                case "checkbox_group":
+                case "radio_group":
+                  return 60 + Math.max(0, Math.ceil(((item.options?.length || 3) - 3) / 3)) * 26;
+                default:
+                  return 58;
+              }
+            };
 
-              {/* Form Content Elements */}
-              {elements.length === 0 ? (
-                <div
-                  onDragOver={(e) => {
-                    e.preventDefault();
-                    setDragOverIndex(0);
-                  }}
-                  onDragLeave={() => setDragOverIndex(null)}
-                  onDrop={(e) => handleDropAtIndex(0, e)}
-                  className={`min-h-[300px] border-2 border-dashed rounded-xl flex flex-col items-center justify-center p-8 text-center transition-all ${
-                    dragOverIndex === 0
-                      ? "border-[#ff5500] bg-orange-50/50 text-[#ff5500]"
-                      : "border-neutral-300 text-neutral-400 hover:border-[#ff5500]/50"
-                  }`}
-                >
-                  <Sparkles className="h-8 w-8 mb-2 opacity-50 text-[#ff5500]" />
-                  <div className="font-bold text-sm text-neutral-800">Your form is empty</div>
-                  <p className="text-xs text-neutral-500 mt-1 max-w-sm">
-                    Drag elements from the left palette and drop them here, or click any element in the palette to add it.
-                  </p>
-                </div>
-              ) : (
-                <div className="space-y-2">
-                  {/* Drop zone at the very top (index 0) */}
-                  {!isTryItOutMode && (
-                    <div
-                      onDragOver={(e) => {
-                        e.preventDefault();
-                        setDragOverIndex(0);
-                      }}
-                      onDragLeave={() => {
-                        if (dragOverIndex === 0) setDragOverIndex(null);
-                      }}
-                      onDrop={(e) => handleDropAtIndex(0, e)}
-                      className={`transition-all duration-150 ${
-                        dragOverIndex === 0
-                          ? "h-8 bg-orange-500/15 border-2 border-dashed border-[#ff5500] rounded-lg flex items-center justify-center text-xs font-bold text-[#ff5500] gap-1"
-                          : "h-2 -my-1 opacity-0 hover:opacity-100 bg-orange-100/50 border-t border-dashed border-orange-300"
-                      }`}
-                    >
-                      {dragOverIndex === 0 && (
-                        <span className="flex items-center gap-1">
-                          <Plus className="h-3 w-3" /> Drop to insert at top
-                        </span>
-                      )}
-                    </div>
-                  )}
+            // 1. Group consecutive half items into rows (excluding page_break)
+            interface CanvasRow {
+              items: FormElementItem[];
+              startIdx: number;
+              height: number;
+            }
 
-                  {(() => {
-                    // Pair consecutive half-width elements into rows
-                    const rows: { items: FormElementItem[]; startIdx: number }[] = [];
-                    let i = 0;
-                    while (i < elements.length) {
-                      const el = elements[i]!;
-                      if (el.width === "half" && i + 1 < elements.length && elements[i + 1]!.width === "half") {
-                        rows.push({ items: [el, elements[i + 1]!], startIdx: i });
-                        i += 2;
-                      } else {
-                        rows.push({ items: [el], startIdx: i });
-                        i += 1;
-                      }
-                    }
+            interface CanvasPage {
+              pageIndex: number;
+              rows: CanvasRow[];
+              hasManualBreakAfter?: boolean | undefined;
+              manualBreakId?: string | undefined;
+            }
 
-                    return rows.map((row, rowIdx) => {
-                      const isDual = row.items.length === 2;
-                      const nextInsertIdx = row.startIdx + row.items.length;
+            const canvasRows: CanvasRow[] = [];
+            let elIdx = 0;
+            while (elIdx < elements.length) {
+              const currentEl = elements[elIdx]!;
+              if (currentEl.kind === "page_break") {
+                canvasRows.push({
+                  items: [currentEl],
+                  startIdx: elIdx,
+                  height: 0,
+                });
+                elIdx += 1;
+              } else if (
+                currentEl.width === "half" &&
+                elIdx + 1 < elements.length &&
+                elements[elIdx + 1]!.width === "half" &&
+                elements[elIdx + 1]!.kind !== "page_break"
+              ) {
+                const nextEl = elements[elIdx + 1]!;
+                const rowH = Math.max(getItemEstimatedHeight(currentEl), getItemEstimatedHeight(nextEl));
+                canvasRows.push({
+                  items: [currentEl, nextEl],
+                  startIdx: elIdx,
+                  height: rowH,
+                });
+                elIdx += 2;
+              } else {
+                canvasRows.push({
+                  items: [currentEl],
+                  startIdx: elIdx,
+                  height: getItemEstimatedHeight(currentEl),
+                });
+                elIdx += 1;
+              }
+            }
 
-                      return (
-                        <React.Fragment key={`row_wrap_${rowIdx}`}>
-                          <div
-                            className={
-                              isDual ? "grid grid-cols-1 sm:grid-cols-2 gap-4 items-start" : "w-full"
-                            }
-                          >
-                            {row.items.map((item) => {
-                              const isSelected = selectedId === item.id;
-                              const itemIndex = elements.findIndex((e) => e.id === item.id);
+            // 2. Partition canvasRows into distinct pages
+            const MAX_PAGE_CONTENT_HEIGHT = 700;
+            const canvasPages: CanvasPage[] = [];
+            let activePageRows: CanvasRow[] = [];
+            let activePageHeight = 0;
+            let pageCounter = 0;
 
-                              return (
-                                <div
-                                  key={item.id}
-                                  draggable={!isTryItOutMode}
-                                  onDragStart={(e) => {
-                                    if (isTryItOutMode) return;
-                                    e.dataTransfer.setData(
-                                      "application/json",
-                                      JSON.stringify({
-                                        type: "canvas",
-                                        id: item.id,
-                                        index: itemIndex,
-                                      })
-                                    );
-                                    setDragSource({
-                                      type: "canvas",
-                                      id: item.id,
-                                      index: itemIndex,
-                                    });
-                                  }}
-                                  onDragEnd={() => {
-                                    setDragSource(null);
-                                    setDragOverIndex(null);
-                                  }}
-                                  onClick={() => {
-                                    if (!isTryItOutMode) {
-                                      setSelectedId(item.id);
-                                      setShowRightInspector(true);
-                                    }
-                                  }}
-                                  className={`relative group rounded-lg p-2.5 transition-all ${
-                                    !isTryItOutMode
-                                      ? isSelected
-                                        ? "ring-2 ring-[#ff5500] bg-orange-50/40 shadow-sm"
-                                        : "hover:ring-1 hover:ring-[#ff5500]/50 hover:bg-neutral-50/60 cursor-pointer"
-                                      : ""
-                                  }`}
-                                >
-                                  {/* Hover Toolbar (Edit Mode only) */}
-                                  {!isTryItOutMode && (
-                                    <div className="absolute -top-3.5 right-2 opacity-0 group-hover:opacity-100 transition-opacity bg-neutral-900 text-white px-2 py-0.5 rounded-md shadow-lg flex items-center gap-1.5 text-[11px] z-10">
-                                      <span
-                                        className="cursor-grab active:cursor-grabbing p-1 text-neutral-400 hover:text-white"
-                                        title="Drag to reorder"
-                                      >
-                                        <GripVertical className="h-3 w-3" />
-                                      </span>
-                                      <button
-                                        type="button"
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          handleMove(itemIndex, "up");
-                                        }}
-                                        disabled={itemIndex === 0}
-                                        className="p-1 hover:text-[#ff5500] disabled:opacity-30 cursor-pointer"
-                                        title="Move Up"
-                                      >
-                                        <ArrowUp className="h-3 w-3" />
-                                      </button>
-                                      <button
-                                        type="button"
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          handleMove(itemIndex, "down");
-                                        }}
-                                        disabled={itemIndex === elements.length - 1}
-                                        className="p-1 hover:text-[#ff5500] disabled:opacity-30 cursor-pointer"
-                                        title="Move Down"
-                                      >
-                                        <ArrowDown className="h-3 w-3" />
-                                      </button>
-                                      <button
-                                        type="button"
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          handleToggleWidth(item.id);
-                                        }}
-                                        className="p-1 hover:text-[#ff5500] cursor-pointer font-mono font-bold"
-                                        title={
-                                          item.width === "half"
-                                            ? "Make Full Width (100%)"
-                                            : "Make Half Width (50%)"
-                                        }
-                                      >
-                                        {item.width === "half" ? (
-                                          <Square className="h-3 w-3" />
-                                        ) : (
-                                          <Columns2 className="h-3 w-3" />
-                                        )}
-                                      </button>
-                                      <button
-                                        type="button"
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          handleDuplicate(item.id);
-                                        }}
-                                        className="p-1 hover:text-emerald-400 cursor-pointer"
-                                        title="Duplicate Field"
-                                      >
-                                        <Copy className="h-3 w-3" />
-                                      </button>
-                                      <button
-                                        type="button"
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          handleDelete(item.id);
-                                        }}
-                                        className="p-1 hover:text-rose-400 cursor-pointer"
-                                        title="Delete Field"
-                                      >
-                                        <Trash2 className="h-3 w-3" />
-                                      </button>
-                                    </div>
-                                  )}
+            for (let r = 0; r < canvasRows.length; r++) {
+              const row = canvasRows[r]!;
+              const isPageBreak = row.items[0]?.kind === "page_break";
 
-                                  {/* Element Rendering based on Kind */}
-                                  {item.kind === "h1" ? (
-                                    <h1
-                                      style={{ color: settings.accentColor }}
-                                      className="text-2xl sm:text-3xl font-black tracking-tight"
-                                    >
-                                      {item.label}
-                                    </h1>
-                                  ) : item.kind === "h2" ? (
-                                    <h2
-                                      style={{ color: settings.accentColor }}
-                                      className="text-lg sm:text-xl font-bold tracking-tight mt-1"
-                                    >
-                                      {item.label}
-                                    </h2>
-                                  ) : item.kind === "text" ? (
-                                    <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
-                                      {item.label}
-                                    </p>
-                                  ) : item.kind === "line" ? (
-                                    <div className="border-b border-neutral-300 my-1 w-full" />
-                                  ) : item.kind === "space" ? (
-                                    <div className="h-6 w-full" />
-                                  ) : item.kind === "page_break" ? (
-                                    <div className="py-2 flex items-center gap-2 text-rose-500 font-mono text-[11px] font-bold">
-                                      <Scissors className="h-3.5 w-3.5" />
-                                      <span className="border-b border-dashed border-rose-300 flex-1">
-                                        PAGE BREAK (Next Page)
-                                      </span>
-                                    </div>
-                                  ) : item.kind === "image" ? (
-                                    <div className="h-16 rounded-md border-2 border-dashed border-neutral-300 bg-neutral-50 flex items-center justify-center gap-2 text-neutral-400 text-xs">
-                                      <ImageIcon className="h-4 w-4" />
-                                      <span>{item.label || "Picture / Logo Container"}</span>
-                                    </div>
-                                  ) : item.kind === "button" ? (
-                                    <div className="pt-1">
-                                      <button
-                                        type="button"
-                                        style={{ backgroundColor: settings.accentColor }}
-                                        className="px-4 py-2 text-white font-bold text-xs rounded-md shadow-sm"
-                                      >
-                                        {item.label || "Submit"}
-                                      </button>
-                                    </div>
-                                  ) : item.kind === "calculation" ? (
-                                    <div className="space-y-1">
-                                      <label className="block text-xs font-bold text-neutral-700">
-                                        {item.label}
-                                      </label>
-                                      <div className="w-full h-9 rounded-md border border-orange-200 bg-orange-50/50 px-3 flex items-center text-xs font-mono font-bold text-orange-950">
-                                        {item.placeholder || "0.00"}
-                                      </div>
-                                    </div>
-                                  ) : item.kind === "iban" ? (
-                                    <div className="space-y-1">
-                                      <label className="block text-xs font-bold text-neutral-700">
-                                        {item.label}
-                                        {item.required && <span className="text-red-500 ml-0.5">*</span>}
-                                      </label>
-                                      <input
-                                        type="text"
-                                        placeholder={item.placeholder || "DE89 3704 0044 0532 0130 00"}
-                                        value={isTryItOutMode ? tryItOutValues[item.name] || "" : ""}
-                                        onChange={(e) => {
-                                          if (isTryItOutMode) {
-                                            setTryItOutValues({ ...tryItOutValues, [item.name]: e.target.value });
-                                          }
-                                        }}
-                                        readOnly={!isTryItOutMode}
-                                        className="w-full h-9 rounded-md border border-neutral-300 bg-white px-3 font-mono text-xs text-neutral-800 placeholder:text-neutral-400 focus:border-[#ff5500] focus:outline-none"
-                                      />
-                                    </div>
-                                  ) : item.kind === "character_boxes" ? (
-                                    <div className="space-y-1.5">
-                                      <label className="block text-xs font-bold text-neutral-700">
-                                        {item.label}
-                                        {item.required && <span className="text-red-500 ml-0.5">*</span>}
-                                      </label>
-                                      <div className="flex gap-1.5">
-                                        {[...Array(8)].map((_, bIdx) => (
-                                          <div
-                                            key={bIdx}
-                                            className="h-8 w-8 rounded border border-neutral-300 bg-white flex items-center justify-center font-mono text-xs font-bold text-neutral-700"
-                                          >
-                                            {isTryItOutMode && tryItOutValues[item.name]?.[bIdx]
-                                              ? tryItOutValues[item.name][bIdx]
-                                              : ""}
-                                          </div>
-                                        ))}
-                                      </div>
-                                    </div>
-                                  ) : item.kind === "checkbox" ? (
-                                    <label className="flex items-center gap-2.5 text-xs sm:text-sm font-medium text-neutral-800 cursor-pointer">
-                                      <input
-                                        type="checkbox"
-                                        checked={isTryItOutMode ? !!tryItOutValues[item.name] : false}
-                                        onChange={(e) => {
-                                          if (isTryItOutMode) {
-                                            setTryItOutValues({
-                                              ...tryItOutValues,
-                                              [item.name]: e.target.checked,
-                                            });
-                                          }
-                                        }}
-                                        disabled={!isTryItOutMode}
-                                        className="h-4 w-4 rounded border-neutral-300 text-[#ff5500] focus:ring-[#ff5500] cursor-pointer"
-                                      />
-                                      <span>
-                                        {item.label}
-                                        {item.required && <span className="text-red-500 ml-0.5">*</span>}
-                                      </span>
-                                    </label>
-                                  ) : item.kind === "checkbox_group" ? (
-                                    <div className="space-y-1.5">
-                                      <span className="block text-xs font-bold text-neutral-700">
-                                        {item.label}
-                                        {item.required && <span className="text-red-500 ml-0.5">*</span>}
-                                      </span>
-                                      <div className="flex flex-wrap gap-4 pt-1">
-                                        {(item.options || ["Option 1", "Option 2"]).map((opt) => (
-                                          <label
-                                            key={opt}
-                                            className="inline-flex items-center gap-2 text-xs font-medium text-neutral-800 cursor-pointer"
-                                          >
-                                            <input
-                                              type="checkbox"
-                                              checked={
-                                                isTryItOutMode && Array.isArray(tryItOutValues[item.name])
-                                                  ? tryItOutValues[item.name].includes(opt)
-                                                  : false
-                                              }
-                                              onChange={(e) => {
-                                                if (isTryItOutMode) {
-                                                  const curr = Array.isArray(tryItOutValues[item.name])
-                                                    ? [...tryItOutValues[item.name]]
-                                                    : [];
-                                                  if (e.target.checked) curr.push(opt);
-                                                  else {
-                                                    const idx = curr.indexOf(opt);
-                                                    if (idx >= 0) curr.splice(idx, 1);
-                                                  }
-                                                  setTryItOutValues({ ...tryItOutValues, [item.name]: curr });
-                                                }
-                                              }}
-                                              disabled={!isTryItOutMode}
-                                              className="h-4 w-4 rounded border-neutral-300 text-[#ff5500] focus:ring-[#ff5500] cursor-pointer"
-                                            />
-                                            <span>{opt}</span>
-                                          </label>
-                                        ))}
-                                      </div>
-                                    </div>
-                                  ) : item.kind === "radio_group" ? (
-                                    <div className="space-y-1.5">
-                                      <span className="block text-xs font-bold text-neutral-700">
-                                        {item.label}
-                                        {item.required && <span className="text-red-500 ml-0.5">*</span>}
-                                      </span>
-                                      <div className="flex flex-wrap gap-5 pt-1">
-                                        {(item.options || ["Meat", "Vegetarian", "Vegan"]).map((opt) => (
-                                          <label
-                                            key={opt}
-                                            className="inline-flex items-center gap-2 text-xs font-medium text-neutral-800 cursor-pointer"
-                                          >
-                                            <input
-                                              type="radio"
-                                              name={item.name}
-                                              value={opt}
-                                              checked={isTryItOutMode ? tryItOutValues[item.name] === opt : false}
-                                              onChange={() => {
-                                                if (isTryItOutMode) {
-                                                  setTryItOutValues({ ...tryItOutValues, [item.name]: opt });
-                                                }
-                                              }}
-                                              disabled={!isTryItOutMode}
-                                              className="h-4 w-4 border-neutral-300 text-[#ff5500] focus:ring-[#ff5500] cursor-pointer"
-                                            />
-                                            <span>{opt}</span>
-                                          </label>
-                                        ))}
-                                      </div>
-                                    </div>
-                                  ) : item.kind === "dropdown" ? (
-                                    <div className="space-y-1">
-                                      <label className="block text-xs font-bold text-neutral-700">
-                                        {item.label}
-                                        {item.required && <span className="text-red-500 ml-0.5">*</span>}
-                                      </label>
-                                      <select
-                                        value={isTryItOutMode ? tryItOutValues[item.name] || "" : ""}
-                                        onChange={(e) => {
-                                          if (isTryItOutMode) {
-                                            setTryItOutValues({ ...tryItOutValues, [item.name]: e.target.value });
-                                          }
-                                        }}
-                                        disabled={!isTryItOutMode}
-                                        className="w-full h-9 rounded-md border border-neutral-300 bg-white px-3 text-xs text-neutral-800 focus:border-[#ff5500] focus:outline-none"
-                                      >
-                                        <option value="" disabled>
-                                          Select an option...
-                                        </option>
-                                        {(item.options || []).map((opt) => (
-                                          <option key={opt} value={opt}>
-                                            {opt}
-                                          </option>
-                                        ))}
-                                      </select>
-                                    </div>
-                                  ) : item.kind === "text_box" ? (
-                                    <div className="space-y-1">
-                                      <label className="block text-xs font-bold text-neutral-700">
-                                        {item.label}
-                                        {item.required && <span className="text-red-500 ml-0.5">*</span>}
-                                      </label>
-                                      <textarea
-                                        rows={3}
-                                        placeholder={item.placeholder || "Enter text here..."}
-                                        value={isTryItOutMode ? tryItOutValues[item.name] || "" : ""}
-                                        onChange={(e) => {
-                                          if (isTryItOutMode) {
-                                            setTryItOutValues({ ...tryItOutValues, [item.name]: e.target.value });
-                                          }
-                                        }}
-                                        readOnly={!isTryItOutMode}
-                                        className="w-full rounded-md border border-neutral-300 bg-white p-2.5 text-xs text-neutral-800 placeholder:text-neutral-400 focus:border-[#ff5500] focus:outline-none resize-none"
-                                      />
-                                    </div>
-                                  ) : item.kind === "signature" ? (
-                                    <div className="space-y-1">
-                                      <label className="block text-xs font-bold text-neutral-700">
-                                        {item.label}
-                                        {item.required && <span className="text-red-500 ml-0.5">*</span>}
-                                      </label>
-                                      <div className="h-14 rounded-md border-2 border-dashed border-neutral-300 bg-neutral-50 flex items-center justify-between px-4 text-neutral-400 text-xs">
-                                        <span>Signature / Stamp</span>
-                                        <PenTool className="h-4 w-4 text-[#ff5500]" />
-                                      </div>
-                                    </div>
-                                  ) : (
-                                    /* Standard single-line inputs */
-                                    <div className="space-y-1">
-                                      <label className="block text-xs font-bold text-neutral-700">
-                                        {item.label}
-                                        {item.required && <span className="text-red-500 ml-0.5">*</span>}
-                                      </label>
-                                      <input
-                                        type={
-                                          item.kind === "email"
-                                            ? "email"
-                                            : item.kind === "phone"
-                                            ? "tel"
-                                            : item.kind === "number" || item.kind === "amount"
-                                            ? "number"
-                                            : item.kind === "date"
-                                            ? "date"
-                                            : item.kind === "time"
-                                            ? "time"
-                                            : "text"
-                                        }
-                                        placeholder={item.placeholder || `Enter ${item.label.toLowerCase()}...`}
-                                        value={isTryItOutMode ? tryItOutValues[item.name] || "" : ""}
-                                        onChange={(e) => {
-                                          if (isTryItOutMode) {
-                                            setTryItOutValues({ ...tryItOutValues, [item.name]: e.target.value });
-                                          }
-                                        }}
-                                        readOnly={!isTryItOutMode}
-                                        className="w-full h-9 rounded-md border border-neutral-300 bg-white px-3 text-xs text-neutral-800 placeholder:text-neutral-400 focus:border-[#ff5500] focus:outline-none"
-                                      />
-                                    </div>
-                                  )}
-                                </div>
-                              );
-                            })}
-                          </div>
+              if (isPageBreak) {
+                canvasPages.push({
+                  pageIndex: pageCounter,
+                  rows: activePageRows,
+                  hasManualBreakAfter: true,
+                  manualBreakId: row.items[0]?.id,
+                });
+                pageCounter += 1;
+                activePageRows = [];
+                activePageHeight = 0;
+                continue;
+              }
 
-                          {/* Drop zone after this row */}
-                          {!isTryItOutMode && (
-                            <div
-                              onDragOver={(e) => {
-                                e.preventDefault();
-                                setDragOverIndex(nextInsertIdx);
-                              }}
-                              onDragLeave={() => {
-                                if (dragOverIndex === nextInsertIdx) setDragOverIndex(null);
-                              }}
-                              onDrop={(e) => handleDropAtIndex(nextInsertIdx, e)}
-                              className={`transition-all duration-150 ${
-                                dragOverIndex === nextInsertIdx
-                                  ? "h-8 bg-orange-500/15 border-2 border-dashed border-[#ff5500] rounded-lg flex items-center justify-center text-xs font-bold text-[#ff5500] gap-1"
-                                  : "h-2 -my-1 opacity-0 hover:opacity-100 bg-orange-100/50 border-t border-dashed border-orange-300"
-                              }`}
-                            >
-                              {dragOverIndex === nextInsertIdx && (
-                                <span className="flex items-center gap-1">
-                                  <Plus className="h-3 w-3" /> Drop to insert here
-                                </span>
+              if (activePageRows.length > 0 && activePageHeight + row.height > MAX_PAGE_CONTENT_HEIGHT) {
+                canvasPages.push({
+                  pageIndex: pageCounter,
+                  rows: activePageRows,
+                  hasManualBreakAfter: false,
+                });
+                pageCounter += 1;
+                activePageRows = [row];
+                activePageHeight = row.height;
+              } else {
+                activePageRows.push(row);
+                activePageHeight += row.height;
+              }
+            }
+
+            // Push final page
+            canvasPages.push({
+              pageIndex: pageCounter,
+              rows: activePageRows,
+              hasManualBreakAfter: false,
+            });
+
+            const totalPages = canvasPages.length;
+
+            return (
+              <div
+                style={{
+                  transform: `scale(${zoomLevel / 100})`,
+                  transformOrigin: "top center",
+                  transition: "transform 0.15s ease",
+                }}
+                className="w-full flex flex-col items-center pb-24"
+              >
+                {canvasPages.map((pageData, pIdx) => {
+                  const isFirstPage = pIdx === 0;
+                  const pageStartIdx = pageData.rows[0]?.startIdx ?? (isFirstPage ? 0 : elements.length);
+
+                  return (
+                    <React.Fragment key={`page_container_${pIdx}`}>
+                      {/* Individual Paper Sheet */}
+                      <div
+                        id={`form_page_${pIdx + 1}`}
+                        className="w-full max-w-[800px] bg-white text-neutral-900 rounded-sm shadow-2xl min-h-[1050px] p-8 sm:p-12 flex flex-col justify-between my-3 relative border border-slate-200/80"
+                      >
+                        {/* Top Header section of this page */}
+                        <div>
+                          {settings.headerText && (
+                            <div className="border-b border-neutral-200 pb-2 mb-6 text-xs text-neutral-400 font-semibold tracking-wide flex items-center justify-between">
+                              <span>{settings.headerText}</span>
+                              {settings.logoUrl && (
+                                <img src={settings.logoUrl} alt="Logo" className="h-6 object-contain" />
                               )}
                             </div>
                           )}
-                        </React.Fragment>
-                      );
-                    });
-                  })()}
-                </div>
-              )}
-            </div>
 
-            {/* Footer section of page */}
-            <div className="border-t border-neutral-200 pt-3 mt-8 flex items-center justify-between text-[11px] text-neutral-400">
-              <span>{settings.footerText || settings.title}</span>
-              {settings.showPageNumbers && <span>Page 1 of 1</span>}
-            </div>
-          </div>
+                          {/* Empty Form State on Page 1 */}
+                          {elements.length === 0 ? (
+                            <div
+                              onDragOver={(e) => {
+                                e.preventDefault();
+                                setDragOverIndex(0);
+                              }}
+                              onDragLeave={() => setDragOverIndex(null)}
+                              onDrop={(e) => handleDropAtIndex(0, e)}
+                              className={`min-h-[300px] border-2 border-dashed rounded-xl flex flex-col items-center justify-center p-8 text-center transition-all ${
+                                dragOverIndex === 0
+                                  ? "border-[#ff5500] bg-orange-50/50 text-[#ff5500]"
+                                  : "border-neutral-300 text-neutral-400 hover:border-[#ff5500]/50"
+                              }`}
+                            >
+                              <Sparkles className="h-8 w-8 mb-2 opacity-50 text-[#ff5500]" />
+                              <div className="font-bold text-sm text-neutral-800">Your form is empty</div>
+                              <p className="text-xs text-neutral-500 mt-1 max-w-sm">
+                                Drag elements from the left palette and drop them here, or click any element in the palette to add it.
+                              </p>
+                            </div>
+                          ) : pageData.rows.length === 0 ? (
+                            /* Empty Page State (e.g. Page created by manual break or add page) */
+                            <div
+                              onDragOver={(e) => {
+                                e.preventDefault();
+                                setDragOverIndex(elements.length);
+                              }}
+                              onDragLeave={() => setDragOverIndex(null)}
+                              onDrop={(e) => handleDropAtIndex(elements.length, e)}
+                              className={`min-h-[260px] border-2 border-dashed rounded-xl flex flex-col items-center justify-center p-8 text-center transition-all ${
+                                dragOverIndex === elements.length
+                                  ? "border-[#ff5500] bg-orange-50/50 text-[#ff5500]"
+                                  : "border-neutral-300 text-neutral-400 hover:border-[#ff5500]/50"
+                              }`}
+                            >
+                              <Sparkles className="h-7 w-7 mb-2 opacity-50 text-[#ff5500]" />
+                              <div className="font-bold text-sm text-neutral-800">Page {pIdx + 1} is empty</div>
+                              <p className="text-xs text-neutral-500 mt-1 max-w-sm">
+                                Drag elements from the left palette or move fields from Page {pIdx} to place them here.
+                              </p>
+                            </div>
+                          ) : (
+                            <div className="space-y-2">
+                              {/* Drop zone at the very top of this page */}
+                              {!isTryItOutMode && (
+                                <div
+                                  onDragOver={(e) => {
+                                    e.preventDefault();
+                                    setDragOverIndex(pageStartIdx);
+                                  }}
+                                  onDragLeave={() => {
+                                    if (dragOverIndex === pageStartIdx) setDragOverIndex(null);
+                                  }}
+                                  onDrop={(e) => handleDropAtIndex(pageStartIdx, e)}
+                                  className={`transition-all duration-150 ${
+                                    dragOverIndex === pageStartIdx
+                                      ? "h-8 bg-orange-500/15 border-2 border-dashed border-[#ff5500] rounded-lg flex items-center justify-center text-xs font-bold text-[#ff5500] gap-1"
+                                      : "h-2 -my-1 opacity-0 hover:opacity-100 bg-orange-100/50 border-t border-dashed border-orange-300"
+                                  }`}
+                                >
+                                  {dragOverIndex === pageStartIdx && (
+                                    <span className="flex items-center gap-1">
+                                      <Plus className="h-3 w-3" /> Drop to insert at top of Page {pIdx + 1}
+                                    </span>
+                                  )}
+                                </div>
+                              )}
+
+                              {/* Render rows belonging to this page */}
+                              {pageData.rows.map((row, rowIdx) => {
+                                const isDual = row.items.length === 2;
+                                const nextInsertIdx = row.startIdx + row.items.length;
+
+                                return (
+                                  <React.Fragment key={`page_${pIdx}_row_${rowIdx}`}>
+                                    <div
+                                      className={
+                                        isDual ? "grid grid-cols-1 sm:grid-cols-2 gap-4 items-start" : "w-full"
+                                      }
+                                    >
+                                      {row.items.map((item) => {
+                                        const isSelected = selectedId === item.id;
+                                        const itemIndex = elements.findIndex((e) => e.id === item.id);
+
+                                        return (
+                                          <div
+                                            key={item.id}
+                                            draggable={!isTryItOutMode}
+                                            onDragStart={(e) => {
+                                              if (isTryItOutMode) return;
+                                              e.dataTransfer.setData(
+                                                "application/json",
+                                                JSON.stringify({
+                                                  type: "canvas",
+                                                  id: item.id,
+                                                  index: itemIndex,
+                                                })
+                                              );
+                                              setDragSource({
+                                                type: "canvas",
+                                                id: item.id,
+                                                index: itemIndex,
+                                              });
+                                            }}
+                                            onDragEnd={() => {
+                                              setDragSource(null);
+                                              setDragOverIndex(null);
+                                            }}
+                                            onClick={(e) => {
+                                              e.stopPropagation();
+                                              if (!isTryItOutMode) {
+                                                setSelectedId(item.id);
+                                                setActiveRightTab("element");
+                                                setShowRightInspector(true);
+                                              }
+                                            }}
+                                            className={`relative group rounded-lg p-2.5 transition-all ${
+                                              !isTryItOutMode
+                                                ? isSelected
+                                                  ? "ring-2 ring-[#ff5500] bg-orange-50/40 shadow-sm"
+                                                  : "hover:ring-1 hover:ring-[#ff5500]/50 hover:bg-neutral-50/60 cursor-pointer"
+                                                : ""
+                                            }`}
+                                          >
+                                            {/* Hover Toolbar (Edit Mode only) */}
+                                            {!isTryItOutMode && (
+                                              <div className="absolute -top-3.5 right-2 opacity-0 group-hover:opacity-100 transition-opacity bg-neutral-900 text-white px-2 py-0.5 rounded-md shadow-lg flex items-center gap-1.5 text-[11px] z-10">
+                                                <span
+                                                  className="cursor-grab active:cursor-grabbing p-1 text-neutral-400 hover:text-white"
+                                                  title="Drag to reorder"
+                                                >
+                                                  <GripVertical className="h-3 w-3" />
+                                                </span>
+                                                <button
+                                                  type="button"
+                                                  onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    handleMove(itemIndex, "up");
+                                                  }}
+                                                  disabled={itemIndex === 0}
+                                                  className="p-1 hover:text-[#ff5500] disabled:opacity-30 cursor-pointer"
+                                                  title="Move Up"
+                                                >
+                                                  <ArrowUp className="h-3 w-3" />
+                                                </button>
+                                                <button
+                                                  type="button"
+                                                  onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    handleMove(itemIndex, "down");
+                                                  }}
+                                                  disabled={itemIndex === elements.length - 1}
+                                                  className="p-1 hover:text-[#ff5500] disabled:opacity-30 cursor-pointer"
+                                                  title="Move Down"
+                                                >
+                                                  <ArrowDown className="h-3 w-3" />
+                                                </button>
+                                                <button
+                                                  type="button"
+                                                  onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    handleToggleWidth(item.id);
+                                                  }}
+                                                  className="p-1 hover:text-[#ff5500] cursor-pointer font-mono font-bold"
+                                                  title={
+                                                    item.width === "half"
+                                                      ? "Make Full Width (100%)"
+                                                      : "Make Half Width (50%)"
+                                                  }
+                                                >
+                                                  {item.width === "half" ? (
+                                                    <Square className="h-3 w-3" />
+                                                  ) : (
+                                                    <Columns2 className="h-3 w-3" />
+                                                  )}
+                                                </button>
+                                                <button
+                                                  type="button"
+                                                  onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    handleDuplicate(item.id);
+                                                  }}
+                                                  className="p-1 hover:text-emerald-400 cursor-pointer"
+                                                  title="Duplicate Field"
+                                                >
+                                                  <Copy className="h-3 w-3" />
+                                                </button>
+                                                <button
+                                                  type="button"
+                                                  onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    handleDelete(item.id);
+                                                  }}
+                                                  className="p-1 hover:text-rose-400 cursor-pointer"
+                                                  title="Delete Field"
+                                                >
+                                                  <Trash2 className="h-3 w-3" />
+                                                </button>
+                                              </div>
+                                            )}
+
+                                            {/* Element Rendering based on Kind */}
+                                            {item.kind === "h1" ? (
+                                              <h1
+                                                style={{
+                                                  color: settings.accentColor,
+                                                  textAlign: item.textAlign || "left",
+                                                }}
+                                                className="text-2xl sm:text-3xl font-black tracking-tight"
+                                              >
+                                                {item.label}
+                                              </h1>
+                                            ) : item.kind === "h2" ? (
+                                              <h2
+                                                style={{
+                                                  color: settings.accentColor,
+                                                  textAlign: item.textAlign || "left",
+                                                }}
+                                                className="text-lg sm:text-xl font-bold tracking-tight mt-1"
+                                              >
+                                                {item.label}
+                                              </h2>
+                                            ) : item.kind === "text" ? (
+                                              <p
+                                                style={{ textAlign: item.textAlign || "left" }}
+                                                className="text-xs sm:text-sm text-neutral-600 leading-relaxed"
+                                              >
+                                                {item.label}
+                                              </p>
+                                            ) : item.kind === "line" ? (
+                                              <div
+                                                className={`my-1 w-full ${
+                                                  item.lineStyle === "dashed"
+                                                    ? "border-b border-dashed border-neutral-300"
+                                                    : item.lineStyle === "dotted"
+                                                    ? "border-b border-dotted border-neutral-400"
+                                                    : "border-b border-neutral-300"
+                                                }`}
+                                              />
+                                            ) : item.kind === "space" ? (
+                                              <div
+                                                className={`w-full ${
+                                                  item.spaceHeight === "lg"
+                                                    ? "h-12"
+                                                    : item.spaceHeight === "sm"
+                                                    ? "h-3"
+                                                    : "h-6"
+                                                }`}
+                                              />
+                                            ) : item.kind === "page_break" ? (
+                                              <div className="py-2 flex items-center gap-2 text-rose-500 font-mono text-[11px] font-bold">
+                                                <Scissors className="h-3.5 w-3.5" />
+                                                <span className="border-b border-dashed border-rose-300 flex-1">
+                                                  PAGE BREAK (Starts Next Page Below)
+                                                </span>
+                                              </div>
+                                            ) : item.kind === "image" ? (
+                                              <div className="h-16 rounded-md border-2 border-dashed border-neutral-300 bg-neutral-50 flex items-center justify-center gap-2 text-neutral-400 text-xs">
+                                                <ImageIcon className="h-4 w-4" />
+                                                <span>{item.label || "Picture / Logo Container"}</span>
+                                              </div>
+                                            ) : item.kind === "button" ? (
+                                              <div className="pt-1">
+                                                <button
+                                                  type="button"
+                                                  style={{ backgroundColor: settings.accentColor }}
+                                                  className="px-4 py-2 text-white font-bold text-xs rounded-md shadow-sm pointer-events-none"
+                                                >
+                                                  {item.buttonText || item.label || "Submit"}
+                                                </button>
+                                              </div>
+                                            ) : item.kind === "calculation" ? (
+                                              <div className="space-y-1">
+                                                <label className="block text-xs font-bold text-neutral-700">
+                                                  {item.label}
+                                                </label>
+                                                {item.helpText && (
+                                                  <p className="text-[10px] text-neutral-400 -mt-0.5 mb-1">{item.helpText}</p>
+                                                )}
+                                                <div className="w-full h-9 rounded-md border border-orange-200 bg-orange-50/50 px-3 flex items-center gap-1.5 text-xs font-mono font-bold text-orange-950 pointer-events-none">
+                                                  <span className="text-[#ff5500] font-black">{item.currencySymbol || "$"}</span>
+                                                  <span>{item.placeholder || "0.00"}</span>
+                                                </div>
+                                              </div>
+                                            ) : item.kind === "iban" ? (
+                                              <div className="space-y-1">
+                                                <label className="block text-xs font-bold text-neutral-700">
+                                                  {item.label}
+                                                  {item.required && <span className="text-red-500 ml-0.5">*</span>}
+                                                </label>
+                                                {item.helpText && (
+                                                  <p className="text-[10px] text-neutral-400 -mt-0.5 mb-1">{item.helpText}</p>
+                                                )}
+                                                <input
+                                                  type="text"
+                                                  placeholder={item.placeholder || "DE89 3704 0044 0532 0130 00"}
+                                                  value={isTryItOutMode ? tryItOutValues[item.name] || "" : ""}
+                                                  onChange={(e) => {
+                                                    if (isTryItOutMode) {
+                                                      setTryItOutValues({ ...tryItOutValues, [item.name]: e.target.value });
+                                                    }
+                                                  }}
+                                                  readOnly={!isTryItOutMode}
+                                                  className={`w-full h-9 rounded-md border border-neutral-300 bg-white px-3 font-mono text-xs text-neutral-800 placeholder:text-neutral-400 focus:border-[#ff5500] focus:outline-none ${
+                                                    !isTryItOutMode ? "pointer-events-none" : ""
+                                                  }`}
+                                                />
+                                              </div>
+                                            ) : item.kind === "character_boxes" ? (
+                                              <div className="space-y-1.5">
+                                                <label className="block text-xs font-bold text-neutral-700">
+                                                  {item.label}
+                                                  {item.required && <span className="text-red-500 ml-0.5">*</span>}
+                                                </label>
+                                                {item.helpText && (
+                                                  <p className="text-[10px] text-neutral-400 -mt-0.5 mb-1">{item.helpText}</p>
+                                                )}
+                                                <div className="flex flex-wrap gap-1.5 pointer-events-none">
+                                                  {[...Array(item.characterCount || 8)].map((_, bIdx) => (
+                                                    <div
+                                                      key={bIdx}
+                                                      className="h-8 w-8 rounded border border-neutral-300 bg-white flex items-center justify-center font-mono text-xs font-bold text-neutral-700 shadow-2xs"
+                                                    >
+                                                      {isTryItOutMode && tryItOutValues[item.name]?.[bIdx]
+                                                        ? tryItOutValues[item.name][bIdx]
+                                                        : ""}
+                                                    </div>
+                                                  ))}
+                                                </div>
+                                              </div>
+                                            ) : item.kind === "checkbox" ? (
+                                              <div className="space-y-0.5">
+                                                <label className="flex items-center gap-2.5 text-xs sm:text-sm font-medium text-neutral-800 cursor-pointer">
+                                                  <input
+                                                    type="checkbox"
+                                                    checked={isTryItOutMode ? !!tryItOutValues[item.name] : false}
+                                                    onChange={(e) => {
+                                                      if (isTryItOutMode) {
+                                                        setTryItOutValues({
+                                                          ...tryItOutValues,
+                                                          [item.name]: e.target.checked,
+                                                        });
+                                                      }
+                                                    }}
+                                                    disabled={!isTryItOutMode}
+                                                    className="h-4 w-4 rounded border-neutral-300 text-[#ff5500] focus:ring-[#ff5500] cursor-pointer"
+                                                  />
+                                                  <span>
+                                                    {item.label}
+                                                    {item.required && <span className="text-red-500 ml-0.5">*</span>}
+                                                  </span>
+                                                </label>
+                                                {item.helpText && (
+                                                  <p className="text-[10px] text-neutral-400 ml-6.5">{item.helpText}</p>
+                                                )}
+                                              </div>
+                                            ) : item.kind === "checkbox_group" ? (
+                                              <div className="space-y-1.5">
+                                                <span className="block text-xs font-bold text-neutral-700">
+                                                  {item.label}
+                                                  {item.required && <span className="text-red-500 ml-0.5">*</span>}
+                                                </span>
+                                                {item.helpText && (
+                                                  <p className="text-[10px] text-neutral-400 -mt-0.5 mb-1">{item.helpText}</p>
+                                                )}
+                                                <div className="flex flex-wrap gap-4 pt-1">
+                                                  {(item.options || ["Option 1", "Option 2"]).map((opt) => (
+                                                    <label
+                                                      key={opt}
+                                                      className="inline-flex items-center gap-2 text-xs font-medium text-neutral-800 cursor-pointer"
+                                                    >
+                                                      <input
+                                                        type="checkbox"
+                                                        checked={
+                                                          isTryItOutMode && Array.isArray(tryItOutValues[item.name])
+                                                            ? tryItOutValues[item.name].includes(opt)
+                                                            : false
+                                                        }
+                                                        onChange={(e) => {
+                                                          if (isTryItOutMode) {
+                                                            const curr = Array.isArray(tryItOutValues[item.name])
+                                                              ? [...tryItOutValues[item.name]]
+                                                              : [];
+                                                            if (e.target.checked) curr.push(opt);
+                                                            else {
+                                                              const idx = curr.indexOf(opt);
+                                                              if (idx >= 0) curr.splice(idx, 1);
+                                                            }
+                                                            setTryItOutValues({ ...tryItOutValues, [item.name]: curr });
+                                                          }
+                                                        }}
+                                                        disabled={!isTryItOutMode}
+                                                        className="h-4 w-4 rounded border-neutral-300 text-[#ff5500] focus:ring-[#ff5500] cursor-pointer"
+                                                      />
+                                                      <span>{opt}</span>
+                                                    </label>
+                                                  ))}
+                                                </div>
+                                              </div>
+                                            ) : item.kind === "radio_group" ? (
+                                              <div className="space-y-1.5">
+                                                <span className="block text-xs font-bold text-neutral-700">
+                                                  {item.label}
+                                                  {item.required && <span className="text-red-500 ml-0.5">*</span>}
+                                                </span>
+                                                {item.helpText && (
+                                                  <p className="text-[10px] text-neutral-400 -mt-0.5 mb-1">{item.helpText}</p>
+                                                )}
+                                                <div className="flex flex-wrap gap-5 pt-1">
+                                                  {(item.options || ["Meat", "Vegetarian", "Vegan"]).map((opt) => (
+                                                    <label
+                                                      key={opt}
+                                                      className="inline-flex items-center gap-2 text-xs font-medium text-neutral-800 cursor-pointer"
+                                                    >
+                                                      <input
+                                                        type="radio"
+                                                        name={item.name}
+                                                        value={opt}
+                                                        checked={isTryItOutMode ? tryItOutValues[item.name] === opt : false}
+                                                        onChange={() => {
+                                                          if (isTryItOutMode) {
+                                                            setTryItOutValues({ ...tryItOutValues, [item.name]: opt });
+                                                          }
+                                                        }}
+                                                        disabled={!isTryItOutMode}
+                                                        className="h-4 w-4 border-neutral-300 text-[#ff5500] focus:ring-[#ff5500] cursor-pointer"
+                                                      />
+                                                      <span>{opt}</span>
+                                                    </label>
+                                                  ))}
+                                                </div>
+                                              </div>
+                                            ) : item.kind === "dropdown" ? (
+                                              <div className="space-y-1">
+                                                <label className="block text-xs font-bold text-neutral-700">
+                                                  {item.label}
+                                                  {item.required && <span className="text-red-500 ml-0.5">*</span>}
+                                                </label>
+                                                {item.helpText && (
+                                                  <p className="text-[10px] text-neutral-400 -mt-0.5 mb-1">{item.helpText}</p>
+                                                )}
+                                                <select
+                                                  value={isTryItOutMode ? tryItOutValues[item.name] || "" : ""}
+                                                  onChange={(e) => {
+                                                    if (isTryItOutMode) {
+                                                      setTryItOutValues({ ...tryItOutValues, [item.name]: e.target.value });
+                                                    }
+                                                  }}
+                                                  disabled={!isTryItOutMode}
+                                                  className={`w-full h-9 rounded-md border border-neutral-300 bg-white px-3 text-xs text-neutral-800 focus:border-[#ff5500] focus:outline-none ${
+                                                    !isTryItOutMode ? "pointer-events-none" : ""
+                                                  }`}
+                                                >
+                                                  <option value="" disabled>
+                                                    Select an option...
+                                                  </option>
+                                                  {(item.options || []).map((opt) => (
+                                                    <option key={opt} value={opt}>
+                                                      {opt}
+                                                    </option>
+                                                  ))}
+                                                </select>
+                                              </div>
+                                            ) : item.kind === "text_box" ? (
+                                              <div className="space-y-1">
+                                                <label className="block text-xs font-bold text-neutral-700">
+                                                  {item.label}
+                                                  {item.required && <span className="text-red-500 ml-0.5">*</span>}
+                                                </label>
+                                                {item.helpText && (
+                                                  <p className="text-[10px] text-neutral-400 -mt-0.5 mb-1">{item.helpText}</p>
+                                                )}
+                                                <textarea
+                                                  rows={3}
+                                                  placeholder={item.placeholder || "Enter text here..."}
+                                                  value={isTryItOutMode ? tryItOutValues[item.name] || "" : ""}
+                                                  onChange={(e) => {
+                                                    if (isTryItOutMode) {
+                                                      setTryItOutValues({ ...tryItOutValues, [item.name]: e.target.value });
+                                                    }
+                                                  }}
+                                                  readOnly={!isTryItOutMode}
+                                                  className={`w-full rounded-md border border-neutral-300 bg-white p-2.5 text-xs text-neutral-800 placeholder:text-neutral-400 focus:border-[#ff5500] focus:outline-none resize-none ${
+                                                    !isTryItOutMode ? "pointer-events-none" : ""
+                                                  }`}
+                                                />
+                                              </div>
+                                            ) : item.kind === "signature" ? (
+                                              <div className="space-y-1">
+                                                <label className="block text-xs font-bold text-neutral-700">
+                                                  {item.label}
+                                                  {item.required && <span className="text-red-500 ml-0.5">*</span>}
+                                                </label>
+                                                {item.helpText && (
+                                                  <p className="text-[10px] text-neutral-400 -mt-0.5 mb-1">{item.helpText}</p>
+                                                )}
+                                                <div className="h-14 rounded-md border-2 border-dashed border-neutral-300 bg-neutral-50 flex items-center justify-between px-4 text-neutral-400 text-xs pointer-events-none">
+                                                  <span>Signature / Stamp</span>
+                                                  <PenTool className="h-4 w-4 text-[#ff5500]" />
+                                                </div>
+                                              </div>
+                                            ) : item.kind === "amount" ? (
+                                              <div className="space-y-1">
+                                                <label className="block text-xs font-bold text-neutral-700">
+                                                  {item.label}
+                                                  {item.required && <span className="text-red-500 ml-0.5">*</span>}
+                                                </label>
+                                                {item.helpText && (
+                                                  <p className="text-[10px] text-neutral-400 -mt-0.5 mb-1">{item.helpText}</p>
+                                                )}
+                                                <div className="relative">
+                                                  <span className="absolute left-2.5 top-2 text-xs font-bold text-neutral-500 pointer-events-none">
+                                                    {item.currencySymbol || "$"}
+                                                  </span>
+                                                  <input
+                                                    type="number"
+                                                    placeholder={item.placeholder || "0.00"}
+                                                    value={isTryItOutMode ? tryItOutValues[item.name] || "" : ""}
+                                                    onChange={(e) => {
+                                                      if (isTryItOutMode) {
+                                                        setTryItOutValues({ ...tryItOutValues, [item.name]: e.target.value });
+                                                      }
+                                                    }}
+                                                    readOnly={!isTryItOutMode}
+                                                    className={`w-full h-9 rounded-md border border-neutral-300 bg-white pl-7 pr-3 text-xs text-neutral-800 placeholder:text-neutral-400 focus:border-[#ff5500] focus:outline-none ${
+                                                      !isTryItOutMode ? "pointer-events-none" : ""
+                                                    }`}
+                                                  />
+                                                </div>
+                                              </div>
+                                            ) : (
+                                              /* Standard single-line inputs */
+                                              <div className="space-y-1">
+                                                <label className="block text-xs font-bold text-neutral-700">
+                                                  {item.label}
+                                                  {item.required && <span className="text-red-500 ml-0.5">*</span>}
+                                                </label>
+                                                {item.helpText && (
+                                                  <p className="text-[10px] text-neutral-400 -mt-0.5 mb-1">{item.helpText}</p>
+                                                )}
+                                                <input
+                                                  type={
+                                                    item.kind === "email"
+                                                      ? "email"
+                                                      : item.kind === "phone"
+                                                      ? "tel"
+                                                      : item.kind === "number"
+                                                      ? "number"
+                                                      : item.kind === "date"
+                                                      ? "date"
+                                                      : item.kind === "time"
+                                                      ? "time"
+                                                      : "text"
+                                                  }
+                                                  placeholder={item.placeholder || `Enter ${item.label.toLowerCase()}...`}
+                                                  value={isTryItOutMode ? tryItOutValues[item.name] || "" : ""}
+                                                  onChange={(e) => {
+                                                    if (isTryItOutMode) {
+                                                      setTryItOutValues({ ...tryItOutValues, [item.name]: e.target.value });
+                                                    }
+                                                  }}
+                                                  readOnly={!isTryItOutMode}
+                                                  className={`w-full h-9 rounded-md border border-neutral-300 bg-white px-3 text-xs text-neutral-800 placeholder:text-neutral-400 focus:border-[#ff5500] focus:outline-none ${
+                                                    !isTryItOutMode ? "pointer-events-none" : ""
+                                                  }`}
+                                                />
+                                              </div>
+                                            )}
+                                          </div>
+                                        );
+                                      })}
+                                    </div>
+
+                                    {/* Drop zone after this row */}
+                                    {!isTryItOutMode && (
+                                      <div
+                                        onDragOver={(e) => {
+                                          e.preventDefault();
+                                          setDragOverIndex(nextInsertIdx);
+                                        }}
+                                        onDragLeave={() => {
+                                          if (dragOverIndex === nextInsertIdx) setDragOverIndex(null);
+                                        }}
+                                        onDrop={(e) => handleDropAtIndex(nextInsertIdx, e)}
+                                        className={`transition-all duration-150 ${
+                                          dragOverIndex === nextInsertIdx
+                                            ? "h-8 bg-orange-500/15 border-2 border-dashed border-[#ff5500] rounded-lg flex items-center justify-center text-xs font-bold text-[#ff5500] gap-1"
+                                            : "h-2 -my-1 opacity-0 hover:opacity-100 bg-orange-100/50 border-t border-dashed border-orange-300"
+                                        }`}
+                                      >
+                                        {dragOverIndex === nextInsertIdx && (
+                                          <span className="flex items-center gap-1">
+                                            <Plus className="h-3 w-3" /> Drop to insert here
+                                          </span>
+                                        )}
+                                      </div>
+                                    )}
+                                  </React.Fragment>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Footer section of this page */}
+                        <div className="border-t border-neutral-200 pt-3 mt-8 flex items-center justify-between text-[11px] text-neutral-400">
+                          <span>{settings.footerText || settings.title}</span>
+                          {settings.showPageNumbers && (
+                            <span className="font-semibold text-neutral-600 bg-neutral-100 px-2 py-0.5 rounded">
+                              Page {pIdx + 1} of {totalPages}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Divider between consecutive pages */}
+                      {pIdx < totalPages - 1 && (
+                        <div className="w-full max-w-[800px] my-4 flex items-center justify-between gap-3 text-xs">
+                          <div className="h-px bg-slate-300 dark:bg-white/10 flex-1 border-dashed" />
+                          <div className="flex items-center gap-2 bg-white dark:bg-[#121215] px-3.5 py-1.5 rounded-full border border-slate-200 dark:border-white/10 text-slate-600 dark:text-neutral-300 font-bold text-[11px] shadow-sm">
+                            <span>Page {pIdx + 1}</span>
+                            <span className="text-[#ff5500]">/</span>
+                            <span>Page {pIdx + 2}</span>
+                            {pageData.hasManualBreakAfter && pageData.manualBreakId && (
+                              <button
+                                type="button"
+                                onClick={() => handleDelete(pageData.manualBreakId!)}
+                                className="ml-2 px-2 py-0.5 rounded text-[10px] bg-rose-500/10 text-rose-500 hover:bg-rose-500/20 font-semibold cursor-pointer transition-colors"
+                                title="Remove Page Break and Merge Pages"
+                              >
+                                Remove Break
+                              </button>
+                            )}
+                          </div>
+                          <div className="h-px bg-slate-300 dark:bg-white/10 flex-1 border-dashed" />
+                        </div>
+                      )}
+                    </React.Fragment>
+                  );
+                })}
+
+                {/* Bottom Action: Add New Page */}
+                {!isTryItOutMode && (
+                  <div className="w-full max-w-[800px] mt-6 flex flex-col items-center">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const pageBreak = buildNewElement("page_break", "Page Break");
+                        const updated = [...elements, pageBreak];
+                        pushHistory(updated);
+                        setSelectedId(pageBreak.id);
+                        toast.success("Created new Page!");
+                      }}
+                      className={`w-full py-3.5 border-2 border-dashed rounded-xl flex items-center justify-center gap-2 font-bold text-xs transition-all cursor-pointer ${
+                        isNightMode
+                          ? "border-white/20 bg-white/5 text-neutral-300 hover:text-white hover:border-[#ff5500] hover:bg-white/10"
+                          : "border-slate-300 bg-white/70 text-slate-700 hover:text-slate-950 hover:border-[#ff5500] hover:bg-orange-50/40"
+                      }`}
+                    >
+                      <Plus className="h-4 w-4 text-[#ff5500]" />
+                      <span>+ Add New Page (Insert Page Break)</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
         </main>
 
         {/* C. RIGHT SIDEBAR: PAGE DESIGN & ELEMENT INSPECTOR (White in Day Mode, Deep Black in Night Mode) */}
@@ -1793,27 +2133,85 @@ export function FillableFormStudio({
             {/* TAB CONTENT 1: ELEMENT INSPECTOR */}
             {activeRightTab === "element" && selectedElement && (
               <div className="p-4 space-y-5 text-xs">
-                <div className="flex items-center justify-between">
-                  <span
-                    className={`font-black uppercase text-[11px] tracking-wider ${
-                      isNightMode ? "text-white" : "text-slate-900"
-                    }`}
-                  >
-                    {selectedElement.kind.replace("_", " ")}
-                  </span>
-                  <span
-                    className={`px-2 py-0.5 rounded font-mono text-[10px] ${
-                      isNightMode ? "bg-white/10 text-neutral-300" : "bg-slate-100 text-slate-600"
-                    }`}
-                  >
-                    ID: {selectedElement.id.slice(-6)}
-                  </span>
+                {/* 1. Element Header Card with Quick Actions */}
+                <div
+                  className={`p-3 rounded-xl border flex items-center justify-between transition-colors ${
+                    isNightMode ? "bg-white/5 border-white/10" : "bg-slate-50 border-slate-200"
+                  }`}
+                >
+                  <div className="flex items-center gap-2">
+                    <div className="h-7 w-7 rounded-lg bg-[#ff5500]/15 text-[#ff5500] flex items-center justify-center font-bold">
+                      <Sliders className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <span
+                        className={`font-black uppercase text-[11px] tracking-wider block ${
+                          isNightMode ? "text-white" : "text-slate-900"
+                        }`}
+                      >
+                        {selectedElement.kind.replace("_", " ")}
+                      </span>
+                      <span className="text-[10px] text-neutral-400 font-mono">
+                        ID: {selectedElement.id.slice(-6)}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Top Quick Actions Toolbar */}
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleMove(
+                          elements.findIndex((e) => e.id === selectedElement.id),
+                          "up"
+                        )
+                      }
+                      disabled={elements.findIndex((e) => e.id === selectedElement.id) === 0}
+                      className="p-1.5 rounded hover:bg-neutral-200 dark:hover:bg-white/10 text-neutral-500 hover:text-[#ff5500] disabled:opacity-30 cursor-pointer transition-colors"
+                      title="Move Up"
+                    >
+                      <ArrowUp className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleMove(
+                          elements.findIndex((e) => e.id === selectedElement.id),
+                          "down"
+                        )
+                      }
+                      disabled={
+                        elements.findIndex((e) => e.id === selectedElement.id) === elements.length - 1
+                      }
+                      className="p-1.5 rounded hover:bg-neutral-200 dark:hover:bg-white/10 text-neutral-500 hover:text-[#ff5500] disabled:opacity-30 cursor-pointer transition-colors"
+                      title="Move Down"
+                    >
+                      <ArrowDown className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDuplicate(selectedElement.id)}
+                      className="p-1.5 rounded hover:bg-neutral-200 dark:hover:bg-white/10 text-neutral-500 hover:text-emerald-500 cursor-pointer transition-colors"
+                      title="Duplicate Field"
+                    >
+                      <Copy className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(selectedElement.id)}
+                      className="p-1.5 rounded hover:bg-rose-500/20 text-rose-500 cursor-pointer transition-colors"
+                      title="Delete Field"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
                 </div>
 
-                {/* Field Label */}
+                {/* 2. Field Label / Title */}
                 <div className="space-y-1.5">
                   <label
-                    className={`font-bold ${isNightMode ? "text-neutral-300" : "text-slate-700"}`}
+                    className={`font-bold block ${isNightMode ? "text-neutral-300" : "text-slate-700"}`}
                   >
                     Label / Heading Text
                   </label>
@@ -1830,7 +2228,7 @@ export function FillableFormStudio({
                   />
                 </div>
 
-                {/* Field Name / PDF Key */}
+                {/* 3. Field Key Name (AcroForm ID) */}
                 {!["h1", "h2", "text", "line", "space", "page_break"].includes(selectedElement.kind) && (
                   <div className="space-y-1.5">
                     <label
@@ -1859,7 +2257,304 @@ export function FillableFormStudio({
                   </div>
                 )}
 
-                {/* Placeholder (for input fields) */}
+                {/* 4. Help Text / Description Sub-label */}
+                {!["line", "space", "page_break"].includes(selectedElement.kind) && (
+                  <div className="space-y-1.5">
+                    <label
+                      className={`font-bold block ${isNightMode ? "text-neutral-300" : "text-slate-700"}`}
+                    >
+                      Help Text / Hint Description
+                    </label>
+                    <input
+                      type="text"
+                      value={selectedElement.helpText || ""}
+                      onChange={(e) => handleUpdateSelected({ helpText: e.target.value })}
+                      onBlur={commitHistory}
+                      placeholder="e.g. Sub-label, instructions or format hint..."
+                      className={`w-full border rounded-lg px-3 py-2 outline-none focus:border-[#ff5500] transition-colors ${
+                        isNightMode
+                          ? "bg-[#1c1c22] border-white/15 text-white placeholder:text-neutral-500"
+                          : "bg-slate-50 border-slate-300 text-slate-900 placeholder:text-slate-400"
+                      }`}
+                    />
+                  </div>
+                )}
+
+                {/* 5. CHARACTER BOXES SETTINGS (Direct User Request) */}
+                {selectedElement.kind === "character_boxes" && (
+                  <div
+                    className={`space-y-3 p-3.5 rounded-xl border transition-colors ${
+                      isNightMode
+                        ? "bg-white/5 border-white/10"
+                        : "bg-orange-50/40 border-orange-200/80"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <label
+                        className={`font-extrabold text-xs block ${
+                          isNightMode ? "text-white" : "text-slate-900"
+                        }`}
+                      >
+                        Number of Boxes
+                      </label>
+                      <span className="text-[#ff5500] font-mono text-sm font-black bg-orange-500/10 px-2 py-0.5 rounded-md">
+                        {selectedElement.characterCount || 8} boxes
+                      </span>
+                    </div>
+
+                    {/* Quick Presets */}
+                    <div className="grid grid-cols-3 gap-1.5">
+                      {[
+                        { count: 4, name: "4 (PIN)" },
+                        { count: 6, name: "6 (OTP)" },
+                        { count: 8, name: "8 (Code)" },
+                        { count: 10, name: "10 (PAN/ID)" },
+                        { count: 12, name: "12 (UID)" },
+                        { count: 16, name: "16 (Serial)" },
+                      ].map((preset) => (
+                        <button
+                          key={preset.count}
+                          type="button"
+                          onClick={() => handleUpdateSelected({ characterCount: preset.count }, true)}
+                          className={`py-1.5 px-2 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${
+                            (selectedElement.characterCount || 8) === preset.count
+                              ? "bg-[#ff5500] text-white border-[#ff5500] shadow-xs"
+                              : isNightMode
+                              ? "bg-white/5 border-white/10 text-neutral-300 hover:text-white"
+                              : "bg-white border-slate-200 text-slate-700 hover:border-[#ff5500]"
+                          }`}
+                        >
+                          {preset.name}
+                        </button>
+                      ))}
+                    </div>
+
+                    {/* Stepper + Slider */}
+                    <div className="flex items-center gap-3 pt-1">
+                      <input
+                        type="range"
+                        min={2}
+                        max={24}
+                        value={selectedElement.characterCount || 8}
+                        onChange={(e) =>
+                          handleUpdateSelected(
+                            { characterCount: parseInt(e.target.value, 10) },
+                            true
+                          )
+                        }
+                        className="flex-1 accent-[#ff5500] cursor-pointer"
+                      />
+                      <input
+                        type="number"
+                        min={1}
+                        max={30}
+                        value={selectedElement.characterCount || 8}
+                        onChange={(e) => {
+                          const val = Math.max(1, Math.min(30, parseInt(e.target.value, 10) || 8));
+                          handleUpdateSelected({ characterCount: val }, true);
+                        }}
+                        className={`w-14 text-center font-mono font-bold text-xs border rounded-lg py-1.5 ${
+                          isNightMode
+                            ? "bg-[#1c1c22] border-white/15 text-white"
+                            : "bg-white border-slate-300 text-slate-900"
+                        }`}
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {/* 6. IBAN Presets */}
+                {selectedElement.kind === "iban" && (
+                  <div className="space-y-2">
+                    <label
+                      className={`font-bold block ${isNightMode ? "text-neutral-300" : "text-slate-700"}`}
+                    >
+                      Country Format Preset
+                    </label>
+                    <div className="grid grid-cols-3 gap-1.5">
+                      {[
+                        { code: "DE", sample: "DE89 3704 0044 0532 0130 00" },
+                        { code: "GB", sample: "GB29 NWBK 6016 1331 9268 19" },
+                        { code: "FR", sample: "FR14 2004 1010 0505 0001 3M02 606" },
+                        { code: "ES", sample: "ES91 2100 0418 4502 0005 1332" },
+                        { code: "IT", sample: "IT60 X054 2811 1010 0000 0123 456" },
+                        { code: "INTL", sample: "AA00 0000 0000 0000 0000 00" },
+                      ].map((ctry) => (
+                        <button
+                          key={ctry.code}
+                          type="button"
+                          onClick={() => handleUpdateSelected({ placeholder: ctry.sample }, true)}
+                          className={`py-1 rounded text-[11px] font-mono font-bold border transition-all cursor-pointer ${
+                            selectedElement.placeholder === ctry.sample
+                              ? "bg-[#ff5500] text-white border-[#ff5500]"
+                              : isNightMode
+                              ? "bg-white/5 border-white/10 text-neutral-300 hover:text-white"
+                              : "bg-slate-50 border-slate-200 text-slate-700 hover:border-[#ff5500]"
+                          }`}
+                        >
+                          {ctry.code}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* 7. Amount & Calculation Currency Symbol */}
+                {["amount", "calculation"].includes(selectedElement.kind) && (
+                  <div className="space-y-1.5">
+                    <label
+                      className={`font-bold block ${isNightMode ? "text-neutral-300" : "text-slate-700"}`}
+                    >
+                      Currency Symbol / Prefix
+                    </label>
+                    <div className="flex items-center gap-1.5">
+                      {["$", "€", "£", "₹", "¥", "CHF"].map((sym) => (
+                        <button
+                          key={sym}
+                          type="button"
+                          onClick={() => handleUpdateSelected({ currencySymbol: sym }, true)}
+                          className={`h-8 w-8 rounded-lg font-bold text-xs border transition-all cursor-pointer ${
+                            (selectedElement.currencySymbol || "$") === sym
+                              ? "bg-[#ff5500] text-white border-[#ff5500]"
+                              : isNightMode
+                              ? "bg-white/5 border-white/10 text-neutral-300 hover:text-white"
+                              : "bg-slate-50 border-slate-200 text-slate-700 hover:border-[#ff5500]"
+                          }`}
+                        >
+                          {sym}
+                        </button>
+                      ))}
+                      <input
+                        type="text"
+                        value={selectedElement.currencySymbol || "$"}
+                        onChange={(e) => handleUpdateSelected({ currencySymbol: e.target.value })}
+                        onBlur={commitHistory}
+                        className={`w-14 text-center font-bold text-xs border rounded-lg h-8 ${
+                          isNightMode
+                            ? "bg-[#1c1c22] border-white/15 text-white"
+                            : "bg-white border-slate-300 text-slate-900"
+                        }`}
+                        placeholder="Custom"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {/* 8. Button Label and Action */}
+                {selectedElement.kind === "button" && (
+                  <div className="space-y-3">
+                    <div className="space-y-1.5">
+                      <label
+                        className={`font-bold ${isNightMode ? "text-neutral-300" : "text-slate-700"}`}
+                      >
+                        Button Label / Action
+                      </label>
+                      <div className="grid grid-cols-3 gap-1.5">
+                        {[
+                          { id: "submit", name: "Submit" },
+                          { id: "print", name: "Print PDF" },
+                          { id: "reset", name: "Reset Form" },
+                        ].map((act) => (
+                          <button
+                            key={act.id}
+                            type="button"
+                            onClick={() =>
+                              handleUpdateSelected(
+                                {
+                                  buttonAction: act.id as any,
+                                  buttonText: act.name,
+                                  label: act.name,
+                                },
+                                true
+                              )
+                            }
+                            className={`py-1.5 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${
+                              (selectedElement.buttonAction || "submit") === act.id
+                                ? "bg-[#ff5500] text-white border-[#ff5500]"
+                                : isNightMode
+                                ? "bg-white/5 border-white/10 text-neutral-300 hover:text-white"
+                                : "bg-slate-50 border-slate-200 text-slate-700 hover:border-[#ff5500]"
+                            }`}
+                          >
+                            {act.name}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* 9. Heading / Text Alignment */}
+                {["h1", "h2", "text"].includes(selectedElement.kind) && (
+                  <div className="space-y-1.5">
+                    <label
+                      className={`font-bold ${isNightMode ? "text-neutral-300" : "text-slate-700"}`}
+                    >
+                      Text Alignment
+                    </label>
+                    <div className="grid grid-cols-3 gap-1.5">
+                      {[
+                        { id: "left", label: "Left", icon: AlignLeft },
+                        { id: "center", label: "Center", icon: AlignCenter },
+                        { id: "right", label: "Right", icon: AlignRight },
+                      ].map((al) => {
+                        const Icon = al.icon;
+                        return (
+                          <button
+                            key={al.id}
+                            type="button"
+                            onClick={() => handleUpdateSelected({ textAlign: al.id as any }, true)}
+                            className={`py-1.5 rounded-lg text-xs font-bold border flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                              (selectedElement.textAlign || "left") === al.id
+                                ? "bg-[#ff5500] text-white border-[#ff5500]"
+                                : isNightMode
+                                ? "bg-white/5 border-white/10 text-neutral-300 hover:text-white"
+                                : "bg-slate-50 border-slate-200 text-slate-700 hover:border-[#ff5500]"
+                            }`}
+                          >
+                            <Icon className="h-3.5 w-3.5" />
+                            <span>{al.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* 10. Spacer Height */}
+                {selectedElement.kind === "space" && (
+                  <div className="space-y-1.5">
+                    <label
+                      className={`font-bold ${isNightMode ? "text-neutral-300" : "text-slate-700"}`}
+                    >
+                      Spacer Height
+                    </label>
+                    <div className="grid grid-cols-3 gap-1.5">
+                      {[
+                        { id: "sm", label: "Small (14px)" },
+                        { id: "md", label: "Medium (28px)" },
+                        { id: "lg", label: "Large (48px)" },
+                      ].map((sp) => (
+                        <button
+                          key={sp.id}
+                          type="button"
+                          onClick={() => handleUpdateSelected({ spaceHeight: sp.id as any }, true)}
+                          className={`py-1.5 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
+                            (selectedElement.spaceHeight || "md") === sp.id
+                              ? "bg-[#ff5500] text-white border-[#ff5500]"
+                              : isNightMode
+                              ? "bg-white/5 border-white/10 text-neutral-300 hover:text-white"
+                              : "bg-slate-50 border-slate-200 text-slate-700 hover:border-[#ff5500]"
+                          }`}
+                        >
+                          {sp.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* 11. Placeholder (for input fields) */}
                 {[
                   "text_field",
                   "text_box",
@@ -1893,7 +2588,7 @@ export function FillableFormStudio({
                   </div>
                 )}
 
-                {/* Width Layout Selector (Full vs Half) */}
+                {/* 12. Width Layout Selector (Full vs Half) */}
                 <div className="space-y-1.5">
                   <label
                     className={`font-bold ${isNightMode ? "text-neutral-300" : "text-slate-700"}`}
@@ -1903,10 +2598,7 @@ export function FillableFormStudio({
                   <div className="grid grid-cols-2 gap-2">
                     <button
                       type="button"
-                      onClick={() => {
-                        handleUpdateSelected({ width: "half" });
-                        commitHistory();
-                      }}
+                      onClick={() => handleUpdateSelected({ width: "half" }, true)}
                       className={`py-2 rounded-lg font-bold border transition-all cursor-pointer ${
                         selectedElement.width === "half"
                           ? "bg-[#ff5500] text-white border-[#ff5500] shadow-sm"
@@ -1919,10 +2611,7 @@ export function FillableFormStudio({
                     </button>
                     <button
                       type="button"
-                      onClick={() => {
-                        handleUpdateSelected({ width: "full" });
-                        commitHistory();
-                      }}
+                      onClick={() => handleUpdateSelected({ width: "full" }, true)}
                       className={`py-2 rounded-lg font-bold border transition-all cursor-pointer ${
                         selectedElement.width === "full"
                           ? "bg-[#ff5500] text-white border-[#ff5500] shadow-sm"
@@ -1939,7 +2628,7 @@ export function FillableFormStudio({
                   </p>
                 </div>
 
-                {/* Required Toggle */}
+                {/* 13. Required Toggle */}
                 {![
                   "h1",
                   "h2",
@@ -1961,10 +2650,7 @@ export function FillableFormStudio({
                     <input
                       type="checkbox"
                       checked={!!selectedElement.required}
-                      onChange={(e) => {
-                        handleUpdateSelected({ required: e.target.checked });
-                        commitHistory();
-                      }}
+                      onChange={(e) => handleUpdateSelected({ required: e.target.checked }, true)}
                       className="h-4 w-4 rounded border-neutral-300 text-[#ff5500] focus:ring-[#ff5500] cursor-pointer"
                     />
                     <div className="flex-1">
@@ -1980,27 +2666,61 @@ export function FillableFormStudio({
                   </label>
                 )}
 
-                {/* Options Editor (for dropdown, radio_group, checkbox_group) */}
+                {/* 14. Options Editor (for dropdown, radio_group, checkbox_group) */}
                 {["dropdown", "radio_group", "checkbox_group"].includes(selectedElement.kind) && (
                   <div
-                    className={`space-y-2 pt-2 border-t ${
+                    className={`space-y-2.5 pt-2 border-t ${
                       isNightMode ? "border-white/10" : "border-slate-200"
                     }`}
                   >
-                    <label
-                      className={`font-bold flex items-center justify-between ${
-                        isNightMode ? "text-neutral-300" : "text-slate-700"
-                      }`}
-                    >
-                      <span>Choices / Options</span>
-                      <span className="text-[10px] text-neutral-400">
-                        {(selectedElement.options || []).length} items
-                      </span>
-                    </label>
+                    <div className="flex items-center justify-between">
+                      <label
+                        className={`font-bold ${isNightMode ? "text-neutral-300" : "text-slate-700"}`}
+                      >
+                        Choices / Options ({selectedElement.options?.length || 0})
+                      </label>
+                      {/* Option Presets */}
+                      <div className="flex gap-1 text-[10px]">
+                        <button
+                          type="button"
+                          onClick={() => handleUpdateSelected({ options: ["Yes", "No"] }, true)}
+                          className="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-white/10 hover:bg-[#ff5500] hover:text-white transition-colors cursor-pointer font-bold"
+                        >
+                          Yes/No
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleUpdateSelected(
+                              { options: ["Male", "Female", "Prefer not to say"] },
+                              true
+                            )
+                          }
+                          className="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-white/10 hover:bg-[#ff5500] hover:text-white transition-colors cursor-pointer font-bold"
+                        >
+                          Gender
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleUpdateSelected(
+                              { options: ["1 ★", "2 ★", "3 ★", "4 ★", "5 ★"] },
+                              true
+                            )
+                          }
+                          className="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-white/10 hover:bg-[#ff5500] hover:text-white transition-colors cursor-pointer font-bold"
+                        >
+                          1-5 ★
+                        </button>
+                      </div>
+                    </div>
 
-                    <div className="space-y-1.5">
+                    <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1 custom-scrollbar">
                       {(selectedElement.options || []).map((opt, optIdx) => (
                         <div key={optIdx} className="flex items-center gap-1.5">
+                          <span className="text-[10px] font-mono text-neutral-400 w-4 text-center">
+                            {optIdx + 1}
+                          </span>
                           <input
                             type="text"
                             value={opt}
@@ -2019,9 +2739,10 @@ export function FillableFormStudio({
                           <button
                             type="button"
                             onClick={() => {
-                              const newOpts = (selectedElement.options || []).filter((_, i) => i !== optIdx);
-                              handleUpdateSelected({ options: newOpts });
-                              commitHistory();
+                              const newOpts = (selectedElement.options || []).filter(
+                                (_, i) => i !== optIdx
+                              );
+                              handleUpdateSelected({ options: newOpts }, true);
                             }}
                             className="p-1.5 text-neutral-400 hover:text-rose-500 cursor-pointer"
                             title="Remove option"
@@ -2039,8 +2760,7 @@ export function FillableFormStudio({
                           ...(selectedElement.options || []),
                           `Option ${(selectedElement.options || []).length + 1}`,
                         ];
-                        handleUpdateSelected({ options: newOpts });
-                        commitHistory();
+                        handleUpdateSelected({ options: newOpts }, true);
                       }}
                       className={`w-full py-1.5 rounded-lg border border-dashed text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer mt-1 ${
                         isNightMode
@@ -2054,8 +2774,12 @@ export function FillableFormStudio({
                   </div>
                 )}
 
-                {/* Delete button */}
-                <div className={`pt-4 border-t ${isNightMode ? "border-white/10" : "border-slate-200"}`}>
+                {/* 15. Delete button */}
+                <div
+                  className={`pt-4 border-t ${
+                    isNightMode ? "border-white/10" : "border-slate-200"
+                  }`}
+                >
                   <button
                     type="button"
                     onClick={() => handleDelete(selectedElement.id)}

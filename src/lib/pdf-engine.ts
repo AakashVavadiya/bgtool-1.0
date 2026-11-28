@@ -3077,6 +3077,13 @@ export interface FormElementItem {
   options?: string[] | undefined;
   currencySymbol?: string | undefined;
   helpText?: string | undefined;
+  characterCount?: number | undefined;
+  buttonText?: string | undefined;
+  buttonAction?: "submit" | "print" | "reset" | undefined;
+  textAlign?: "left" | "center" | "right" | undefined;
+  imageUrl?: string | undefined;
+  spaceHeight?: "sm" | "md" | "lg" | undefined;
+  lineStyle?: "solid" | "dashed" | "dotted" | undefined;
 }
 
 export interface FillableFormPageSettings {
@@ -3669,7 +3676,7 @@ export async function generateFillableFormPdf(
             color: redAsterisk,
           });
         }
-        const boxCount = Math.min(12, Math.max(4, Math.floor(targetW / 26)));
+        const boxCount = item.characterCount || Math.min(16, Math.max(4, Math.floor(targetW / 26)));
         const boxSize = 22;
         const boxGap = 4;
         for (let b = 0; b < boxCount; b++) {
