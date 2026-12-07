@@ -1,3 +1,4 @@
+import { ThemedSelect } from "@/components/ui/ThemedSelect";
 import { useState, useEffect, useMemo } from "react";
 import { FileText, Download, Printer, Search, ArrowUpRight, ArrowDownLeft, RotateCcw, CheckCircle2, Sparkles } from "lucide-react";
 import { TokenCoin } from "@/components/TokenCoins";
@@ -346,7 +347,7 @@ export function AccountStatementTab({ currentUser }: AccountStatementTabProps) {
             </div>
 
             {/* Category Filter */}
-            <select
+            <ThemedSelect
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
               className="h-8.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-800 px-3 text-xs font-bold text-slate-700 dark:text-zinc-300 focus:outline-none"
@@ -357,7 +358,7 @@ export function AccountStatementTab({ currentUser }: AccountStatementTabProps) {
               <option value="daily_reset">Daily Reset</option>
               <option value="admin_grant">Admin Grant</option>
               <option value="refund">Refunds</option>
-            </select>
+            </ThemedSelect>
           </div>
 
           {/* Search Input */}

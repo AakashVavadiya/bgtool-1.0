@@ -1,3 +1,4 @@
+import { ThemedSelect } from "@/components/ui/ThemedSelect";
 import { useState } from "react";
 import { AdminStore, type AdminToolConfig } from "@/admin/lib/admin-store";
 import { TOOL_CATEGORIES, type ToolCategory } from "@/lib/tools";
@@ -88,7 +89,7 @@ export function ToolsConfigView() {
         {/* Category Select Filter */}
         <div className="flex items-center gap-2">
           <Filter className="h-4 w-4 text-muted-foreground" />
-          <select
+          <ThemedSelect
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value as any)}
             className="rounded-2xl border border-input bg-card px-4 py-3 text-xs font-semibold text-foreground focus:border-foreground focus:outline-none cursor-pointer shadow-xs"
@@ -99,7 +100,7 @@ export function ToolsConfigView() {
                 {cat} ({toolsConfig.filter((t) => t.category === cat).length})
               </option>
             ))}
-          </select>
+          </ThemedSelect>
         </div>
       </div>
 
@@ -222,7 +223,7 @@ export function ToolsConfigView() {
                 {/* 3. Max Resolution Limit */}
                 <div className="flex items-center justify-between pt-1 border-t border-border/50">
                   <span className="text-muted-foreground font-semibold">Max Quality Limit:</span>
-                  <select
+                  <ThemedSelect
                     value={t.maxResolution}
                     onChange={(e) => handleResolutionChange(t.slug, e.target.value)}
                     className="rounded-xl border border-input bg-background/80 px-2.5 py-1 text-xs font-bold text-foreground focus:outline-none focus:border-foreground cursor-pointer"
@@ -230,7 +231,7 @@ export function ToolsConfigView() {
                     <option value="4K (4096px)">4K Ultra HD (4096px)</option>
                     <option value="8K (8192px)">8K Studio (8192px)</option>
                     <option value="1080p (1920px)">1080p Standard (1920px)</option>
-                  </select>
+                  </ThemedSelect>
                 </div>
               </div>
             </div>

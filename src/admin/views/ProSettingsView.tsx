@@ -1,3 +1,4 @@
+import { ThemedSelect } from "@/components/ui/ThemedSelect";
 import { useState, useEffect, useMemo } from "react";
 import {
   AdminStore,
@@ -1396,7 +1397,7 @@ export function ProSettingsView() {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
                     <label className="text-xs font-bold text-foreground">Display Layout</label>
-                    <select
+                    <ThemedSelect
                       value={settings.siteDialog.displayMode}
                       onChange={(e) => handleUpdateDialog({ displayMode: e.target.value as SiteDialogDisplayMode })}
                       className="mt-1 w-full rounded-2xl border border-input bg-background px-3 py-2 text-xs font-semibold text-foreground focus:border-accent focus:outline-none cursor-pointer"
@@ -1404,12 +1405,12 @@ export function ProSettingsView() {
                       <option value="modal">Centered Modal (Mobile Bottom-Sheet)</option>
                       <option value="bottom-sheet">Bottom Sheet Drawer</option>
                       <option value="floating-card">Floating Corner Card</option>
-                    </select>
+                    </ThemedSelect>
                   </div>
 
                   <div>
                     <label className="text-xs font-bold text-foreground">Target Pages</label>
-                    <select
+                    <ThemedSelect
                       value={settings.siteDialog.targetPages}
                       onChange={(e) => handleUpdateDialog({ targetPages: e.target.value as SiteDialogTargetPages })}
                       className="mt-1 w-full rounded-2xl border border-input bg-background px-3 py-2 text-xs font-semibold text-foreground focus:border-accent focus:outline-none cursor-pointer"
@@ -1418,12 +1419,12 @@ export function ProSettingsView() {
                       <option value="home">Homepage Only (/)</option>
                       <option value="pricing">Pricing Page Only (/pricing)</option>
                       <option value="tools">Tools Directory (/tools)</option>
-                    </select>
+                    </ThemedSelect>
                   </div>
 
                   <div>
                     <label className="text-xs font-bold text-foreground">Impression Frequency</label>
-                    <select
+                    <ThemedSelect
                       value={settings.siteDialog.frequency}
                       onChange={(e) => handleUpdateDialog({ frequency: e.target.value as SiteDialogFrequency })}
                       className="mt-1 w-full rounded-2xl border border-input bg-background px-3 py-2 text-xs font-semibold text-foreground focus:border-accent focus:outline-none cursor-pointer"
@@ -1431,7 +1432,7 @@ export function ProSettingsView() {
                       <option value="session">Once Per Session</option>
                       <option value="once">Once Per Visitor (Permanent)</option>
                       <option value="always">Always (Every Page Load)</option>
-                    </select>
+                    </ThemedSelect>
                   </div>
                 </div>
               </div>

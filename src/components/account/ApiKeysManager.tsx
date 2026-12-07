@@ -1,3 +1,4 @@
+import { ThemedSelect } from "@/components/ui/ThemedSelect";
 import { useState, useEffect } from "react";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
@@ -451,7 +452,7 @@ export function ApiKeysManager() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-slate-600 dark:text-zinc-400">Endpoint</label>
-            <select
+            <ThemedSelect
               value={selectedEndpoint}
               onChange={(e) => setSelectedEndpoint(e.target.value)}
               className="w-full rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-800 px-3 py-2 text-xs font-mono font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500"
@@ -464,12 +465,12 @@ export function ApiKeysManager() {
               <option value="/api/v1/convert-image">POST /api/v1/convert-image (0.25 credit)</option>
               <option value="/api/v1/resize-image">POST /api/v1/resize-image (0.25 credit)</option>
               <option value="/api/v1/crop-image">POST /api/v1/crop-image (0.25 credit)</option>
-            </select>
+            </ThemedSelect>
           </div>
 
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-slate-600 dark:text-zinc-400">AI Model</label>
-            <select
+            <ThemedSelect
               value={selectedModel}
               onChange={(e) => setSelectedModel(e.target.value)}
               className="w-full rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-800 px-3 py-2 text-xs font-mono font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500"
@@ -477,7 +478,7 @@ export function ApiKeysManager() {
               <option value="ganga">Ganga 1.0 (Alpha Matting & Hair, Default)</option>
               <option value="karudi">Karudi 1.0 (Universal Master Orchestrator)</option>
               <option value="brahmaputra">Brahmaputra (Batch Image Engine)</option>
-            </select>
+            </ThemedSelect>
           </div>
 
           <div className="space-y-1.5">
@@ -625,7 +626,7 @@ export function ApiKeysManager() {
 
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300">Permission Scope</label>
-                <select
+                <ThemedSelect
                   value={newKeyScope}
                   onChange={(e) => setNewKeyScope(e.target.value)}
                   className="w-full rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-800 px-3.5 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500"
@@ -635,7 +636,7 @@ export function ApiKeysManager() {
                   <option value="remove-watermark">Remove Watermark Only</option>
                   <option value="blur-face">Face Blur Only</option>
                   <option value="convert-image">Format Converters Only</option>
-                </select>
+                </ThemedSelect>
               </div>
 
               <div className="space-y-1.5">

@@ -1,3 +1,4 @@
+import { ThemedSelect } from "@/components/ui/ThemedSelect";
 import { useState } from "react";
 import { AdminStore, type MarketingCampaign } from "@/admin/lib/admin-store";
 import { toast } from "sonner";
@@ -93,7 +94,7 @@ export function MarketingMailView() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block font-bold text-foreground mb-1">Audience Segment:</label>
-                <select
+                <ThemedSelect
                   value={audience}
                   onChange={(e) => setAudience(e.target.value as any)}
                   className="w-full rounded-2xl border border-input bg-background/60 p-3 text-xs font-semibold text-foreground focus:border-foreground focus:outline-none cursor-pointer shadow-xs"
@@ -103,7 +104,7 @@ export function MarketingMailView() {
                   <option value="lite">Lite Plan Subscribers</option>
                   <option value="pro">Pro Plan Subscribers</option>
                   <option value="inactive">Restricted or Inactive</option>
-                </select>
+                </ThemedSelect>
               </div>
 
               <div>

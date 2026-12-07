@@ -1,4 +1,5 @@
 // Settings panels for binary-to-image decoding, hex/octal/ASCII decoders, OCR extraction, and barcode scanning.
+import { ThemedSelect } from "@/components/ui/ThemedSelect";
 import { Upload, Check, Loader2, Wand2, Copy, Code2, Languages, FileText, ChevronRight, SlidersHorizontal, FileSpreadsheet, AlignLeft, Sun, Moon } from "lucide-react";
 import { toast } from "sonner";
 import { OcrLanguageDialog } from "@/components/OcrLanguageDialog";
@@ -1046,7 +1047,7 @@ export function WorkspaceControlsDecoders(props: any) {
                   <div className="grid grid-cols-2 gap-3 pt-2 border-t border-border">
                     <div>
                       <span className="text-[11px] font-bold text-muted-foreground block mb-1">Background:</span>
-                      <select
+                      <ThemedSelect
                         value={htmlBgColor}
                         onChange={(e: any) => setHtmlBgColor(e.target.value)}
                         className="w-full rounded-xl border-2 border-border bg-background px-2.5 py-2 text-xs font-bold focus:border-accent focus:outline-none"
@@ -1056,7 +1057,7 @@ export function WorkspaceControlsDecoders(props: any) {
                         <option value="#0f172a">Dark Slate (#0F172A)</option>
                         <option value="#090d16">Dark Charcoal (#090D16)</option>
                         <option value="transparent">Transparent</option>
-                      </select>
+                      </ThemedSelect>
                     </div>
                     <div>
                       <span className="text-[11px] font-bold text-muted-foreground block mb-1">Format:</span>

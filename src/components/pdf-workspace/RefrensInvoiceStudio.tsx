@@ -1,4 +1,5 @@
 // Interactive Refrens-style GST & Tax Invoice Builder with 10 Premium Themes and Default Brand Orange (#ff5500).
+import { ThemedSelect } from "@/components/ui/ThemedSelect";
 import React, { useState, useRef, useEffect } from "react";
 import {
   Plus,
@@ -326,7 +327,7 @@ function CustomInvoiceDatePicker({
           {/* Top Month & Year Selector Header */}
           <div className="flex items-center justify-between gap-1.5 mb-3">
             <div className="flex items-center gap-1.5">
-              <select
+              <ThemedSelect
                 value={viewMonth}
                 onChange={(e) => setViewMonth(Number(e.target.value))}
                 className="rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-2 py-1 text-xs font-extrabold text-slate-900 dark:text-white focus:outline-none cursor-pointer"
@@ -336,8 +337,8 @@ function CustomInvoiceDatePicker({
                     {m}
                   </option>
                 ))}
-              </select>
-              <select
+              </ThemedSelect>
+              <ThemedSelect
                 value={viewYear}
                 onChange={(e) => setViewYear(Number(e.target.value))}
                 className="rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-2 py-1 text-xs font-mono font-extrabold text-slate-900 dark:text-white focus:outline-none cursor-pointer"
@@ -347,7 +348,7 @@ function CustomInvoiceDatePicker({
                     {yr}
                   </option>
                 ))}
-              </select>
+              </ThemedSelect>
             </div>
 
             <div className="flex items-center gap-1">
@@ -822,7 +823,7 @@ export function RefrensInvoiceStudio({
           </div>
 
           {/* Configure Tax Mode */}
-          <select
+          <ThemedSelect
             value={taxMode}
             onChange={(e) => updateField("taxMode", e.target.value as InvoiceData["taxMode"])}
             className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-800 px-3 py-2 text-xs font-bold text-slate-800 dark:text-zinc-200 focus:outline-none focus:ring-2 focus:ring-[#ff5500] cursor-pointer"
@@ -831,10 +832,10 @@ export function RefrensInvoiceStudio({
             <option value="gst_inter">GST (IGST · Inter-State)</option>
             <option value="standard">Standard Tax / VAT</option>
             <option value="none">No Tax / Non-GST</option>
-          </select>
+          </ThemedSelect>
 
           {/* Currency Selector */}
-          <select
+          <ThemedSelect
             value={curr}
             onChange={(e) => updateField("currency", e.target.value)}
             className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-800 px-3 py-2 text-xs font-bold text-slate-800 dark:text-zinc-200 focus:outline-none focus:ring-2 focus:ring-[#ff5500] cursor-pointer"
@@ -844,7 +845,7 @@ export function RefrensInvoiceStudio({
                 {c.label}
               </option>
             ))}
-          </select>
+          </ThemedSelect>
         </div>
       </div>
 
@@ -2252,7 +2253,7 @@ export function RefrensInvoiceStudio({
                   </h3>
                   <span className="text-xs font-medium text-slate-400">(Your Details)</span>
                 </div>
-                <select
+                <ThemedSelect
                   value={invoiceData.companyCountry || "India"}
                   onChange={(e) => updateField("companyCountry", e.target.value)}
                   className="rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:text-zinc-200 focus:outline-none"
@@ -2262,7 +2263,7 @@ export function RefrensInvoiceStudio({
                       {c}
                     </option>
                   ))}
-                </select>
+                </ThemedSelect>
               </div>
 
               <div className="space-y-3 bg-white dark:bg-zinc-900 rounded-xl p-4 border border-slate-200/70 dark:border-zinc-800 shadow-2xs">
@@ -2430,7 +2431,7 @@ export function RefrensInvoiceStudio({
                   </h3>
                   <span className="text-xs font-medium text-slate-400">(Client&apos;s Details)</span>
                 </div>
-                <select
+                <ThemedSelect
                   value={invoiceData.clientCountry || "India"}
                   onChange={(e) => updateField("clientCountry", e.target.value)}
                   className="rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:text-zinc-200 focus:outline-none"
@@ -2440,7 +2441,7 @@ export function RefrensInvoiceStudio({
                       {c}
                     </option>
                   ))}
-                </select>
+                </ThemedSelect>
               </div>
 
               <div className="space-y-3 bg-white dark:bg-zinc-900 rounded-xl p-4 border border-slate-200/70 dark:border-zinc-800 shadow-2xs">
@@ -2992,14 +2993,14 @@ export function RefrensInvoiceStudio({
                   <div className="flex items-center justify-between gap-2 bg-slate-50 dark:bg-zinc-800/50 p-2.5 rounded-xl border border-slate-200 dark:border-zinc-700">
                     <div className="flex items-center gap-1.5">
                       <span className="text-xs font-bold text-slate-700 dark:text-zinc-300">Discount</span>
-                      <select
+                      <ThemedSelect
                         value={invoiceData.discountType || "percent"}
                         onChange={(e) => updateField("discountType", e.target.value as "percent" | "flat")}
                         className="rounded border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-1.5 py-0.5 text-[11px] font-bold"
                       >
                         <option value="percent">%</option>
                         <option value="flat">{curr.trim()}</option>
-                      </select>
+                      </ThemedSelect>
                     </div>
                     <div className="flex items-center gap-1.5">
                       <input

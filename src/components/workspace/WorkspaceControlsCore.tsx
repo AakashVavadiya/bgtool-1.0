@@ -1,4 +1,5 @@
 // Settings panels for compression, resizing, cropping, format conversion, rotation, and watermarks.
+import { ThemedSelect } from "@/components/ui/ThemedSelect";
 import { Upload, Check, RotateCw, RotateCcw, FlipHorizontal, FlipVertical, Sliders, Crop as CropIcon, Wand2, RefreshCw, Image as ImageIcon, Layers, Palette, AlertCircle, SlidersHorizontal, Type, Grid3X3, Move, Bold, Italic, Sparkles } from "lucide-react";
 import { AnimatedCounter } from "@/components/AnimatedCounter";
 
@@ -1199,7 +1200,7 @@ export function WorkspaceControlsCore(props: any) {
                       {/* Row 2: Typography + Bold + Italic + Size Slider in one tight block */}
                       <div className="space-y-2 pt-2 border-t border-border/50">
                         <div className="flex items-center gap-2">
-                          <select
+                          <ThemedSelect
                             value={wmFontFamily}
                             onChange={(e: any) => setWmFontFamily(e.target.value)}
                             className="flex-1 rounded-lg border border-border bg-background px-2.5 py-1 text-xs font-bold text-foreground focus:border-accent focus:outline-none"
@@ -1209,7 +1210,7 @@ export function WorkspaceControlsCore(props: any) {
                             <option value="monospace">Monospace</option>
                             <option value="Impact, sans-serif">Bold Impact</option>
                             <option value="'Caveat', cursive, sans-serif">Handwriting</option>
-                          </select>
+                          </ThemedSelect>
 
                           <div className="flex items-center gap-0.5 rounded-lg border border-border bg-secondary/50 p-0.5">
                             <button

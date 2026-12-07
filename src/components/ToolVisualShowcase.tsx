@@ -1,8 +1,139 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import girlBefore from "@/assets/girl-before.jpg";
 import girlAfter from "@/assets/girl-after.png";
 import type { Tool } from "@/lib/tools";
-import { Zap, ShieldCheck, ArrowUpRight, CheckCircle2, FileText, Crop, Scaling, Minimize2, RotateCw, FlipHorizontal, FlipVertical, Lock, Unlock, Merge, FileSignature, ScanText, Table2, Presentation, Code2, EyeOff } from "lucide-react";
+import { Zap, ShieldCheck, ArrowUpRight, CheckCircle2, Crop, Scaling, Minimize2, RotateCw, FlipHorizontal, FlipVertical, FileSignature, EyeOff } from "lucide-react";
+import {
+  AnimatedToolHeroVisual,
+  AnimatedWorkflowCardVisual,
+  getRichUseCasesForTool,
+  type RichUseCaseCard,
+} from "@/components/showcase/ToolAnimatedVisuals";
+
+/**
+ * Silky-smooth 60fps interactive before/after comparison canvas.
+ * Supports direct mouse hover/drag across the image, touch-drag on mobile,
+ * and external range slider sync with spring-damped requestAnimationFrame interpolation.
+ */
+function SmoothCompareCanvas({
+  value,
+  onChange,
+  className = "",
+  style,
+  children,
+}: {
+  value: number;
+  onChange: (next: number) => void;
+  className?: string;
+  style?: React.CSSProperties | undefined;
+  children: (displayPos: number) => React.ReactNode;
+}) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const targetRef = useRef<number>(value);
+  const currentRef = useRef<number>(value);
+  const rafRef = useRef<number | null>(null);
+  const draggingRef = useRef<boolean>(false);
+  const [displayPos, setDisplayPos] = useState<number>(value);
+
+  const startLoop = () => {
+    if (rafRef.current !== null) return;
+    const step = () => {
+      const diff = targetRef.current - currentRef.current;
+      if (Math.abs(diff) < 0.06) {
+        currentRef.current = targetRef.current;
+        setDisplayPos(currentRef.current);
+        rafRef.current = null;
+        return;
+      }
+      // Smooth 60fps exponential ease-out glide
+      currentRef.current += diff * 0.22;
+      setDisplayPos(currentRef.current);
+      rafRef.current = requestAnimationFrame(step);
+    };
+    rafRef.current = requestAnimationFrame(step);
+  };
+
+  useEffect(() => {
+    targetRef.current = value;
+    startLoop();
+  }, [value]);
+
+  useEffect(() => {
+    return () => {
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
+
+  const updateFromClientX = (clientX: number) => {
+    const el = containerRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const pct = Math.max(4, Math.min(96, ((clientX - rect.left) / rect.width) * 100));
+    targetRef.current = pct;
+    onChange(Number(pct.toFixed(1)));
+    startLoop();
+  };
+
+  return (
+    <div
+      ref={containerRef}
+      style={style}
+      onPointerDown={(e) => {
+        draggingRef.current = true;
+        e.currentTarget.setPointerCapture(e.pointerId);
+        updateFromClientX(e.clientX);
+      }}
+      onPointerMove={(e) => {
+        // Smoothly follow mouse cursor on hover OR active drag/touch
+        if (draggingRef.current || e.pointerType === "mouse") {
+          updateFromClientX(e.clientX);
+        }
+      }}
+      onPointerUp={(e) => {
+        draggingRef.current = false;
+        if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+          e.currentTarget.releasePointerCapture(e.pointerId);
+        }
+      }}
+      onPointerCancel={() => {
+        draggingRef.current = false;
+      }}
+      className={`relative cursor-ew-resize touch-none select-none ${className}`}
+    >
+      {children(displayPos)}
+    </div>
+  );
+}
+
+/** Subtle production `bg.` brand watermark tag for showcase images */
+function BgBrandWatermarkTag() {
+  return (
+    <span className="pointer-events-none absolute bottom-3 right-3 z-20 inline-flex items-center gap-1 rounded-full bg-black/65 backdrop-blur-md border border-white/15 px-2.5 py-0.5 text-[10px] font-display font-black tracking-tight text-white shadow-sm">
+      <span>
+        bg<span className="text-[#ff5500]">.</span>
+      </span>
+      <span className="text-[9px] font-mono font-semibold text-white/75 tracking-wider uppercase">
+        Studio
+      </span>
+    </span>
+  );
+}
+
+const SHOWCASE_IMAGES = {
+  "crop-image": "/images/showcase/crop-image.jpg",
+  "resize-image": "/images/showcase/resize-image.jpg",
+  "compress-image": "/images/showcase/compress-image.jpg",
+  "rotate-image": "/images/showcase/rotate-image.jpg",
+  "square-image": "/images/showcase/square-image.jpg",
+  "upscale-image": "/images/showcase/upscale-image.jpg",
+  "blur-face": "/images/showcase/blur-face.jpg",
+  "watermark-image": "/images/showcase/watermark-image.jpg",
+  "remove-watermark": "/images/showcase/remove-watermark.jpg",
+  "photo-editor": "/images/showcase/photo-editor.jpg",
+  "color-picker": "/images/showcase/color-picker.jpg",
+  "meme-generator": "/images/showcase/meme-generator.jpg",
+} as const;
 
 const softCheckerStyle: React.CSSProperties = {
   backgroundImage:
@@ -112,6 +243,7 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
   const [squareStyle, setSquareStyle] = useState<"blur" | "white" | "gradient" | "dark">("blur");
   const [upscaleFactor, setUpscaleFactor] = useState<2 | 4>(4);
   const [bgCompare, setBgCompare] = useState<number>(52);
+  const [wmCompare, setWmCompare] = useState<number>(48);
   const [bgColorMode, setBgColorMode] = useState<"transparent" | "orange" | "dark" | "soft">("transparent");
   const [blurIntensity, setBlurIntensity] = useState<number>(14);
   const [editorFilter, setEditorFilter] = useState<"vibrant" | "warm" | "bw" | "cinema">("vibrant");
@@ -145,14 +277,20 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
   const compressedKb = Math.max(140, Math.round(origKb * Math.pow(compressQuality / 100, 2.4) * 0.22));
   const savedPercent = Math.min(96, Math.max(45, Math.round(((origKb - compressedKb) / origKb) * 100)));
 
-  // Extracted palette for Color Picker
+  // Extracted palette for Color Picker (matches the 5 ceramic vessels in /images/showcase/color-picker.jpg)
   const paletteColors = [
-    { hex: "#D97706", rgb: "rgb(217, 119, 6)", name: "Amber Ochre (Jacket)", x: "32%", y: "76%" },
-    { hex: "#2A4736", rgb: "rgb(42, 71, 54)", name: "Tropical Foliage", x: "22%", y: "34%" },
-    { hex: "#E5B89B", rgb: "rgb(229, 184, 155)", name: "Warm Portrait Skin", x: "55%", y: "44%" },
-    { hex: "#1E1916", rgb: "rgb(30, 25, 22)", name: "Deep Espresso Hair", x: "66%", y: "28%" },
-    { hex: "#991B1B", rgb: "rgb(153, 27, 27)", name: "Crimson Street Accent", x: "12%", y: "58%" },
+    { hex: "#F97316", rgb: "rgb(249, 115, 22)", name: "Tangerine Ceramic", x: "17%", y: "66%" },
+    { hex: "#1D4ED8", rgb: "rgb(29, 78, 216)", name: "Cobalt Glaze", x: "34%", y: "58%" },
+    { hex: "#16A34A", rgb: "rgb(22, 163, 74)", name: "Emerald Jade", x: "49%", y: "63%" },
+    { hex: "#EAB308", rgb: "rgb(234, 179, 8)", name: "Sunflower Ochre", x: "69%", y: "66%" },
+    { hex: "#DC2626", rgb: "rgb(220, 38, 38)", name: "Crimson Coral", x: "86%", y: "60%" },
   ];
+
+  // Mode-specific showcase image helper (each image tool gets its own unique studio photo)
+  const activeModeImage =
+    mode in SHOWCASE_IMAGES
+      ? SHOWCASE_IMAGES[mode as keyof typeof SHOWCASE_IMAGES]
+      : girlBefore;
 
   // Build 4 unique, tool-specific workflow cards (NO cartoon avatars!)
   const getToolSpecificUseCases = () => {
@@ -282,36 +420,10 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
           },
         ];
       default:
-        return [
-          {
-            badge: `Input: ${tool.accepts}`,
-            title: `High-Precision ${tool.name}`,
-            desc: `Process ${tool.accepts} files with studio-calibrated accuracy and zero quality degradation across every pixel.`,
-            metric: "Sub-Second Engine",
-            visualType: "default-1",
-          },
-          {
-            badge: `Output: ${tool.outputs}`,
-            title: "Live Interactive Preview Stage",
-            desc: `Inspect every detail of your ${tool.outputs} result in real time before downloading to your device.`,
-            metric: "Real-Time Preview",
-            visualType: "default-2",
-          },
-          {
-            badge: "Cross-Platform Compatibility",
-            title: "Ready for Web, Print & Mobile",
-            desc: `Outputs from ${tool.name} follow strict industry specifications so your files open cleanly everywhere.`,
-            metric: "100% Spec-Compliant",
-            visualType: "default-3",
-          },
-          {
-            badge: "Zero Data Retention",
-            title: "Enterprise-Grade Security",
-            desc: "Your files are handled with security-focused safeguards and protected throughout the entire workflow.",
-            metric: "Private & Secure",
-            visualType: "default-4",
-          },
-        ];
+        return getRichUseCasesForTool(tool).map((c) => ({
+          ...c,
+          visualType: c.scene,
+        }));
     }
   };
 
@@ -325,7 +437,7 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
         <div className="lg:col-span-6 space-y-6">
           <div className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-wider text-accent">
             <Icon className="h-3.5 w-3.5" />
-            <span>{tool.category} · Live Technical Showcase</span>
+            <span>{tool.category} · bg. Studio Engine</span>
           </div>
 
           <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-foreground leading-[1.12]">
@@ -435,15 +547,15 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
         {/* Right 6 Columns: BESPOKE INTERACTIVE VISUAL STAGE SPECIFIC TO THIS EXACT TOOL */}
         <div className="lg:col-span-6">
           <div className="relative rounded-3xl border-2 border-border bg-card p-3 sm:p-6 shadow-2xl overflow-hidden">
-            {/* Window Title Bar */}
+            {/* Branded Window Title Bar */}
             <div className="flex items-center justify-between gap-2 pb-3 mb-3 sm:mb-4 border-b border-border/70">
-              <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-                <span className="h-2.5 w-2.5 sm:h-3 sm:w-3 rounded-full bg-rose-500/80 shrink-0" />
-                <span className="h-2.5 w-2.5 sm:h-3 sm:w-3 rounded-full bg-amber-500/80 shrink-0" />
-                <span className="h-2.5 w-2.5 sm:h-3 sm:w-3 rounded-full bg-emerald-500/80 shrink-0" />
-                <span className="ml-1.5 sm:ml-2 text-xs font-extrabold text-foreground truncate">
-                  <span className="hidden sm:inline">{tool.name} — Interactive Studio Demo</span>
-                  <span className="sm:hidden">{tool.name} Studio Demo</span>
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="font-display font-black text-sm tracking-tight text-foreground shrink-0">
+                  bg<span className="text-[#ff5500]">.</span>
+                </span>
+                <span className="h-3.5 w-px bg-border shrink-0" />
+                <span className="text-xs font-extrabold text-foreground truncate">
+                  {tool.name} Studio
                 </span>
               </div>
               <span className="shrink-0 whitespace-nowrap rounded-full bg-accent/15 border border-accent/30 px-2.5 py-0.5 text-[10px] font-mono font-bold text-accent">
@@ -457,9 +569,9 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
                 <div className="relative h-[320px] sm:h-[350px] w-full rounded-2xl overflow-hidden bg-white dark:bg-[#0a0a0a] border border-border select-none">
                   {/* Outer Uncropped Image */}
                   <img
-                    src={girlBefore}
-                    alt="Original uncropped frame"
-                    className="h-full w-full object-cover object-top opacity-35 pointer-events-none"
+                    src={SHOWCASE_IMAGES["crop-image"]}
+                    alt="Original uncropped workspace flatlay"
+                    className="h-full w-full object-cover object-center opacity-35 pointer-events-none"
                   />
 
                   {/* Active Bright Crop Box with Rule-of-Thirds Grid & Handles */}
@@ -473,9 +585,9 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
                     }}
                   >
                     <img
-                      src={girlBefore}
+                      src={SHOWCASE_IMAGES["crop-image"]}
                       alt="Active crop region"
-                      className="w-full h-full object-cover object-top pointer-events-none"
+                      className="w-full h-full object-cover object-center pointer-events-none"
                     />
                     {/* Rule of Thirds Grid Lines */}
                     <div className="absolute inset-0 grid grid-cols-3 grid-rows-3 pointer-events-none">
@@ -525,11 +637,10 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
                         key={p.id}
                         type="button"
                         onClick={() => setCropPreset(p.id)}
-                        className={`px-3 py-1 rounded-full text-xs font-extrabold transition-all cursor-pointer ${
-                          cropPreset === p.id
+                        className={`px-3 py-1 rounded-full text-xs font-extrabold transition-all cursor-pointer ${cropPreset === p.id
                             ? "bg-[#ff5500] text-white shadow-sm"
                             : "bg-secondary text-muted-foreground hover:text-foreground"
-                        }`}
+                          }`}
                       >
                         {p.label}
                       </button>
@@ -555,8 +666,8 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
                     style={{ maxWidth: "78%", maxHeight: "230px" }}
                   >
                     <img
-                      src={girlBefore}
-                      alt="Resized preview"
+                      src={SHOWCASE_IMAGES["resize-image"]}
+                      alt="Resized studio sneaker product preview"
                       className="h-52 w-auto object-cover pointer-events-none"
                     />
                     <div className="absolute bottom-2 right-2 rounded-lg bg-white/95 dark:bg-black/85 text-foreground dark:text-white border border-border dark:border-white/20 px-2.5 py-1 text-[11px] font-mono font-bold shadow">
@@ -596,11 +707,10 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
                         key={p.id}
                         type="button"
                         onClick={() => setResizePreset(p.id)}
-                        className={`px-3 py-1 rounded-full text-xs font-extrabold transition-all cursor-pointer ${
-                          resizePreset === p.id
+                        className={`px-3 py-1 rounded-full text-xs font-extrabold transition-all cursor-pointer ${resizePreset === p.id
                             ? "bg-[#ff5500] text-white shadow-sm"
                             : "bg-secondary text-muted-foreground hover:text-foreground"
-                        }`}
+                          }`}
                       >
                         {p.label}
                       </button>
@@ -617,9 +727,9 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
                   {/* Left: Uncompressed Original */}
                   <div className="relative rounded-2xl overflow-hidden border border-border bg-white dark:bg-[#0a0a0a]">
                     <img
-                      src={girlBefore}
-                      alt="Uncompressed original"
-                      className="h-full w-full object-cover object-top"
+                      src={SHOWCASE_IMAGES["compress-image"]}
+                      alt="Uncompressed coastal landscape original"
+                      className="h-full w-full object-cover object-center"
                     />
                     <div className="absolute inset-x-2 bottom-2 rounded-xl bg-white/95 dark:bg-black/85 backdrop-blur-md p-2.5 text-foreground dark:text-white border border-border dark:border-white/15 shadow-md">
                       <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold">
@@ -637,9 +747,9 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
                   {/* Right: Compressed Output */}
                   <div className="relative rounded-2xl overflow-hidden border-2 border-emerald-500 bg-white dark:bg-[#0a0a0a]">
                     <img
-                      src={girlBefore}
-                      alt="Compressed output"
-                      className="h-full w-full object-cover object-top"
+                      src={SHOWCASE_IMAGES["compress-image"]}
+                      alt="Compressed coastal landscape output"
+                      className="h-full w-full object-cover object-center"
                     />
                     <span className="absolute top-2.5 right-2.5 rounded-full bg-emerald-500 text-white px-2.5 py-0.5 text-[11px] font-black shadow-lg">
                       -{savedPercent}% Saved
@@ -691,8 +801,8 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
               <div className="space-y-4">
                 <div className="relative h-[310px] sm:h-[340px] w-full rounded-2xl overflow-hidden bg-white dark:bg-[#0a0a0a] border border-border flex items-center justify-center p-6 shadow-inner">
                   <img
-                    src={girlBefore}
-                    alt="Rotated preview"
+                    src={SHOWCASE_IMAGES["rotate-image"]}
+                    alt="Rotated architectural skyline preview"
                     className="max-h-56 max-w-56 rounded-xl object-cover border-2 border-border dark:border-white/20 shadow-xl transition-transform duration-300"
                     style={{
                       transform: `rotate(${rotateDeg}deg) scaleX(${flipH ? -1 : 1}) scaleY(${flipV ? -1 : 1})`,
@@ -717,9 +827,8 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
                     <button
                       type="button"
                       onClick={() => setFlipH((v) => !v)}
-                      className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold cursor-pointer ${
-                        flipH ? "bg-foreground text-background" : "bg-secondary text-foreground"
-                      }`}
+                      className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold cursor-pointer ${flipH ? "bg-foreground text-background" : "bg-secondary text-foreground"
+                        }`}
                     >
                       <FlipHorizontal className="h-3.5 w-3.5" />
                       <span>Flip H</span>
@@ -727,9 +836,8 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
                     <button
                       type="button"
                       onClick={() => setFlipV((v) => !v)}
-                      className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold cursor-pointer ${
-                        flipV ? "bg-foreground text-background" : "bg-secondary text-foreground"
-                      }`}
+                      className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold cursor-pointer ${flipV ? "bg-foreground text-background" : "bg-secondary text-foreground"
+                        }`}
                     >
                       <FlipVertical className="h-3.5 w-3.5" />
                       <span>Flip V</span>
@@ -758,15 +866,15 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
                   >
                     {squareStyle === "blur" && (
                       <img
-                        src={girlBefore}
+                        src={SHOWCASE_IMAGES["square-image"]}
                         alt="Blurred square backdrop"
                         className="absolute inset-0 w-full h-full object-cover scale-125 filter blur-md brightness-75"
                       />
                     )}
                     <img
-                      src={girlBefore}
-                      alt="1:1 uncropped subject"
-                      className="relative z-10 w-56 h-40 object-cover rounded-lg shadow-xl border border-white/30"
+                      src={SHOWCASE_IMAGES["square-image"]}
+                      alt="1:1 uncropped coastal sports car subject"
+                      className="relative z-10 w-56 h-36 object-cover rounded-lg shadow-xl border border-white/30"
                     />
                     <span className="absolute bottom-2 right-2 z-20 rounded-full bg-white/95 dark:bg-black/80 text-foreground dark:text-white px-2.5 py-0.5 text-[10px] font-mono font-bold shadow">
                       1080 × 1080 (1:1 No-Crop)
@@ -789,11 +897,10 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
                         key={m.id}
                         type="button"
                         onClick={() => setSquareStyle(m.id)}
-                        className={`px-3 py-1 rounded-full text-xs font-extrabold cursor-pointer ${
-                          squareStyle === m.id
+                        className={`px-3 py-1 rounded-full text-xs font-extrabold cursor-pointer ${squareStyle === m.id
                             ? "bg-[#ff5500] text-white"
                             : "bg-secondary text-muted-foreground hover:text-foreground"
-                        }`}
+                          }`}
                       >
                         {m.label}
                       </button>
@@ -809,9 +916,9 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
                 <div className="grid grid-cols-2 gap-3 h-[310px]">
                   <div className="relative rounded-2xl overflow-hidden border border-border bg-white dark:bg-[#0a0a0a]">
                     <img
-                      src={girlBefore}
-                      alt="Low-res input"
-                      className="h-full w-full object-cover object-top filter blur-[2.5px] contrast-90 scale-105"
+                      src={SHOWCASE_IMAGES["upscale-image"]}
+                      alt="Low-res mechanical watch input"
+                      className="h-full w-full object-cover object-center filter blur-[2.5px] contrast-90 scale-105"
                     />
                     <span className="absolute top-2.5 left-2.5 rounded-full bg-white/95 dark:bg-black/80 text-foreground dark:text-white border border-border dark:border-white/15 px-2.5 py-0.5 text-[10px] font-mono font-bold shadow">
                       Low-Res Input (480 × 600 px)
@@ -819,9 +926,9 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
                   </div>
                   <div className="relative rounded-2xl overflow-hidden border-2 border-[#ff5500] bg-white dark:bg-[#0a0a0a]">
                     <img
-                      src={girlBefore}
-                      alt="4K Upscaled output"
-                      className="h-full w-full object-cover object-top filter contrast-105 saturate-105"
+                      src={SHOWCASE_IMAGES["upscale-image"]}
+                      alt="4K Upscaled mechanical watch output"
+                      className="h-full w-full object-cover object-center filter contrast-105 saturate-105"
                     />
                     <span className="absolute top-2.5 right-2.5 rounded-full bg-[#ff5500] text-white px-2.5 py-0.5 text-[10px] font-mono font-black shadow-md">
                       {upscaleFactor}x AI Upscaled ({480 * upscaleFactor} × {600 * upscaleFactor} px)
@@ -837,9 +944,8 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
                         key={f}
                         type="button"
                         onClick={() => setUpscaleFactor(f)}
-                        className={`px-4 py-1 rounded-full text-xs font-extrabold cursor-pointer ${
-                          upscaleFactor === f ? "bg-[#ff5500] text-white" : "bg-secondary text-foreground"
-                        }`}
+                        className={`px-4 py-1 rounded-full text-xs font-extrabold cursor-pointer ${upscaleFactor === f ? "bg-[#ff5500] text-white" : "bg-secondary text-foreground"
+                          }`}
                       >
                         {f}x Ultra HD ({f === 4 ? "4K UHD" : "2K QHD"})
                       </button>
@@ -852,8 +958,10 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
             {/* 7. REMOVE BACKGROUND (SUB-PIXEL ALPHA MATTING) */}
             {mode === "remove-background" && (
               <div className="space-y-4">
-                <div
-                  className="relative h-[320px] sm:h-[350px] w-full rounded-2xl overflow-hidden border border-border select-none bg-white dark:bg-[#0a0a0a]"
+                <SmoothCompareCanvas
+                  value={bgCompare}
+                  onChange={setBgCompare}
+                  className="h-[320px] sm:h-[350px] w-full rounded-2xl overflow-hidden border border-border bg-white dark:bg-[#0a0a0a]"
                   style={
                     bgColorMode === "transparent"
                       ? softCheckerStyle
@@ -864,44 +972,50 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
                           : { background: "linear-gradient(135deg, #fce7f3 0%, #e0e7ff 100%)" }
                   }
                 >
-                  <img
-                    src={girlAfter}
-                    alt="Background removed cutout"
-                    className="h-full w-full object-cover object-top pointer-events-none"
-                  />
-                  <div
-                    className="absolute inset-0 overflow-hidden pointer-events-none"
-                    style={{ clipPath: `polygon(0 0, ${bgCompare}% 0, ${bgCompare}% 100%, 0 100%)` }}
-                  >
-                    <img
-                      src={girlBefore}
-                      alt="Original before background removal"
-                      className="h-full w-full object-cover object-top pointer-events-none"
-                    />
-                  </div>
-                  <div
-                    className="absolute inset-y-0 w-0.5 bg-white shadow-lg pointer-events-none"
-                    style={{ left: `${bgCompare}%` }}
-                  >
-                    <div className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 h-9 w-9 rounded-full bg-[#0a0a0a] text-white border-2 border-white flex items-center justify-center text-[10px] font-black">
-                      ↔
-                    </div>
-                  </div>
-                  <span className="absolute top-3 left-3 rounded-full bg-white/95 dark:bg-black/75 text-foreground dark:text-white border border-border dark:border-white/15 px-3 py-1 text-[11px] font-bold shadow">
-                    Original Photo
-                  </span>
-                  <span className="absolute top-3 right-3 rounded-full bg-[#ff5500] text-white px-3 py-1 text-[11px] font-extrabold shadow">
-                    Transparent PNG Cutout
-                  </span>
-                </div>
+                  {(pos) => (
+                    <>
+                      <img
+                        src={girlAfter}
+                        alt="Background removed cutout"
+                        className="h-full w-full object-cover object-top pointer-events-none"
+                      />
+                      <div
+                        className="absolute inset-0 overflow-hidden pointer-events-none will-change-[clip-path]"
+                        style={{ clipPath: `polygon(0 0, ${pos}% 0, ${pos}% 100%, 0 100%)` }}
+                      >
+                        <img
+                          src={girlBefore}
+                          alt="Original before background removal"
+                          className="h-full w-full object-cover object-top pointer-events-none"
+                        />
+                      </div>
+                      <div
+                        className="absolute inset-y-0 w-0.5 bg-white shadow-lg pointer-events-none will-change-[left]"
+                        style={{ left: `${pos}%` }}
+                      >
+                        <div className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 h-9 w-9 rounded-full bg-[#0a0a0a] text-white border-2 border-white flex items-center justify-center text-[10px] font-black shadow-lg">
+                          ↔
+                        </div>
+                      </div>
+                      <span className="pointer-events-none absolute top-3 left-3 rounded-full bg-white/95 dark:bg-black/75 text-foreground dark:text-white border border-border dark:border-white/15 px-3 py-1 text-[11px] font-bold shadow">
+                        Original Photo
+                      </span>
+                      <span className="pointer-events-none absolute top-3 right-3 rounded-full bg-[#ff5500] text-white px-3 py-1 text-[11px] font-extrabold shadow">
+                        Transparent PNG Cutout
+                      </span>
+                      <BgBrandWatermarkTag />
+                    </>
+                  )}
+                </SmoothCompareCanvas>
 
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-2 flex-1 min-w-[160px]">
-                    <span className="text-[11px] font-bold text-muted-foreground">Slide Cutout:</span>
+                    <span className="text-[11px] font-bold text-muted-foreground whitespace-nowrap">Move Mouse or Slide:</span>
                     <input
                       type="range"
-                      min={5}
-                      max={95}
+                      min={4}
+                      max={96}
+                      step={0.1}
                       value={bgCompare}
                       onChange={(e) => setBgCompare(Number(e.target.value))}
                       aria-label="Slide background removal comparison"
@@ -914,9 +1028,8 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
                         key={m}
                         type="button"
                         onClick={() => setBgColorMode(m)}
-                        className={`px-2.5 py-1 rounded-full text-[11px] font-bold capitalize cursor-pointer ${
-                          bgColorMode === m ? "bg-foreground text-background" : "bg-secondary text-muted-foreground"
-                        }`}
+                        className={`px-2.5 py-1 rounded-full text-[11px] font-bold capitalize cursor-pointer ${bgColorMode === m ? "bg-foreground text-background" : "bg-secondary text-muted-foreground"
+                          }`}
                       >
                         {m}
                       </button>
@@ -931,7 +1044,7 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
               <div className="space-y-4">
                 <div className="relative h-[320px] w-full rounded-2xl overflow-hidden border border-border bg-white dark:bg-[#0a0a0a]">
                   <img
-                    src={girlBefore}
+                    src={SHOWCASE_IMAGES["blur-face"]}
                     alt="Face blur privacy demo"
                     className="h-full w-full object-cover object-top"
                   />
@@ -939,16 +1052,16 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
                   <div
                     className="absolute rounded-2xl border-2 border-[#ff5500] shadow-xl overflow-hidden"
                     style={{
-                      left: "43%",
-                      top: "20%",
-                      width: "28%",
-                      height: "42%",
+                      left: "53%",
+                      top: "11%",
+                      width: "18%",
+                      height: "30%",
                       backdropFilter: `blur(${blurIntensity}px)`,
                       WebkitBackdropFilter: `blur(${blurIntensity}px)`,
                     }}
                   >
-                    <span className="absolute top-1.5 left-1.5 rounded bg-[#ff5500] text-white px-1.5 py-0.5 text-[9px] font-black uppercase">
-                      Face Shield Active
+                    <span className="absolute top-1 left-1 rounded bg-[#ff5500] text-white px-1.5 py-0.5 text-[8px] font-black uppercase whitespace-nowrap">
+                      Face Shield
                     </span>
                   </div>
                   <span className="absolute bottom-3 left-3 rounded-full bg-white/95 dark:bg-black/80 text-foreground dark:text-white border border-border dark:border-white/15 px-3 py-1 text-[11px] font-bold shadow">
@@ -974,265 +1087,202 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
               </div>
             )}
 
-            {/* 9. WATERMARK / REMOVE WATERMARK / PHOTO EDITOR / COLOR PICKER / MEME */}
+            {/* 9A. REMOVE WATERMARK (SMOOTH MOUSE-SCRUB AI INPAINTING STAGE) */}
+            {mode === "remove-watermark" && (
+              <div className="space-y-4">
+                <SmoothCompareCanvas
+                  value={wmCompare}
+                  onChange={setWmCompare}
+                  className="h-[320px] sm:h-[340px] w-full rounded-2xl overflow-hidden border border-border bg-white dark:bg-[#0a0a0a]"
+                >
+                  {(pos) => (
+                    <>
+                      {/* Base Clean Inpainted Image */}
+                      <img
+                        src={SHOWCASE_IMAGES["remove-watermark"]}
+                        alt="Remove Watermark cleanly inpainted photo"
+                        className="h-full w-full object-cover object-center pointer-events-none"
+                      />
+
+                      {/* Left Clipped Layer: Branded BG. Tiled Watermark */}
+                      <div
+                        className="absolute inset-0 overflow-hidden pointer-events-none will-change-[clip-path]"
+                        style={{ clipPath: `polygon(0 0, ${pos}% 0, ${pos}% 100%, 0 100%)` }}
+                      >
+                        <div className="absolute inset-0 bg-black/15 grid grid-cols-2 grid-rows-3 items-center justify-items-center p-4">
+                          {[0, 1, 2, 3, 4, 5].map((tile) => (
+                            <div
+                              key={tile}
+                              className="rotate-[-22deg] inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border border-white/30 bg-black/20 backdrop-blur-[1px] drop-shadow"
+                            >
+                              <span className="font-display text-lg sm:text-xl font-black tracking-tight text-white/90">
+                                bg<span className="text-[#ff5500]">.</span>
+                              </span>
+                              <span className="font-mono text-[11px] sm:text-xs font-extrabold tracking-widest uppercase text-white/80">
+                                BG.TOOLS
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Smooth Divider Line & Handle */}
+                      <div
+                        className="absolute inset-y-0 w-0.5 bg-white shadow-lg pointer-events-none will-change-[left]"
+                        style={{ left: `${pos}%` }}
+                      >
+                        <div className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 h-9 w-9 rounded-full bg-[#0a0a0a] text-white border-2 border-white flex items-center justify-center text-[10px] font-black shadow-lg">
+                          ↔
+                        </div>
+                      </div>
+
+                      <span className="pointer-events-none absolute top-3 left-3 rounded-full bg-white/95 dark:bg-black/80 text-foreground dark:text-white border border-border dark:border-white/15 px-3 py-1 text-[11px] font-bold shadow">
+                        With bg<span className="text-[#ff5500]">.</span> Watermark
+                      </span>
+                      <span className="pointer-events-none absolute top-3 right-3 rounded-full bg-emerald-600 text-white px-3 py-1 text-[11px] font-extrabold shadow">
+                        ✓ Cleanly Inpainted
+                      </span>
+                      <BgBrandWatermarkTag />
+                    </>
+                  )}
+                </SmoothCompareCanvas>
+
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-xs font-bold text-muted-foreground whitespace-nowrap">
+                    Move Mouse Over Image or Slide:
+                  </span>
+                  <input
+                    type="range"
+                    min={4}
+                    max={96}
+                    step={0.1}
+                    value={wmCompare}
+                    onChange={(e) => setWmCompare(Number(e.target.value))}
+                    aria-label="Slide watermark removal comparison"
+                    className="w-full max-w-[240px] accent-[#ff5500] cursor-pointer h-1.5"
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* 9B. WATERMARK / PHOTO EDITOR / COLOR PICKER / MEME */}
             {(mode === "watermark-image" ||
-              mode === "remove-watermark" ||
               mode === "photo-editor" ||
               mode === "color-picker" ||
               mode === "meme-generator") && (
-              <div className="space-y-4">
-                <div className="relative h-[320px] w-full rounded-2xl overflow-hidden border border-border bg-white dark:bg-[#0a0a0a]">
-                  <img
-                    src={girlBefore}
-                    alt={tool.name}
-                    className="h-full w-full object-cover object-top transition-all duration-300"
-                    style={{
-                      filter:
-                        mode === "photo-editor"
-                          ? editorFilter === "vibrant"
-                            ? "contrast(1.12) saturate(1.3)"
-                            : editorFilter === "warm"
-                              ? "sepia(0.28) saturate(1.25) brightness(1.04)"
-                              : editorFilter === "bw"
-                                ? "grayscale(1) contrast(1.2)"
-                                : "contrast(1.18) brightness(0.95) saturate(0.85)"
-                          : undefined,
-                    }}
-                  />
+                <div className="space-y-4">
+                  <div className="relative h-[320px] w-full rounded-2xl overflow-hidden border border-border bg-white dark:bg-[#0a0a0a] select-none">
+                    <img
+                      src={activeModeImage}
+                      alt={tool.name}
+                      className="h-full w-full object-cover object-center transition-all duration-300 pointer-events-none"
+                      style={{
+                        filter:
+                          mode === "photo-editor"
+                            ? editorFilter === "vibrant"
+                              ? "contrast(1.12) saturate(1.3)"
+                              : editorFilter === "warm"
+                                ? "sepia(0.28) saturate(1.25) brightness(1.04)"
+                                : editorFilter === "bw"
+                                  ? "grayscale(1) contrast(1.2)"
+                                  : "contrast(1.18) brightness(0.95) saturate(0.85)"
+                            : undefined,
+                      }}
+                    />
 
-                  {mode === "watermark-image" && (
-                    <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                      <div className="rotate-[-24deg] border-2 border-white/60 bg-black/35 backdrop-blur-xs px-6 py-2 rounded-xl text-white/85 font-display text-xl sm:text-2xl font-black tracking-widest uppercase shadow-lg">
-                        © BG.TOOLS STUDIO
+                    {mode === "watermark-image" && (
+                      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                        <div className="rotate-[-24deg] inline-flex items-center gap-2 border-2 border-white/60 bg-black/40 backdrop-blur-xs px-6 py-2.5 rounded-xl text-white font-display text-xl sm:text-2xl font-black tracking-tight shadow-xl">
+                          <span>
+                            © bg<span className="text-[#ff5500]">.</span>
+                          </span>
+                          <span className="text-sm sm:text-base font-mono tracking-widest uppercase text-white/90">
+                            BG.TOOLS STUDIO
+                          </span>
+                        </div>
                       </div>
-                    </div>
-                  )}
+                    )}
 
-                  {mode === "remove-watermark" && (
-                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-2xl border-2 border-emerald-500 bg-white/95 dark:bg-emerald-950/90 backdrop-blur-xs px-4 py-2 text-emerald-700 dark:text-emerald-300 text-xs font-black shadow-xl">
-                      ✓ Watermark &amp; Stamp Inpainted Cleanly
-                    </div>
-                  )}
+                    {mode !== "color-picker" && <BgBrandWatermarkTag />}
 
-                  {mode === "meme-generator" && (
-                    <div className="absolute inset-x-0 inset-y-3 flex flex-col justify-between items-center pointer-events-none px-4 text-center">
-                      <span
-                        className="font-display text-xl sm:text-2xl font-black uppercase text-white tracking-wide"
-                        style={{ WebkitTextStroke: "1.5px #000", textShadow: "0 2px 6px rgba(0,0,0,0.9)" }}
-                      >
-                        WHEN THE CLIENT SAYS &ldquo;QUICK EDIT&rdquo;
-                      </span>
-                      <span
-                        className="font-display text-xl sm:text-2xl font-black uppercase text-white tracking-wide"
-                        style={{ WebkitTextStroke: "1.5px #000", textShadow: "0 2px 6px rgba(0,0,0,0.9)" }}
-                      >
-                        AND IT TAKES 1 SECOND ON BG.TOOLS
-                      </span>
-                    </div>
-                  )}
+                    {mode === "meme-generator" && (
+                      <div className="absolute inset-x-0 inset-y-3 flex flex-col justify-between items-center pointer-events-none px-4 text-center">
+                        <span
+                          className="font-display text-xl sm:text-2xl font-black uppercase text-white tracking-wide"
+                          style={{ WebkitTextStroke: "1.5px #000", textShadow: "0 2px 6px rgba(0,0,0,0.9)" }}
+                        >
+                          WHEN THE CLIENT SAYS &ldquo;QUICK EDIT&rdquo;
+                        </span>
+                        <span
+                          className="font-display text-xl sm:text-2xl font-black uppercase text-white tracking-wide"
+                          style={{ WebkitTextStroke: "1.5px #000", textShadow: "0 2px 6px rgba(0,0,0,0.9)" }}
+                        >
+                          AND IT TAKES 1 SECOND ON BG.TOOLS
+                        </span>
+                      </div>
+                    )}
 
-                  {mode === "color-picker" && (
-                    <>
-                      {paletteColors.map((c, idx) => (
-                        <button
-                          key={c.hex}
-                          type="button"
-                          onClick={() => setPickedColorIdx(idx)}
-                          style={{ left: c.x, top: c.y, backgroundColor: c.hex }}
-                          className={`absolute -translate-x-1/2 -translate-y-1/2 h-7 w-7 rounded-full border-2 border-white shadow-xl cursor-pointer transition-transform ${
-                            pickedColorIdx === idx ? "scale-125 ring-4 ring-[#ff5500]" : "hover:scale-110"
-                          }`}
-                          title={`${c.name}: ${c.hex}`}
-                        />
-                      ))}
-                      <div className="absolute bottom-3 inset-x-3 rounded-xl bg-white/95 dark:bg-black/85 backdrop-blur-md border border-border dark:border-white/15 p-3 text-foreground dark:text-white flex items-center justify-between shadow-lg">
-                        <div className="flex items-center gap-2.5">
-                          <span
-                            className="h-7 w-7 rounded-lg border border-border dark:border-white/30 shrink-0"
-                            style={{ backgroundColor: paletteColors[pickedColorIdx]?.hex }}
+                    {mode === "color-picker" && (
+                      <>
+                        {paletteColors.map((c, idx) => (
+                          <button
+                            key={c.hex}
+                            type="button"
+                            onClick={() => setPickedColorIdx(idx)}
+                            style={{ left: c.x, top: c.y, backgroundColor: c.hex }}
+                            className={`absolute -translate-x-1/2 -translate-y-1/2 h-7 w-7 rounded-full border-2 border-white shadow-xl cursor-pointer transition-transform ${pickedColorIdx === idx ? "scale-125 ring-4 ring-[#ff5500]" : "hover:scale-110"
+                              }`}
+                            title={`${c.name}: ${c.hex}`}
                           />
-                          <div>
-                            <div className="text-xs font-extrabold">{paletteColors[pickedColorIdx]?.name}</div>
-                            <div className="text-[11px] font-mono text-muted-foreground">
-                              {paletteColors[pickedColorIdx]?.hex} · {paletteColors[pickedColorIdx]?.rgb}
+                        ))}
+                        <div className="absolute bottom-3 inset-x-3 rounded-xl bg-white/95 dark:bg-black/85 backdrop-blur-md border border-border dark:border-white/15 p-3 text-foreground dark:text-white flex items-center justify-between shadow-lg">
+                          <div className="flex items-center gap-2.5">
+                            <span
+                              className="h-7 w-7 rounded-lg border border-border dark:border-white/30 shrink-0"
+                              style={{ backgroundColor: paletteColors[pickedColorIdx]?.hex }}
+                            />
+                            <div>
+                              <div className="text-xs font-extrabold">{paletteColors[pickedColorIdx]?.name}</div>
+                              <div className="text-[11px] font-mono text-muted-foreground">
+                                {paletteColors[pickedColorIdx]?.hex} · {paletteColors[pickedColorIdx]?.rgb}
+                              </div>
                             </div>
                           </div>
+                          <span className="text-[10px] font-bold text-[#ff5500]">Click Dots on Photo</span>
                         </div>
-                        <span className="text-[10px] font-bold text-[#ff5500]">Click Dots on Photo</span>
-                      </div>
-                    </>
-                  )}
-                </div>
-
-                {mode === "photo-editor" && (
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-muted-foreground">Color Grading Preset:</span>
-                    <div className="flex items-center gap-1.5">
-                      {(["vibrant", "warm", "bw", "cinema"] as const).map((f) => (
-                        <button
-                          key={f}
-                          type="button"
-                          onClick={() => setEditorFilter(f)}
-                          className={`px-3 py-1 rounded-full text-xs font-extrabold uppercase cursor-pointer ${
-                            editorFilter === f ? "bg-[#ff5500] text-white" : "bg-secondary text-foreground"
-                          }`}
-                        >
-                          {f}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* 10. FORMAT CONVERTERS / CODE ENCODING / ASCII ART */}
-            {(mode === "format-converter" || mode === "code-encoding" || mode === "ascii-art") && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch min-h-[300px]">
-                <div className="relative rounded-2xl overflow-hidden border border-border bg-white dark:bg-[#0a0a0a]">
-                  <img
-                    src={girlBefore}
-                    alt="Source input"
-                    className="h-full w-full object-cover object-top"
-                  />
-                  <div className="absolute bottom-2.5 inset-x-2.5 rounded-xl bg-white/95 dark:bg-black/85 backdrop-blur-md p-2.5 text-foreground dark:text-white border border-border dark:border-white/15 shadow-md">
-                    <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold block">
-                      Source Input Format
-                    </span>
-                    <span className="font-mono text-xs sm:text-sm font-black text-foreground dark:text-white">
-                      {tool.accepts} · Full Color Profile
-                    </span>
-                  </div>
-                </div>
-
-                <div className="rounded-2xl border-2 border-[#ff5500]/50 bg-white dark:bg-[#0a0a0a] text-foreground dark:text-white p-4 flex flex-col justify-between shadow-sm">
-                  <div className="flex items-center justify-between border-b border-border dark:border-white/10 pb-2.5">
-                    <span className="text-xs font-extrabold text-[#ff5500]">
-                      Converted {tool.outputs} Output
-                    </span>
-                    <Code2 className="h-4 w-4 text-emerald-500" />
-                  </div>
-
-                  {mode === "code-encoding" ? (
-                    <pre className="my-auto font-mono text-[10px] leading-relaxed text-emerald-700 dark:text-emerald-400 bg-secondary/70 dark:bg-black/60 p-3 rounded-xl border border-border dark:border-white/10 overflow-hidden select-all">
-                      {tool.slug.includes("base64")
-                        ? "data:image/png;base64,\niVBORw0KGgoAAAANSUhEUgAA\nBAAAAAQACAYAAAB/HSuDAAA..."
-                        : tool.slug.includes("hex")
-                          ? "89 50 4E 47 0D 0A 1A 0A\n00 00 00 0D 49 48 44 52\n00 00 07 80 00 00 04 38..."
-                          : tool.slug.includes("octal")
-                            ? "211 120 116 107 015 012\n032 012 000 000 000 015..."
-                            : "10001001 01010000 01001110\n01000111 00001101 00001010..."}
-                    </pre>
-                  ) : mode === "ascii-art" ? (
-                    <pre className="my-auto font-mono text-[8px] leading-[9px] text-amber-700 dark:text-amber-400 bg-secondary/70 dark:bg-black/70 p-3 rounded-xl border border-border dark:border-white/10 overflow-hidden text-center">
-                      {[
-                        "  ..::;;++**##@@##**++;;::..  ",
-                        " .:;+*#@@%%%%%%%%%%@@#*+;:. ",
-                        " :+*#@@%%##******##%%@@#*+: ",
-                        " ;*#@%#*+;;::::::;;+*#%@#*;",
-                        " *#@%*+:..  ....  ..:+*%@#* ",
-                        " #@%+:   .;+*##*+;.   :+%@# ",
-                        " @%*.   +*#@@@@@@#*+   .*%@ ",
-                      ].join("\n")}
-                    </pre>
-                  ) : (
-                    <div className="my-auto space-y-2.5">
-                      <div className="rounded-xl bg-secondary/60 dark:bg-white/5 border border-border dark:border-white/10 p-3 flex items-center justify-between">
-                        <span className="text-xs text-muted-foreground">Target Container</span>
-                        <span className="font-mono text-xs font-black text-emerald-600 dark:text-emerald-400">{tool.outputs}</span>
-                      </div>
-                      <div className="rounded-xl bg-secondary/60 dark:bg-white/5 border border-border dark:border-white/10 p-3 flex items-center justify-between">
-                        <span className="text-xs text-muted-foreground">Color &amp; Metadata</span>
-                        <span className="font-mono text-xs font-bold text-foreground dark:text-white">sRGB · Lossless</span>
-                      </div>
-                      <div className="rounded-xl bg-secondary/60 dark:bg-white/5 border border-border dark:border-white/10 p-3 flex items-center justify-between">
-                        <span className="text-xs text-muted-foreground">Browser Speed</span>
-                        <span className="font-mono text-xs font-bold text-[#ff5500]">&lt; 0.4 Seconds</span>
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-bold flex items-center justify-between pt-2 border-t border-border dark:border-white/10">
-                    <span>✓ Ready for Instant Download</span>
-                    <span>100% Spec-Compliant</span>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* 11. OCR & DOCUMENT CONVERTERS (WORD / EXCEL / PPT / OCR) */}
-            {(mode === "ocr-text" || mode === "doc-excel" || mode === "doc-word" || mode === "doc-ppt") && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch min-h-[290px]">
-                <div className="rounded-2xl border border-border bg-white dark:bg-[#0a0a0a] p-4 flex flex-col justify-between text-foreground dark:text-white relative overflow-hidden shadow-inner">
-                  <span className="self-start rounded-full bg-secondary dark:bg-white/10 px-2.5 py-0.5 text-[10px] font-bold">
-                    1. Source ({tool.accepts})
-                  </span>
-                  <div className="my-auto rounded-xl bg-secondary/60 dark:bg-white/5 border border-border dark:border-white/15 p-3.5 space-y-2 font-mono text-xs relative">
-                    <div className="flex justify-between text-[#ff5500] font-bold">
-                      <span>STATEMENT #2026</span>
-                      <span>$4,850.00</span>
-                    </div>
-                    <div className="h-2 w-5/6 rounded bg-foreground/20 dark:bg-white/20" />
-                    <div className="h-2 w-4/6 rounded bg-foreground/20 dark:bg-white/20" />
-                    <div className="h-2 w-11/12 rounded bg-foreground/20 dark:bg-white/20" />
-                    <div className="inset-x-0 top-1/2 h-0.5 bg-[#ff5500] shadow-[0_0_12px_#ff5500] absolute" />
-                  </div>
-                  <span className="text-[11px] text-muted-foreground">
-                    Optical Layout &amp; Table Structure Recognition
-                  </span>
-                </div>
-
-                <div className="rounded-2xl border-2 border-emerald-500/40 bg-emerald-500/5 p-4 flex flex-col justify-between">
-                  <div className="flex items-center justify-between">
-                    <span className="rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 px-2.5 py-0.5 text-[10px] font-extrabold">
-                      2. Structured {tool.outputs}
-                    </span>
-                    {mode === "doc-excel" ? (
-                      <Table2 className="h-4 w-4 text-emerald-500" />
-                    ) : mode === "doc-ppt" ? (
-                      <Presentation className="h-4 w-4 text-[#ff5500]" />
-                    ) : (
-                      <ScanText className="h-4 w-4 text-emerald-500" />
+                      </>
                     )}
                   </div>
 
-                  {mode === "doc-excel" ? (
-                    <div className="my-auto rounded-xl overflow-hidden border border-border bg-card text-[11px] font-mono">
-                      <div className="grid grid-cols-3 bg-emerald-600 text-white font-bold px-2.5 py-1.5">
-                        <span>Item</span>
-                        <span>Qty</span>
-                        <span>Amount</span>
+                  {mode === "photo-editor" && (
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-muted-foreground">Color Grading Preset:</span>
+                      <div className="flex items-center gap-1.5">
+                        {(["vibrant", "warm", "bw", "cinema"] as const).map((f) => (
+                          <button
+                            key={f}
+                            type="button"
+                            onClick={() => setEditorFilter(f)}
+                            className={`px-3 py-1 rounded-full text-xs font-extrabold uppercase cursor-pointer ${editorFilter === f ? "bg-[#ff5500] text-white" : "bg-secondary text-foreground"
+                              }`}
+                          >
+                            {f}
+                          </button>
+                        ))}
                       </div>
-                      <div className="grid grid-cols-3 px-2.5 py-1.5 border-b border-border">
-                        <span>Studio License</span>
-                        <span>01</span>
-                        <span className="font-bold text-emerald-600">$2,400</span>
-                      </div>
-                      <div className="grid grid-cols-3 px-2.5 py-1.5">
-                        <span>Cloud API</span>
-                        <span>01</span>
-                        <span className="font-bold text-emerald-600">$2,450</span>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="my-auto rounded-xl bg-card border border-border p-3 space-y-2 shadow-xs">
-                      <div className="text-xs font-extrabold text-foreground border-b border-border pb-1">
-                        Editable {tool.outputs} Document
-                      </div>
-                      <p className="text-[11px] text-muted-foreground leading-relaxed">
-                        Headings, tables, fonts, and paragraphs are reconstructed into a clean, editable{" "}
-                        <strong className="text-foreground">{tool.outputs}</strong> file.
-                      </p>
                     </div>
                   )}
-
-                  <div className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 flex justify-between">
-                    <span>✓ Editable Columns &amp; Text</span>
-                    <span>Instant Download</span>
-                  </div>
                 </div>
-              </div>
-            )}
+              )}
+
+            {/* 10. ALL FORMAT CONVERTERS, OCR, DOCUMENT CONVERTERS & CODE ENCODERS — ANIMATED LIVE STAGE */}
+            {(mode === "format-converter" ||
+              mode === "code-encoding" ||
+              mode === "ascii-art" ||
+              mode === "ocr-text" ||
+              mode === "doc-excel" ||
+              mode === "doc-word" ||
+              mode === "doc-ppt") && <AnimatedToolHeroVisual tool={tool} />}
 
             {/* 12. PDF TOOLS (MERGE / SPLIT / COMPRESS / EDIT / SIGN / SECURITY / QR / INVOICE) */}
             {mode === "pdf-sign" ? (
@@ -1291,13 +1341,12 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
                   {/* Bottom Signature slot if Bottom Left, Center, or Right is selected */}
                   {signPosition !== "tr" && (
                     <div
-                      className={`transition-all duration-300 pt-1 flex ${
-                        signPosition === "br"
+                      className={`transition-all duration-300 pt-1 flex ${signPosition === "br"
                           ? "justify-end"
                           : signPosition === "bc"
                             ? "justify-center"
                             : "justify-start"
-                      }`}
+                        }`}
                     >
                       <div className="w-full max-w-[210px] sm:max-w-[240px] border-b-2 border-foreground/30 dark:border-white/30 pb-1">
                         <div className="flex items-baseline justify-between gap-2">
@@ -1342,11 +1391,10 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
                         key={p.id}
                         type="button"
                         onClick={() => setSignPosition(p.id)}
-                        className={`px-3 py-1.5 rounded-xl sm:rounded-full text-[11px] sm:text-xs font-extrabold whitespace-nowrap transition-all cursor-pointer text-center ${
-                          signPosition === p.id
+                        className={`px-3 py-1.5 rounded-xl sm:rounded-full text-[11px] sm:text-xs font-extrabold whitespace-nowrap transition-all cursor-pointer text-center ${signPosition === p.id
                             ? "bg-[#ff5500] text-white shadow-sm"
                             : "bg-secondary text-muted-foreground hover:text-foreground"
-                        }`}
+                          }`}
                       >
                         {p.label}
                       </button>
@@ -1355,116 +1403,7 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
                 </div>
               </div>
             ) : mode.startsWith("pdf-") && (
-              <div className="rounded-2xl bg-white dark:bg-[#0a0a0a] border border-border dark:border-white/10 p-4 sm:p-5 text-foreground dark:text-white space-y-4 shadow-inner">
-                {mode === "pdf-merge" ? (
-                  <div className="space-y-4">
-                    <div className="grid grid-cols-3 gap-2.5">
-                      {["Contract_P1.pdf", "Financials_P2.pdf", "Appendix_P3.pdf"].map((name, i) => (
-                        <div key={name} className="rounded-xl bg-secondary/60 dark:bg-[#161616] border border-border dark:border-white/15 p-3 text-center space-y-1.5">
-                          <div className="mx-auto h-10 w-8 rounded bg-white text-[#0a0a0a] border border-neutral-200 font-mono text-[10px] font-black flex items-center justify-center shadow">
-                            PDF {i + 1}
-                          </div>
-                          <div className="text-[10px] font-bold truncate">{name}</div>
-                        </div>
-                      ))}
-                    </div>
-                    <div className="flex items-center justify-center gap-2 text-xs font-black text-[#ff5500]">
-                      <Merge className="h-4 w-4" />
-                      <span>Combined in Custom Drag-and-Drop Order ↓</span>
-                    </div>
-                    <div className="rounded-xl bg-emerald-500/15 border border-emerald-500/40 p-3 flex items-center justify-between">
-                      <span className="text-xs font-extrabold text-foreground dark:text-white">Merged_Master_Document.pdf</span>
-                      <span className="text-[11px] font-mono font-bold text-emerald-600 dark:text-emerald-400">All Pages Unified</span>
-                    </div>
-                  </div>
-                ) : mode === "pdf-split" ? (
-                  <div className="space-y-4">
-                    <div className="grid grid-cols-4 gap-2">
-                      {[1, 2, 3, 4].map((p) => {
-                        const selected = p === 1 || p === 3;
-                        return (
-                          <div
-                            key={p}
-                            className={`rounded-xl p-2.5 text-center border transition-all ${
-                              selected
-                                ? "border-[#ff5500] bg-[#ff5500]/15 ring-2 ring-[#ff5500]/40"
-                                : "border-border dark:border-white/10 bg-secondary/50 dark:bg-[#161616] opacity-60"
-                            }`}
-                          >
-                            <div className="mx-auto h-12 w-9 rounded bg-white text-[#0a0a0a] border border-neutral-200 font-mono text-[10px] font-black flex items-center justify-center">
-                              P.{p}
-                            </div>
-                            <span className="mt-1.5 block text-[10px] font-bold">
-                              {selected ? "✓ Extracted" : "Skipped"}
-                            </span>
-                          </div>
-                        );
-                      })}
-                    </div>
-                    <div className="rounded-xl bg-secondary/60 dark:bg-[#161616] border border-border dark:border-white/15 p-3 flex items-center justify-between text-xs">
-                      <span className="font-bold text-muted-foreground">Selected Range: Pages 1, 3</span>
-                      <span className="font-mono font-extrabold text-[#ff5500]">Instant Split PDF</span>
-                    </div>
-                  </div>
-                ) : mode === "pdf-compress" ? (
-                  <div className="space-y-4">
-                    <div className="grid grid-cols-2 gap-3">
-                      <div className="rounded-xl bg-secondary/60 dark:bg-[#161616] border border-border dark:border-white/15 p-4 space-y-1">
-                        <span className="text-[10px] uppercase text-muted-foreground font-bold">Original PDF Size</span>
-                        <div className="font-mono text-xl font-black text-rose-600 dark:text-rose-400">18.4 MB</div>
-                        <span className="text-[11px] text-muted-foreground">Heavy embedded bitmaps</span>
-                      </div>
-                      <div className="rounded-xl bg-emerald-500/10 border-2 border-emerald-500 p-4 space-y-1">
-                        <span className="text-[10px] uppercase text-emerald-600 dark:text-emerald-400 font-bold">Compressed PDF (-84%)</span>
-                        <div className="font-mono text-xl font-black text-emerald-600 dark:text-emerald-400">2.9 MB</div>
-                        <span className="text-[11px] text-foreground dark:text-neutral-200">Crisp 300 DPI Vector Text Kept</span>
-                      </div>
-                    </div>
-                  </div>
-                ) : mode === "pdf-security" ? (
-                  <div className="rounded-xl bg-secondary/60 dark:bg-[#161616] border border-border dark:border-white/15 p-4 space-y-3">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2.5">
-                        {tool.slug.includes("unlock") || tool.slug.includes("remove") ? (
-                          <Unlock className="h-5 w-5 text-emerald-500" />
-                        ) : (
-                          <Lock className="h-5 w-5 text-[#ff5500]" />
-                        )}
-                        <span className="text-sm font-extrabold">{tool.name} Security Shield</span>
-                      </div>
-                      <span className="rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 px-2.5 py-0.5 text-[10px] font-mono font-bold">
-                        AES-256 Standard
-                      </span>
-                    </div>
-                    <p className="text-xs text-muted-foreground leading-relaxed">
-                      Control document access, printing permissions, copying restrictions, and password encryption directly in your browser.
-                    </p>
-                  </div>
-                ) : (
-                  /* Full-Screen PDF Editor / Invoice / QR / General PDF Scene */
-                  <div className="bg-white dark:bg-[#141414] text-foreground dark:text-white rounded-xl border border-border dark:border-white/10 p-4 space-y-3">
-                    <div className="flex items-start justify-between gap-3 border-b border-border pb-3">
-                      <div className="space-y-1">
-                        <span className="inline-flex items-center gap-1.5 rounded bg-[#ff5500]/15 border border-[#ff5500] px-2 py-0.5 text-[11px] font-extrabold">
-                          {tool.name} Studio Preview
-                        </span>
-                        <p className="text-xs font-bold text-foreground dark:text-white">
-                          In-Place Font-Matched Text &amp; Vector Shape Editing
-                        </p>
-                        <p className="text-[11px] text-muted-foreground">
-                          Click any line of text or photo on the PDF to edit without shifting layout
-                        </p>
-                      </div>
-                      <FileText className="h-10 w-10 text-foreground dark:text-white shrink-0" />
-                    </div>
-                    <div className="grid grid-cols-3 gap-2 text-[11px]">
-                      <div className="rounded-lg bg-secondary/70 dark:bg-white/5 p-2 font-bold text-emerald-600 dark:text-emerald-400">✓ Same Font &amp; Size</div>
-                      <div className="rounded-lg bg-secondary/70 dark:bg-white/5 p-2 font-bold text-foreground dark:text-white">✓ Vector Shapes</div>
-                      <div className="rounded-lg bg-secondary/70 dark:bg-white/5 p-2 font-bold text-[#ff5500]">✓ Instant PDF Export</div>
-                    </div>
-                  </div>
-                )}
-              </div>
+              <AnimatedToolHeroVisual tool={tool} />
             )}
           </div>
         </div>
@@ -1493,52 +1432,24 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
               className="group rounded-3xl border border-border bg-card overflow-hidden shadow-sm hover:shadow-xl hover:border-accent/40 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between"
             >
               <div>
-                {/* Bespoke Visual Header Diagram Specific to the Tool & Card (White in Day Mode, Black in Night Mode) */}
-                <div className="relative h-44 w-full overflow-hidden bg-white dark:bg-[#0a0a0a] border-b border-border flex items-center justify-center p-4">
-                  {mode.startsWith("pdf-") ? (
-                    <div className="w-40 rounded-xl bg-secondary/40 dark:bg-[#141418] text-foreground dark:text-white p-3 shadow-md border-2 border-[#ff5500]/60 space-y-1.5">
-                      <div className="flex items-center justify-between border-b border-border pb-1">
-                        <span className="font-mono text-[9px] font-black text-[#ff5500] uppercase">
-                          {tool.name}
-                        </span>
-                        <FileText className="h-3.5 w-3.5 text-foreground dark:text-white" />
-                      </div>
-                      <div className="h-2 w-4/5 rounded bg-foreground/70 dark:bg-white/70" />
-                      <div className="h-1.5 w-3/5 rounded bg-foreground/25 dark:bg-white/25" />
-                      <div className="h-1.5 w-11/12 rounded bg-foreground/25 dark:bg-white/25" />
-                      <div className="pt-1 flex items-center justify-between text-[9px] font-mono font-bold text-emerald-600 dark:text-emerald-400">
-                        <span>✓ 300 DPI Vector</span>
-                        <span>PDF #{idx + 1}</span>
-                      </div>
-                    </div>
-                  ) : mode === "ocr-text" || mode === "doc-excel" || mode === "doc-word" || mode === "doc-ppt" ? (
-                    <div className="w-44 rounded-xl bg-secondary/50 dark:bg-[#141418] border border-emerald-500/40 p-3 text-foreground dark:text-white space-y-2 shadow-md">
-                      <div className="flex items-center justify-between text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-bold">
-                        <span>{tool.accepts}</span>
-                        <span>→</span>
-                        <span>{tool.outputs}</span>
-                      </div>
-                      <div className="grid grid-cols-3 gap-1 text-[9px] font-mono bg-white dark:bg-black/50 p-1.5 rounded border border-border dark:border-white/10">
-                        <span className="text-muted-foreground">Col A</span>
-                        <span className="text-muted-foreground">Col B</span>
-                        <span className="text-emerald-600 dark:text-emerald-400 font-bold">99.4%</span>
-                      </div>
-                      <div className="h-1.5 w-4/5 rounded bg-foreground/20 dark:bg-white/25" />
-                    </div>
-                  ) : mode === "code-encoding" || mode === "ascii-art" ? (
-                    <div className="w-44 rounded-xl bg-secondary/60 dark:bg-black border border-emerald-500/40 p-3 font-mono text-[9px] text-emerald-700 dark:text-emerald-400 leading-tight shadow-md">
-                      <div className="text-[#ff5500] font-bold mb-1">// {tool.outputs} Stream</div>
-                      <div>01001001 01001101</div>
-                      <div>89 50 4E 47 0D 0A</div>
-                      <div className="text-muted-foreground truncate">data:image/png;base64...</div>
-                    </div>
+                {/* Bespoke Animated Visual Header Diagram Specific to the Tool & Card (Generous Safe Padding for Badges) */}
+                <div className="relative h-52 w-full overflow-hidden bg-neutral-50/70 dark:bg-[#0a0a0d] border-b border-border flex items-center justify-center px-5 pt-10 pb-10">
+                  {card.visualType === "pipeline" ||
+                    card.visualType === "inspector" ||
+                    card.visualType === "devices" ||
+                    card.visualType === "security" ? (
+                    <AnimatedWorkflowCardVisual
+                      tool={tool}
+                      scene={card.visualType as RichUseCaseCard["scene"]}
+                      cardTitle={card.title}
+                    />
                   ) : mode === "compress-image" ? (
                     <div className="relative flex items-center gap-2">
                       <img
-                        src={girlBefore}
+                        src={SHOWCASE_IMAGES["compress-image"]}
                         alt={card.title}
                         loading="lazy"
-                        className="h-28 w-24 rounded-xl object-cover object-top border border-border shadow-sm"
+                        className="h-28 w-24 rounded-xl object-cover object-center border border-border shadow-sm"
                       />
                       <div className="rounded-xl bg-secondary/60 dark:bg-[#141418] border border-emerald-500/40 p-2.5 text-left font-mono shadow-xs">
                         <div className="text-[9px] text-muted-foreground line-through">4.28 MB</div>
@@ -1551,18 +1462,18 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
                   ) : mode === "resize-image" ? (
                     <div className="relative flex items-end gap-2">
                       <img
-                        src={girlBefore}
+                        src={SHOWCASE_IMAGES["resize-image"]}
                         alt={card.title}
                         loading="lazy"
-                        className="h-16 w-14 rounded-lg object-cover object-top border border-border opacity-70 shadow-xs"
+                        className="h-16 w-14 rounded-lg object-cover object-center border border-border opacity-70 shadow-xs"
                       />
                       <span className="text-xs font-black text-[#ff5500] mb-5">→</span>
                       <div className="relative">
                         <img
-                          src={girlBefore}
+                          src={SHOWCASE_IMAGES["resize-image"]}
                           alt={card.title}
                           loading="lazy"
-                          className="h-28 w-24 rounded-xl object-cover object-top border-2 border-[#ff5500] shadow-md"
+                          className="h-28 w-24 rounded-xl object-cover object-center border-2 border-[#ff5500] shadow-md"
                         />
                         <span className="absolute -bottom-1.5 inset-x-1 rounded bg-white/95 dark:bg-black/90 text-foreground dark:text-white border border-border dark:border-white/15 text-[8px] font-mono font-bold text-center py-0.5 shadow-2xs">
                           {idx === 0 ? "1920×1080" : idx === 1 ? "2000×2000" : idx === 2 ? "300 DPI" : "Scale %"}
@@ -1571,10 +1482,10 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
                     </div>
                   ) : mode === "rotate-image" ? (
                     <img
-                      src={girlBefore}
+                      src={SHOWCASE_IMAGES["rotate-image"]}
                       alt={card.title}
                       loading="lazy"
-                      className="h-24 w-24 rounded-xl object-cover object-top border-2 border-[#ff5500] shadow-md transition-transform duration-300"
+                      className="h-24 w-24 rounded-xl object-cover object-center border-2 border-[#ff5500] shadow-md transition-transform duration-300"
                       style={{
                         transform:
                           idx === 0
@@ -1588,18 +1499,17 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
                     />
                   ) : (
                     <img
-                      src={mode === "remove-background" ? girlAfter : girlBefore}
+                      src={mode === "remove-background" ? girlAfter : activeModeImage}
                       alt={card.title}
                       loading="lazy"
-                      className={`object-cover object-top transition-transform duration-300 group-hover:scale-105 ${
-                        card.visualType === "crop-1-1"
+                      className={`object-cover object-center transition-transform duration-300 group-hover:scale-105 ${card.visualType === "crop-1-1"
                           ? "h-28 w-28 rounded-xl border-2 border-[#ff5500] shadow-md"
                           : card.visualType === "crop-16-9"
                             ? "h-20 w-40 rounded-xl border-2 border-[#ff5500] shadow-md"
                             : card.visualType === "crop-4-5"
                               ? "h-32 w-24 rounded-xl border-2 border-[#ff5500] shadow-md"
                               : "h-28 w-36 rounded-xl border-2 border-[#ff5500]/70 shadow-md"
-                      }`}
+                        }`}
                     />
                   )}
                   <span className="absolute top-2.5 left-2.5 rounded-full bg-white/95 dark:bg-black/85 backdrop-blur-md border border-border dark:border-white/15 px-2.5 py-0.5 text-[10px] font-mono font-bold text-foreground dark:text-white shadow-2xs">

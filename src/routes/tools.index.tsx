@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { tools, TOOL_CATEGORIES, type ToolCategory } from "@/lib/tools";
+import { filterAndRankTools } from "@/lib/smart-search";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { AdminStore } from "@/admin/lib/admin-store";
@@ -232,38 +233,14 @@ export function ToolsDirectoryPage() {
     };
   }, []);
 
-  // Filter tools based on category and live search (only enabled tools)
+  // Filter tools based on category and live smart search (supports spaceless, multi-word & typo matching)
   const filteredTools = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return tools.filter((tool) => {
-      // Must be enabled in admin
-      if (!AdminStore.isToolEnabled(tool.slug)) {
-        return false;
-      }
-      // Category match
-      if (selectedCategory !== "All" && tool.category !== selectedCategory) {
-        return false;
-      }
-      // Search match
-      if (!q) return true;
-      const matchName = tool.name.toLowerCase().includes(q);
-      const matchBlurb = tool.blurb.toLowerCase().includes(q);
-      const matchTag = tool.tag?.toLowerCase().includes(q);
-      const matchCategory = tool.category.toLowerCase().includes(q);
-      const matchAccepts = tool.accepts.toLowerCase().includes(q);
-      const matchOutputs = tool.outputs.toLowerCase().includes(q);
-      const matchKeywords = tool.seo?.keywords?.some((k) => k.toLowerCase().includes(q));
-
-      return (
-        matchName ||
-        matchBlurb ||
-        matchTag ||
-        matchCategory ||
-        matchAccepts ||
-        matchOutputs ||
-        matchKeywords
-      );
+    const enabledInCat = tools.filter((tool) => {
+      if (!AdminStore.isToolEnabled(tool.slug)) return false;
+      if (selectedCategory !== "All" && tool.category !== selectedCategory) return false;
+      return true;
     });
+    return filterAndRankTools(enabledInCat, searchQuery);
   }, [searchQuery, selectedCategory]);
 
   const getCategoryCount = (cat: "All" | ToolCategory) => {

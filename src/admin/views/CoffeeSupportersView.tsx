@@ -1,3 +1,4 @@
+import { ThemedSelect } from "@/components/ui/ThemedSelect";
 import { useState, useEffect } from "react";
 import { AdminStore, type CoffeeSupporter } from "@/admin/lib/admin-store";
 import { REALTIME_EVENT_NAME } from "@/lib/telemetry";
@@ -222,7 +223,7 @@ export function CoffeeSupportersView() {
         </div>
 
         <div className="flex items-center gap-2">
-          <select
+          <ThemedSelect
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             className="rounded-xl border border-border bg-background px-3 py-2 text-xs font-bold text-foreground focus:outline-none cursor-pointer"
@@ -230,7 +231,7 @@ export function CoffeeSupportersView() {
             <option value="all">All Statuses ({supporters.length})</option>
             <option value="completed">Completed / Paid ({completedContributions.length})</option>
             <option value="pending">Created / Pending</option>
-          </select>
+          </ThemedSelect>
         </div>
       </div>
 

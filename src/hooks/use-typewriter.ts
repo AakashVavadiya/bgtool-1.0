@@ -93,13 +93,14 @@ export function useTypewriterPlaceholder(
 
   const [cursorVisible, setCursorVisible] = useState(true);
 
-  // Blinking cursor ticker
+  // Blinking cursor ticker (paused while focused to prevent unnecessary re-renders during typing)
   useEffect(() => {
+    if (isFocused) return;
     const interval = setInterval(() => {
       setCursorVisible((prev) => !prev);
     }, 530);
     return () => clearInterval(interval);
-  }, []);
+  }, [isFocused]);
 
   // When focused, the browser's native caret is blinking, so hide the fake pipe cursor
   return isFocused ? animatedText : `${animatedText}${cursorVisible ? "|" : ""}`;

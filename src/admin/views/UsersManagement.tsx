@@ -1,3 +1,4 @@
+import { ThemedSelect } from "@/components/ui/ThemedSelect";
 import { useState, useEffect } from "react";
 import { AdminStore, type LoggedUser } from "@/admin/lib/admin-store";
 import { REALTIME_EVENT_NAME } from "@/lib/telemetry";
@@ -583,7 +584,7 @@ export function UsersManagement() {
                   <label className="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">
                     Notification Type
                   </label>
-                  <select
+                  <ThemedSelect
                     value={notifType}
                     onChange={(e) => setNotifType(e.target.value as any)}
                     className="w-full h-9 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-800/50 px-3 text-xs text-slate-900 dark:text-white font-medium focus:outline-none"
@@ -593,7 +594,7 @@ export function UsersManagement() {
                     <option value="offer">Special Offer</option>
                     <option value="security">Security Alert</option>
                     <option value="update">System Update</option>
-                  </select>
+                  </ThemedSelect>
                 </div>
 
                 <div>

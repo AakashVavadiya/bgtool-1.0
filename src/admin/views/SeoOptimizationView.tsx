@@ -1,3 +1,4 @@
+import { ThemedSelect } from "@/components/ui/ThemedSelect";
 import { useState, useMemo, useEffect, useRef } from "react";
 import { AdminStore, type SeoSiteAuditReport } from "@/admin/lib/admin-store";
 import {
@@ -768,7 +769,7 @@ export function SeoOptimizationView() {
               </div>
 
               <div className="flex items-center gap-2.5">
-                <select
+                <ThemedSelect
                   value={selectedPageUrl}
                   onChange={(e) => setSelectedPageUrl(e.target.value)}
                   className="rounded-xl border border-input bg-background px-3 py-2 text-xs font-bold text-foreground focus:outline-none"
@@ -778,7 +779,7 @@ export function SeoOptimizationView() {
                       {(p.title.split("—")[0] ?? p.title).trim()} ({p.url})
                     </option>
                   ))}
-                </select>
+                </ThemedSelect>
 
                 <button
                   type="button"

@@ -1,4 +1,5 @@
 // Full-screen interactive PDF studio portal with direct text/image editing, geometric masks, and signature stamping.
+import { ThemedSelect } from "@/components/ui/ThemedSelect";
 import { createPortal } from "react-dom";
 import { Upload, Download, Check, Layers, Trash2, Plus, Maximize2, Minimize2, PanelLeft, PanelLeftClose, Loader2, Copy, ChevronLeft, ChevronRight, Sparkles, Type, Eraser, ZoomIn, ZoomOut, Minus, Undo2, Redo2, Square, Highlighter, Image as ImageIcon, MousePointer, Stamp, Circle, Crop, CheckSquare, Shapes } from "lucide-react";
 import { type PdfStandardFontName, type PdfImageShape } from "@/lib/pdf-engine";
@@ -229,7 +230,7 @@ export function PdfStudioPortal(props: any) {
                     {/* Quick Stamp Menu */}
                     <div className="relative flex items-center">
                       <Stamp className="h-3.5 w-3.5 text-[#ff5500] ml-2 pointer-events-none" />
-                      <select
+                      <ThemedSelect
                         value=""
                         onChange={(e: any) => {
                           const val = e.target.value;
@@ -249,7 +250,7 @@ export function PdfStudioPortal(props: any) {
                         <option value="PAID" className="bg-[#141414] text-[#ff5500]">PAID</option>
                         <option value="DRAFT" className="bg-[#141414] text-amber-400">DRAFT</option>
                         <option value="DATE" className="bg-[#141414] text-white">Today&apos;s Date</option>
-                      </select>
+                      </ThemedSelect>
                     </div>
                   </div>
 
@@ -335,7 +336,7 @@ export function PdfStudioPortal(props: any) {
                 <div className="px-4 py-2 bg-[#141414] border-b border-white/10 flex flex-wrap items-center justify-between gap-2 shrink-0 z-30 text-xs">
                   <div className="flex items-center gap-2 flex-wrap">
                     {/* Font Family & Style Dropdown (All 12 PostScript Fonts: Normal, Bold, Italic, Bold-Italic) */}
-                    <select
+                    <ThemedSelect
                       value={selectedEditItem?.fontFamily || editActiveFont}
                       onChange={(e: any) => {
                         const val = e.target.value as PdfStandardFontName;
@@ -349,7 +350,7 @@ export function PdfStudioPortal(props: any) {
                           {f.name}
                         </option>
                       ))}
-                    </select>
+                    </ThemedSelect>
 
                     {/* Font Size Stepper */}
                     <div className="flex items-center rounded-xl bg-[#1f1f1f] p-0.5 border border-white/15">

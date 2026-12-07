@@ -1,9 +1,52 @@
 // Two-column PDF workspace grid for page splitting, merging, compression, watermarks, security, and invoice generation.
+import { ThemedSelect } from "@/components/ui/ThemedSelect";
 import React, { useRef, useState } from "react";
-import { Upload, FileText, FilePlus, ArrowRight, Check, Eye, EyeOff, RotateCw, Wand2, Shield, Trash2, Plus, KeyRound, Loader2, ChevronLeft, ChevronRight, GripVertical, Split, PenLine, Undo2, ZoomIn, ZoomOut, Calendar, User, Type, Image as ImageIcon, Move } from "lucide-react";
+import { Upload, FileText, FilePlus, ArrowRight, Check, Eye, EyeOff, RotateCw, Wand2, Shield, Trash2, Plus, KeyRound, Loader2, ChevronLeft, ChevronRight, GripVertical, Split, PenLine, Undo2, ZoomIn, ZoomOut, Calendar, User, Type, Image as ImageIcon, Move, Crop } from "lucide-react";
 import { AdminStore } from "@/admin/lib/admin-store";
 import { AuthUser } from "@/lib/auth-user";
 import { TokenCoin } from "@/components/TokenCoins";
+import { CropPdfPreviewPanel, CropPdfSettingsPanel } from "@/components/pdf-workspace/CropPdfWorkspace";
+import { RotatePdfGridPanel, RotatePdfSettingsPanel } from "@/components/pdf-workspace/RotatePdfWorkspace";
+import { WatermarkPdfPreviewPanel, WatermarkPdfSettingsPanel } from "@/components/pdf-workspace/WatermarkPdfWorkspace";
+import { PageSizePdfPreviewPanel, PageSizePdfSettingsPanel } from "@/components/pdf-workspace/PageSizePdfWorkspace";
+import { PageNumbersPdfPreviewPanel, PageNumbersPdfSettingsPanel } from "@/components/pdf-workspace/PageNumbersPdfWorkspace";
+import { PageOrganizerGridPanel, PageOrganizerSettingsPanel, type PageOrganizerMode } from "@/components/pdf-workspace/PageOrganizerPdfWorkspace";
+import { ExtractPdfImagesPreviewPanel, ExtractPdfImagesSettingsPanel } from "@/components/pdf-workspace/ExtractPdfImagesWorkspace";
+import { WebOptimizePdfPreviewPanel, WebOptimizePdfSettingsPanel } from "@/components/pdf-workspace/WebOptimizePdfWorkspace";
+import { RedactPdfPreviewPanel, RedactPdfSettingsPanel } from "@/components/pdf-workspace/RedactPdfWorkspace";
+import { ComparePdfsPreviewPanel, ComparePdfsSettingsPanel } from "@/components/pdf-workspace/ComparePdfsWorkspace";
+import { MetadataPdfPreviewPanel, MetadataPdfSettingsPanel, type MetadataStudioMode } from "@/components/pdf-workspace/MetadataPdfWorkspace";
+import { RepairPdfDiagnosticPanel, RepairPdfSettingsPanel } from "@/components/pdf-workspace/RepairPdfWorkspace";
+import {
+  PdfOverlayPreviewPanel,
+  PdfOverlaySettingsPanel,
+  PagesPerSheetPreviewPanel,
+  PagesPerSheetSettingsPanel,
+  HalvePdfPreviewPanel,
+  HalvePdfSettingsPanel,
+  RasterizePdfPreviewPanel,
+  RasterizePdfSettingsPanel,
+} from "@/components/pdf-workspace/PdfLayoutStudios";
+import {
+  FlattenPdfPreviewPanel,
+  FlattenPdfSettingsPanel,
+} from "@/components/pdf-workspace/FlattenPdfWorkspace";
+import {
+  ViewAsPdfPreviewPanel,
+  ViewAsPdfSettingsPanel,
+} from "@/components/pdf-workspace/ViewAsPdfWorkspace";
+import {
+  ViewerPreferencesPreviewPanel,
+  ViewerPreferencesSettingsPanel,
+} from "@/components/pdf-workspace/ViewerPreferencesWorkspace";
+import {
+  ConvertPdfToPreviewPanel,
+  ConvertPdfToSettingsPanel,
+} from "@/components/pdf-workspace/ConvertPdfToWorkspace";
+import { PdfConverterSettingsPanel } from "@/components/pdf-workspace/PdfConverterSettingsPanel";
+import { isPdfConverterSlug, PDF_CONVERTER_REGISTRY } from "@/lib/pdf-converters";
+import { ToPdfSettingsPanel } from "@/components/pdf-workspace/ToPdfSettingsPanel";
+import { isToPdfToolSlug, TO_PDF_TOOL_REGISTRY } from "@/lib/to-pdf-converters";
 
 interface UploadedPdfItem {
   id: string;
@@ -103,10 +146,6 @@ export function PdfActiveWorkspaceGrid(props: any) {
     setWmOpacity,
     wmColor,
     setWmColor,
-    pageNumberPos,
-    setPageNumberPos,
-    pageNumberFormat,
-    setPageNumberFormat,
     rotationAngle,
     setRotationAngle,
     targetPageSize,
@@ -144,6 +183,57 @@ export function PdfActiveWorkspaceGrid(props: any) {
   } = props;
 
   const isSignTool = tool.slug === "sign-pdf";
+  const isCropTool = Boolean(props.isCropTool || tool.slug === "crop-pdf");
+  const isRotateTool = Boolean(props.isRotateTool || tool.slug === "rotate-pdf-pages" || tool.slug === "rotate-pdf");
+  const isWatermarkTool = Boolean(props.isWatermarkTool || tool.slug === "add-watermark-pdf" || tool.slug === "add-watermark");
+  const isPageSizeTool = Boolean(props.isPageSizeTool || tool.slug === "change-pdf-page-size");
+  const isPageNumbersTool = Boolean(props.isPageNumbersTool || tool.slug === "add-page-numbers-pdf" || tool.slug === "add-page-numbers");
+  const isRearrangeTool = Boolean(props.isRearrangeTool || tool.slug === "rearrange-pdf-pages");
+  const isRemovePagesTool = Boolean(props.isRemovePagesTool || tool.slug === "remove-pdf-pages");
+  const isExtractPagesTool = Boolean(props.isExtractPagesTool || tool.slug === "extract-pdf-pages");
+  const isExtractImagesTool = Boolean(props.isExtractImagesTool || tool.slug === "extract-pdf-images");
+  const isWebOptimizeTool = Boolean(props.isWebOptimizeTool || tool.slug === "web-optimize-pdf");
+  const isRedactTool = Boolean(props.isRedactTool || tool.slug === "redact-pdf");
+  const isCompareTool = Boolean(props.isCompareTool || tool.slug === "compare-pdfs");
+  const isRemoveMetadataTool = Boolean(props.isRemoveMetadataTool || tool.slug === "remove-pdf-metadata");
+  const isChangeDocInfoTool = Boolean(props.isChangeDocInfoTool || tool.slug === "change-pdf-document-info");
+  const isMetadataTool = isRemoveMetadataTool || isChangeDocInfoTool;
+  const metadataStudioMode: MetadataStudioMode = isRemoveMetadataTool ? "remove" : "edit";
+  const isPageOrganizerTool = isRearrangeTool || isRemovePagesTool || isExtractPagesTool;
+  const pageOrganizerMode: PageOrganizerMode = isRearrangeTool ? "rearrange" : isRemovePagesTool ? "remove" : "extract";
+  const isRepairTool = Boolean(props.isRepairTool || tool.slug === "repair-pdf");
+  const isOverlayTool = Boolean(props.isOverlayTool || tool.slug === "pdf-overlay");
+  const isPagesPerSheetTool = Boolean(props.isPagesPerSheetTool || tool.slug === "pages-per-sheet");
+  const isHalvePagesTool = Boolean(props.isHalvePagesTool || tool.slug === "halve-pdf-pages");
+  const isRasterizeTool = Boolean(props.isRasterizeTool || tool.slug === "rasterize-pdf");
+  const isFlattenTool = Boolean(props.isFlattenTool || tool.slug === "flatten-pdf");
+  const isViewAsPdfTool = Boolean(props.isViewAsPdfTool || tool.slug === "view-as-pdf");
+  const isViewerPrefsTool = Boolean(props.isViewerPrefsTool || tool.slug === "set-pdf-viewer-preferences");
+  const isUniversalConvertPdfToTool = Boolean(
+    props.isUniversalConvertPdfToTool || tool.slug === "convert-pdf-to"
+  );
+  const isWidePreviewTool =
+    isSignTool ||
+    isCropTool ||
+    isRotateTool ||
+    isWatermarkTool ||
+    isPageSizeTool ||
+    isPageNumbersTool ||
+    isPageOrganizerTool ||
+    isExtractImagesTool ||
+    isWebOptimizeTool ||
+    isRedactTool ||
+    isCompareTool ||
+    isMetadataTool ||
+    isRepairTool ||
+    isOverlayTool ||
+    isPagesPerSheetTool ||
+    isHalvePagesTool ||
+    isRasterizeTool ||
+    isFlattenTool ||
+    isViewAsPdfTool ||
+    isViewerPrefsTool ||
+    isUniversalConvertPdfToTool;
   const [isDraggingStamp, setIsDraggingStamp] = useState(false);
   const [isResizingStamp, setIsResizingStamp] = useState(false);
   const stampDragStartRef = useRef<{ clientX: number; clientY: number; startX: number; startY: number } | null>(null);
@@ -300,7 +390,7 @@ export function PdfActiveWorkspaceGrid(props: any) {
   return (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start animate-in fade-in duration-200">
             {/* Left Column: Preview Panel (WORKSPACE / PREVIEWS / FULL PAGE VIEWER) */}
-            <div className={`${isSignTool ? "lg:col-span-7 xl:col-span-7" : "lg:col-span-6"} flex flex-col gap-4`}>
+            <div className={`${isWidePreviewTool ? "lg:col-span-7 xl:col-span-7" : "lg:col-span-6"} flex flex-col gap-4`}>
               {!isInvoiceTool && files.length > 0 && (
                 <div className="rounded-3xl border-2 border-border bg-card p-4 sm:p-5 shadow-sm space-y-4">
                   {isSplitTool ? (
@@ -669,6 +759,46 @@ export function PdfActiveWorkspaceGrid(props: any) {
                         </div>
                       </div>
                     </>
+                  ) : isCropTool ? (
+                    <CropPdfPreviewPanel {...props} />
+                  ) : isRotateTool ? (
+                    <RotatePdfGridPanel {...props} />
+                  ) : isWatermarkTool ? (
+                    <WatermarkPdfPreviewPanel {...props} />
+                  ) : isPageSizeTool ? (
+                    <PageSizePdfPreviewPanel {...props} />
+                  ) : isPageNumbersTool ? (
+                    <PageNumbersPdfPreviewPanel {...props} />
+                  ) : isPageOrganizerTool ? (
+                    <PageOrganizerGridPanel {...props} mode={pageOrganizerMode} />
+                  ) : isExtractImagesTool ? (
+                    <ExtractPdfImagesPreviewPanel {...props} />
+                  ) : isWebOptimizeTool ? (
+                    <WebOptimizePdfPreviewPanel {...props} />
+                  ) : isRedactTool ? (
+                    <RedactPdfPreviewPanel {...props} />
+                  ) : isCompareTool ? (
+                    <ComparePdfsPreviewPanel {...props} />
+                  ) : isMetadataTool ? (
+                    <MetadataPdfPreviewPanel {...props} mode={metadataStudioMode} />
+                  ) : isRepairTool ? (
+                    <RepairPdfDiagnosticPanel {...props} />
+                  ) : isOverlayTool ? (
+                    <PdfOverlayPreviewPanel {...props} />
+                  ) : isPagesPerSheetTool ? (
+                    <PagesPerSheetPreviewPanel {...props} />
+                  ) : isHalvePagesTool ? (
+                    <HalvePdfPreviewPanel {...props} />
+                  ) : isRasterizeTool ? (
+                    <RasterizePdfPreviewPanel {...props} />
+                  ) : isFlattenTool ? (
+                    <FlattenPdfPreviewPanel {...props} />
+                  ) : isViewAsPdfTool ? (
+                    <ViewAsPdfPreviewPanel {...props} />
+                  ) : isViewerPrefsTool ? (
+                    <ViewerPreferencesPreviewPanel {...props} />
+                  ) : isUniversalConvertPdfToTool ? (
+                    <ConvertPdfToPreviewPanel {...props} />
                   ) : (
                     /* Standard Multi-File / Single-File Workspace */
                     <>
@@ -902,7 +1032,7 @@ export function PdfActiveWorkspaceGrid(props: any) {
             </div>
 
             {/* Right Column: Interactive Settings Panel */}
-            <div className={`${isSignTool ? "lg:col-span-5 xl:col-span-5" : "lg:col-span-6"} rounded-3xl border-2 border-border bg-card p-5 sm:p-6 shadow-md flex flex-col space-y-5`}>
+            <div className={`${isWidePreviewTool ? "lg:col-span-5 xl:col-span-5" : "lg:col-span-6"} rounded-3xl border-2 border-border bg-card p-5 sm:p-6 shadow-md flex flex-col space-y-5`}>
               <div className="flex items-center justify-between border-b border-border pb-3.5">
                 <div>
                   <h3 className="font-display text-xl font-bold">{tool.name} Settings</h3>
@@ -983,7 +1113,7 @@ export function PdfActiveWorkspaceGrid(props: any) {
                 )}
 
               {/* 2. SPLIT PDF CONTROLS */}
-              {(tool.slug === "split-pdf" || tool.slug === "halve-pdf-pages") && (
+              {tool.slug === "split-pdf" && (
                 <div className="space-y-4">
                   <label className="text-xs font-extrabold uppercase tracking-wide text-muted-foreground block">
                     Split Mode:
@@ -1122,7 +1252,7 @@ export function PdfActiveWorkspaceGrid(props: any) {
               )}
 
               {/* 3. COMPRESS PDF CONTROLS */}
-              {(tool.slug === "compress-pdf" || tool.slug === "web-optimize-pdf") && (
+              {tool.slug === "compress-pdf" && (
                 <div className="space-y-4">
                   {/* Mode Selector: Target File Size vs Quality Presets */}
                   <div className="flex items-center justify-between gap-2">
@@ -1347,21 +1477,36 @@ export function PdfActiveWorkspaceGrid(props: any) {
               {tool.slug === "unlock-pdf" && (
                 <div className="space-y-4">
                   <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 space-y-1.5">
-                    <p className="text-xs font-bold text-amber-500 flex items-center gap-1.5">
+                    <p className="text-xs font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
                       <Shield className="h-4 w-4" />
-                      <span>Password Decryption</span>
+                      <span>Password Decryption &amp; Restriction Removal</span>
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      Enter the known password if the file is encrypted, and we will permanently strip the lock.
+                      Enter the document password to unlock a password-protected PDF, or leave blank if the file only has print/copy restrictions.
                     </p>
                   </div>
-                  <input
-                    type="password"
-                    value={pdfPassword}
-                    onChange={(e: any) => setPdfPassword(e.target.value)}
-                    placeholder="Document password (if known)..."
-                    className="w-full rounded-2xl border border-border bg-background px-4 py-2.5 text-sm font-mono font-bold focus:outline-none focus:border-foreground"
-                  />
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-foreground block">
+                      PDF Password:
+                    </label>
+                    <div className="relative">
+                      <input
+                        type={showPassword ? "text" : "password"}
+                        value={pdfPassword}
+                        onChange={(e: any) => setPdfPassword(e.target.value)}
+                        placeholder="Enter PDF password to unlock..."
+                        className="w-full rounded-2xl border border-border bg-background px-4 py-2.5 text-sm font-mono font-bold pr-10 focus:outline-none focus:border-foreground"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="absolute right-3 top-3 text-muted-foreground hover:text-foreground cursor-pointer"
+                        title={showPassword ? "Hide password" : "Show password"}
+                      >
+                        {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      </button>
+                    </div>
+                  </div>
                 </div>
               )}
 
@@ -1762,129 +1907,68 @@ export function PdfActiveWorkspaceGrid(props: any) {
               )}
 
               {/* 7. WATERMARK CONTROLS */}
-              {(tool.slug === "add-watermark-pdf" || tool.slug === "add-watermark") && (
-                <div className="space-y-4">
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-foreground block">Watermark Text:</label>
-                    <input
-                      type="text"
-                      value={wmText}
-                      onChange={(e: any) => setWmText(e.target.value)}
-                      className="w-full rounded-2xl border border-border bg-background px-4 py-2.5 text-sm font-bold focus:outline-none focus:border-foreground"
-                    />
-                  </div>
+              {isWatermarkTool && <WatermarkPdfSettingsPanel {...props} />}
 
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="space-y-1">
-                      <label className="text-xs font-bold text-foreground">Opacity: {wmOpacity}%</label>
-                      <input
-                        type="range"
-                        min="10"
-                        max="100"
-                        value={wmOpacity}
-                        onChange={(e: any) => setWmOpacity(Number(e.target.value))}
-                        className="w-full accent-foreground"
-                      />
-                    </div>
-                    <div className="space-y-1">
-                      <label className="text-xs font-bold text-foreground">Angle: {wmAngle}°</label>
-                      <input
-                        type="range"
-                        min="0"
-                        max="90"
-                        value={wmAngle}
-                        onChange={(e: any) => setWmAngle(Number(e.target.value))}
-                        className="w-full accent-foreground"
-                      />
-                    </div>
-                  </div>
+              {/* 7B. CROP PDF CONTROLS */}
+              {isCropTool && <CropPdfSettingsPanel {...props} />}
 
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-foreground">Color:</span>
-                    {["#ef4444", "#3b82f6", "#64748b", "#0f172a"].map((c: any) => (
-                      <button
-                        key={c}
-                        type="button"
-                        onClick={() => setWmColor(c)}
-                        style={{ backgroundColor: c }}
-                        className={`h-6 w-6 rounded-full border-2 cursor-pointer ${wmColor === c ? "border-foreground scale-110" : "border-transparent"
-                          }`}
-                      />
-                    ))}
-                  </div>
-                </div>
+              {/* 7C. CHANGE PDF PAGE SIZE STUDIO CONTROLS */}
+              {isPageSizeTool && <PageSizePdfSettingsPanel {...props} />}
+
+              {/* 7D. REPAIR PDF FORENSIC STUDIO CONTROLS */}
+              {isRepairTool && <RepairPdfSettingsPanel {...props} />}
+
+              {/* 8. PAGE NUMBERS STUDIO CONTROLS */}
+              {isPageNumbersTool && <PageNumbersPdfSettingsPanel {...props} />}
+
+              {/* 8B. PAGE ORGANIZER CONTROLS (REARRANGE / REMOVE / EXTRACT PDF PAGES) */}
+              {isPageOrganizerTool && (
+                <PageOrganizerSettingsPanel {...props} mode={pageOrganizerMode} />
               )}
 
-              {/* 8. PAGE NUMBERS CONTROLS */}
-              {(tool.slug === "add-page-numbers-pdf" || tool.slug === "add-page-numbers") && (
-                <div className="space-y-4">
-                  <div className="space-y-2">
-                    <label className="text-xs font-bold text-foreground block">Position:</label>
-                    <div className="grid grid-cols-3 gap-2">
-                      {[
-                        { id: "bottom_center", label: "Bottom Center" },
-                        { id: "bottom_right", label: "Bottom Right" },
-                        { id: "top_right", label: "Top Right" },
-                      ].map((p: any) => (
-                        <button
-                          key={p.id}
-                          type="button"
-                          onClick={() => setPageNumberPos(p.id as any)}
-                          className={`rounded-2xl border p-2.5 text-xs font-bold text-center cursor-pointer transition-all ${pageNumberPos === p.id
-                            ? "bg-foreground text-background border-foreground"
-                            : "border-border text-muted-foreground hover:text-foreground"
-                            }`}
-                        >
-                          {p.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
+              {/* 8C. EXTRACT PDF IMAGES SETTINGS */}
+              {isExtractImagesTool && <ExtractPdfImagesSettingsPanel {...props} />}
 
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-foreground block">Format:</label>
-                    <select
-                      value={pageNumberFormat}
-                      onChange={(e: any) => setPageNumberFormat(e.target.value)}
-                      className="w-full rounded-2xl border border-border bg-background px-4 py-2.5 text-xs font-bold focus:outline-none"
-                    >
-                      <option value="Page {n} of {total}">Page 1 of 10</option>
-                      <option value="{n}">1, 2, 3...</option>
-                      <option value="- {n} -">- 1 -</option>
-                      <option value="Page {n}">Page 1</option>
-                    </select>
-                  </div>
-                </div>
+              {/* 8D. WEB OPTIMIZE PDF SETTINGS */}
+              {isWebOptimizeTool && <WebOptimizePdfSettingsPanel {...props} />}
+
+              {/* 8E. REDACT PDF SETTINGS */}
+              {isRedactTool && <RedactPdfSettingsPanel {...props} />}
+
+              {/* 8F. COMPARE PDFS SETTINGS */}
+              {isCompareTool && <ComparePdfsSettingsPanel {...props} />}
+
+              {/* 8G. REMOVE PDF METADATA & CHANGE DOCUMENT INFO */}
+              {isMetadataTool && (
+                <MetadataPdfSettingsPanel {...props} mode={metadataStudioMode} />
               )}
+
+              {/* 8H. PDF OVERLAY SETTINGS */}
+              {isOverlayTool && <PdfOverlaySettingsPanel {...props} />}
+
+              {/* 8I. PAGES PER SHEET (N-UP) SETTINGS */}
+              {isPagesPerSheetTool && <PagesPerSheetSettingsPanel {...props} />}
+
+              {/* 8J. HALVE PDF PAGES SETTINGS */}
+              {isHalvePagesTool && <HalvePdfSettingsPanel {...props} />}
+
+              {/* 8K. RASTERIZE PDF SETTINGS */}
+              {isRasterizeTool && <RasterizePdfSettingsPanel {...props} />}
+
+              {/* 8L. FLATTEN PDF SETTINGS */}
+              {isFlattenTool && <FlattenPdfSettingsPanel {...props} />}
+
+              {/* 8M. UNIVERSAL VIEW AS PDF SETTINGS */}
+              {isViewAsPdfTool && <ViewAsPdfSettingsPanel {...props} />}
+
+              {/* 8N. SET PDF VIEWER PREFERENCES SETTINGS */}
+              {isViewerPrefsTool && <ViewerPreferencesSettingsPanel {...props} />}
+
+              {/* 8O. UNIVERSAL "CONVERT PDF TO..." HUB SETTINGS */}
+              {isUniversalConvertPdfToTool && <ConvertPdfToSettingsPanel {...props} />}
 
               {/* 9. ROTATE CONTROLS */}
-              {tool.slug === "rotate-pdf-pages" && (
-                <div className="space-y-4">
-                  <label className="text-xs font-extrabold uppercase tracking-wide text-muted-foreground block">
-                    Rotation Angle:
-                  </label>
-                  <div className="grid grid-cols-3 gap-2">
-                    {[
-                      { angle: 90, label: "90° Right" },
-                      { angle: 180, label: "180° Flip" },
-                      { angle: 270, label: "90° Left" },
-                    ].map((r: any) => (
-                      <button
-                        key={r.angle}
-                        type="button"
-                        onClick={() => setRotationAngle(r.angle as any)}
-                        className={`rounded-2xl border-2 py-3 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-all ${rotationAngle === r.angle
-                          ? "bg-foreground text-background border-foreground"
-                          : "border-border text-muted-foreground hover:text-foreground"
-                          }`}
-                      >
-                        <RotateCw className="h-3.5 w-3.5" />
-                        <span>{r.label}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
+              {isRotateTool && <RotatePdfSettingsPanel {...props} />}
 
               {/* 10. E-INVOICE CONVERTER INSPECTOR (PDF Invoice -> E-Invoice XML & XML E-Invoice -> PDF) */}
               {(isInvoiceTool || isPdfInvoiceToEInvoiceTool || isXmlEInvoiceToPdfTool) && (
@@ -1939,7 +2023,7 @@ export function PdfActiveWorkspaceGrid(props: any) {
                         <label className="text-[11px] font-bold text-muted-foreground block mb-1">
                           Visual PDF Design Template:
                         </label>
-                        <select
+                        <ThemedSelect
                           value={invoiceData.invoiceTemplate || "executive-orange"}
                           onChange={(e: any) =>
                             setInvoiceData({ ...invoiceData, invoiceTemplate: e.target.value })
@@ -1956,7 +2040,7 @@ export function PdfActiveWorkspaceGrid(props: any) {
                           <option value="gst-pro-ledger">8. Indian GST Ledger Grid</option>
                           <option value="agency-studio">9. Creative Circle &amp; Clouds</option>
                           <option value="compact-enterprise">10. Emerald V-Chevron Pro</option>
-                        </select>
+                        </ThemedSelect>
                       </div>
                     </div>
                   )}
@@ -1973,7 +2057,7 @@ export function PdfActiveWorkspaceGrid(props: any) {
                     </div>
                     <div>
                       <label className="text-[11px] font-bold text-muted-foreground block">Currency:</label>
-                      <select
+                      <ThemedSelect
                         value={invoiceData.currency}
                         onChange={(e: any) => setInvoiceData({ ...invoiceData, currency: e.target.value })}
                         className="w-full rounded-xl border border-border bg-background px-3 py-1.5 text-xs font-bold"
@@ -1982,7 +2066,7 @@ export function PdfActiveWorkspaceGrid(props: any) {
                         <option value="$">USD ($)</option>
                         <option value="€">EUR (€)</option>
                         <option value="£">GBP (£)</option>
-                      </select>
+                      </ThemedSelect>
                     </div>
                   </div>
 
@@ -2109,6 +2193,31 @@ export function PdfActiveWorkspaceGrid(props: any) {
                 </div>
               )}
 
+              {/* UNIVERSAL PDF CONVERTERS SETTINGS (All 18 PDF-to-X Formats) */}
+              {isPdfConverterSlug(tool.slug) && (
+                <PdfConverterSettingsPanel
+                  slug={tool.slug}
+                  pageCount={activeFile?.pageCount || 1}
+                  options={props.converterOptions || {}}
+                  onChange={props.setConverterOptions}
+                  pageScope={props.converterPageScope || "all"}
+                  setPageScope={props.setConverterPageScope}
+                  customPagesStr={props.converterCustomPagesStr || ""}
+                  setCustomPagesStr={props.setConverterCustomPagesStr}
+                />
+              )}
+
+              {/* UNIVERSAL X-TO-PDF & PDF OCR SETTINGS (All 23+ Formats) */}
+              {isToPdfToolSlug(tool.slug) && (
+                <ToPdfSettingsPanel
+                  slug={tool.slug}
+                  fileCount={files.length}
+                  options={props.toPdfOptions || {}}
+                  onChange={props.setToPdfOptions}
+                  ocrProgress={props.ocrProgress || null}
+                />
+              )}
+
               {/* Credit Cost or Free Daily Quota Indicator */}
               {(() => {
                 const cost = AdminStore.getToolCreditCost(tool.slug);
@@ -2168,6 +2277,9 @@ export function PdfActiveWorkspaceGrid(props: any) {
                   disabled={
                     processing ||
                     (isSplitTool && splitSelectedPages.length === 0) ||
+                    (isOverlayTool &&
+                      (!Array.isArray(props.overlayLayers) ||
+                        props.overlayLayers.filter((l: any) => l.visible).length === 0)) ||
                     (isCompressTool &&
                       compressMode === "target" &&
                       (!targetSizeInput || parseFloat(targetSizeInput) <= 0))
@@ -2178,19 +2290,77 @@ export function PdfActiveWorkspaceGrid(props: any) {
                   {processing ? (
                     <>
                       <Loader2 className="h-5 w-5 animate-spin" />
-                      <span>Processing Document...</span>
+                      <span>
+                        {props.ocrProgress?.status
+                          ? `${props.ocrProgress.status} (${props.ocrProgress.percent}%)`
+                          : "Processing Document..."}
+                      </span>
                     </>
                   ) : (
                     <>
                       {tool.slug === "sign-pdf" ? (
                         <PenLine className="h-5 w-5 text-accent" />
+                      ) : isCropTool ? (
+                        <Crop className="h-5 w-5 text-accent" />
+                      ) : isRotateTool ? (
+                        <RotateCw className="h-5 w-5 text-accent" />
                       ) : (
                         <Wand2 className="h-5 w-5 text-accent" />
                       )}
                       <span>
                         {tool.slug === "sign-pdf"
                           ? "Sign & Download PDF"
-                          : isInvoiceTool
+                          : tool.slug === "protect-pdf"
+                            ? "Encrypt & Download Protected PDF"
+                            : tool.slug === "unlock-pdf"
+                              ? "Unlock & Download PDF"
+                              : isCropTool
+                            ? files.length > 1 && props.cropBatchMode !== "current-pdf"
+                              ? `Crop All ${files.length} PDFs (Batch ZIP)`
+                              : "Crop Selected Area & Download"
+                            : isRotateTool
+                              ? "Apply Rotation & Save PDF"
+                              : isWatermarkTool
+                                ? files.length > 1
+                                  ? `Apply Watermark to ${files.length} PDFs (Batch)`
+                                  : "Apply Watermark & Download PDF"
+                                : isPageSizeTool
+                                  ? files.length > 1
+                                    ? `Resize All ${files.length} PDFs (Batch ZIP)`
+                                    : `Resize PDF to ${(props.pageSizeOptions?.preset || "a4").toUpperCase()}`
+                                  : isRepairTool
+                                    ? files.length > 1
+                                      ? `Repair All ${files.length} PDFs (Batch ZIP)`
+                                      : "Repair & Recover PDF"
+                                    : isOverlayTool
+                                      ? !Array.isArray(props.overlayLayers) ||
+                                        props.overlayLayers.filter((l: any) => l.visible).length === 0
+                                        ? "Add Overlay PDF / Image to Continue"
+                                        : `Apply ${props.overlayLayers.filter((l: any) => l.visible).length} Overlay Layer${props.overlayLayers.filter((l: any) => l.visible).length === 1 ? "" : "s"} & Download`
+                                      : isPagesPerSheetTool
+                                        ? `Arrange ${props.nUpOptions?.pagesPerSheet || 4} Pages per Sheet`
+                                        : isHalvePagesTool
+                                          ? "Halve PDF Pages & Download"
+                                          : isRasterizeTool
+                                            ? `Rasterize PDF at ${props.rasterizeOptions?.dpi || 150} DPI`
+                                            : isFlattenTool
+                                              ? files.length > 1
+                                                ? `Flatten All ${files.length} PDFs (Batch ZIP)`
+                                                : props.flattenOptions?.mode === "visual"
+                                                  ? `Visual Flatten PDF (${props.flattenOptions?.visualDpi || 200} DPI)`
+                                                  : "Flatten PDF & Lock Fields"
+                                              : isViewAsPdfTool
+                                                ? "Save & Export as PDF"
+                                                  : isViewerPrefsTool
+                                                    ? files.length > 1
+                                                      ? `Apply Preferences to ${files.length} PDFs (Batch ZIP)`
+                                                      : "Save Viewer Preferences & Download"
+                                                    : isUniversalConvertPdfToTool
+                                                      ? PDF_CONVERTER_REGISTRY[
+                                                          (props.universalTargetSlug ||
+                                                            "pdf-to-word") as keyof typeof PDF_CONVERTER_REGISTRY
+                                                        ].buttonLabel
+                                                      : isInvoiceTool
                           ? "Generate PDF Invoice"
                           : isPdfInvoiceToEInvoiceTool
                             ? "Convert PDF Invoice to E-Invoice (XML)"
@@ -2202,7 +2372,11 @@ export function PdfActiveWorkspaceGrid(props: any) {
                                 tool.slug === "png-to-pdf" ||
                                 tool.slug === "webp-to-pdf"
                                 ? `Convert ${files.length > 1 ? `${files.length} Images` : "Image"} to PDF`
-                                : `Process with ${tool.name}`}
+                                : isToPdfToolSlug(String(tool.slug))
+                                  ? TO_PDF_TOOL_REGISTRY[tool.slug as keyof typeof TO_PDF_TOOL_REGISTRY].buttonLabel
+                                  : isPdfConverterSlug(String(tool.slug))
+                                    ? PDF_CONVERTER_REGISTRY[tool.slug as keyof typeof PDF_CONVERTER_REGISTRY].buttonLabel
+                                    : `Process with ${tool.name}`}
                       </span>
                       <ArrowRight className="h-5 w-5" />
                     </>

@@ -1,3 +1,4 @@
+import { ThemedSelect } from "@/components/ui/ThemedSelect";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { KeyRound, ShieldAlert, Power, Search, Clock, Loader2 } from "lucide-react";
@@ -221,7 +222,7 @@ export function ApiManagementView() {
               />
             </div>
 
-            <select
+            <ThemedSelect
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               className="rounded-xl border border-input bg-background/60 px-3 py-1.5 text-xs text-foreground focus:outline-none"
@@ -230,7 +231,7 @@ export function ApiManagementView() {
               <option value="active">Active Only</option>
               <option value="suspended">Suspended Only</option>
               <option value="revoked">Revoked Only</option>
-            </select>
+            </ThemedSelect>
           </div>
         </div>
 

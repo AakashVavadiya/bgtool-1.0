@@ -1,4 +1,5 @@
 // Settings panels for document-to-image rendering (PDF, Word, Excel, PPT, HTML), color picking, and document exports.
+import { ThemedSelect } from "@/components/ui/ThemedSelect";
 import { Upload, Check, Loader2, RotateCw, Wand2, FileType, Layers, Eye, EyeOff, Pipette, Copy, Palette, ArrowLeft, ArrowRight, Languages, FileText, FileDown, Table2, MonitorPlay, ChevronRight, FileSpreadsheet, Lock, Unlock, KeyRound, ShieldAlert } from "lucide-react";
 import { toast } from "sonner";
 
@@ -346,7 +347,7 @@ export function WorkspaceControlsDocuments(props: any) {
                       <div className="grid grid-cols-2 gap-3 pt-2 border-t border-border">
                         <div>
                           <span className="text-[11px] font-bold text-muted-foreground block mb-1">Background:</span>
-                          <select
+                          <ThemedSelect
                             value={pdfBgColor}
                             onChange={(e: any) => setPdfBgColor(e.target.value)}
                             className="w-full rounded-xl border-2 border-border bg-background px-2.5 py-2 text-xs font-bold focus:border-accent focus:outline-none"
@@ -355,7 +356,7 @@ export function WorkspaceControlsDocuments(props: any) {
                             <option value="#f8fafc">Light Gray (#F8FAFC)</option>
                             <option value="#0f172a">Dark Slate (#0F172A)</option>
                             <option value="transparent">Transparent (PNG)</option>
-                          </select>
+                          </ThemedSelect>
                         </div>
                         <div>
                           <span className="text-[11px] font-bold text-muted-foreground block mb-1">Output Format:</span>
@@ -527,7 +528,7 @@ export function WorkspaceControlsDocuments(props: any) {
                   <div className="grid grid-cols-2 gap-3 pt-2 border-t border-border">
                     <div>
                       <span className="text-[11px] font-bold text-muted-foreground block mb-1">Font Size:</span>
-                      <select
+                      <ThemedSelect
                         value={wordDocFontSize}
                         onChange={(e: any) => setWordDocFontSize(Number(e.target.value))}
                         className="w-full rounded-xl border-2 border-border bg-background px-2.5 py-2 text-xs font-bold focus:border-accent focus:outline-none"
@@ -536,7 +537,7 @@ export function WorkspaceControlsDocuments(props: any) {
                         <option value={16}>16px (Standard)</option>
                         <option value={18}>18px (Large)</option>
                         <option value={20}>20px (Extra Large)</option>
-                      </select>
+                      </ThemedSelect>
                     </div>
 
                     <div>
@@ -665,7 +666,7 @@ export function WorkspaceControlsDocuments(props: any) {
 
                         {/* Sheet Dropdown */}
                         {excelSheetNames.length > 0 && (
-                          <select
+                          <ThemedSelect
                             value={excelDocSheet}
                             onChange={(e: any) => setExcelDocSheet(Number(e.target.value))}
                             className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs font-bold text-foreground focus:border-accent focus:outline-none"
@@ -675,7 +676,7 @@ export function WorkspaceControlsDocuments(props: any) {
                                 Sheet {idx + 1}: {name}
                               </option>
                             ))}
-                          </select>
+                          </ThemedSelect>
                         )}
 
                         <div className="flex items-center gap-2">

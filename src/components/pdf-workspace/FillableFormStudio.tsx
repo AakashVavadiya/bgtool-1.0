@@ -1,3 +1,4 @@
+import { ThemedSelect } from "@/components/ui/ThemedSelect";
 import React, { useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -189,6 +190,241 @@ const INITIAL_SETTINGS: FillableFormPageSettings = {
   accentColor: "#ff5500", // Brand Orange
 };
 
+// Dedicated Job Application Starter Form for /tools/pdf-job-application
+const INITIAL_JOB_APPLICATION_ELEMENTS: FormElementItem[] = [
+  {
+    id: "job_h1",
+    kind: "h1",
+    label: "Job Application",
+    name: "job_form_title",
+    width: "full",
+  },
+  {
+    id: "job_intro",
+    kind: "text",
+    label: "Please complete this job application accurately. Fields marked with * are required.",
+    name: "job_form_intro",
+    width: "full",
+  },
+  {
+    id: "job_sec_personal",
+    kind: "h2",
+    label: "1. Personal Information",
+    name: "sec_personal",
+    width: "full",
+  },
+  {
+    id: "job_first_name",
+    kind: "text_field",
+    label: "First Name",
+    name: "applicant_first_name",
+    placeholder: "Enter your first name",
+    required: true,
+    width: "half",
+  },
+  {
+    id: "job_last_name",
+    kind: "text_field",
+    label: "Last Name",
+    name: "applicant_last_name",
+    placeholder: "Enter your last name",
+    required: true,
+    width: "half",
+  },
+  {
+    id: "job_email",
+    kind: "email",
+    label: "Email Address",
+    name: "applicant_email",
+    placeholder: "name@example.com",
+    required: true,
+    width: "half",
+  },
+  {
+    id: "job_phone",
+    kind: "phone",
+    label: "Phone Number",
+    name: "applicant_phone",
+    placeholder: "+1 (555) 000-0000",
+    required: true,
+    width: "half",
+  },
+  {
+    id: "job_address",
+    kind: "text_field",
+    label: "Current Address / City",
+    name: "applicant_address",
+    placeholder: "Street address, City, State, Postal Code",
+    required: false,
+    width: "full",
+  },
+  {
+    id: "job_portfolio",
+    kind: "text_field",
+    label: "LinkedIn / Portfolio URL",
+    name: "portfolio_url",
+    placeholder: "https://linkedin.com/in/yourprofile",
+    required: false,
+    width: "full",
+  },
+  {
+    id: "job_sec_position",
+    kind: "h2",
+    label: "2. Position & Availability",
+    name: "sec_position",
+    width: "full",
+  },
+  {
+    id: "job_role",
+    kind: "text_field",
+    label: "Position Applied For",
+    name: "position_applied",
+    placeholder: "e.g. Senior Frontend Engineer",
+    required: true,
+    width: "half",
+  },
+  {
+    id: "job_dept",
+    kind: "dropdown",
+    label: "Department",
+    name: "department",
+    required: false,
+    width: "half",
+    options: ["Engineering", "Design & Product", "Marketing", "Sales", "Operations", "Finance & HR"],
+  },
+  {
+    id: "job_emp_type",
+    kind: "radio_group",
+    label: "Employment Type",
+    name: "employment_type",
+    required: true,
+    width: "full",
+    options: ["Full-time", "Part-time", "Contract", "Internship"],
+  },
+  {
+    id: "job_work_mode",
+    kind: "radio_group",
+    label: "Work Preference",
+    name: "work_preference",
+    required: false,
+    width: "full",
+    options: ["On-site", "Hybrid", "Remote"],
+  },
+  {
+    id: "job_start_date",
+    kind: "date",
+    label: "Earliest Available Start Date",
+    name: "start_date",
+    placeholder: "dd/mm/yyyy",
+    required: false,
+    width: "half",
+  },
+  {
+    id: "job_salary",
+    kind: "amount",
+    label: "Expected Salary / Compensation",
+    name: "expected_salary",
+    placeholder: "e.g. 85,000",
+    required: false,
+    width: "half",
+  },
+  {
+    id: "job_sec_exp",
+    kind: "h2",
+    label: "3. Experience & Education",
+    name: "sec_experience",
+    width: "full",
+  },
+  {
+    id: "job_exp_years",
+    kind: "dropdown",
+    label: "Total Years of Experience",
+    name: "years_experience",
+    required: true,
+    width: "half",
+    options: ["Fresher (0-1 year)", "1-3 years", "3-5 years", "5-8 years", "8+ years"],
+  },
+  {
+    id: "job_education",
+    kind: "dropdown",
+    label: "Highest Qualification",
+    name: "highest_education",
+    required: false,
+    width: "half",
+    options: ["High School", "Diploma / Certification", "Bachelor's Degree", "Master's Degree", "Doctorate / PhD"],
+  },
+  {
+    id: "job_last_employer",
+    kind: "text_field",
+    label: "Current / Most Recent Employer & Title",
+    name: "recent_employer",
+    placeholder: "Company Name — Role (Year - Year)",
+    required: false,
+    width: "full",
+  },
+  {
+    id: "job_skills",
+    kind: "text_box",
+    label: "Key Skills, Tools & Certifications",
+    name: "key_skills",
+    placeholder: "List relevant technical skills, languages, or certifications...",
+    required: false,
+    width: "full",
+  },
+  {
+    id: "job_cover",
+    kind: "text_box",
+    label: "Why would you like to join our team?",
+    name: "cover_note",
+    placeholder: "Share a brief summary of your background and motivation...",
+    required: false,
+    width: "full",
+  },
+  {
+    id: "job_sec_decl",
+    kind: "h2",
+    label: "4. Declaration & Signature",
+    name: "sec_declaration",
+    width: "full",
+  },
+  {
+    id: "job_certify",
+    kind: "checkbox",
+    label: "I certify that the information provided in this job application is true and complete to the best of my knowledge.",
+    name: "applicant_certification",
+    required: true,
+    width: "full",
+  },
+  {
+    id: "job_signature",
+    kind: "signature",
+    label: "Applicant Signature",
+    name: "applicant_signature",
+    required: true,
+    width: "half",
+  },
+  {
+    id: "job_sign_date",
+    kind: "date",
+    label: "Date Signed",
+    name: "date_signed",
+    placeholder: "dd/mm/yyyy",
+    required: true,
+    width: "half",
+  },
+];
+
+const INITIAL_JOB_APPLICATION_SETTINGS: FillableFormPageSettings = {
+  title: "Job Application",
+  pageSize: "a4",
+  orientation: "portrait",
+  margins: { top: 18, right: 20, bottom: 18, left: 20 },
+  headerText: "Job Application Form",
+  footerText: "Job Application",
+  showPageNumbers: true,
+  accentColor: "#ff5500",
+};
+
 interface DragSourceData {
   type: "palette" | "canvas";
   kind?: FormElementKind | undefined;
@@ -217,16 +453,34 @@ export function FillableFormStudio({
     return document.documentElement.classList.contains("dark");
   });
 
-  const [settings, setSettings] = useState<FillableFormPageSettings>(INITIAL_SETTINGS);
-  const [elements, setElements] = useState<FormElementItem[]>(INITIAL_REGISTRATION_ELEMENTS);
-  const [selectedId, setSelectedId] = useState<string | null>("el_first_name");
+  const isJobApplicationTool = tool.slug === "pdf-job-application";
+  const defaultSettings = isJobApplicationTool ? INITIAL_JOB_APPLICATION_SETTINGS : INITIAL_SETTINGS;
+  const defaultElements = isJobApplicationTool ? INITIAL_JOB_APPLICATION_ELEMENTS : INITIAL_REGISTRATION_ELEMENTS;
+  const defaultSelectedId = isJobApplicationTool ? "job_first_name" : "el_first_name";
+
+  const [settings, setSettings] = useState<FillableFormPageSettings>(defaultSettings);
+  const [elements, setElements] = useState<FormElementItem[]>(defaultElements);
+  const [selectedId, setSelectedId] = useState<string | null>(defaultSelectedId);
   const [isTryItOutMode, setIsTryItOutMode] = useState<boolean>(false);
   const [tryItOutValues, setTryItOutValues] = useState<Record<string, any>>({});
   const [zoomLevel, setZoomLevel] = useState<number>(100);
   const [showRightInspector, setShowRightInspector] = useState<boolean>(true);
   const [activeRightTab, setActiveRightTab] = useState<"element" | "page">("element");
-  const [history, setHistory] = useState<FormElementItem[][]>([INITIAL_REGISTRATION_ELEMENTS]);
+  const [history, setHistory] = useState<FormElementItem[][]>([defaultElements]);
   const [historyIndex, setHistoryIndex] = useState<number>(0);
+
+  // Sync starter template if user navigates directly between fillable form tool slugs
+  useEffect(() => {
+    const nextSettings = tool.slug === "pdf-job-application" ? INITIAL_JOB_APPLICATION_SETTINGS : INITIAL_SETTINGS;
+    const nextElements = tool.slug === "pdf-job-application" ? INITIAL_JOB_APPLICATION_ELEMENTS : INITIAL_REGISTRATION_ELEMENTS;
+    const nextSelected = tool.slug === "pdf-job-application" ? "job_first_name" : "el_first_name";
+    setSettings(nextSettings);
+    setElements(nextElements);
+    setSelectedId(nextSelected);
+    setHistory([nextElements]);
+    setHistoryIndex(0);
+    setTryItOutValues({});
+  }, [tool.slug]);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [showTemplateModal, setShowTemplateModal] = useState<boolean>(false);
 
@@ -1859,7 +2113,7 @@ export function FillableFormStudio({
                                                 {item.helpText && (
                                                   <p className="text-[10px] text-neutral-400 -mt-0.5 mb-1">{item.helpText}</p>
                                                 )}
-                                                <select
+                                                <ThemedSelect
                                                   value={isTryItOutMode ? tryItOutValues[item.name] || "" : ""}
                                                   onChange={(e) => {
                                                     if (isTryItOutMode) {
@@ -1879,7 +2133,7 @@ export function FillableFormStudio({
                                                       {opt}
                                                     </option>
                                                   ))}
-                                                </select>
+                                                </ThemedSelect>
                                               </div>
                                             ) : item.kind === "text_box" ? (
                                               <div className="space-y-1">
@@ -2835,7 +3089,7 @@ export function FillableFormStudio({
                     >
                       Paper size
                     </label>
-                    <select
+                    <ThemedSelect
                       value={settings.pageSize}
                       onChange={(e) =>
                         setSettings({ ...settings, pageSize: e.target.value as "a4" | "letter" })
@@ -2848,7 +3102,7 @@ export function FillableFormStudio({
                     >
                       <option value="a4">A4 (210 × 297 mm)</option>
                       <option value="letter">US Letter (8.5 × 11 in)</option>
-                    </select>
+                    </ThemedSelect>
                   </div>
 
                   {/* Landscape orientation */}
@@ -3174,15 +3428,38 @@ export function FillableFormStudio({
               <button
                 type="button"
                 onClick={() => {
-                  setSettings({ ...INITIAL_SETTINGS, title: "Registration" });
-                  setElements(INITIAL_REGISTRATION_ELEMENTS);
-                  pushHistory(INITIAL_REGISTRATION_ELEMENTS);
+                  setSettings({ ...INITIAL_JOB_APPLICATION_SETTINGS });
+                  setElements(INITIAL_JOB_APPLICATION_ELEMENTS);
+                  pushHistory(INITIAL_JOB_APPLICATION_ELEMENTS);
+                  setSelectedId("job_first_name");
                   setShowTemplateModal(false);
-                  toast.success("Loaded Registration Form template!");
+                  toast.success("Loaded Job Application Form template!");
                 }}
                 className="w-full text-left p-3.5 rounded-xl border border-orange-500/40 bg-orange-500/10 hover:bg-orange-500/20 transition-all cursor-pointer space-y-1"
               >
-                <div className="font-bold text-sm text-[#ff5500]">1. Registration Form (Standard)</div>
+                <div className="font-bold text-sm text-[#ff5500]">1. Job Application Form (Complete)</div>
+                <p className={`text-xs ${isNightMode ? "text-neutral-400" : "text-slate-600"}`}>
+                  Personal info, position &amp; availability, work mode, experience, education, skills, declaration &amp; signature.
+                </p>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setSettings({ ...INITIAL_SETTINGS, title: "Registration" });
+                  setElements(INITIAL_REGISTRATION_ELEMENTS);
+                  pushHistory(INITIAL_REGISTRATION_ELEMENTS);
+                  setSelectedId("el_first_name");
+                  setShowTemplateModal(false);
+                  toast.success("Loaded Registration Form template!");
+                }}
+                className={`w-full text-left p-3.5 rounded-xl border transition-all cursor-pointer space-y-1 ${
+                  isNightMode
+                    ? "border-white/10 bg-white/5 hover:bg-white/10 text-white"
+                    : "border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-900"
+                }`}
+              >
+                <div className="font-bold text-sm">2. Registration Form (Standard)</div>
                 <p className={`text-xs ${isNightMode ? "text-neutral-400" : "text-slate-600"}`}>
                   Full name, email, phone, birth date, guests dropdown, meal choices, and terms agreement.
                 </p>
@@ -3232,7 +3509,7 @@ export function FillableFormStudio({
                     : "border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-900"
                 }`}
               >
-                <div className="font-bold text-sm">2. Contact &amp; Support Request</div>
+                <div className="font-bold text-sm">3. Contact &amp; Support Request</div>
                 <p className={`text-xs ${isNightMode ? "text-neutral-400" : "text-slate-600"}`}>
                   Clean inquiry form with email, subject category dropdown, and multi-line message box.
                 </p>
@@ -3254,7 +3531,7 @@ export function FillableFormStudio({
                     : "border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700"
                 }`}
               >
-                <div className="font-bold text-sm">3. Blank Form (Start from Scratch)</div>
+                <div className="font-bold text-sm">4. Blank Form (Start from Scratch)</div>
                 <p className={`text-xs ${isNightMode ? "text-neutral-400" : "text-slate-600"}`}>
                   Empty canvas ready for completely custom drag-and-drop form building.
                 </p>

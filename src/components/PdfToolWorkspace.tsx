@@ -1,3 +1,4 @@
+import { ThemedSelect } from "@/components/ui/ThemedSelect";
 import React, { useState, useRef, useEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { Upload, FileText, Download, Check, RefreshCw, Trash2, Maximize2, Loader2, Copy, ChevronLeft, ChevronRight, ShieldCheck, Type, Eraser, Move, Image as ImageIcon, Shapes } from "lucide-react";
@@ -5,7 +6,7 @@ import { fireConfetti } from "@/lib/confetti";
 import { type Tool } from "@/lib/tools";
 import { toast } from "sonner";
 import { PDFDocument } from "pdf-lib";
-import { mergePdfDocuments, splitPdfDocument, rotatePdfPages, addWatermarkToPdf, addPageNumbersToPdf, compressPdfDocument, protectPdfDocument, flattenPdfDocument, changePdfPageDimensions, generateInvoicePdf, extractInvoiceDataFromPdfBuffer, convertInvoiceDataToUblXml, generateZugferdHybridPdf, parseXmlEInvoiceToInvoiceData, convertImagesToPdf, applyEditsToPdf, signPdfDocument, type SignPdfOptions, type PdfTextEditItem, type PdfStandardFontName, type PdfEditElementKind, type PdfImageShape, type InvoiceData } from "@/lib/pdf-engine";
+import { mergePdfDocuments, splitPdfDocument, rotatePdfPages, rearrangePdfPages, removePdfPages, extractPdfPages, extractPdfPagesAsSeparateFiles, addWatermarkToPdf, addPageNumbersToPdf, compressPdfDocument, protectPdfDocument, unlockPdfDocument, checkPdfEncryption, changePdfPageDimensions, cropPdfPages, generateInvoicePdf, extractInvoiceDataFromPdfBuffer, convertInvoiceDataToUblXml, generateZugferdHybridPdf, parseXmlEInvoiceToInvoiceData, convertImagesToPdf, applyEditsToPdf, signPdfDocument, type SignPdfOptions, type PdfTextEditItem, type PdfStandardFontName, type PdfEditElementKind, type PdfImageShape, type InvoiceData, type WatermarkPosition, type WatermarkFontFamily, type CropPdfArea, type PdfPageSizeOptions, type PdfPageNumberOptions } from "@/lib/pdf-engine";
 import { generateFileThumbnail, renderPdfPage, extractPdfPageElements, cropRegionFromPageDataUrl, type ExtractedPdfTextItem, type ExtractedPdfImageItem } from "@/lib/pdf-preview";
 import { PdfPreviewViewer } from "@/components/PdfPreviewViewer";
 import { Telemetry, REALTIME_EVENT_NAME } from "@/lib/telemetry";
@@ -17,7 +18,115 @@ import { PdfActiveWorkspaceGrid } from "@/components/pdf-workspace/PdfActiveWork
 import { RefrensInvoiceStudio } from "@/components/pdf-workspace/RefrensInvoiceStudio";
 import { PdfToEInvoiceStudio } from "@/components/pdf-workspace/PdfToEInvoiceStudio";
 import { FillableFormStudio } from "@/components/pdf-workspace/FillableFormStudio";
+import { AnnotatePdfStudio } from "@/components/pdf-workspace/AnnotatePdfStudio";
+import { DEFAULT_PAGE_NUMBER_OPTIONS } from "@/components/pdf-workspace/PageNumbersPdfWorkspace";
+import { type OrganizerPageCardItem } from "@/components/pdf-workspace/PageOrganizerPdfWorkspace";
+import { FillOutPdfStudio, type FillStudioExportPayload } from "@/components/pdf-workspace/FillOutPdfStudio";
+import { BookmarkPdfStudio } from "@/components/pdf-workspace/BookmarkPdfStudio";
+import { PdfPasswordUnlockModal, type PendingLockedPdf } from "@/components/pdf-workspace/PdfPasswordUnlockModal";
+import { applyAnnotationsToPdf, type PdfAnnotationItem } from "@/lib/pdf-annotations";
+import { exportFilledPdf } from "@/lib/pdf-form-filler";
+import { exportBookmarkedPdf, type ExportBookmarkedPdfOptions } from "@/lib/pdf-bookmarks";
+import {
+  extractEmbeddedImagesFromPdf,
+  convertExtractedImageAsset,
+  type ExtractedImageFormatOption,
+  type ExtractedPdfImageAsset,
+} from "@/lib/pdf-image-extractor";
+import {
+  webOptimizePdf,
+  DEFAULT_WEB_OPTIMIZE_OPTIONS,
+  type WebOptimizePdfOptions,
+} from "@/lib/pdf-web-optimizer";
+import {
+  applyRedactionsToPdf,
+  DEFAULT_REDACT_OPTIONS,
+  type PdfRedactionBox,
+  type RedactPdfOptions,
+} from "@/lib/pdf-redactor";
+import {
+  compareTwoPdfs,
+  generatePdfComparisonReport,
+  DEFAULT_COMPARE_OPTIONS,
+  type ComparePdfOptions,
+  type PdfComparisonResult,
+} from "@/lib/pdf-compare";
+import {
+  inspectPdfMetadata,
+  removePdfMetadata,
+  updatePdfDocumentInfo,
+  DEFAULT_REMOVE_METADATA_OPTIONS,
+  type EditDocumentInfoPayload,
+  type InspectedPdfMetadata,
+  type RemoveMetadataOptions,
+} from "@/lib/pdf-metadata";
 import { generateFillableFormPdf, type FillableFormConfig } from "@/lib/pdf-engine";
+import { buildZip } from "@/lib/workspace/pdf-and-word-renderer";
+import {
+  convertPdfBySlug,
+  isPdfConverterSlug,
+  type PdfConversionOptions,
+  type PdfConversionResult,
+  type PdfConverterSlug,
+} from "@/lib/pdf-converters";
+import {
+  convertToPdfBySlug,
+  isToPdfToolSlug,
+  TO_PDF_TOOL_REGISTRY,
+  type ToPdfOptions,
+} from "@/lib/to-pdf-converters";
+import {
+  repairPdfDocument,
+  type PdfRepairOptions,
+  type PdfRepairResult,
+} from "@/lib/pdf-repair";
+import {
+  overlayMultipleLayers,
+  arrangePagesPerSheet,
+  halvePdfPages,
+  rasterizePdfDocument,
+  DEFAULT_PDF_OVERLAY_OPTIONS,
+  DEFAULT_PAGES_PER_SHEET_OPTIONS,
+  DEFAULT_HALVE_PDF_OPTIONS,
+  DEFAULT_RASTERIZE_PDF_OPTIONS,
+  type OverlayLayerItem,
+  type PdfOverlayOptions,
+  type PagesPerSheetOptions,
+  type HalvePdfOptions,
+  type RasterizePdfOptions,
+} from "@/lib/pdf-layout-engines";
+import {
+  inspectPdfForFlattening,
+  flattenPdfAdvanced,
+  DEFAULT_FLATTEN_PDF_OPTIONS,
+  type FlattenAuditReport,
+  type FlattenPdfOptions,
+} from "@/lib/pdf-flattener";
+import {
+  DEFAULT_VIEW_AS_PDF_LAYOUT,
+  detectSourceFormatInfo,
+  type ViewAsPdfLayoutOptions,
+  type ViewAsPdfRenderedEntry,
+} from "@/components/pdf-workspace/ViewAsPdfWorkspace";
+import {
+  inspectPdfViewerPreferences,
+  applyPdfViewerPreferences,
+  DEFAULT_VIEWER_PREFERENCES,
+  type InspectedViewerPreferences,
+  type PdfViewerPreferencesOptions,
+} from "@/lib/pdf-viewer-preferences";
+
+interface BatchProcessedPdfResult {
+  id: string;
+  name: string;
+  size: number;
+  pageCount: number;
+  buffer: ArrayBuffer;
+  blob: Blob;
+  extension?: string | undefined;
+  mimeType?: string | undefined;
+  previewDataUrl?: string | undefined;
+}
 
 interface UploadedPdfItem {
   id: string;
@@ -102,6 +211,36 @@ export function PdfToolWorkspace({ tool }: { tool: Tool }) {
   const [resultSize, setResultSize] = useState<number>(0);
   const [originalTotalSize, setOriginalTotalSize] = useState<number>(0);
   const [resultPageCount, setResultPageCount] = useState<number>(1);
+  const [batchResults, setBatchResults] = useState<BatchProcessedPdfResult[]>([]);
+  const [activeBatchResultIndex, setActiveBatchResultIndex] = useState<number>(0);
+  const [pendingLockedPdfs, setPendingLockedPdfs] = useState<PendingLockedPdf[]>([]);
+  const [converterOptions, setConverterOptions] = useState<PdfConversionOptions>({
+    layoutMode: "editable",
+    sheetMode: "per-page",
+    dpi: 150,
+    transparentBg: false,
+    svgMode: "hybrid-exact",
+    tiffMultiPage: true,
+    tiffCompression: "packbits",
+    tiffColorMode: "rgb",
+    pdfAStandard: "2b",
+    includePageHeaders: true,
+  });
+  const [converterPageScope, setConverterPageScope] = useState<"all" | "custom">("all");
+  const [converterCustomPagesStr, setConverterCustomPagesStr] = useState<string>("");
+  const [conversionResult, setConversionResult] = useState<PdfConversionResult | null>(null);
+  const [toPdfOptions, setToPdfOptions] = useState<ToPdfOptions>({
+    pageSize: "a4",
+    orientation: "auto",
+    marginPt: 44,
+    fontFamily: "Helvetica",
+    fontSize: 11,
+    includePageNumbers: true,
+    ocrLanguage: "eng",
+    ocrDpi: 200,
+  });
+  const [ocrProgress, setOcrProgress] = useState<{ percent: number; status: string } | null>(null);
+  const [ocrExtractedText, setOcrExtractedText] = useState<string>("");
   const [copiedLink, setCopiedLink] = useState(false);
   const [previewModalItem, setPreviewModalItem] = useState<{ buffer: ArrayBuffer; name: string; size?: number } | null>(null);
   const [creditBalance, setCreditBalance] = useState(() => AuthUser.getCredits());
@@ -130,18 +269,48 @@ export function PdfToolWorkspace({ tool }: { tool: Tool }) {
   const [islandTopPx, setIslandTopPx] = useState<number>(104);
 
   // Merge & Multi-file tool options
+  const isPageSizeTool = tool.slug === "change-pdf-page-size";
+  const isRepairTool = tool.slug === "repair-pdf";
+  const isPageNumbersTool = tool.slug === "add-page-numbers-pdf" || tool.slug === "add-page-numbers";
+  const isRearrangeTool = tool.slug === "rearrange-pdf-pages";
+  const isRemovePagesTool = tool.slug === "remove-pdf-pages";
+  const isExtractPagesTool = tool.slug === "extract-pdf-pages";
+  const isExtractImagesTool = tool.slug === "extract-pdf-images";
+  const isWebOptimizeTool = tool.slug === "web-optimize-pdf";
+  const isRedactTool = tool.slug === "redact-pdf";
+  const isCompareTool = tool.slug === "compare-pdfs";
+  const isRemoveMetadataTool = tool.slug === "remove-pdf-metadata";
+  const isChangeDocInfoTool = tool.slug === "change-pdf-document-info";
+  const isMetadataTool = isRemoveMetadataTool || isChangeDocInfoTool;
+  const isOverlayTool = tool.slug === "pdf-overlay";
+  const isPagesPerSheetTool = tool.slug === "pages-per-sheet";
+  const isHalvePagesTool = tool.slug === "halve-pdf-pages";
+  const isRasterizeTool = tool.slug === "rasterize-pdf";
+  const isFlattenTool = tool.slug === "flatten-pdf";
+  const isViewAsPdfTool = tool.slug === "view-as-pdf";
+  const isViewerPrefsTool = tool.slug === "set-pdf-viewer-preferences";
+  const isUniversalConvertPdfToTool = tool.slug === "convert-pdf-to";
+  const isPageOrganizerTool = isRearrangeTool || isRemovePagesTool || isExtractPagesTool;
   const isMultiFileTool =
     tool.slug === "merge-pdf" ||
-    tool.slug === "images-to-pdf" ||
-    tool.slug === "image-to-pdf" ||
-    tool.slug === "jpg-to-pdf" ||
-    tool.slug === "png-to-pdf" ||
-    tool.slug === "webp-to-pdf" ||
-    tool.slug === "heic-to-pdf" ||
-    tool.slug === "compare-pdfs";
+    tool.slug === "add-watermark-pdf" ||
+    tool.slug === "add-watermark" ||
+    tool.slug === "add-page-numbers-pdf" ||
+    tool.slug === "add-page-numbers" ||
+    tool.slug === "web-optimize-pdf" ||
+    tool.slug === "remove-pdf-metadata" ||
+    tool.slug === "crop-pdf" ||
+    tool.slug === "change-pdf-page-size" ||
+    tool.slug === "repair-pdf" ||
+    tool.slug === "compare-pdfs" ||
+    tool.slug === "pdf-overlay" ||
+    tool.slug === "flatten-pdf" ||
+    tool.slug === "view-as-pdf" ||
+    tool.slug === "set-pdf-viewer-preferences" ||
+    (isToPdfToolSlug(tool.slug) && TO_PDF_TOOL_REGISTRY[tool.slug].multiFile);
 
   // Split tool state
-  const isSplitTool = tool.slug === "split-pdf" || tool.slug === "halve-pdf-pages";
+  const isSplitTool = tool.slug === "split-pdf";
   const [splitMode, setSplitMode] = useState<"ranges" | "all" | "halve">("ranges");
   const [splitRanges, setSplitRanges] = useState<string>("1-2");
   const [splitSelectedPages, setSplitSelectedPages] = useState<number[]>([]);
@@ -149,7 +318,306 @@ export function PdfToolWorkspace({ tool }: { tool: Tool }) {
   const [splitLoadingThumbs, setSplitLoadingThumbs] = useState<boolean>(false);
 
   // Compress tool state
-  const isCompressTool = tool.slug === "compress-pdf" || tool.slug === "web-optimize-pdf";
+  const isCompressTool = tool.slug === "compress-pdf";
+  const [webOptimizeOptions, setWebOptimizeOptions] = useState<WebOptimizePdfOptions>(() => ({
+    ...DEFAULT_WEB_OPTIMIZE_OPTIONS,
+  }));
+
+  // Redact PDF studio state
+  const [redactions, setRedactions] = useState<PdfRedactionBox[]>([]);
+  const [redactOptions, setRedactOptions] = useState<RedactPdfOptions>(() => ({
+    ...DEFAULT_REDACT_OPTIONS,
+  }));
+  const [redactCurrentPage, setRedactCurrentPage] = useState<number>(1);
+  const [redactSelectedId, setRedactSelectedId] = useState<string | null>(null);
+
+  // Compare PDFs studio state
+  const [compareOptions, setCompareOptions] = useState<ComparePdfOptions>(() => ({
+    ...DEFAULT_COMPARE_OPTIONS,
+  }));
+  const [compareRangeStr, setCompareRangeStr] = useState<string>("");
+  const [compareResult, setCompareResult] = useState<PdfComparisonResult | null>(null);
+  const [isComparingPdfs, setIsComparingPdfs] = useState<boolean>(false);
+  const [compareProgress, setCompareProgress] = useState<{ percent: number; status: string } | null>(null);
+  const [compareRunTick, setCompareRunTick] = useState<number>(0);
+
+  // PDF Layout Studios state (Overlay, Pages per Sheet, Halve Pages, Rasterize)
+  const [overlayOptions, setOverlayOptions] = useState<PdfOverlayOptions>(() => ({
+    ...DEFAULT_PDF_OVERLAY_OPTIONS,
+  }));
+  const [overlayLayers, setOverlayLayers] = useState<OverlayLayerItem[]>([]);
+  const [selectedOverlayLayerId, setSelectedOverlayLayerId] = useState<string | null>(null);
+  const [nUpOptions, setNUpOptions] = useState<PagesPerSheetOptions>(() => ({
+    ...DEFAULT_PAGES_PER_SHEET_OPTIONS,
+  }));
+  const [halveOptions, setHalveOptions] = useState<HalvePdfOptions>(() => ({
+    ...DEFAULT_HALVE_PDF_OPTIONS,
+  }));
+  const [rasterizeOptions, setRasterizeOptions] = useState<RasterizePdfOptions>(() => ({
+    ...DEFAULT_RASTERIZE_PDF_OPTIONS,
+  }));
+
+  // Flatten PDF studio state
+  const [flattenOptions, setFlattenOptions] = useState<FlattenPdfOptions>(() => ({
+    ...DEFAULT_FLATTEN_PDF_OPTIONS,
+  }));
+  const [flattenAudit, setFlattenAudit] = useState<FlattenAuditReport | null>(null);
+  const [isAuditingFlatten, setIsAuditingFlatten] = useState<boolean>(false);
+
+  // Universal View as PDF studio state (supports PDF + Office + Images + Text + Code)
+  const [viewAsPdfEntries, setViewAsPdfEntries] = useState<Record<string, ViewAsPdfRenderedEntry>>({});
+  const [viewAsPdfLayout, setViewAsPdfLayout] = useState<ViewAsPdfLayoutOptions>(() => ({
+    ...DEFAULT_VIEW_AS_PDF_LAYOUT,
+  }));
+  const viewAsPdfConvertedLayoutKeyRef = useRef<Record<string, string>>({});
+
+  // Universal Convert PDF to... studio state
+  const [universalTargetSlug, setUniversalTargetSlug] = useState<PdfConverterSlug>("pdf-to-word");
+  const [universalCustomFileName, setUniversalCustomFileName] = useState<string>("");
+
+  // Set PDF Viewer Preferences studio state
+  const [viewerPrefs, setViewerPrefs] = useState<PdfViewerPreferencesOptions>(() => ({
+    ...DEFAULT_VIEWER_PREFERENCES,
+  }));
+  const [inspectedViewerPrefs, setInspectedViewerPrefs] = useState<InspectedViewerPreferences | null>(null);
+  const [isInspectingViewerPrefs, setIsInspectingViewerPrefs] = useState<boolean>(false);
+
+  // Auto-inspect existing ViewerPreferences whenever active PDF changes on set-pdf-viewer-preferences
+  useEffect(() => {
+    if (!isViewerPrefsTool || !activeFile?.buffer) {
+      setInspectedViewerPrefs(null);
+      return;
+    }
+    let alive = true;
+    setIsInspectingViewerPrefs(true);
+    inspectPdfViewerPreferences(activeFile.buffer)
+      .then((info) => {
+        if (!alive) return;
+        setInspectedViewerPrefs(info);
+        if (info.hasExistingPreferences) {
+          setViewerPrefs(info.options);
+        } else {
+          setViewerPrefs((prev) => ({
+            ...prev,
+            initialPage: Math.min(prev.initialPage, Math.max(1, info.pageCount)),
+            documentTitle: info.existingTitle || prev.documentTitle,
+          }));
+        }
+        setIsInspectingViewerPrefs(false);
+      })
+      .catch(() => {
+        if (alive) setIsInspectingViewerPrefs(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [isViewerPrefsTool, activeFile?.id, activeFile?.buffer]);
+
+  // Auto-convert any non-PDF file into an in-browser viewable PDF when on view-as-pdf
+  useEffect(() => {
+    if (!isViewAsPdfTool || files.length === 0) return;
+    let alive = true;
+    const layoutKey = `${viewAsPdfLayout.pageSize}|${viewAsPdfLayout.orientation}`;
+
+    (async () => {
+      for (const f of files) {
+        if (!alive) break;
+        const header = new Uint8Array(f.buffer.slice(0, 4));
+        const hasPdfMagic =
+          header.length >= 4 &&
+          header[0] === 0x25 &&
+          header[1] === 0x50 &&
+          header[2] === 0x44 &&
+          header[3] === 0x46;
+        const isPdf =
+          hasPdfMagic ||
+          f.file.type === "application/pdf" ||
+          f.name.toLowerCase().endsWith(".pdf");
+
+        const desiredKey = isPdf ? "native-pdf" : layoutKey;
+        if (viewAsPdfConvertedLayoutKeyRef.current[f.id] === desiredKey) continue;
+        viewAsPdfConvertedLayoutKeyRef.current[f.id] = desiredKey;
+
+        const fmt = detectSourceFormatInfo(f.name, f.file.type);
+
+        if (isPdf) {
+          let pc = f.pageCount || 1;
+          try {
+            const { PDFDocument } = await import("pdf-lib");
+            const doc = await PDFDocument.load(f.buffer.slice(0), { ignoreEncryption: true });
+            pc = Math.max(1, doc.getPageCount());
+          } catch {
+            // keep fallback
+          }
+          if (alive) {
+            setViewAsPdfEntries((prev) => ({
+              ...prev,
+              [f.id]: {
+                pdfBuffer: f.buffer,
+                pageCount: pc,
+                sourceExt: "PDF",
+                sourceCategory: "pdf",
+                sourceLabel: "PDF Document",
+                isConverted: false,
+                isConverting: false,
+              },
+            }));
+          }
+        } else {
+          if (alive) {
+            setViewAsPdfEntries((prev) => ({
+              ...prev,
+              [f.id]: {
+                pdfBuffer: prev[f.id]?.pdfBuffer || new ArrayBuffer(0),
+                pageCount: prev[f.id]?.pageCount || 1,
+                sourceExt: fmt.ext,
+                sourceCategory: fmt.category,
+                sourceLabel: fmt.label,
+                isConverted: true,
+                isConverting: true,
+              },
+            }));
+          }
+          try {
+            const conv = await convertToPdfBySlug(
+              "convert-to-pdf",
+              [{ buffer: f.buffer, name: f.name, type: f.file.type }],
+              {
+                pageSize: viewAsPdfLayout.pageSize,
+                orientation: viewAsPdfLayout.orientation,
+              }
+            );
+            const pdfBuf = conv.pdfBytes.buffer.slice(
+              conv.pdfBytes.byteOffset,
+              conv.pdfBytes.byteOffset + conv.pdfBytes.byteLength
+            ) as ArrayBuffer;
+            if (alive) {
+              setViewAsPdfEntries((prev) => ({
+                ...prev,
+                [f.id]: {
+                  pdfBuffer: pdfBuf,
+                  pageCount: Math.max(1, conv.pageCount || 1),
+                  sourceExt: fmt.ext,
+                  sourceCategory: fmt.category,
+                  sourceLabel: fmt.label,
+                  isConverted: true,
+                  isConverting: false,
+                },
+              }));
+            }
+          } catch (err: any) {
+            if (alive) {
+              setViewAsPdfEntries((prev) => ({
+                ...prev,
+                [f.id]: {
+                  pdfBuffer: new ArrayBuffer(0),
+                  pageCount: 1,
+                  sourceExt: fmt.ext,
+                  sourceCategory: fmt.category,
+                  sourceLabel: fmt.label,
+                  isConverted: true,
+                  isConverting: false,
+                  error: err?.message || "Unsupported or unreadable file format.",
+                },
+              }));
+            }
+          }
+        }
+      }
+    })();
+
+    return () => {
+      alive = false;
+    };
+  }, [isViewAsPdfTool, files, viewAsPdfLayout.pageSize, viewAsPdfLayout.orientation]);
+
+  // Auto-audit active PDF for interactive elements when on flatten-pdf
+  useEffect(() => {
+    if (!isFlattenTool || !activeFile?.buffer) {
+      setFlattenAudit(null);
+      return;
+    }
+    let alive = true;
+    setIsAuditingFlatten(true);
+    inspectPdfForFlattening(activeFile.buffer)
+      .then((report) => {
+        if (alive) {
+          setFlattenAudit(report);
+          setIsAuditingFlatten(false);
+        }
+      })
+      .catch(() => {
+        if (alive) {
+          setFlattenAudit(null);
+          setIsAuditingFlatten(false);
+        }
+      });
+    return () => {
+      alive = false;
+    };
+  }, [isFlattenTool, activeFile?.id, activeFile?.buffer]);
+
+  // Reset redactions when uploading a new PDF on redact-pdf
+  useEffect(() => {
+    if (isRedactTool && activeFile?.id) {
+      setRedactions([]);
+      setRedactCurrentPage(1);
+      setRedactSelectedId(null);
+    }
+  }, [isRedactTool, activeFile?.id]);
+
+  // Auto-run comparison whenever 2 PDFs are loaded or comparison settings change
+  useEffect(() => {
+    if (!isCompareTool) return;
+    const docA = files[0];
+    const docB = files[1];
+    if (!docA?.buffer || !docB?.buffer) {
+      setCompareResult(null);
+      return;
+    }
+    let alive = true;
+    setIsComparingPdfs(true);
+    setCompareProgress({ percent: 8, status: "Analyzing Document A and Document B..." });
+    const maxP = Math.max(docA.pageCount || 1, docB.pageCount || 1, 50);
+    const parsedRange = compareRangeStr.trim() ? rangeStringToPages(compareRangeStr, maxP) : undefined;
+
+    compareTwoPdfs(
+      docA.buffer,
+      docB.buffer,
+      { ...compareOptions, pageNumbers: parsedRange },
+      (percent, status) => {
+        if (alive) setCompareProgress({ percent, status });
+      }
+    )
+      .then((res) => {
+        if (alive) {
+          setCompareResult(res);
+          setIsComparingPdfs(false);
+          setCompareProgress(null);
+        }
+      })
+      .catch((err) => {
+        console.error("Compare PDFs error:", err);
+        if (alive) {
+          setIsComparingPdfs(false);
+          setCompareProgress(null);
+        }
+      });
+
+    return () => {
+      alive = false;
+    };
+  }, [
+    isCompareTool,
+    files[0]?.id,
+    files[1]?.id,
+    compareOptions.mode,
+    compareOptions.ignoreCase,
+    compareOptions.ignoreWhitespace,
+    compareOptions.ignorePunctuation,
+    compareOptions.visualSensitivity,
+    compareRunTick,
+  ]);
   const [compressMode, setCompressMode] = useState<"target" | "preset">("target");
   const [compressLevel, setCompressLevel] = useState<"extreme" | "recommended" | "high">("recommended");
   const [targetSizeInput, setTargetSizeInput] = useState<string>("100");
@@ -159,6 +627,16 @@ export function PdfToolWorkspace({ tool }: { tool: Tool }) {
 
   // Edit PDF state
   const isEditTool = tool.slug === "edit-pdf";
+  // Annotate PDF Studio state
+  const isAnnotateTool = tool.slug === "annotate-pdf";
+  const [annotateItems, setAnnotateItems] = useState<PdfAnnotationItem[]>([]);
+  const [annotateIsFullscreen, setAnnotateIsFullscreen] = useState<boolean>(true);
+  // Fill Out PDF Studio state
+  const isFillPdfTool = tool.slug === "fill-pdf";
+  const [fillPdfIsFullscreen, setFillPdfIsFullscreen] = useState<boolean>(true);
+  // Bookmark PDF Studio state
+  const isBookmarkTool = tool.slug === "bookmark-pdf";
+  const [bookmarkIsFullscreen, setBookmarkIsFullscreen] = useState<boolean>(true);
   const [editEdits, setEditEdits] = useState<PdfTextEditItem[]>([]);
   const [editUndoStack, setEditUndoStack] = useState<PdfTextEditItem[][]>([]);
   const [editRedoStack, setEditRedoStack] = useState<PdfTextEditItem[][]>([]);
@@ -265,6 +743,28 @@ export function PdfToolWorkspace({ tool }: { tool: Tool }) {
       setEditIsFullscreen(true);
     }
   }, [activeFile?.id, isEditTool]);
+
+  // Reset annotations and auto-launch Full-Screen Annotate PDF Studio when changing files
+  useEffect(() => {
+    if (activeFile && isAnnotateTool) {
+      setAnnotateItems([]);
+      setAnnotateIsFullscreen(true);
+    }
+  }, [activeFile?.id, isAnnotateTool]);
+
+  // Auto-launch Full-Screen Fill Out PDF Studio when changing files
+  useEffect(() => {
+    if (activeFile && isFillPdfTool) {
+      setFillPdfIsFullscreen(true);
+    }
+  }, [activeFile?.id, isFillPdfTool]);
+
+  // Auto-launch Full-Screen Bookmark PDF Studio when changing files
+  useEffect(() => {
+    if (activeFile && isBookmarkTool) {
+      setBookmarkIsFullscreen(true);
+    }
+  }, [activeFile?.id, isBookmarkTool]);
 
   // Load high-resolution page rendering AND extract all existing PDF text & photo elements
   useEffect(() => {
@@ -1022,7 +1522,7 @@ export function PdfToolWorkspace({ tool }: { tool: Tool }) {
                   {kind === "text" && (
                     <>
                       {/* Font Switcher (All 12 Standard Fonts including Bold & Italic) */}
-                      <select
+                      <ThemedSelect
                         value={item.fontFamily}
                         onChange={(e) => updateEditItem(item.id, { fontFamily: e.target.value as PdfStandardFontName })}
                         className="bg-[#171717] text-white text-[11px] rounded px-1.5 py-0.5 border border-white/20 focus:outline-none focus:border-[#ff5500] cursor-pointer"
@@ -1032,7 +1532,7 @@ export function PdfToolWorkspace({ tool }: { tool: Tool }) {
                             {f.name}
                           </option>
                         ))}
-                      </select>
+                      </ThemedSelect>
 
                       {/* Font Size Stepper */}
                       <div className="flex items-center gap-0.5 bg-[#171717] rounded px-1 border border-white/10">
@@ -1069,7 +1569,7 @@ export function PdfToolWorkspace({ tool }: { tool: Tool }) {
                   {(kind === "image" || kind === "rect" || kind === "circle") && (
                     <>
                       {/* Shape Picker for Photos & Geometric Shapes */}
-                      <select
+                      <ThemedSelect
                         value={activeShape}
                         onChange={(e) => {
                           const nextShape = e.target.value as PdfImageShape;
@@ -1090,7 +1590,7 @@ export function PdfToolWorkspace({ tool }: { tool: Tool }) {
                             Shape: {s.label}
                           </option>
                         ))}
-                      </select>
+                      </ThemedSelect>
 
                       {/* Border Width Stepper */}
                       <div className="flex items-center gap-0.5 bg-[#171717] rounded px-1 border border-white/10" title="Border Thickness">
@@ -1374,30 +1874,245 @@ export function PdfToolWorkspace({ tool }: { tool: Tool }) {
   }>>([]);
   const sigCurrentStrokeRef = useRef<Array<{ x: number; y: number }>>([]);
 
-  // Watermark tool state
+  // Watermark tool state (Full-Page Live Preview & All Settings)
+  const isWatermarkTool = tool.slug === "add-watermark-pdf" || tool.slug === "add-watermark";
+  const [wmMode, setWmMode] = useState<"text" | "image">("text");
   const [wmText, setWmText] = useState<string>("CONFIDENTIAL");
-  const [wmAngle, setWmAngle] = useState<number>(45);
+  const [wmImageDataUrl, setWmImageDataUrl] = useState<string>("");
+  const [wmImageScale, setWmImageScale] = useState<number>(35);
+  const [wmAngle, setWmAngle] = useState<number>(-45);
   const [wmOpacity, setWmOpacity] = useState<number>(35);
-  const [wmSize, setWmSize] = useState<number>(50);
-  const [wmColor, setWmColor] = useState<string>("#ef4444");
+  const [wmSize, setWmSize] = useState<number>(52);
+  const [wmColor, setWmColor] = useState<string>("#6b7280");
+  const [wmFontFamily, setWmFontFamily] = useState<WatermarkFontFamily>("Helvetica-Bold");
+  const [wmPosition, setWmPosition] = useState<WatermarkPosition>("center");
+  const [wmTileSpacing, setWmTileSpacing] = useState<number>(210);
+  const [wmMargin, setWmMargin] = useState<number>(44);
+  const [wmPageRange, setWmPageRange] = useState<"all" | "odd" | "even" | "custom">("all");
+  const [wmCustomPagesStr, setWmCustomPagesStr] = useState<string>("1");
+  const [wmPageNumber, setWmPageNumber] = useState<number>(1);
+  const [wmPageImageUrl, setWmPageImageUrl] = useState<string | null>(null);
+  const [wmPageDimensions, setWmPageDimensions] = useState<{ width: number; height: number }>({ width: 595, height: 842 });
+  const [wmIsLoadingPage, setWmIsLoadingPage] = useState<boolean>(false);
+  const [wmZoom, setWmZoom] = useState<number>(100);
 
-  // Page numbers tool state
-  const [pageNumberPos, setPageNumberPos] = useState<"bottom_center" | "bottom_right" | "bottom_left" | "top_center" | "top_right">("bottom_center");
-  const [pageNumberFormat, setPageNumberFormat] = useState<string>("Page {n} of {total}");
-  const [pageNumberStart, setPageNumberStart] = useState<number>(1);
+  // Page numbers tool state (Full-page live preview + full typography, range, facing-page & badge settings)
+  const [pageNumberOptions, setPageNumberOptions] = useState<PdfPageNumberOptions>(() => ({
+    ...DEFAULT_PAGE_NUMBER_OPTIONS,
+  }));
+  const [pageNumberCurrentPage, setPageNumberCurrentPage] = useState<number>(1);
+  const [pageNumberCustomPagesStr, setPageNumberCustomPagesStr] = useState<string>("");
 
-  // Rotate tool state
+  // Page Organizer tools state (Rearrange PDF Pages, Remove PDF Pages, Extract PDF Pages)
+  const [orgItems, setOrgItems] = useState<OrganizerPageCardItem[]>([]);
+  const [orgSelectedPages, setOrgSelectedPages] = useState<number[]>([]);
+  const [orgRangeInput, setOrgRangeInput] = useState<string>("");
+  const [extractOutputMode, setExtractOutputMode] = useState<"single-pdf" | "separate-pdfs">("single-pdf");
+  const [extractReverseOrder, setExtractReverseOrder] = useState<boolean>(false);
+
+  // Extract PDF Images studio state
+  const [extractedImages, setExtractedImages] = useState<ExtractedPdfImageAsset[]>([]);
+  const [selectedExtractedImageIds, setSelectedExtractedImageIds] = useState<string[]>([]);
+  const [isScanningImages, setIsScanningImages] = useState<boolean>(false);
+  const [scanImagesProgress, setScanImagesProgress] = useState<{ percent: number; status: string } | null>(null);
+  const [extractImgFormat, setExtractImgFormat] = useState<ExtractedImageFormatOption>("original");
+  const [extractImgQuality, setExtractImgQuality] = useState<number>(92);
+  const [extractImgMinDim, setExtractImgMinDim] = useState<number>(1);
+  const [extractImgDedupe, setExtractImgDedupe] = useState<boolean>(true);
+  const [extractImgIncludePageName, setExtractImgIncludePageName] = useState<boolean>(true);
+  const [extractImgScanTick, setExtractImgScanTick] = useState<number>(0);
+
+  // Automatically scan & extract all embedded images whenever PDF or filter settings change
+  useEffect(() => {
+    if (!isExtractImagesTool || !activeFile?.buffer) return;
+    let alive = true;
+    setIsScanningImages(true);
+    setScanImagesProgress({ percent: 5, status: "Scanning PDF for embedded images..." });
+    setExtractedImages([]);
+    setSelectedExtractedImageIds([]);
+
+    extractEmbeddedImagesFromPdf(activeFile.buffer, {
+      minDimension: extractImgMinDim,
+      deduplicate: extractImgDedupe,
+      onProgress: (percent, status) => {
+        if (alive) setScanImagesProgress({ percent, status });
+      },
+    })
+      .then(({ images }) => {
+        if (!alive) return;
+        setExtractedImages(images);
+        setSelectedExtractedImageIds(images.map((i) => i.id));
+        setIsScanningImages(false);
+        setScanImagesProgress(null);
+      })
+      .catch((err) => {
+        console.error("Extract PDF images scan error:", err);
+        if (alive) {
+          setIsScanningImages(false);
+          setScanImagesProgress(null);
+        }
+      });
+
+    return () => {
+      alive = false;
+    };
+  }, [
+    isExtractImagesTool,
+    activeFile?.id,
+    activeFile?.buffer,
+    extractImgMinDim,
+    extractImgDedupe,
+    extractImgScanTick,
+  ]);
+
+  // Sync organizer page cards & default selections whenever uploaded PDF or pageCount updates
+  useEffect(() => {
+    if (!isPageOrganizerTool || !activeFile) return;
+    const total = Math.max(1, activeFile.pageCount || 1);
+    setOrgItems(
+      Array.from({ length: total }, (_, i) => ({
+        id: `pg-${activeFile.id}-${i + 1}`,
+        sourcePage: i + 1,
+        rotationDelta: 0,
+      }))
+    );
+    if (isExtractPagesTool) {
+      const def = total >= 2 ? [1] : [1];
+      setOrgSelectedPages(def);
+      setOrgRangeInput("1");
+    } else {
+      setOrgSelectedPages([]);
+      setOrgRangeInput("");
+    }
+  }, [activeFile?.id, activeFile?.pageCount, isPageOrganizerTool, isExtractPagesTool, tool.slug]);
+
+  // Rotate tool state (All Pages Grid, Live Animated Rotation, Selected Pages)
+  const isRotateTool = tool.slug === "rotate-pdf-pages" || tool.slug === "rotate-pdf";
   const [rotationAngle, setRotationAngle] = useState<90 | 180 | 270>(90);
   const [rotationScope, setRotationScope] = useState<"all" | "odd" | "even">("all");
+  const [rotatePageThumbs, setRotatePageThumbs] = useState<Record<number, string>>({});
+  const [rotatePageAngles, setRotatePageAngles] = useState<Record<number, number>>({});
+  const [rotateSelectedPages, setRotateSelectedPages] = useState<number[]>([]);
+
+  // Crop PDF tool state (Full-Page Preview + Interactive Area Selector + Bulk Multi-PDF)
+  const isCropTool = tool.slug === "crop-pdf";
+  const [cropPageNumber, setCropPageNumber] = useState<number>(1);
+  const [cropPageImageUrl, setCropPageImageUrl] = useState<string | null>(null);
+  const [cropPageDimensions, setCropPageDimensions] = useState<{ width: number; height: number }>({ width: 595, height: 842 });
+  const [cropIsLoadingPage, setCropIsLoadingPage] = useState<boolean>(false);
+  const [cropZoom, setCropZoom] = useState<number>(100);
+  const [cropScope, setCropScope] = useState<"all" | "current" | "custom">("all");
+  const [cropBatchMode, setCropBatchMode] = useState<"all-pdfs" | "per-pdf" | "current-pdf">("all-pdfs");
+  const [cropAreasByFile, setCropAreasByFile] = useState<Record<string, CropPdfArea>>({});
+  const [cropCustomPagesStr, setCropCustomPagesStr] = useState<string>("1");
+  const [cropArea, setCropArea] = useState<CropPdfArea>({
+    xPercent: 10,
+    yPercent: 10,
+    widthPercent: 80,
+    heightPercent: 80,
+  });
+
+  // Sync per-PDF crop area whenever active cropArea changes in per-pdf mode
+  const handleSetCropArea: React.Dispatch<React.SetStateAction<CropPdfArea>> = (updater) => {
+    setCropArea((prev) => {
+      const next = typeof updater === "function" ? updater(prev) : updater;
+      if (activeFile?.id) {
+        setCropAreasByFile((map) => ({ ...map, [activeFile.id]: next }));
+      }
+      return next;
+    });
+  };
 
   // Page size & N-up state
   const [targetPageSize, setTargetPageSize] = useState<"a4" | "letter" | "a3" | "legal">("a4");
+  const [pageSizeOptions, setPageSizeOptions] = useState<PdfPageSizeOptions>({
+    preset: "a4",
+    customWidth: 210,
+    customHeight: 297,
+    unit: "mm",
+    orientation: "auto",
+    fitMode: "fit",
+    alignment: "center",
+    marginTop: 0,
+    marginRight: 0,
+    marginBottom: 0,
+    marginLeft: 0,
+    marginUnit: "mm",
+    scope: "all",
+  });
+  const [pageSizeCurrentPage, setPageSizeCurrentPage] = useState<number>(1);
+  const [pageSizeCustomPagesStr, setPageSizeCustomPagesStr] = useState<string>("");
+  const [repairOptions, setRepairOptions] = useState<PdfRepairOptions>({
+    mode: "auto",
+    rebuildXref: true,
+    flattenBrokenForms: true,
+    skipCorruptPages: true,
+    preserveMetadata: true,
+    deepRecoveryDpi: 200,
+  });
+  const [repairReport, setRepairReport] = useState<PdfRepairResult | null>(null);
   const [pagesPerSheetCount, setPagesPerSheetCount] = useState<number>(2);
 
-  // Metadata state
-  const [metaTitle, setMetaTitle] = useState<string>("");
-  const [metaAuthor, setMetaAuthor] = useState<string>("");
-  const [metaSubject, setMetaSubject] = useState<string>("");
+  // Metadata & Document Info tools state (Remove PDF Metadata + Change PDF Document Information)
+  const [inspectedMetadata, setInspectedMetadata] = useState<InspectedPdfMetadata | null>(null);
+  const [isInspectingMetadata, setIsInspectingMetadata] = useState<boolean>(false);
+  const [removeMetaOptions, setRemoveMetaOptions] = useState<RemoveMetadataOptions>(() => ({
+    ...DEFAULT_REMOVE_METADATA_OPTIONS,
+  }));
+  const [editDocInfo, setEditDocInfo] = useState<EditDocumentInfoPayload>({
+    title: "",
+    author: "",
+    subject: "",
+    keywords: "",
+    creator: "",
+    producer: "",
+    creationDateIso: "",
+    modificationDateIso: "",
+    language: "",
+    customEntries: [],
+    syncXmpPacket: true,
+  });
+
+  const populateDocInfoFromMeta = (meta: InspectedPdfMetadata) => {
+    setEditDocInfo({
+      title: meta.title,
+      author: meta.author,
+      subject: meta.subject,
+      keywords: meta.keywords,
+      creator: meta.creator,
+      producer: meta.producer,
+      creationDateIso: meta.creationDateIso,
+      modificationDateIso: meta.modificationDateIso,
+      language: meta.language,
+      customEntries: meta.customEntries.map((c) => ({ ...c })),
+      syncXmpPacket: true,
+    });
+  };
+
+  useEffect(() => {
+    if (!isMetadataTool || !activeFile?.buffer) {
+      setInspectedMetadata(null);
+      return;
+    }
+    let alive = true;
+    setIsInspectingMetadata(true);
+    inspectPdfMetadata(activeFile.buffer)
+      .then((meta) => {
+        if (!alive) return;
+        setInspectedMetadata(meta);
+        if (isChangeDocInfoTool) {
+          populateDocInfoFromMeta(meta);
+        }
+        setIsInspectingMetadata(false);
+      })
+      .catch((err) => {
+        console.error("Inspect PDF metadata error:", err);
+        if (alive) setIsInspectingMetadata(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [isMetadataTool, isChangeDocInfoTool, activeFile?.id, activeFile?.buffer]);
 
   // Invoice state
   const [invoiceData, setInvoiceData] = useState<InvoiceData>({
@@ -1443,34 +2158,15 @@ export function PdfToolWorkspace({ tool }: { tool: Tool }) {
 
   // Calculate accepted MIME types dynamically based on tool
   const acceptedFileExtensions = useMemo(() => {
+    if (isViewAsPdfTool) return undefined;
     if (isInvoiceTool || isCreateFillablePdfTool) return ".pdf,.xml,.json";
     if (isPdfInvoiceToEInvoiceTool) return ".pdf,application/pdf";
     if (isXmlEInvoiceToPdfTool) return ".xml,.json,text/xml,application/xml,application/json";
-    if (
-      tool.slug === "image-to-pdf" ||
-      tool.slug === "images-to-pdf" ||
-      tool.slug === "jpg-to-pdf" ||
-      tool.slug === "png-to-pdf" ||
-      tool.slug === "webp-to-pdf" ||
-      tool.slug === "heic-to-pdf"
-    ) {
-      return ".jpg,.jpeg,.png,.webp,.heic,.bmp,.tiff,image/*";
+    if (isToPdfToolSlug(tool.slug)) {
+      return TO_PDF_TOOL_REGISTRY[tool.slug].accept;
     }
-    if (tool.slug === "word-to-pdf" || tool.slug === "docx-to-pdf" || tool.slug === "doc-to-pdf") {
-      return ".docx,.doc,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
-    }
-    if (tool.slug === "excel-to-pdf" || tool.slug === "xlsx-to-pdf" || tool.slug === "xls-to-pdf") {
-      return ".xlsx,.xls,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-    }
-    if (tool.slug === "powerpoint-to-pdf" || tool.slug === "pptx-to-pdf" || tool.slug === "ppt-to-pdf") {
-      return ".pptx,.ppt,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation";
-    }
-    if (tool.slug === "text-to-pdf") return ".txt,text/plain";
-    if (tool.slug === "epub-to-pdf") return ".epub";
-    if (tool.slug === "markdown-to-pdf") return ".md,.markdown,text/markdown";
-    if (tool.slug === "publisher-to-pdf" || tool.slug === "pub-to-pdf") return ".pub";
     return ".pdf,application/pdf";
-  }, [tool.slug, isInvoiceTool]);
+  }, [tool.slug, isViewAsPdfTool, isInvoiceTool, isCreateFillablePdfTool, isPdfInvoiceToEInvoiceTool, isXmlEInvoiceToPdfTool]);
 
   // Target file size calculation and boundary validation for Compress PDF
   const parsedTargetSize = parseFloat(targetSizeInput);
@@ -1558,20 +2254,199 @@ export function PdfToolWorkspace({ tool }: { tool: Tool }) {
     return presets.slice(0, 5);
   }, [activeFile?.size]);
 
-  // Handle uploaded files
-  const handleFilesChosen = async (fileList: FileList | null) => {
-    if (!fileList || fileList.length === 0) return;
+  // Shared helper: Commit ready (unencrypted / unlocked) files into the workspace and generate previews
+  const commitReadyFiles = (readyItems: UploadedPdfItem[], toastLabel?: string) => {
+    if (readyItems.length === 0) return;
 
-    if (fileList.length > 10) {
-      toast.error("Maximum 10 files allowed per request. Please select up to 10 files.");
+    if (isOverlayTool) {
+      setFiles([readyItems[0]!]);
+      setActiveFileIndex(0);
+      if (readyItems.length >= 2) {
+        const extraLayers: OverlayLayerItem[] = readyItems.slice(1).map((item) => ({
+          id: `ov-${item.id}`,
+          name: item.name,
+          kind: "pdf",
+          mimeType: "application/pdf",
+          buffer: item.buffer,
+          pageCount: Math.max(1, item.pageCount || 1),
+          visible: true,
+          options: { ...DEFAULT_PDF_OVERLAY_OPTIONS },
+        }));
+        setOverlayLayers((prev) => [...prev, ...extraLayers]);
+        setSelectedOverlayLayerId(extraLayers[0]!.id);
+      }
+    } else if (isCompareTool) {
+      setFiles((prev) => {
+        if (readyItems.length >= 2) return readyItems.slice(0, 2);
+        if (prev.length === 0) return readyItems.slice(0, 1);
+        return [prev[0]!, readyItems[0]!];
+      });
+    } else if (isViewAsPdfTool) {
+      setFiles((prev) => {
+        const next = [...prev, ...readyItems];
+        setActiveFileIndex(next.length - 1);
+        return next;
+      });
+    } else if (isMultiFileTool) {
+      setFiles((prev) => [...prev, ...readyItems]);
+    } else {
+      setFiles(readyItems.slice(0, 1));
+      setActiveFileIndex(0);
+    }
+    setHasProcessed(false);
+    setResultBlob(null);
+    setResultBuffer(null);
+    setBatchResults([]);
+    setActiveBatchResultIndex(0);
+    setResultXmlText("");
+    toast.success(toastLabel || `Loaded ${readyItems.length} file${readyItems.length > 1 ? "s" : ""}!`);
+
+    // Automatically parse uploaded PDF invoice or XML e-invoice into structured invoiceData
+    const primaryItem = readyItems[0];
+    if (primaryItem && isPdfInvoiceToEInvoiceTool) {
+      extractInvoiceDataFromPdfBuffer(primaryItem.buffer)
+        .then((parsed) => {
+          setInvoiceData((prev) => ({
+            ...prev,
+            ...parsed,
+            invoiceTemplate: prev.invoiceTemplate || "executive-orange",
+            themeColor: prev.themeColor || "#ff5500",
+          }));
+          toast.success(`Extracted invoice #${parsed.invoiceNumber} (${parsed.items.length} line item${parsed.items.length === 1 ? "" : "s"}) from PDF!`);
+        })
+        .catch((err) => {
+          console.warn("Could not auto-extract PDF invoice fields:", err);
+        });
+    } else if (primaryItem && isXmlEInvoiceToPdfTool) {
+      try {
+        const parsed = parseXmlEInvoiceToInvoiceData(primaryItem.buffer);
+        setInvoiceData((prev) => ({
+          ...prev,
+          ...parsed,
+          invoiceTemplate: prev.invoiceTemplate || "executive-orange",
+          themeColor: prev.themeColor || "#ff5500",
+        }));
+        toast.success(`Parsed XML E-Invoice #${parsed.invoiceNumber} (${parsed.items.length} line item${parsed.items.length === 1 ? "" : "s"})!`);
+      } catch (err) {
+        console.warn("Could not parse XML e-invoice:", err);
+      }
+    }
+
+    // Asynchronously generate high-fidelity thumbnails & page counts (only for PDFs & previewable images)
+    for (const item of readyItems) {
+      const lowerName = item.name.toLowerCase();
+      const isPdfItem = item.file.type === "application/pdf" || lowerName.endsWith(".pdf");
+      const isHeicItem = /\.(heic|heif)$/i.test(lowerName) || /heic|heif/i.test(item.file.type);
+      const isBrowserImg =
+        /\.(png|jpe?g|webp|svg|gif|bmp)$/i.test(lowerName) ||
+        (item.file.type.startsWith("image/") && !/tiff|heic|heif/i.test(item.file.type));
+
+      if (isHeicItem) {
+        import("heic-to/csp")
+          .then(({ heicTo }) =>
+            heicTo({
+              blob: item.file,
+              type: "image/jpeg",
+              quality: 0.72,
+            })
+          )
+          .then((jpgBlob) => {
+            const thumbUrl = URL.createObjectURL(jpgBlob);
+            setFiles((prev) =>
+              prev.map((f) =>
+                f.id === item.id ? { ...f, thumbnailUrl: thumbUrl, pageCount: 1, isLoadingThumb: false } : f
+              )
+            );
+          })
+          .catch(() => {
+            setFiles((prev) =>
+              prev.map((f) => (f.id === item.id ? { ...f, pageCount: 1, isLoadingThumb: false } : f))
+            );
+          });
+        continue;
+      }
+
+      if (!isPdfItem && !isBrowserImg) {
+        setFiles((prev) =>
+          prev.map((f) => (f.id === item.id ? { ...f, pageCount: f.pageCount || 1, isLoadingThumb: false } : f))
+        );
+        continue;
+      }
+
+      if (isBrowserImg && !isPdfItem) {
+        const imgUrl = URL.createObjectURL(item.file);
+        setFiles((prev) =>
+          prev.map((f) =>
+            f.id === item.id ? { ...f, thumbnailUrl: imgUrl, pageCount: 1, isLoadingThumb: false } : f
+          )
+        );
+        continue;
+      }
+
+      generateFileThumbnail(item.file, item.buffer, `${item.id}-${item.size}`)
+        .then(({ thumbnailUrl, totalPages }) => {
+          setFiles((prev) =>
+            prev.map((f) =>
+              f.id === item.id
+                ? { ...f, thumbnailUrl, pageCount: totalPages, isLoadingThumb: false }
+                : f
+            )
+          );
+        })
+        .catch((err) => {
+          console.warn("Could not generate thumbnail:", err);
+          setFiles((prev) =>
+            prev.map((f) => (f.id === item.id ? { ...f, isLoadingThumb: false } : f))
+          );
+        });
+    }
+  };
+
+  // Unlock a password-protected PDF submitted via the upload-time Password Dialog
+  const handleUnlockPendingPdf = async (item: PendingLockedPdf, password: string) => {
+    const unlockedRes = await unlockPdfDocument(item.buffer, password);
+    const unlockedBuf = unlockedRes.pdfBytes.buffer.slice(
+      unlockedRes.pdfBytes.byteOffset,
+      unlockedRes.pdfBytes.byteOffset + unlockedRes.pdfBytes.byteLength
+    ) as ArrayBuffer;
+    const unlockedFile = new File([unlockedRes.pdfBytes as unknown as BlobPart], item.name, {
+      type: "application/pdf",
+    });
+
+    const readyItem: UploadedPdfItem = {
+      id: `${item.id}-unlocked`,
+      file: unlockedFile,
+      name: item.name,
+      size: unlockedBuf.byteLength,
+      buffer: unlockedBuf,
+      pageCount: unlockedRes.pageCount,
+    };
+
+    if (tool.slug === "unlock-pdf") {
+      setPdfPassword(password);
+    }
+
+    setPendingLockedPdfs((prev) => prev.filter((p) => p.id !== item.id));
+    commitReadyFiles([readyItem], `Unlocked "${item.name}" — ready to process!`);
+  };
+
+  // Handle uploaded files (always snapshot FileList synchronously before any await or input reset)
+  const handleFilesChosen = async (fileList: FileList | File[] | null) => {
+    const incomingFiles = fileList ? Array.from(fileList) : [];
+    if (incomingFiles.length === 0) return;
+
+    const maxBatchFiles = isWatermarkTool || isCropTool || isPageSizeTool || isRepairTool || isPageNumbersTool || isWebOptimizeTool || isRemoveMetadataTool ? 25 : 10;
+    if (incomingFiles.length > maxBatchFiles) {
+      toast.error(`Maximum ${maxBatchFiles} files allowed per selection. Please select up to ${maxBatchFiles} files.`);
       return;
     }
 
     setProcessing(true);
     const newItems: UploadedPdfItem[] = [];
+    const lockedItems: PendingLockedPdf[] = [];
 
-    for (let i = 0; i < fileList.length; i++) {
-      const file = fileList[i]!;
+    for (let i = 0; i < incomingFiles.length; i++) {
+      const file = incomingFiles[i]!;
 
       if (file.size === 0) {
         toast.error(`"${file.name}" is empty (0 bytes).`);
@@ -1586,17 +2461,67 @@ export function PdfToolWorkspace({ tool }: { tool: Tool }) {
       try {
         const buffer = await file.arrayBuffer();
         const header = new Uint8Array(buffer.slice(0, 5));
-        // Check %PDF magic bytes (0x25, 0x50, 0x44, 0x46)
-        if (
-          file.type === "application/pdf" ||
-          file.name.toLowerCase().endsWith(".pdf")
-        ) {
+        const isPdfFile =
+          file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+
+        // Check %PDF magic bytes (0x25, 0x50, 0x44, 0x46) — bypassed on Repair PDF so damaged headers can be recovered!
+        if (isPdfFile) {
           if (
+            !isRepairTool &&
             header.length >= 4 &&
             !(header[0] === 0x25 && header[1] === 0x50 && header[2] === 0x44 && header[3] === 0x46)
           ) {
             toast.error(`"${file.name}" has invalid PDF file signature.`);
             continue;
+          }
+
+          // Detect password-protected PDF at upload time so all PDF tools can prompt & unlock smoothly
+          const encInfo = await checkPdfEncryption(buffer).catch(() => ({
+            requiresPassword: false,
+            isEncrypted: false,
+          }));
+          if (encInfo.requiresPassword) {
+            lockedItems.push({
+              id: `${file.name}-${Date.now()}-${i}`,
+              file,
+              name: file.name,
+              size: file.size,
+              buffer,
+            });
+            continue;
+          } else if (encInfo.isEncrypted) {
+            // Owner-restricted-only PDF (opens without user password): silently decrypt so all tools work cleanly
+            try {
+              const autoUnlocked = await unlockPdfDocument(buffer, "");
+              const unlockedBuf = autoUnlocked.pdfBytes.buffer.slice(
+                autoUnlocked.pdfBytes.byteOffset,
+                autoUnlocked.pdfBytes.byteOffset + autoUnlocked.pdfBytes.byteLength
+              ) as ArrayBuffer;
+              const unlockedFile = new File(
+                [autoUnlocked.pdfBytes as unknown as BlobPart],
+                file.name,
+                { type: "application/pdf" }
+              );
+              newItems.push({
+                id: `${file.name}-${Date.now()}-${i}`,
+                file: unlockedFile,
+                name: file.name,
+                size: unlockedBuf.byteLength,
+                buffer: unlockedBuf,
+                pageCount: autoUnlocked.pageCount,
+              });
+              continue;
+            } catch {
+              // If silent unlock fails, prompt for password cleanly
+              lockedItems.push({
+                id: `${file.name}-${Date.now()}-${i}`,
+                file,
+                name: file.name,
+                size: file.size,
+                buffer,
+              });
+              continue;
+            }
           }
         }
 
@@ -1614,69 +2539,15 @@ export function PdfToolWorkspace({ tool }: { tool: Tool }) {
     }
 
     if (newItems.length > 0) {
-      if (isMultiFileTool) {
-        setFiles((prev) => [...prev, ...newItems]);
-      } else {
-        setFiles(newItems.slice(0, 1));
-        setActiveFileIndex(0);
-      }
-      setHasProcessed(false);
-      setResultBlob(null);
-      setResultBuffer(null);
-      setResultXmlText("");
-      toast.success(`Loaded ${newItems.length} file${newItems.length > 1 ? "s" : ""}!`);
-
-      // Automatically parse uploaded PDF invoice or XML e-invoice into structured invoiceData
-      const primaryItem = newItems[0];
-      if (primaryItem && isPdfInvoiceToEInvoiceTool) {
-        extractInvoiceDataFromPdfBuffer(primaryItem.buffer)
-          .then((parsed) => {
-            setInvoiceData((prev) => ({
-              ...prev,
-              ...parsed,
-              invoiceTemplate: prev.invoiceTemplate || "executive-orange",
-              themeColor: prev.themeColor || "#ff5500",
-            }));
-            toast.success(`Extracted invoice #${parsed.invoiceNumber} (${parsed.items.length} line item${parsed.items.length === 1 ? "" : "s"}) from PDF!`);
-          })
-          .catch((err) => {
-            console.warn("Could not auto-extract PDF invoice fields:", err);
-          });
-      } else if (primaryItem && isXmlEInvoiceToPdfTool) {
-        try {
-          const parsed = parseXmlEInvoiceToInvoiceData(primaryItem.buffer);
-          setInvoiceData((prev) => ({
-            ...prev,
-            ...parsed,
-            invoiceTemplate: prev.invoiceTemplate || "executive-orange",
-            themeColor: prev.themeColor || "#ff5500",
-          }));
-          toast.success(`Parsed XML E-Invoice #${parsed.invoiceNumber} (${parsed.items.length} line item${parsed.items.length === 1 ? "" : "s"})!`);
-        } catch (err) {
-          console.warn("Could not parse XML e-invoice:", err);
-        }
-      }
-
-      // Asynchronously generate high-fidelity thumbnails & page counts
-      for (const item of newItems) {
-        generateFileThumbnail(item.file, item.buffer, `${item.name}-${item.size}`)
-          .then(({ thumbnailUrl, totalPages }) => {
-            setFiles((prev) =>
-              prev.map((f) =>
-                f.id === item.id
-                  ? { ...f, thumbnailUrl, pageCount: totalPages, isLoadingThumb: false }
-                  : f
-              )
-            );
-          })
-          .catch((err) => {
-            console.warn("Could not generate thumbnail:", err);
-            setFiles((prev) =>
-              prev.map((f) => (f.id === item.id ? { ...f, isLoadingThumb: false } : f))
-            );
-          });
-      }
+      commitReadyFiles(newItems);
     }
+
+    if (lockedItems.length > 0) {
+      setPendingLockedPdfs((prev) =>
+        isMultiFileTool ? [...prev, ...lockedItems] : lockedItems.slice(0, 1)
+      );
+    }
+
     setProcessing(false);
   };
 
@@ -1898,6 +2769,171 @@ export function PdfToolWorkspace({ tool }: { tool: Tool }) {
     }
   }, [tool.slug, activeFile?.id]);
 
+  // Crop PDF: Reset page number when switching file (preserve shared cropArea in all-pdfs mode, restore saved area in per-pdf mode)
+  useEffect(() => {
+    if (!isCropTool || !activeFile) {
+      setCropPageImageUrl(null);
+      return;
+    }
+    setCropPageNumber(1);
+    if (cropBatchMode === "per-pdf" && cropAreasByFile[activeFile.id]) {
+      setCropArea(cropAreasByFile[activeFile.id]!);
+    }
+  }, [isCropTool, activeFile?.id]);
+
+  useEffect(() => {
+    if (!isCropTool || !activeFile) return;
+    let isMounted = true;
+    setCropIsLoadingPage(true);
+    const targetPage = Math.min(Math.max(1, cropPageNumber), activeFile.pageCount || 1);
+    renderPdfPage(activeFile.buffer, targetPage, 2.0)
+      .then((res) => {
+        if (isMounted) {
+          setCropPageImageUrl(res.dataUrl);
+          setCropPageDimensions({
+            width: Math.round(res.width / 2),
+            height: Math.round(res.height / 2),
+          });
+          if (!activeFile.pageCount && res.totalPages) {
+            setFiles((prev) =>
+              prev.map((f) => (f.id === activeFile.id ? { ...f, pageCount: res.totalPages } : f))
+            );
+          }
+          setCropIsLoadingPage(false);
+        }
+      })
+      .catch((err) => {
+        console.error("Failed to render page for crop-pdf:", err);
+        if (isMounted) setCropIsLoadingPage(false);
+      });
+    return () => {
+      isMounted = false;
+    };
+  }, [isCropTool, activeFile?.id, cropPageNumber]);
+
+  // Watermark PDF: Reset page number on file change & render high-res full page
+  useEffect(() => {
+    if (!isWatermarkTool || !activeFile) {
+      setWmPageImageUrl(null);
+      return;
+    }
+    setWmPageNumber(1);
+  }, [isWatermarkTool, activeFile?.id]);
+
+  useEffect(() => {
+    if (!isWatermarkTool || !activeFile) return;
+    let isMounted = true;
+    setWmIsLoadingPage(true);
+    const targetPage = Math.min(Math.max(1, wmPageNumber), activeFile.pageCount || 1);
+    renderPdfPage(activeFile.buffer, targetPage, 2.0)
+      .then((res) => {
+        if (isMounted) {
+          setWmPageImageUrl(res.dataUrl);
+          setWmPageDimensions({
+            width: Math.round(res.width / 2),
+            height: Math.round(res.height / 2),
+          });
+          if (!activeFile.pageCount && res.totalPages) {
+            setFiles((prev) =>
+              prev.map((f) => (f.id === activeFile.id ? { ...f, pageCount: res.totalPages } : f))
+            );
+          }
+          setWmIsLoadingPage(false);
+        }
+      })
+      .catch((err) => {
+        console.error("Failed to render page for watermark-pdf:", err);
+        if (isMounted) setWmIsLoadingPage(false);
+      });
+    return () => {
+      isMounted = false;
+    };
+  }, [isWatermarkTool, activeFile?.id, wmPageNumber]);
+
+  // Rotate PDF: Load all page thumbnails and initialize per-page angles + selection
+  useEffect(() => {
+    if (!isRotateTool || !activeFile) {
+      setRotatePageThumbs({});
+      setRotatePageAngles({});
+      setRotateSelectedPages([]);
+      return;
+    }
+    let isCancelled = false;
+
+    const initRotateGrid = async () => {
+      let totalPages = activeFile.pageCount;
+      if (!totalPages) {
+        try {
+          const doc = await PDFDocument.load(activeFile.buffer, { ignoreEncryption: true });
+          totalPages = doc.getPageCount();
+          const detectedCount: number = totalPages;
+          setFiles((prev) =>
+            prev.map((f) => (f.id === activeFile.id ? { ...f, pageCount: detectedCount } : f))
+          );
+        } catch {
+          totalPages = 1;
+        }
+      }
+      if (isCancelled) return;
+      const safeTotal = Math.max(1, totalPages || 1);
+      setRotatePageAngles({});
+      setRotateSelectedPages(Array.from({ length: safeTotal }, (_, i) => i + 1));
+
+      for (let p = 1; p <= safeTotal; p++) {
+        if (isCancelled) break;
+        try {
+          const res = await renderPdfPage(activeFile.buffer, p, 0.5);
+          if (isCancelled) break;
+          setRotatePageThumbs((prev) => ({ ...prev, [p]: res.dataUrl }));
+        } catch (err) {
+          console.warn(`Could not render rotate thumbnail for page ${p}:`, err);
+        }
+      }
+    };
+
+    initRotateGrid();
+    return () => {
+      isCancelled = true;
+    };
+  }, [isRotateTool, activeFile?.id]);
+
+  // Rotate PDF helper actions (cumulative degrees for smooth forward/backward CSS animation)
+  const handleRotatePagesByDelta = (pageNums: number[], delta: number) => {
+    if (pageNums.length === 0) {
+      toast.error("Please select at least one page to rotate.");
+      return;
+    }
+    setRotatePageAngles((prev) => {
+      const next = { ...prev };
+      for (const p of pageNums) {
+        next[p] = (next[p] || 0) + delta;
+      }
+      return next;
+    });
+  };
+
+  const handleResetRotatePages = (pageNums?: number[]) => {
+    if (!pageNums) {
+      setRotatePageAngles({});
+      return;
+    }
+    setRotatePageAngles((prev) => {
+      const next = { ...prev };
+      for (const p of pageNums) {
+        next[p] = 0;
+      }
+      return next;
+    });
+  };
+
+  const handleToggleRotatePageSelection = (pageNum: number) => {
+    setRotateSelectedPages((prev) =>
+      prev.includes(pageNum)
+        ? prev.filter((p) => p !== pageNum)
+        : [...prev, pageNum].sort((a, b) => a - b)
+    );
+  };
+
   // Real-time update for typed cursive signature
   useEffect(() => {
     if (sigMode !== "type") return;
@@ -1937,7 +2973,7 @@ export function PdfToolWorkspace({ tool }: { tool: Tool }) {
     if (!canvas) return;
     try {
       canvas.setPointerCapture(e.pointerId);
-    } catch {}
+    } catch { }
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
@@ -1995,7 +3031,7 @@ export function PdfToolWorkspace({ tool }: { tool: Tool }) {
     if (canvas && e) {
       try {
         canvas.releasePointerCapture(e.pointerId);
-      } catch {}
+      } catch { }
     }
 
     const pts = sigCurrentStrokeRef.current;
@@ -2192,6 +3228,8 @@ export function PdfToolWorkspace({ tool }: { tool: Tool }) {
       let outputPdfBytes: Uint8Array;
       let outName = "processed_document.pdf";
       let pageCount = 1;
+      let batchProcessedList: BatchProcessedPdfResult[] = [];
+      let batchZipBlob: Blob | null = null;
       const baseName = activeFile ? activeFile.name.replace(/\.[^.]+$/, "") : "document";
 
       // 1. INVOICE TOOLS
@@ -2209,6 +3247,14 @@ export function PdfToolWorkspace({ tool }: { tool: Tool }) {
         outName = `${baseName}_edited.pdf`;
         pageCount = editRes.pageCount;
       }
+      // ANNOTATE PDF (Full-screen PDF annotation studio: highlights, markup, notes, callouts, shapes, ink, stamps, images)
+      else if (isAnnotateTool) {
+        if (!activeFile) throw new Error("No file selected.");
+        const annRes = await applyAnnotationsToPdf(activeFile.buffer, annotateItems);
+        outputPdfBytes = annRes.pdfBytes;
+        outName = `${baseName}_annotated.pdf`;
+        pageCount = annRes.pageCount;
+      }
       // 2. MERGE PDF
       else if (tool.slug === "merge-pdf") {
         if (files.length < 2) {
@@ -2222,7 +3268,7 @@ export function PdfToolWorkspace({ tool }: { tool: Tool }) {
         pageCount = mergeRes.pageCount;
       }
       // 3. SPLIT PDF
-      else if (tool.slug === "split-pdf" || tool.slug === "halve-pdf-pages") {
+      else if (tool.slug === "split-pdf") {
         if (!activeFile) throw new Error("No file selected.");
         if (!splitRanges.trim()) {
           toast.error("Please select at least one page to split.");
@@ -2235,7 +3281,7 @@ export function PdfToolWorkspace({ tool }: { tool: Tool }) {
         pageCount = splitRes.pageCount;
       }
       // 4. COMPRESS PDF
-      else if (tool.slug === "compress-pdf" || tool.slug === "web-optimize-pdf") {
+      else if (tool.slug === "compress-pdf") {
         if (!activeFile) throw new Error("No file selected.");
 
         let targetSizeBytes: number | undefined = undefined;
@@ -2258,85 +3304,1016 @@ export function PdfToolWorkspace({ tool }: { tool: Tool }) {
         outName = `${baseName}_compressed.pdf`;
         pageCount = compRes.pageCount;
       }
-      // 5. PROTECT PDF
+      // 4B. WEB OPTIMIZE PDF (Vector-preserving streaming rebuild, embedded image optimization, bloat cleanup & viewer settings)
+      else if (isWebOptimizeTool) {
+        if (!activeFile || files.length === 0) throw new Error("No file selected.");
+        if (files.length > 1) {
+          const usedNames = new Set<string>();
+          const zipEntries: { name: string; data: Uint8Array }[] = [];
+          let totalBatchPages = 0;
+
+          for (let fIdx = 0; fIdx < files.length; fIdx++) {
+            const item = files[fIdx]!;
+            const fBase = item.name.replace(/\.[^.]+$/, "") || `document_${fIdx + 1}`;
+            const optRes = await webOptimizePdf(item.buffer, webOptimizeOptions);
+
+            let uniqueName = `${fBase}_web_optimized.pdf`;
+            let suffix = 2;
+            while (usedNames.has(uniqueName.toLowerCase())) {
+              uniqueName = `${fBase}_${suffix}_web_optimized.pdf`;
+              suffix++;
+            }
+            usedNames.add(uniqueName.toLowerCase());
+
+            const itemBuf = optRes.pdfBytes.buffer.slice(
+              optRes.pdfBytes.byteOffset,
+              optRes.pdfBytes.byteOffset + optRes.pdfBytes.byteLength
+            ) as ArrayBuffer;
+            const itemBlob = new Blob([optRes.pdfBytes as unknown as BlobPart], {
+              type: "application/pdf",
+            });
+
+            batchProcessedList.push({
+              id: `${item.id}-webopt`,
+              name: uniqueName,
+              size: itemBlob.size,
+              pageCount: optRes.pageCount,
+              buffer: itemBuf,
+              blob: itemBlob,
+            });
+            zipEntries.push({ name: uniqueName, data: optRes.pdfBytes });
+            totalBatchPages += optRes.pageCount;
+          }
+
+          const zipBytes = buildZip(zipEntries);
+          batchZipBlob = new Blob([zipBytes as unknown as BlobPart], { type: "application/zip" });
+          outputPdfBytes = zipBytes;
+          outName = `web_optimized_${files.length}_pdfs.zip`;
+          pageCount = totalBatchPages;
+        } else {
+          const optRes = await webOptimizePdf(activeFile.buffer, webOptimizeOptions);
+          outputPdfBytes = optRes.pdfBytes;
+          outName = `${baseName}_web_optimized.pdf`;
+          pageCount = optRes.pageCount;
+        }
+      }
+      // 4C. REDACT PDF (Forensic Permanent Burn-In + Metadata Sanitization)
+      else if (isRedactTool) {
+        if (!activeFile) throw new Error("No file selected.");
+        if (redactions.length === 0) {
+          toast.error("Please draw at least one redaction box or use Search / PII Auto-Detect first.");
+          setProcessing(false);
+          return;
+        }
+        const redRes = await applyRedactionsToPdf(activeFile.buffer, redactions, redactOptions);
+        outputPdfBytes = redRes.pdfBytes;
+        outName = `${baseName}_redacted.pdf`;
+        pageCount = redRes.pageCount;
+      }
+      // 4D. COMPARE PDFs (Generate downloadable Executive PDF Comparison Report)
+      else if (isCompareTool) {
+        if (files.length < 2 || !files[0] || !files[1]) {
+          toast.error("Please upload both Document A (Original) and Document B (Revised) to compare.");
+          setProcessing(false);
+          return;
+        }
+        const docA = files[0];
+        const docB = files[1];
+        const maxP = Math.max(docA.pageCount || 1, docB.pageCount || 1, 50);
+        const parsedRange = compareRangeStr.trim() ? rangeStringToPages(compareRangeStr, maxP) : undefined;
+        const hasFreshStructuredResult = Boolean(
+          compareResult &&
+            Array.isArray(compareResult.pages) &&
+            compareResult.pages.every((p) => Array.isArray(p.changes))
+        );
+        const effectiveResult = hasFreshStructuredResult
+          ? compareResult!
+          : await compareTwoPdfs(docA.buffer, docB.buffer, {
+              ...compareOptions,
+              pageNumbers: parsedRange,
+            });
+        const reportRes = await generatePdfComparisonReport(
+          docA.name,
+          docB.name,
+          effectiveResult,
+          compareOptions
+        );
+        outputPdfBytes = reportRes.pdfBytes;
+        const nameA = docA.name.replace(/\.[^.]+$/, "");
+        const nameB = docB.name.replace(/\.[^.]+$/, "");
+        outName = `Comparison_${nameA}_vs_${nameB}.pdf`;
+        pageCount = reportRes.pageCount;
+      }
+      // 4E. REMOVE PDF METADATA (Forensic Privacy Scrubber — Single or Multi-PDF Batch ZIP)
+      else if (isRemoveMetadataTool) {
+        if (!activeFile || files.length === 0) throw new Error("No file selected.");
+        if (files.length > 1) {
+          const usedNames = new Set<string>();
+          const zipEntries: { name: string; data: Uint8Array }[] = [];
+          let totalBatchPages = 0;
+
+          for (let fIdx = 0; fIdx < files.length; fIdx++) {
+            const item = files[fIdx]!;
+            const fBase = item.name.replace(/\.[^.]+$/, "") || `document_${fIdx + 1}`;
+            const rmRes = await removePdfMetadata(item.buffer, removeMetaOptions);
+
+            let uniqueName = `${fBase}_clean_metadata.pdf`;
+            let suffix = 2;
+            while (usedNames.has(uniqueName.toLowerCase())) {
+              uniqueName = `${fBase}_${suffix}_clean_metadata.pdf`;
+              suffix++;
+            }
+            usedNames.add(uniqueName.toLowerCase());
+
+            const itemBuf = rmRes.pdfBytes.buffer.slice(
+              rmRes.pdfBytes.byteOffset,
+              rmRes.pdfBytes.byteOffset + rmRes.pdfBytes.byteLength
+            ) as ArrayBuffer;
+            const itemBlob = new Blob([rmRes.pdfBytes as unknown as BlobPart], {
+              type: "application/pdf",
+            });
+
+            batchProcessedList.push({
+              id: `${item.id}-cleanmeta`,
+              name: uniqueName,
+              size: itemBlob.size,
+              pageCount: rmRes.pageCount,
+              buffer: itemBuf,
+              blob: itemBlob,
+            });
+            zipEntries.push({ name: uniqueName, data: rmRes.pdfBytes });
+            totalBatchPages += rmRes.pageCount;
+          }
+
+          const zipBytes = buildZip(zipEntries);
+          batchZipBlob = new Blob([zipBytes as unknown as BlobPart], { type: "application/zip" });
+          outputPdfBytes = zipBytes;
+          outName = `cleaned_metadata_${files.length}_pdfs.zip`;
+          pageCount = totalBatchPages;
+        } else {
+          const rmRes = await removePdfMetadata(activeFile.buffer, removeMetaOptions);
+          outputPdfBytes = rmRes.pdfBytes;
+          outName = `${baseName}_clean_metadata.pdf`;
+          pageCount = rmRes.pageCount;
+        }
+      }
+      // 4F. CHANGE PDF DOCUMENT INFORMATION (Edit Title, Author, Subject, Keywords, Dates, Custom Keys & XMP Sync)
+      else if (isChangeDocInfoTool) {
+        if (!activeFile) throw new Error("No file selected.");
+        const updRes = await updatePdfDocumentInfo(activeFile.buffer, editDocInfo);
+        outputPdfBytes = updRes.pdfBytes;
+        outName = `${baseName}_updated_info.pdf`;
+        pageCount = updRes.pageCount;
+      }
+      // 5. PROTECT PDF (Real ISO 32000-1 128-bit encryption with permissions)
       else if (tool.slug === "protect-pdf" || tool.slug === "generate-password") {
         if (!activeFile) throw new Error("No file selected.");
-        if (!pdfPassword) {
+        if (!pdfPassword.trim()) {
           toast.error("Please enter a password to protect the PDF.");
           setProcessing(false);
           return;
         }
-        const protRes = await protectPdfDocument(activeFile.buffer, pdfPassword);
+        const protRes = await protectPdfDocument(activeFile.buffer, pdfPassword, {
+          allowPrinting,
+          allowCopying,
+        });
         outputPdfBytes = protRes.pdfBytes;
         outName = `${baseName}_protected.pdf`;
         pageCount = protRes.pageCount;
       }
-      // 6. ROTATE PDF
-      else if (tool.slug === "rotate-pdf-pages") {
+      // 5B. UNLOCK PDF (Verify password via pdfjs-dist & strip all locks/restrictions)
+      else if (tool.slug === "unlock-pdf") {
         if (!activeFile) throw new Error("No file selected.");
-        const rotRes = await rotatePdfPages(activeFile.buffer, rotationAngle, rotationScope);
+        const unlockRes = await unlockPdfDocument(activeFile.buffer, pdfPassword);
+        outputPdfBytes = unlockRes.pdfBytes;
+        outName = `${baseName}_unlocked.pdf`;
+        pageCount = unlockRes.pageCount;
+      }
+      // 6. ROTATE PDF (Per-page animated rotations)
+      else if (isRotateTool) {
+        if (!activeFile) throw new Error("No file selected.");
+        const hasAnyRotation = Object.values(rotatePageAngles).some(
+          (deg) => ((Math.round(deg) % 360) + 360) % 360 !== 0
+        );
+        if (!hasAnyRotation) {
+          toast.error("Please rotate at least one page before saving.");
+          setProcessing(false);
+          return;
+        }
+        const rotRes = await rotatePdfPages(activeFile.buffer, rotatePageAngles);
         outputPdfBytes = rotRes.pdfBytes;
         outName = `${baseName}_rotated.pdf`;
         pageCount = rotRes.pageCount;
       }
-      // 7. WATERMARK PDF
-      else if (tool.slug === "add-watermark-pdf" || tool.slug === "add-watermark") {
+      // 6B. REARRANGE PDF PAGES (Drag-and-drop reorder, rotate, duplicate, blank page insert)
+      else if (isRearrangeTool) {
         if (!activeFile) throw new Error("No file selected.");
-        const wmRes = await addWatermarkToPdf(activeFile.buffer, wmText || "CONFIDENTIAL", {
-          angle: wmAngle,
-          opacity: wmOpacity / 100,
-          size: wmSize,
-          color: wmColor,
-        });
-        outputPdfBytes = wmRes.pdfBytes;
-        outName = `${baseName}_watermarked.pdf`;
-        pageCount = wmRes.pageCount;
+        if (orgItems.length === 0) {
+          toast.error("Please keep at least 1 page in the document.");
+          setProcessing(false);
+          return;
+        }
+        const rearRes = await rearrangePdfPages(
+          activeFile.buffer,
+          orgItems.map((it) => ({
+            sourcePage: it.sourcePage,
+            rotationDelta: it.rotationDelta,
+          }))
+        );
+        outputPdfBytes = rearRes.pdfBytes;
+        outName = `${baseName}_rearranged.pdf`;
+        pageCount = rearRes.pageCount;
       }
-      // 8. ADD PAGE NUMBERS
-      else if (tool.slug === "add-page-numbers-pdf" || tool.slug === "add-page-numbers") {
+      // 6C. REMOVE PDF PAGES (Delete selected pages/ranges or auto-detected blank pages)
+      else if (isRemovePagesTool) {
         if (!activeFile) throw new Error("No file selected.");
-        const pnRes = await addPageNumbersToPdf(activeFile.buffer, {
-          position: pageNumberPos,
-          format: pageNumberFormat,
-          startPage: pageNumberStart,
-        });
-        outputPdfBytes = pnRes.pdfBytes;
-        outName = `${baseName}_numbered.pdf`;
-        pageCount = pnRes.pageCount;
+        const total = Math.max(1, activeFile.pageCount || 1);
+        if (orgSelectedPages.length === 0) {
+          toast.error("Please select at least one page to remove.");
+          setProcessing(false);
+          return;
+        }
+        if (orgSelectedPages.length >= total) {
+          toast.error("Cannot remove every page. Leave at least 1 page in the PDF.");
+          setProcessing(false);
+          return;
+        }
+        const remRes = await removePdfPages(activeFile.buffer, orgSelectedPages);
+        outputPdfBytes = remRes.pdfBytes;
+        outName = `${baseName}_pages_removed.pdf`;
+        pageCount = remRes.pageCount;
       }
-      // 9. FLATTEN PDF
-      else if (tool.slug === "flatten-pdf") {
+      // 6D. EXTRACT PDF PAGES (Merge into new PDF or Separate 1-page PDFs bundled in ZIP)
+      else if (isExtractPagesTool) {
         if (!activeFile) throw new Error("No file selected.");
-        const flatRes = await flattenPdfDocument(activeFile.buffer);
-        outputPdfBytes = flatRes.pdfBytes;
-        outName = `${baseName}_flattened.pdf`;
-        pageCount = flatRes.pageCount;
+        if (orgSelectedPages.length === 0) {
+          toast.error("Please select at least one page to extract.");
+          setProcessing(false);
+          return;
+        }
+        const orderedPages = extractReverseOrder
+          ? [...orgSelectedPages].reverse()
+          : [...orgSelectedPages];
+
+        if (extractOutputMode === "separate-pdfs" && orderedPages.length > 1) {
+          const splitItems = await extractPdfPagesAsSeparateFiles(activeFile.buffer, orderedPages);
+          const zipEntries: { name: string; data: Uint8Array }[] = [];
+          for (const sp of splitItems) {
+            const pName = `${baseName}_page_${sp.pageNumber}.pdf`;
+            const itemBuf = sp.pdfBytes.buffer.slice(
+              sp.pdfBytes.byteOffset,
+              sp.pdfBytes.byteOffset + sp.pdfBytes.byteLength
+            ) as ArrayBuffer;
+            const itemBlob = new Blob([sp.pdfBytes as unknown as BlobPart], {
+              type: "application/pdf",
+            });
+            batchProcessedList.push({
+              id: `${activeFile.id}-extract-p${sp.pageNumber}`,
+              name: pName,
+              size: itemBlob.size,
+              pageCount: 1,
+              buffer: itemBuf,
+              blob: itemBlob,
+            });
+            zipEntries.push({ name: pName, data: sp.pdfBytes });
+          }
+          const zipBytes = buildZip(zipEntries);
+          batchZipBlob = new Blob([zipBytes as unknown as BlobPart], { type: "application/zip" });
+          outputPdfBytes = zipBytes;
+          outName = `${baseName}_extracted_${splitItems.length}_pages.zip`;
+          pageCount = splitItems.length;
+        } else {
+          const extRes = await extractPdfPages(activeFile.buffer, orderedPages);
+          outputPdfBytes = extRes.pdfBytes;
+          outName = `${baseName}_extracted.pdf`;
+          pageCount = extRes.pageCount;
+        }
       }
-      // 10. CHANGE PAGE SIZE / CROP
-      else if (tool.slug === "change-pdf-page-size" || tool.slug === "crop-pdf" || tool.slug === "pages-per-sheet") {
+      // 6E. EXTRACT PDF IMAGES (Export selected embedded images as single image or multi-image ZIP)
+      else if (isExtractImagesTool) {
         if (!activeFile) throw new Error("No file selected.");
-        const sizeRes = await changePdfPageDimensions(activeFile.buffer, targetPageSize);
-        outputPdfBytes = sizeRes.pdfBytes;
-        outName = `${baseName}_${targetPageSize}.pdf`;
-        pageCount = sizeRes.pageCount;
+        const selectedSet = new Set(selectedExtractedImageIds);
+        const chosen = extractedImages.filter((img) => selectedSet.has(img.id));
+        if (chosen.length === 0) {
+          toast.error("Please select at least one extracted image to download.");
+          setProcessing(false);
+          return;
+        }
+
+        const usedNames = new Set<string>();
+        const zipEntries: { name: string; data: Uint8Array }[] = [];
+
+        for (let idx = 0; idx < chosen.length; idx++) {
+          const asset = chosen[idx]!;
+          const conv = await convertExtractedImageAsset(
+            asset,
+            extractImgFormat,
+            extractImgQuality / 100
+          );
+          let imgName = extractImgIncludePageName
+            ? `${baseName}_p${asset.pageNumber}_img${String(asset.indexOnPage).padStart(2, "0")}.${conv.extension}`
+            : `${baseName}_image_${String(idx + 1).padStart(2, "0")}.${conv.extension}`;
+          let suffix = 2;
+          while (usedNames.has(imgName.toLowerCase())) {
+            imgName = `${baseName}_p${asset.pageNumber}_img${asset.indexOnPage}_${suffix}.${conv.extension}`;
+            suffix++;
+          }
+          usedNames.add(imgName.toLowerCase());
+
+          const itemBuf = conv.bytes.buffer.slice(
+            conv.bytes.byteOffset,
+            conv.bytes.byteOffset + conv.bytes.byteLength
+          ) as ArrayBuffer;
+          const itemBlob = new Blob([conv.bytes as unknown as BlobPart], {
+            type: conv.mimeType,
+          });
+
+          batchProcessedList.push({
+            id: asset.id,
+            name: imgName,
+            size: itemBlob.size,
+            pageCount: 1,
+            buffer: itemBuf,
+            blob: itemBlob,
+            extension: conv.extension,
+            mimeType: conv.mimeType,
+            previewDataUrl: conv.dataUrl,
+          });
+          zipEntries.push({ name: imgName, data: conv.bytes });
+        }
+
+        if (batchProcessedList.length === 1) {
+          const single = batchProcessedList[0]!;
+          outputPdfBytes = zipEntries[0]!.data;
+          outName = single.name;
+          pageCount = 1;
+          setConversionResult({
+            bytes: outputPdfBytes,
+            fileName: single.name,
+            mimeType: single.mimeType || "image/png",
+            extension: single.extension || "png",
+            formatLabel: `Extracted Image (${(single.extension || "PNG").toUpperCase()})`,
+            pageCount: 1,
+            previewKind: "image",
+            previewImageUrl: single.previewDataUrl,
+            summaryStats: {
+              mode: `${chosen[0]!.width}×${chosen[0]!.height} px`,
+            },
+          });
+        } else {
+          const zipBytes = buildZip(zipEntries);
+          batchZipBlob = new Blob([zipBytes as unknown as BlobPart], {
+            type: "application/zip",
+          });
+          outputPdfBytes = zipBytes;
+          outName = `${baseName}_extracted_${batchProcessedList.length}_images.zip`;
+          pageCount = batchProcessedList.length;
+          setConversionResult({
+            bytes: zipBytes,
+            fileName: outName,
+            mimeType: "application/zip",
+            extension: "zip",
+            formatLabel: `Extracted Images (${batchProcessedList.length} files)`,
+            pageCount: batchProcessedList.length,
+            previewKind: "image",
+            previewImageUrl: batchProcessedList[0]!.previewDataUrl,
+            summaryStats: {
+              mode: `${extractImgFormat.toUpperCase()} • ${batchProcessedList.length} images`,
+            },
+          });
+        }
       }
-      // 11. IMAGES TO PDF (or JPG/PNG/WEBP to PDF)
-      else if (
-        tool.slug === "image-to-pdf" ||
-        tool.slug === "images-to-pdf" ||
-        tool.slug === "jpg-to-pdf" ||
-        tool.slug === "png-to-pdf" ||
-        tool.slug === "webp-to-pdf"
-      ) {
-        const imgItems = files.map((f) => ({
-          buffer: f.buffer,
-          type: f.file.type,
-          name: f.name,
-        }));
-        const imgPdfRes = await convertImagesToPdf(imgItems, targetPageSize === "letter" ? "letter" : "a4");
-        outputPdfBytes = imgPdfRes.pdfBytes;
-        outName = `${baseName}_compiled.pdf`;
-        pageCount = imgPdfRes.pageCount;
+      // 7. WATERMARK PDF (Single or Multi-PDF Batch Text/Image watermark)
+      else if (isWatermarkTool) {
+        if (!activeFile || files.length === 0) throw new Error("No file selected.");
+        if (wmMode === "image" && !wmImageDataUrl) {
+          toast.error("Please upload a watermark image or switch to Text Watermark.");
+          setProcessing(false);
+          return;
+        }
+
+        if (files.length > 1) {
+          const usedNames = new Set<string>();
+          const zipEntries: { name: string; data: Uint8Array }[] = [];
+          let totalBatchPages = 0;
+
+          for (let fIdx = 0; fIdx < files.length; fIdx++) {
+            const item = files[fIdx]!;
+            const fBase = item.name.replace(/\.[^.]+$/, "") || `document_${fIdx + 1}`;
+            const fTotal = item.pageCount || 1;
+            const customPages = wmPageRange === "custom" ? rangeStringToPages(wmCustomPagesStr, fTotal) : undefined;
+
+            const wmRes = await addWatermarkToPdf(item.buffer, wmText || "CONFIDENTIAL", {
+              mode: wmMode,
+              imageDataUrl: wmMode === "image" ? wmImageDataUrl : undefined,
+              imageScale: wmImageScale,
+              angle: wmAngle,
+              opacity: wmOpacity / 100,
+              size: wmSize,
+              color: wmColor,
+              fontFamily: wmFontFamily,
+              position: wmPosition,
+              tileSpacing: wmTileSpacing,
+              margin: wmMargin,
+              pageRange: wmPageRange,
+              customPages,
+            });
+
+            let uniqueName = `${fBase}_watermarked.pdf`;
+            let suffix = 2;
+            while (usedNames.has(uniqueName.toLowerCase())) {
+              uniqueName = `${fBase}_${suffix}_watermarked.pdf`;
+              suffix++;
+            }
+            usedNames.add(uniqueName.toLowerCase());
+
+            const itemBuffer = wmRes.pdfBytes.buffer.slice(
+              wmRes.pdfBytes.byteOffset,
+              wmRes.pdfBytes.byteOffset + wmRes.pdfBytes.byteLength
+            ) as ArrayBuffer;
+            const itemBlob = new Blob([wmRes.pdfBytes as unknown as BlobPart], { type: "application/pdf" });
+
+            batchProcessedList.push({
+              id: `${item.id}-wm`,
+              name: uniqueName,
+              size: itemBlob.size,
+              pageCount: wmRes.pageCount,
+              buffer: itemBuffer,
+              blob: itemBlob,
+            });
+            zipEntries.push({ name: uniqueName, data: wmRes.pdfBytes });
+            totalBatchPages += wmRes.pageCount;
+          }
+
+          const zipBytes = buildZip(zipEntries);
+          batchZipBlob = new Blob([zipBytes as unknown as BlobPart], { type: "application/zip" });
+          outputPdfBytes = zipBytes;
+          outName = `watermarked_${files.length}_pdfs.zip`;
+          pageCount = totalBatchPages;
+        } else {
+          const total = activeFile.pageCount || 1;
+          const customPages = wmPageRange === "custom" ? rangeStringToPages(wmCustomPagesStr, total) : undefined;
+          const wmRes = await addWatermarkToPdf(activeFile.buffer, wmText || "CONFIDENTIAL", {
+            mode: wmMode,
+            imageDataUrl: wmMode === "image" ? wmImageDataUrl : undefined,
+            imageScale: wmImageScale,
+            angle: wmAngle,
+            opacity: wmOpacity / 100,
+            size: wmSize,
+            color: wmColor,
+            fontFamily: wmFontFamily,
+            position: wmPosition,
+            tileSpacing: wmTileSpacing,
+            margin: wmMargin,
+            pageRange: wmPageRange,
+            customPages,
+          });
+          outputPdfBytes = wmRes.pdfBytes;
+          outName = `${baseName}_watermarked.pdf`;
+          pageCount = wmRes.pageCount;
+        }
+      }
+      // 8. ADD PAGE NUMBERS (Single or Multi-PDF Batch with full position, style, facing-page, font, badge & margin settings)
+      else if (isPageNumbersTool) {
+        if (!activeFile || files.length === 0) throw new Error("No file selected.");
+        if (files.length > 1) {
+          const usedNames = new Set<string>();
+          const zipEntries: { name: string; data: Uint8Array }[] = [];
+          let totalBatchPages = 0;
+
+          for (let fIdx = 0; fIdx < files.length; fIdx++) {
+            const item = files[fIdx]!;
+            const fBase = item.name.replace(/\.[^.]+$/, "") || `document_${fIdx + 1}`;
+            const fTotal = item.pageCount || 1;
+            const customPages =
+              pageNumberOptions.scope === "custom"
+                ? rangeStringToPages(pageNumberCustomPagesStr, fTotal)
+                : undefined;
+
+            const pnRes = await addPageNumbersToPdf(item.buffer, {
+              ...pageNumberOptions,
+              customPages,
+            });
+
+            let uniqueName = `${fBase}_numbered.pdf`;
+            let suffix = 2;
+            while (usedNames.has(uniqueName.toLowerCase())) {
+              uniqueName = `${fBase}_${suffix}_numbered.pdf`;
+              suffix++;
+            }
+            usedNames.add(uniqueName.toLowerCase());
+
+            const itemBuffer = pnRes.pdfBytes.buffer.slice(
+              pnRes.pdfBytes.byteOffset,
+              pnRes.pdfBytes.byteOffset + pnRes.pdfBytes.byteLength
+            ) as ArrayBuffer;
+            const itemBlob = new Blob([pnRes.pdfBytes as unknown as BlobPart], {
+              type: "application/pdf",
+            });
+
+            batchProcessedList.push({
+              id: `${item.id}-numbered`,
+              name: uniqueName,
+              size: itemBlob.size,
+              pageCount: pnRes.pageCount,
+              buffer: itemBuffer,
+              blob: itemBlob,
+            });
+            zipEntries.push({ name: uniqueName, data: pnRes.pdfBytes });
+            totalBatchPages += pnRes.pageCount;
+          }
+
+          const zipBytes = buildZip(zipEntries);
+          batchZipBlob = new Blob([zipBytes as unknown as BlobPart], { type: "application/zip" });
+          outputPdfBytes = zipBytes;
+          outName = `numbered_${files.length}_pdfs.zip`;
+          pageCount = totalBatchPages;
+        } else {
+          const total = activeFile.pageCount || 1;
+          const customPages =
+            pageNumberOptions.scope === "custom"
+              ? rangeStringToPages(pageNumberCustomPagesStr, total)
+              : undefined;
+          if (
+            pageNumberOptions.scope === "custom" &&
+            (!customPages || customPages.length === 0)
+          ) {
+            toast.error(`Please enter a valid page range between 1 and ${total} (e.g., 2-${Math.max(2, total)}).`);
+            setProcessing(false);
+            return;
+          }
+          const pnRes = await addPageNumbersToPdf(activeFile.buffer, {
+            ...pageNumberOptions,
+            customPages,
+          });
+          outputPdfBytes = pnRes.pdfBytes;
+          outName = `${baseName}_numbered.pdf`;
+          pageCount = pnRes.pageCount;
+        }
+      }
+      // 9. FLATTEN PDF (Smart Vector Flatten OR Full Visual High-DPI Burn-In, Single or Batch ZIP)
+      else if (isFlattenTool) {
+        if (!activeFile || files.length === 0) throw new Error("No file selected.");
+        setOcrProgress({ percent: 5, status: "Starting Flatten PDF engine..." });
+        try {
+          if (files.length > 1) {
+            const usedNames = new Set<string>();
+            const zipEntries: { name: string; data: Uint8Array }[] = [];
+            let totalBatchPages = 0;
+
+            for (let fIdx = 0; fIdx < files.length; fIdx++) {
+              const item = files[fIdx]!;
+              const fBase = item.name.replace(/\.[^.]+$/, "") || `document_${fIdx + 1}`;
+              setOcrProgress({
+                percent: Math.max(5, Math.round(((fIdx + 0.5) / files.length) * 90)),
+                status: `Flattening PDF ${fIdx + 1} of ${files.length}: ${item.name}...`,
+              });
+              const flatRes = await flattenPdfAdvanced(item.buffer, flattenOptions);
+
+              let uniqueName = `${fBase}_flattened.pdf`;
+              let suffix = 2;
+              while (usedNames.has(uniqueName.toLowerCase())) {
+                uniqueName = `${fBase}_${suffix}_flattened.pdf`;
+                suffix++;
+              }
+              usedNames.add(uniqueName.toLowerCase());
+
+              const itemBuffer = flatRes.pdfBytes.buffer.slice(
+                flatRes.pdfBytes.byteOffset,
+                flatRes.pdfBytes.byteOffset + flatRes.pdfBytes.byteLength
+              ) as ArrayBuffer;
+              const itemBlob = new Blob([flatRes.pdfBytes as unknown as BlobPart], {
+                type: "application/pdf",
+              });
+
+              batchProcessedList.push({
+                id: `${item.id}-flattened`,
+                name: uniqueName,
+                size: itemBlob.size,
+                pageCount: flatRes.pageCount,
+                buffer: itemBuffer,
+                blob: itemBlob,
+              });
+              zipEntries.push({ name: uniqueName, data: flatRes.pdfBytes });
+              totalBatchPages += flatRes.pageCount;
+            }
+
+            const zipBytes = buildZip(zipEntries);
+            batchZipBlob = new Blob([zipBytes as unknown as BlobPart], { type: "application/zip" });
+            outputPdfBytes = zipBytes;
+            outName = `flattened_${files.length}_pdfs.zip`;
+            pageCount = totalBatchPages;
+          } else {
+            const flatRes = await flattenPdfAdvanced(
+              activeFile.buffer,
+              flattenOptions,
+              (percent, status) => setOcrProgress({ percent, status })
+            );
+            outputPdfBytes = flatRes.pdfBytes;
+            outName = `${baseName}_flattened${flattenOptions.mode === "visual" ? `_${flattenOptions.visualDpi}dpi` : ""}.pdf`;
+            pageCount = flatRes.pageCount;
+          }
+        } finally {
+          setOcrProgress(null);
+        }
+      }
+      // 9B. REPAIR PDF (Multi-Stage Forensic Binary XRef Rebuild + Vector + Deep Visual + Asset Salvage)
+      else if (isRepairTool) {
+        if (!activeFile || files.length === 0) throw new Error("No file selected.");
+        if (files.length > 1) {
+          const usedNames = new Set<string>();
+          const zipEntries: { name: string; data: Uint8Array }[] = [];
+          let totalBatchPages = 0;
+          const allActions: string[] = [];
+
+          for (let fIdx = 0; fIdx < files.length; fIdx++) {
+            const item = files[fIdx]!;
+            const fBase = item.name.replace(/\.[^.]+$/, "") || `document_${fIdx + 1}`;
+            const repRes = await repairPdfDocument(item.buffer, repairOptions);
+
+            let uniqueName = `${fBase}_repaired.pdf`;
+            let suffix = 2;
+            while (usedNames.has(uniqueName.toLowerCase())) {
+              uniqueName = `${fBase}_${suffix}_repaired.pdf`;
+              suffix++;
+            }
+            usedNames.add(uniqueName.toLowerCase());
+
+            const itemBuffer = repRes.pdfBytes.buffer.slice(
+              repRes.pdfBytes.byteOffset,
+              repRes.pdfBytes.byteOffset + repRes.pdfBytes.byteLength
+            ) as ArrayBuffer;
+            const itemBlob = new Blob([repRes.pdfBytes as unknown as BlobPart], { type: "application/pdf" });
+
+            batchProcessedList.push({
+              id: `${item.id}-repaired`,
+              name: uniqueName,
+              size: itemBlob.size,
+              pageCount: repRes.pageCount,
+              buffer: itemBuffer,
+              blob: itemBlob,
+            });
+            zipEntries.push({ name: uniqueName, data: repRes.pdfBytes });
+            totalBatchPages += repRes.pageCount;
+            allActions.push(`${item.name}: ${repRes.strategyLabel} (${repRes.pageCount} page${repRes.pageCount === 1 ? "" : "s"} recovered)`);
+          }
+
+          const zipBytes = buildZip(zipEntries);
+          batchZipBlob = new Blob([zipBytes as unknown as BlobPart], { type: "application/zip" });
+          outputPdfBytes = zipBytes;
+          outName = `repaired_${files.length}_pdfs.zip`;
+          pageCount = totalBatchPages;
+          setRepairReport({
+            pdfBytes: zipBytes,
+            pageCount: totalBatchPages,
+            skippedPages: [],
+            originalSize: files.reduce((acc, f) => acc + f.size, 0),
+            repairedSize: zipBytes.byteLength,
+            strategyUsed: "xref-reconstruct-and-rebuild",
+            strategyLabel: `Batch Repaired ${files.length} PDFs`,
+            actionsPerformed: allActions,
+            diagnosticBefore: null as any,
+          });
+        } else {
+          const repRes = await repairPdfDocument(activeFile.buffer, repairOptions);
+          outputPdfBytes = repRes.pdfBytes;
+          outName = `${baseName}_repaired.pdf`;
+          pageCount = repRes.pageCount;
+          setRepairReport(repRes);
+        }
+      }
+      // 10A. CROP PDF (Single or Multi-PDF Bulk Visual Crop)
+      else if (isCropTool) {
+        if (!activeFile || files.length === 0) throw new Error("No file selected.");
+
+        if (files.length > 1 && cropBatchMode !== "current-pdf") {
+          const usedNames = new Set<string>();
+          const zipEntries: { name: string; data: Uint8Array }[] = [];
+          let totalBatchPages = 0;
+
+          for (let fIdx = 0; fIdx < files.length; fIdx++) {
+            const item = files[fIdx]!;
+            const fBase = item.name.replace(/\.[^.]+$/, "") || `document_${fIdx + 1}`;
+            const fTotal = item.pageCount || 1;
+            const customPages = cropScope === "custom" ? rangeStringToPages(cropCustomPagesStr, fTotal) : undefined;
+            const effectiveArea =
+              cropBatchMode === "per-pdf" ? cropAreasByFile[item.id] || cropArea : cropArea;
+
+            const cropRes = await cropPdfPages(item.buffer, {
+              area: effectiveArea,
+              scope: cropScope,
+              currentPage: Math.min(cropPageNumber, fTotal),
+              customPages,
+            });
+
+            let uniqueName = `${fBase}_cropped.pdf`;
+            let suffix = 2;
+            while (usedNames.has(uniqueName.toLowerCase())) {
+              uniqueName = `${fBase}_${suffix}_cropped.pdf`;
+              suffix++;
+            }
+            usedNames.add(uniqueName.toLowerCase());
+
+            const itemBuffer = cropRes.pdfBytes.buffer.slice(
+              cropRes.pdfBytes.byteOffset,
+              cropRes.pdfBytes.byteOffset + cropRes.pdfBytes.byteLength
+            ) as ArrayBuffer;
+            const itemBlob = new Blob([cropRes.pdfBytes as unknown as BlobPart], { type: "application/pdf" });
+
+            batchProcessedList.push({
+              id: `${item.id}-crop`,
+              name: uniqueName,
+              size: itemBlob.size,
+              pageCount: cropRes.pageCount,
+              buffer: itemBuffer,
+              blob: itemBlob,
+            });
+            zipEntries.push({ name: uniqueName, data: cropRes.pdfBytes });
+            totalBatchPages += cropRes.pageCount;
+          }
+
+          const zipBytes = buildZip(zipEntries);
+          batchZipBlob = new Blob([zipBytes as unknown as BlobPart], { type: "application/zip" });
+          outputPdfBytes = zipBytes;
+          outName = `cropped_${files.length}_pdfs.zip`;
+          pageCount = totalBatchPages;
+        } else {
+          const total = activeFile.pageCount || 1;
+          const customPages = cropScope === "custom" ? rangeStringToPages(cropCustomPagesStr, total) : undefined;
+          const cropRes = await cropPdfPages(activeFile.buffer, {
+            area: cropArea,
+            scope: cropScope,
+            currentPage: cropPageNumber,
+            customPages,
+          });
+          outputPdfBytes = cropRes.pdfBytes;
+          outName = `${baseName}_cropped.pdf`;
+          pageCount = cropRes.pageCount;
+        }
+      }
+      // 10B. CHANGE PAGE SIZE (Single or Multi-PDF Bulk Vector Resize)
+      else if (tool.slug === "change-pdf-page-size") {
+        if (!activeFile || files.length === 0) throw new Error("No file selected.");
+        const sizeLabel =
+          tool.slug === "change-pdf-page-size"
+            ? pageSizeOptions.preset === "custom"
+              ? `${pageSizeOptions.customWidth || 210}x${pageSizeOptions.customHeight || 297}${pageSizeOptions.unit || "mm"}`
+              : pageSizeOptions.preset || "a4"
+            : targetPageSize;
+
+        if (tool.slug === "change-pdf-page-size" && files.length > 1) {
+          const usedNames = new Set<string>();
+          const zipEntries: { name: string; data: Uint8Array }[] = [];
+          let totalBatchPages = 0;
+
+          for (let fIdx = 0; fIdx < files.length; fIdx++) {
+            const item = files[fIdx]!;
+            const fBase = item.name.replace(/\.[^.]+$/, "") || `document_${fIdx + 1}`;
+            const fTotal = item.pageCount || 1;
+            const customPages =
+              pageSizeOptions.scope === "custom"
+                ? rangeStringToPages(pageSizeCustomPagesStr, fTotal)
+                : undefined;
+
+            const sizeRes = await changePdfPageDimensions(item.buffer, {
+              ...pageSizeOptions,
+              currentPage: Math.min(pageSizeCurrentPage, fTotal),
+              customPages,
+            });
+
+            let uniqueName = `${fBase}_${sizeLabel}.pdf`;
+            let suffix = 2;
+            while (usedNames.has(uniqueName.toLowerCase())) {
+              uniqueName = `${fBase}_${suffix}_${sizeLabel}.pdf`;
+              suffix++;
+            }
+            usedNames.add(uniqueName.toLowerCase());
+
+            const itemBuffer = sizeRes.pdfBytes.buffer.slice(
+              sizeRes.pdfBytes.byteOffset,
+              sizeRes.pdfBytes.byteOffset + sizeRes.pdfBytes.byteLength
+            ) as ArrayBuffer;
+            const itemBlob = new Blob([sizeRes.pdfBytes as unknown as BlobPart], { type: "application/pdf" });
+
+            batchProcessedList.push({
+              id: `${item.id}-resize`,
+              name: uniqueName,
+              size: itemBlob.size,
+              pageCount: sizeRes.pageCount,
+              buffer: itemBuffer,
+              blob: itemBlob,
+            });
+            zipEntries.push({ name: uniqueName, data: sizeRes.pdfBytes });
+            totalBatchPages += sizeRes.pageCount;
+          }
+
+          const zipBytes = buildZip(zipEntries);
+          batchZipBlob = new Blob([zipBytes as unknown as BlobPart], { type: "application/zip" });
+          outputPdfBytes = zipBytes;
+          outName = `resized_${files.length}_pdfs_${sizeLabel}.zip`;
+          pageCount = totalBatchPages;
+        } else if (tool.slug === "change-pdf-page-size") {
+          const total = activeFile.pageCount || 1;
+          const customPages =
+            pageSizeOptions.scope === "custom"
+              ? rangeStringToPages(pageSizeCustomPagesStr, total)
+              : undefined;
+          if (pageSizeOptions.scope === "custom" && (!customPages || customPages.length === 0)) {
+            toast.error(`Please enter a valid page range between 1 and ${total} (e.g., 1-${Math.min(2, total)}).`);
+            setProcessing(false);
+            return;
+          }
+          const sizeRes = await changePdfPageDimensions(activeFile.buffer, {
+            ...pageSizeOptions,
+            currentPage: Math.min(pageSizeCurrentPage, total),
+            customPages,
+          });
+          outputPdfBytes = sizeRes.pdfBytes;
+          outName = `${baseName}_${sizeLabel}.pdf`;
+          pageCount = sizeRes.pageCount;
+        } else {
+          const sizeRes = await changePdfPageDimensions(activeFile.buffer, targetPageSize);
+          outputPdfBytes = sizeRes.pdfBytes;
+          outName = `${baseName}_${targetPageSize}.pdf`;
+          pageCount = sizeRes.pageCount;
+        }
+      }
+      // 10C. MULTI-LAYER PDF & IMAGE OVERLAY (Multiple PDF/Image layers, unequal page mapping, ranges, exact X/Y, offsets)
+      else if (isOverlayTool) {
+        const baseDoc = files[0];
+        if (!baseDoc) throw new Error("Please upload a Base PDF first.");
+        const visibleCount = overlayLayers.filter((l) => l.visible).length;
+        if (visibleCount === 0) {
+          toast.error("Please add at least one visible PDF or image overlay layer before processing.");
+          setProcessing(false);
+          return;
+        }
+        const overlayRes = await overlayMultipleLayers(baseDoc.buffer, overlayLayers);
+        outputPdfBytes = overlayRes.pdfBytes;
+        outName = `${baseName}_overlaid.pdf`;
+        pageCount = overlayRes.pageCount;
+      }
+      // 10D. PAGES PER SHEET (Vector N-Up Imposition: 2, 4, 6, 8, 9, 16 per sheet)
+      else if (isPagesPerSheetTool) {
+        if (!activeFile) throw new Error("No file selected.");
+        const nUpRes = await arrangePagesPerSheet(activeFile.buffer, nUpOptions);
+        outputPdfBytes = nUpRes.pdfBytes;
+        outName = `${baseName}_${nUpOptions.pagesPerSheet}up.pdf`;
+        pageCount = nUpRes.pageCount;
+      }
+      // 10E. HALVE PDF PAGES (Vector Left/Right or Top/Bottom Split with gutter trim & cover skip)
+      else if (isHalvePagesTool) {
+        if (!activeFile) throw new Error("No file selected.");
+        const halveRes = await halvePdfPages(activeFile.buffer, halveOptions);
+        outputPdfBytes = halveRes.pdfBytes;
+        outName = `${baseName}_halved.pdf`;
+        pageCount = halveRes.pageCount;
+      }
+      // 10F. RASTERIZE PDF (Flatten every page into high-DPI uneditable raster images)
+      else if (isRasterizeTool) {
+        if (!activeFile) throw new Error("No file selected.");
+        setOcrProgress({ percent: 5, status: "Initializing rasterization engine..." });
+        try {
+          const rastRes = await rasterizePdfDocument(
+            activeFile.buffer,
+            rasterizeOptions,
+            (percent, status) => {
+              setOcrProgress({ percent, status });
+            }
+          );
+          outputPdfBytes = rastRes.pdfBytes;
+          outName = `${baseName}_rasterized_${rasterizeOptions.dpi}dpi.pdf`;
+          pageCount = rastRes.pageCount;
+        } finally {
+          setOcrProgress(null);
+        }
+      }
+      // 10G. UNIVERSAL VIEW AS PDF (Export currently viewed PDF or auto-converted file as downloadable PDF)
+      else if (isViewAsPdfTool) {
+        if (!activeFile) throw new Error("No file selected.");
+        const existingEntry = viewAsPdfEntries[activeFile.id];
+        if (existingEntry && !existingEntry.isConverting && existingEntry.pdfBuffer.byteLength > 0) {
+          outputPdfBytes = new Uint8Array(existingEntry.pdfBuffer);
+          outName = activeFile.name.toLowerCase().endsWith(".pdf")
+            ? activeFile.name
+            : `${baseName}.pdf`;
+          pageCount = existingEntry.pageCount || 1;
+        } else {
+          const conv = await convertToPdfBySlug(
+            "convert-to-pdf",
+            [{ buffer: activeFile.buffer, name: activeFile.name, type: activeFile.file.type }],
+            {
+              pageSize: viewAsPdfLayout.pageSize,
+              orientation: viewAsPdfLayout.orientation,
+            }
+          );
+          outputPdfBytes = conv.pdfBytes;
+          outName = `${baseName}.pdf`;
+          pageCount = conv.pageCount;
+        }
+      }
+      // 10H. SET PDF VIEWER PREFERENCES (ISO 32000-1 /PageLayout, /PageMode, /OpenAction, /ViewerPreferences — Single or Batch ZIP)
+      else if (isViewerPrefsTool) {
+        if (!activeFile || files.length === 0) throw new Error("No file selected.");
+        if (files.length > 1) {
+          const usedNames = new Set<string>();
+          const zipEntries: { name: string; data: Uint8Array }[] = [];
+          let totalBatchPages = 0;
+
+          for (let fIdx = 0; fIdx < files.length; fIdx++) {
+            const item = files[fIdx]!;
+            const fBase = item.name.replace(/\.[^.]+$/, "") || `document_${fIdx + 1}`;
+            const vpRes = await applyPdfViewerPreferences(item.buffer, viewerPrefs);
+
+            let uniqueName = `${fBase}_configured.pdf`;
+            let suffix = 2;
+            while (usedNames.has(uniqueName.toLowerCase())) {
+              uniqueName = `${fBase}_${suffix}_configured.pdf`;
+              suffix++;
+            }
+            usedNames.add(uniqueName.toLowerCase());
+
+            const itemBuffer = vpRes.pdfBytes.buffer.slice(
+              vpRes.pdfBytes.byteOffset,
+              vpRes.pdfBytes.byteOffset + vpRes.pdfBytes.byteLength
+            ) as ArrayBuffer;
+            const itemBlob = new Blob([vpRes.pdfBytes as unknown as BlobPart], {
+              type: "application/pdf",
+            });
+
+            batchProcessedList.push({
+              id: `${item.id}-viewer-prefs`,
+              name: uniqueName,
+              size: itemBlob.size,
+              pageCount: vpRes.pageCount,
+              buffer: itemBuffer,
+              blob: itemBlob,
+            });
+            zipEntries.push({ name: uniqueName, data: vpRes.pdfBytes });
+            totalBatchPages += vpRes.pageCount;
+          }
+
+          const zipBytes = buildZip(zipEntries);
+          batchZipBlob = new Blob([zipBytes as unknown as BlobPart], { type: "application/zip" });
+          outputPdfBytes = zipBytes;
+          outName = `configured_${files.length}_pdfs.zip`;
+          pageCount = totalBatchPages;
+        } else {
+          const vpRes = await applyPdfViewerPreferences(activeFile.buffer, viewerPrefs);
+          outputPdfBytes = vpRes.pdfBytes;
+          outName = `${baseName}_configured.pdf`;
+          pageCount = vpRes.pageCount;
+        }
+      }
+      // 11. ALL 23+ X-TO-PDF CONVERTERS & SEARCHABLE PDF OCR (Word/DOCX/DOC, Excel/XLSX/XLS, PowerPoint/PPTX/PPT, PNG/WebP/HEIC/SVG/TIFF/JPG, ODT/ODG/ODS/ODP, Text/TEX, RTF, EPUB, Markdown, PUB, PDF OCR)
+      else if (isToPdfToolSlug(tool.slug)) {
+        if (files.length === 0) throw new Error("Please upload a file first.");
+        setOcrExtractedText("");
+        if (tool.slug === "pdf-ocr") {
+          setOcrProgress({ percent: 5, status: "Starting Tesseract OCR engine..." });
+        }
+        try {
+          const inputFiles = files.map((f) => ({
+            buffer: f.buffer,
+            type: f.file.type,
+            name: f.name,
+          }));
+          const toPdfRes = await convertToPdfBySlug(tool.slug, inputFiles, {
+            ...toPdfOptions,
+            onProgress:
+              tool.slug === "pdf-ocr"
+                ? (percent, status) => setOcrProgress({ percent, status })
+                : undefined,
+          });
+          outputPdfBytes = toPdfRes.pdfBytes;
+          outName = toPdfRes.fileName;
+          pageCount = toPdfRes.pageCount;
+          if (tool.slug === "pdf-ocr") {
+            const extracted = toPdfRes.extractedText || "";
+            setConversionResult({
+              bytes: toPdfRes.pdfBytes,
+              fileName: toPdfRes.fileName,
+              mimeType: "text/plain;charset=utf-8",
+              extension: "txt",
+              formatLabel: "Extracted OCR Text (TXT)",
+              pageCount: toPdfRes.pageCount,
+              previewKind: "text",
+              previewText: extracted,
+              summaryStats: {
+                words: toPdfRes.stats?.words ?? 0,
+                mode:
+                  toPdfRes.stats?.confidence && toPdfRes.stats.confidence > 0
+                    ? `${(toPdfOptions.ocrLanguage || "eng").toUpperCase()} • ${toPdfRes.stats.confidence}% confidence`
+                    : `${(toPdfOptions.ocrLanguage || "eng").toUpperCase()} OCR`,
+              },
+            });
+            setOcrExtractedText("");
+          } else if (toPdfRes.extractedText) {
+            setOcrExtractedText(toPdfRes.extractedText);
+          }
+        } finally {
+          setOcrProgress(null);
+        }
       }
       // 12. PDF INVOICE TO E-INVOICE (ZUGFeRD Hybrid PDF/A-3 + XML or standalone UBL / XRechnung / Peppol XML)
       else if (isPdfInvoiceToEInvoiceTool) {
@@ -2405,6 +4382,56 @@ export function PdfToolWorkspace({ tool }: { tool: Tool }) {
         outName = `${baseName}_signed.pdf`;
         pageCount = signRes.pageCount;
       }
+      // 14B. ALL DEDICATED PDF-TO-X CONVERTERS + UNIVERSAL "Convert PDF to..." HUB (Word/DOCX, Excel/XLSX, PowerPoint/PPTX, JPG, PNG, SVG, TIFF, HTML, TXT, MD, EPUB, PDF/A, ODT, ODS, ODP, RTF)
+      else if (isPdfConverterSlug(tool.slug) || isUniversalConvertPdfToTool) {
+        if (!activeFile) throw new Error("Please upload a PDF document first.");
+        const total = activeFile.pageCount || 1;
+        const selectedPages =
+          converterPageScope === "custom" && converterCustomPagesStr.trim()
+            ? rangeStringToPages(converterCustomPagesStr, total)
+            : undefined;
+        if (converterPageScope === "custom" && (!selectedPages || selectedPages.length === 0)) {
+          toast.error(`Please enter a valid page range between 1 and ${total} (e.g., 1-${Math.min(2, total)}).`);
+          setProcessing(false);
+          return;
+        }
+
+        const effectiveSlug: PdfConverterSlug = isUniversalConvertPdfToTool
+          ? universalTargetSlug
+          : (tool.slug as PdfConverterSlug);
+        const effectiveBase = (
+          isUniversalConvertPdfToTool && universalCustomFileName.trim()
+            ? universalCustomFileName.trim()
+            : baseName
+        ).replace(/[\\/:*?"<>|]/g, "_");
+
+        const convRes = await convertPdfBySlug(effectiveSlug, activeFile.buffer, effectiveBase, {
+          ...converterOptions,
+          pageNumbers: selectedPages,
+        });
+
+        outputPdfBytes = convRes.bytes;
+        outName = convRes.fileName;
+        pageCount = convRes.pageCount;
+        setConversionResult(convRes);
+
+        if (convRes.batchItems && convRes.batchItems.length > 1) {
+          for (const bi of convRes.batchItems) {
+            batchProcessedList.push({
+              id: bi.id,
+              name: bi.name,
+              size: bi.size,
+              pageCount: bi.pageCount,
+              buffer: bi.buffer,
+              blob: bi.blob,
+              extension: bi.extension,
+              mimeType: bi.mimeType,
+              previewDataUrl: bi.previewDataUrl,
+            });
+          }
+          batchZipBlob = new Blob([convRes.bytes as unknown as BlobPart], { type: "application/zip" });
+        }
+      }
       // 15. GENERAL FALLBACK (Compress/Re-pack)
       else {
         if (!activeFile) throw new Error("No file selected.");
@@ -2412,22 +4439,86 @@ export function PdfToolWorkspace({ tool }: { tool: Tool }) {
         outputPdfBytes = compRes.pdfBytes;
         outName = `${baseName}_ready.pdf`;
         pageCount = compRes.pageCount;
+        setConversionResult(null);
+      }
+
+      const isAnyPdfConverter = isPdfConverterSlug(tool.slug) || isUniversalConvertPdfToTool;
+      if (!isAnyPdfConverter && tool.slug !== "pdf-ocr" && !isExtractImagesTool) {
+        setConversionResult(null);
+      }
+      if (!isRepairTool) {
+        setRepairReport(null);
       }
 
       // Convert to blob and buffer for preview
       const isPureXmlOutput =
         isPdfInvoiceToEInvoiceTool && (invoiceData.einvoiceOutputFormat || "zugferd-en16931") !== "zugferd-en16931";
-      const blob = new Blob([outputPdfBytes as unknown as BlobPart], {
-        type: isPureXmlOutput ? "application/xml;charset=utf-8" : "application/pdf",
-      });
-      const origSize = activeFile ? activeFile.size : (files.reduce((acc, f) => acc + f.size, 0) || 50000);
-      const outBuffer = isPureXmlOutput
+      const isOcrTextOnlyOutput = tool.slug === "pdf-ocr";
+      const isBatchZipOutput = batchProcessedList.length > 1 && batchZipBlob !== null;
+      const convertedMime = isOcrTextOnlyOutput
+        ? "text/plain;charset=utf-8"
+        : isExtractImagesTool
+          ? outName.endsWith(".zip")
+            ? "application/zip"
+            : batchProcessedList[0]?.mimeType || "image/png"
+          : isAnyPdfConverter
+            ? outName.endsWith(".zip")
+              ? "application/zip"
+              : outName.endsWith(".docx")
+                ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                : outName.endsWith(".xlsx")
+                  ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                  : outName.endsWith(".pptx")
+                    ? "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+                    : outName.endsWith(".html")
+                      ? "text/html;charset=utf-8"
+                      : outName.endsWith(".txt")
+                        ? "text/plain;charset=utf-8"
+                        : outName.endsWith(".md")
+                          ? "text/markdown;charset=utf-8"
+                          : outName.endsWith(".epub")
+                            ? "application/epub+zip"
+                            : outName.endsWith(".jpg") || outName.endsWith(".jpeg")
+                              ? "image/jpeg"
+                              : outName.endsWith(".png")
+                                ? "image/png"
+                                : outName.endsWith(".svg")
+                                  ? "image/svg+xml;charset=utf-8"
+                                  : outName.endsWith(".tiff")
+                                    ? "image/tiff"
+                                    : outName.endsWith(".odt")
+                                      ? "application/vnd.oasis.opendocument.text"
+                                      : outName.endsWith(".ods")
+                                        ? "application/vnd.oasis.opendocument.spreadsheet"
+                                        : outName.endsWith(".odp")
+                                          ? "application/vnd.oasis.opendocument.presentation"
+                                          : outName.endsWith(".rtf")
+                                            ? "application/rtf"
+                                            : "application/pdf"
+            : isPureXmlOutput
+              ? "application/xml;charset=utf-8"
+              : "application/pdf";
+      const blob = isBatchZipOutput
+        ? batchZipBlob!
+        : new Blob([outputPdfBytes as unknown as BlobPart], {
+          type: convertedMime,
+        });
+      const origSize = isBatchZipOutput
+        ? files.reduce((acc, f) => acc + f.size, 0)
+        : activeFile
+          ? activeFile.size
+          : files.reduce((acc, f) => acc + f.size, 0) || 50000;
+      const outBuffer = isPureXmlOutput || isOcrTextOnlyOutput
         ? null
-        : (outputPdfBytes.buffer.slice(
+        : isBatchZipOutput
+          ? batchProcessedList[0]!.buffer
+          : (outputPdfBytes.buffer.slice(
             outputPdfBytes.byteOffset,
             outputPdfBytes.byteOffset + outputPdfBytes.byteLength
           ) as ArrayBuffer);
 
+      setBatchResults(batchProcessedList);
+      setActiveBatchResultIndex(0);
       setResultBlob(blob);
       setResultBuffer(outBuffer);
       setResultFileName(outName);
@@ -2436,6 +4527,7 @@ export function PdfToolWorkspace({ tool }: { tool: Tool }) {
       setResultPageCount(pageCount);
       setHasProcessed(true);
       setEditIsFullscreen(false);
+      setAnnotateIsFullscreen(false);
       setShowDynamicIsland(false);
       setHasScrolledOnce(false);
 
@@ -2473,7 +4565,7 @@ export function PdfToolWorkspace({ tool }: { tool: Tool }) {
     }
   };
 
-  // Download resulting PDF
+  // Download resulting PDF or Batch ZIP
   const handleDownload = () => {
     if (!resultBlob) return;
     const url = URL.createObjectURL(resultBlob);
@@ -2483,6 +4575,19 @@ export function PdfToolWorkspace({ tool }: { tool: Tool }) {
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 5000);
     toast.success(`Downloaded ${resultFileName}!`);
+  };
+
+  // Download an individual PDF from batch results
+  const handleDownloadBatchItem = (idx: number) => {
+    const item = batchResults[idx];
+    if (!item) return;
+    const url = URL.createObjectURL(item.blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = item.name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    toast.success(`Downloaded ${item.name}!`);
   };
 
   // Direct instant download from inside the Full-Screen PDF Editor Studio
@@ -2509,10 +4614,282 @@ export function PdfToolWorkspace({ tool }: { tool: Tool }) {
     }
   };
 
-  // One-click print PDF
+  // Direct instant download from inside the Full-Screen Annotate PDF Studio
+  const handleQuickDownloadAnnotatedPdf = async () => {
+    if (!activeFile) return;
+    setProcessing(true);
+    try {
+      const baseName = activeFile.name.replace(/\.[^.]+$/, "") || "document";
+      const outName = `${baseName}_annotated.pdf`;
+      const annRes = await applyAnnotationsToPdf(activeFile.buffer, annotateItems);
+      const blob = new Blob([annRes.pdfBytes as unknown as BlobPart], { type: "application/pdf" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = outName;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      toast.success(`Downloaded ${outName}!`);
+    } catch (err: any) {
+      console.error("Quick annotate download error:", err);
+      toast.error(err.message || "Failed to export annotated PDF.");
+    } finally {
+      setProcessing(false);
+    }
+  };
+
+  // Export & finish from Full-Screen Fill Out PDF Studio (Done button -> Completed Preview & Download View)
+  const handleDoneFillPdf = async (payload: FillStudioExportPayload) => {
+    if (!activeFile) return;
+
+    const cost = AdminStore.getToolCreditCost(tool.slug);
+    const isFree = cost === 0;
+    if (!isFree) {
+      if (!AuthUser.isLoggedIn()) {
+        if (AuthUser.getGuestRemainingUses() <= 0) {
+          if (typeof window !== "undefined") {
+            window.dispatchEvent(
+              new CustomEvent("bg:show_guest_login_dialog", {
+                detail: { toolName: tool.name, toolSlug: tool.slug },
+              })
+            );
+          }
+          return;
+        }
+      } else if (!AuthUser.hasCredits(cost)) {
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(
+            new CustomEvent("bg:show_add_credits_dialog", {
+              detail: {
+                toolName: tool.name,
+                toolSlug: tool.slug,
+                creditCost: cost,
+                currentCredits: AuthUser.getCredits(),
+              },
+            })
+          );
+        }
+        return;
+      }
+    }
+
+    setProcessing(true);
+    try {
+      const baseName = activeFile.name.replace(/\.[^.]+$/, "") || "document";
+      const outName = `${baseName}_filled.pdf`;
+      const fillRes = await exportFilledPdf(activeFile.buffer, payload);
+      const outBuffer = fillRes.pdfBytes.buffer.slice(
+        fillRes.pdfBytes.byteOffset,
+        fillRes.pdfBytes.byteOffset + fillRes.pdfBytes.byteLength
+      ) as ArrayBuffer;
+      const blob = new Blob([fillRes.pdfBytes as unknown as BlobPart], {
+        type: "application/pdf",
+      });
+
+      setBatchResults([]);
+      setActiveBatchResultIndex(0);
+      setConversionResult(null);
+      setRepairReport(null);
+      setResultBlob(blob);
+      setResultBuffer(outBuffer);
+      setResultFileName(outName);
+      setResultSize(blob.size);
+      setOriginalTotalSize(activeFile.size);
+      setResultPageCount(fillRes.pageCount);
+      setHasProcessed(true);
+      setFillPdfIsFullscreen(false);
+      setShowDynamicIsland(false);
+      setHasScrolledOnce(false);
+
+      if (typeof window !== "undefined") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      setTimeout(() => {
+        try {
+          fireConfetti({ particleCount: 110 });
+        } catch {
+          // ignore
+        }
+      }, 120);
+
+      try {
+        Telemetry.trackToolUsage(tool.slug, tool.name);
+        if (cost > 0) {
+          AuthUser.deductCredit(cost, tool.slug);
+        }
+        AdminStore.recordToolDailyUsage(tool.slug);
+      } catch (trackErr) {
+        console.warn("Fill PDF tracking error:", trackErr);
+      }
+
+      toast.success("Filled PDF saved and ready to download!");
+    } catch (err: any) {
+      console.error("Fill PDF export error:", err);
+      toast.error(err.message || "Failed to export filled PDF.");
+    } finally {
+      setProcessing(false);
+    }
+  };
+
+  // Direct instant download from inside the Full-Screen Fill Out PDF Studio
+  const handleQuickSaveFilledPdf = async (payload: FillStudioExportPayload) => {
+    if (!activeFile) return;
+    setProcessing(true);
+    try {
+      const baseName = activeFile.name.replace(/\.[^.]+$/, "") || "document";
+      const outName = `${baseName}_filled.pdf`;
+      const fillRes = await exportFilledPdf(activeFile.buffer, payload);
+      const blob = new Blob([fillRes.pdfBytes as unknown as BlobPart], {
+        type: "application/pdf",
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = outName;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      toast.success(`Downloaded ${outName}!`);
+    } catch (err: any) {
+      console.error("Quick fill download error:", err);
+      toast.error(err.message || "Failed to export filled PDF.");
+    } finally {
+      setProcessing(false);
+    }
+  };
+
+  // Direct instant download from inside Full-Screen Bookmark PDF Studio ("DOWNLOAD ✓" CTA)
+  const handleQuickDownloadBookmarkedPdf = async (opts: ExportBookmarkedPdfOptions) => {
+    if (!activeFile) return;
+    setProcessing(true);
+    try {
+      const baseName = activeFile.name.replace(/\.[^.]+$/, "") || "document";
+      const outName = `${baseName}_bookmarked.pdf`;
+      const bmRes = await exportBookmarkedPdf(activeFile.buffer, opts);
+      const blob = new Blob([bmRes.pdfBytes as unknown as BlobPart], {
+        type: "application/pdf",
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = outName;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      toast.success(
+        `Downloaded ${outName} with ${bmRes.bookmarkCount} bookmark${bmRes.bookmarkCount === 1 ? "" : "s"}!`
+      );
+    } catch (err: any) {
+      console.error("Quick bookmark download error:", err);
+      toast.error(err.message || "Failed to export bookmarked PDF.");
+    } finally {
+      setProcessing(false);
+    }
+  };
+
+  // Export & transition to Completed Preview View from Bookmark PDF Studio
+  const handleFinishBookmarkedPdf = async (opts: ExportBookmarkedPdfOptions) => {
+    if (!activeFile) return;
+
+    const cost = AdminStore.getToolCreditCost(tool.slug);
+    const isFree = cost === 0;
+    if (!isFree) {
+      if (!AuthUser.isLoggedIn()) {
+        if (AuthUser.getGuestRemainingUses() <= 0) {
+          if (typeof window !== "undefined") {
+            window.dispatchEvent(
+              new CustomEvent("bg:show_guest_login_dialog", {
+                detail: { toolName: tool.name, toolSlug: tool.slug },
+              })
+            );
+          }
+          return;
+        }
+      } else if (!AuthUser.hasCredits(cost)) {
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(
+            new CustomEvent("bg:show_add_credits_dialog", {
+              detail: {
+                toolName: tool.name,
+                toolSlug: tool.slug,
+                creditCost: cost,
+                currentCredits: AuthUser.getCredits(),
+              },
+            })
+          );
+        }
+        return;
+      }
+    }
+
+    setProcessing(true);
+    try {
+      const baseName = activeFile.name.replace(/\.[^.]+$/, "") || "document";
+      const outName = `${baseName}_bookmarked.pdf`;
+      const bmRes = await exportBookmarkedPdf(activeFile.buffer, opts);
+      const outBuffer = bmRes.pdfBytes.buffer.slice(
+        bmRes.pdfBytes.byteOffset,
+        bmRes.pdfBytes.byteOffset + bmRes.pdfBytes.byteLength
+      ) as ArrayBuffer;
+      const blob = new Blob([bmRes.pdfBytes as unknown as BlobPart], {
+        type: "application/pdf",
+      });
+
+      setBatchResults([]);
+      setActiveBatchResultIndex(0);
+      setConversionResult(null);
+      setRepairReport(null);
+      setResultBlob(blob);
+      setResultBuffer(outBuffer);
+      setResultFileName(outName);
+      setResultSize(blob.size);
+      setOriginalTotalSize(activeFile.size);
+      setResultPageCount(bmRes.pageCount);
+      setHasProcessed(true);
+      setBookmarkIsFullscreen(false);
+      setShowDynamicIsland(false);
+      setHasScrolledOnce(false);
+
+      if (typeof window !== "undefined") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      setTimeout(() => {
+        try {
+          fireConfetti({ particleCount: 110 });
+        } catch {
+          // ignore
+        }
+      }, 120);
+
+      try {
+        Telemetry.trackToolUsage(tool.slug, tool.name);
+        if (cost > 0) {
+          AuthUser.deductCredit(cost, tool.slug);
+        }
+        AdminStore.recordToolDailyUsage(tool.slug);
+      } catch (trackErr) {
+        console.warn("Bookmark PDF tracking error:", trackErr);
+      }
+
+      toast.success(
+        `Saved bookmarked PDF (${bmRes.bookmarkCount} bookmark${bmRes.bookmarkCount === 1 ? "" : "s"})!`
+      );
+    } catch (err: any) {
+      console.error("Bookmark PDF export error:", err);
+      toast.error(err.message || "Failed to export bookmarked PDF.");
+    } finally {
+      setProcessing(false);
+    }
+  };
+
+  // One-click print PDF (uses active PDF in batch mode)
   const handlePrint = () => {
-    if (!resultBlob) return;
-    const url = URL.createObjectURL(resultBlob);
+    const activeBlob =
+      batchResults.length > 1
+        ? batchResults[activeBatchResultIndex]?.blob || batchResults[0]?.blob || null
+        : resultBlob;
+    if (!activeBlob) return;
+    const url = URL.createObjectURL(activeBlob);
     const iframe = document.createElement("iframe");
     iframe.style.position = "fixed";
     iframe.style.right = "0";
@@ -2536,10 +4913,14 @@ export function PdfToolWorkspace({ tool }: { tool: Tool }) {
     };
   };
 
-  // Open PDF in new browser tab
+  // Open PDF in new browser tab (uses active PDF in batch mode)
   const handleOpenInNewTab = () => {
-    if (!resultBlob) return;
-    const url = URL.createObjectURL(resultBlob);
+    const activeBlob =
+      batchResults.length > 1
+        ? batchResults[activeBatchResultIndex]?.blob || batchResults[0]?.blob || null
+        : resultBlob;
+    if (!activeBlob) return;
+    const url = URL.createObjectURL(activeBlob);
     window.open(url, "_blank");
   };
 
@@ -2715,22 +5096,190 @@ export function PdfToolWorkspace({ tool }: { tool: Tool }) {
     sigZoom,
     setSigZoom,
     sigStrokes,
+    isWatermarkTool,
+    wmMode,
+    setWmMode,
     wmText,
     setWmText,
+    wmImageDataUrl,
+    setWmImageDataUrl,
+    wmImageScale,
+    setWmImageScale,
     wmAngle,
     setWmAngle,
     wmOpacity,
     setWmOpacity,
+    wmSize,
+    setWmSize,
     wmColor,
     setWmColor,
-    pageNumberPos,
-    setPageNumberPos,
-    pageNumberFormat,
-    setPageNumberFormat,
+    wmFontFamily,
+    setWmFontFamily,
+    wmPosition,
+    setWmPosition,
+    wmTileSpacing,
+    setWmTileSpacing,
+    wmMargin,
+    setWmMargin,
+    wmPageRange,
+    setWmPageRange,
+    wmCustomPagesStr,
+    setWmCustomPagesStr,
+    wmPageNumber,
+    setWmPageNumber,
+    wmPageImageUrl,
+    wmPageDimensions,
+    wmIsLoadingPage,
+    wmZoom,
+    setWmZoom,
+    isPageNumbersTool,
+    pageNumberOptions,
+    setPageNumberOptions,
+    pageNumberCurrentPage,
+    setPageNumberCurrentPage,
+    pageNumberCustomPagesStr,
+    setPageNumberCustomPagesStr,
+    isRearrangeTool,
+    isRemovePagesTool,
+    isExtractPagesTool,
+    isPageOrganizerTool,
+    orgItems,
+    setOrgItems,
+    orgSelectedPages,
+    setOrgSelectedPages,
+    orgRangeInput,
+    setOrgRangeInput,
+    extractOutputMode,
+    setExtractOutputMode,
+    extractReverseOrder,
+    setExtractReverseOrder,
+    isExtractImagesTool,
+    extractedImages,
+    setExtractedImages,
+    selectedExtractedImageIds,
+    setSelectedExtractedImageIds,
+    isScanningImages,
+    scanImagesProgress,
+    extractImgFormat,
+    setExtractImgFormat,
+    extractImgQuality,
+    setExtractImgQuality,
+    extractImgMinDim,
+    setExtractImgMinDim,
+    extractImgDedupe,
+    setExtractImgDedupe,
+    extractImgIncludePageName,
+    setExtractImgIncludePageName,
+    onRescanImages: () => setExtractImgScanTick((t) => t + 1),
+    isWebOptimizeTool,
+    webOptimizeOptions,
+    setWebOptimizeOptions,
+    isRedactTool,
+    redactions,
+    setRedactions,
+    redactOptions,
+    setRedactOptions,
+    redactCurrentPage,
+    setRedactCurrentPage,
+    redactSelectedId,
+    setRedactSelectedId,
+    isCompareTool,
+    compareOptions,
+    setCompareOptions,
+    compareRangeStr,
+    setCompareRangeStr,
+    compareResult,
+    isComparingPdfs,
+    compareProgress,
+    onRerunCompare: () => setCompareRunTick((t) => t + 1),
+    isRemoveMetadataTool,
+    isChangeDocInfoTool,
+    isMetadataTool,
+    inspectedMetadata,
+    isInspectingMetadata,
+    removeMetaOptions,
+    setRemoveMetaOptions,
+    editDocInfo,
+    setEditDocInfo,
+    onReloadOriginalDocInfo: () => {
+      if (inspectedMetadata) populateDocInfoFromMeta(inspectedMetadata);
+    },
+    isOverlayTool,
+    overlayOptions,
+    setOverlayOptions,
+    overlayLayers,
+    setOverlayLayers,
+    selectedOverlayLayerId,
+    setSelectedOverlayLayerId,
+    isPagesPerSheetTool,
+    nUpOptions,
+    setNUpOptions,
+    isHalvePagesTool,
+    halveOptions,
+    setHalveOptions,
+    isRasterizeTool,
+    rasterizeOptions,
+    setRasterizeOptions,
+    isFlattenTool,
+    flattenOptions,
+    setFlattenOptions,
+    flattenAudit,
+    isAuditingFlatten,
+    isViewAsPdfTool,
+    viewAsPdfEntries,
+    viewAsPdfLayout,
+    setViewAsPdfLayout,
+    isViewerPrefsTool,
+    viewerPrefs,
+    setViewerPrefs,
+    inspectedViewerPrefs,
+    isInspectingViewerPrefs,
+    isUniversalConvertPdfToTool,
+    universalTargetSlug,
+    setUniversalTargetSlug,
+    universalCustomFileName,
+    setUniversalCustomFileName,
+    isRotateTool,
     rotationAngle,
     setRotationAngle,
+    rotatePageThumbs,
+    rotatePageAngles,
+    rotateSelectedPages,
+    setRotateSelectedPages,
+    handleRotatePagesByDelta,
+    handleResetRotatePages,
+    handleToggleRotatePageSelection,
+    isCropTool,
+    cropPageNumber,
+    setCropPageNumber,
+    cropPageImageUrl,
+    cropPageDimensions,
+    cropIsLoadingPage,
+    cropZoom,
+    setCropZoom,
+    cropScope,
+    setCropScope,
+    cropBatchMode,
+    setCropBatchMode,
+    cropAreasByFile,
+    cropCustomPagesStr,
+    setCropCustomPagesStr,
+    cropArea,
+    setCropArea: handleSetCropArea,
     targetPageSize,
     setTargetPageSize,
+    isPageSizeTool,
+    pageSizeOptions,
+    setPageSizeOptions,
+    pageSizeCurrentPage,
+    setPageSizeCurrentPage,
+    pageSizeCustomPagesStr,
+    setPageSizeCustomPagesStr,
+    isRepairTool,
+    repairOptions,
+    setRepairOptions,
+    repairReport,
+    setRepairReport,
     invoiceData,
     setInvoiceData,
     isInvoiceTool,
@@ -2764,6 +5313,24 @@ export function PdfToolWorkspace({ tool }: { tool: Tool }) {
     clearSigCanvas,
     handleProcess,
     handleDownload,
+    handleDownloadBatchItem,
+    batchResults,
+    setBatchResults,
+    activeBatchResultIndex,
+    setActiveBatchResultIndex,
+    converterOptions,
+    setConverterOptions,
+    converterPageScope,
+    setConverterPageScope,
+    converterCustomPagesStr,
+    setConverterCustomPagesStr,
+    conversionResult,
+    setConversionResult,
+    toPdfOptions,
+    setToPdfOptions,
+    ocrProgress,
+    ocrExtractedText,
+    setOcrExtractedText,
     handleQuickDownloadEditedPdf,
     handlePrint,
     handleOpenInNewTab,
@@ -2844,7 +5411,13 @@ export function PdfToolWorkspace({ tool }: { tool: Tool }) {
               className="wobbly-btn h-9 sm:h-11 flex items-center gap-2 rounded-full bg-white text-[#0a0a0a] hover:bg-neutral-100 px-4 sm:px-5 text-xs sm:text-sm font-black shadow-lg active:scale-95 transition-all cursor-pointer whitespace-nowrap shrink-0"
             >
               <Download className="h-4 w-4 text-[#ff5500] shrink-0" />
-              <span>Download PDF</span>
+              <span>
+                {batchResults.length > 1
+                  ? `Download All (${batchResults.length} ZIP)`
+                  : conversionResult
+                    ? `Download ${conversionResult.extension === "pdf" ? "PDF/A" : conversionResult.extension.toUpperCase()}`
+                    : "Download PDF"}
+              </span>
             </button>
 
             {/* 3. Reset / Process Another (Concentric Circular Button) */}
@@ -2854,6 +5427,11 @@ export function PdfToolWorkspace({ tool }: { tool: Tool }) {
                 setHasProcessed(false);
                 setResultBlob(null);
                 setResultBuffer(null);
+                setBatchResults([]);
+                setActiveBatchResultIndex(0);
+                setConversionResult(null);
+                setOcrExtractedText("");
+                setRepairReport(null);
                 window.scrollTo({ top: 0, behavior: "smooth" });
               }}
               className="wobbly-btn flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white hover:bg-white hover:text-[#0a0a0a] hover:scale-105 active:scale-90 transition-all shadow-sm cursor-pointer"
@@ -2866,13 +5444,32 @@ export function PdfToolWorkspace({ tool }: { tool: Tool }) {
         </div>,
         document.body
       )}
+      {/* Upload-Time Password Prompt Dialog for Encrypted PDFs (Works across ALL PDF tools) */}
+      <PdfPasswordUnlockModal
+        lockedQueue={pendingLockedPdfs}
+        onUnlock={handleUnlockPendingPdf}
+        onSkip={(item) => {
+          setPendingLockedPdfs((prev) => prev.filter((p) => p.id !== item.id));
+          toast.info(`Skipped locked file "${item.name}".`);
+        }}
+        onCancelAll={() => {
+          setPendingLockedPdfs([]);
+        }}
+      />
+
       {/* Hidden File Input */}
       <input
         ref={fileInputRef}
         type="file"
         multiple={isMultiFileTool}
         accept={acceptedFileExtensions}
-        onChange={(e) => handleFilesChosen(e.target.files)}
+        onChange={(e) => {
+          const picked = e.target.files ? Array.from(e.target.files) : [];
+          e.target.value = "";
+          if (picked.length > 0) {
+            handleFilesChosen(picked);
+          }
+        }}
         className="hidden"
       />
 
@@ -2894,7 +5491,9 @@ export function PdfToolWorkspace({ tool }: { tool: Tool }) {
           </div>
 
           <h2 className="mt-8 font-display text-3xl font-extrabold md:text-4xl text-foreground">
-            {tool.slug === "webp-to-pdf"
+            {isViewAsPdfTool
+              ? "Drop Any File Here to View as PDF"
+              : tool.slug === "webp-to-pdf"
               ? "Select WEBP Images or Drag & Drop Here"
               : tool.slug === "image-to-pdf" ||
                 tool.slug === "images-to-pdf" ||
@@ -2922,17 +5521,13 @@ export function PdfToolWorkspace({ tool }: { tool: Tool }) {
               className="inline-flex items-center gap-3 rounded-full bg-foreground px-8 sm:px-10 py-4 sm:py-5 text-base font-extrabold text-background shadow-2xl transition-all hover:scale-105 cursor-pointer"
             >
               <span>
-                {tool.slug === "webp-to-pdf"
-                  ? "Select WEBP Images"
-                  : tool.slug === "image-to-pdf" ||
-                    tool.slug === "images-to-pdf" ||
-                    tool.slug === "jpg-to-pdf" ||
-                    tool.slug === "png-to-pdf" ||
-                    tool.slug === "heic-to-pdf"
-                    ? "Select Images"
-                    : isMultiFileTool
-                      ? "Select PDF Files"
-                      : "Select PDF Document"}
+                {isViewAsPdfTool
+                  ? "Select Any File (PDF, Office, Image, Text)"
+                  : isToPdfToolSlug(tool.slug)
+                  ? TO_PDF_TOOL_REGISTRY[tool.slug].uploadLabel
+                  : isMultiFileTool
+                    ? "Select PDF Files"
+                    : "Select PDF Document"}
               </span>
               <span aria-hidden>→</span>
             </button>
@@ -2962,10 +5557,14 @@ export function PdfToolWorkspace({ tool }: { tool: Tool }) {
                 <FileText className="h-10 w-10" />
               </div>
               <h2 className="font-display text-3xl font-extrabold text-foreground">
-                Create Fillable PDF Form Studio
+                {tool.slug === "pdf-job-application"
+                  ? "Create PDF Job Application Studio"
+                  : "Create Fillable PDF Form Studio"}
               </h2>
               <p className="mt-3 max-w-lg text-sm text-muted-foreground">
-                Design professional interactive AcroForm PDF forms with drag and drop, custom fields, live test mode, and instant PDF download.
+                {tool.slug === "pdf-job-application"
+                  ? "Customize your professional fillable PDF Job Application form with personal details, position info, experience, education, signature, and instant PDF export."
+                  : "Design professional interactive AcroForm PDF forms with drag and drop, custom fields, live test mode, and instant PDF download."}
               </p>
               <button
                 type="button"
@@ -3119,6 +5718,154 @@ export function PdfToolWorkspace({ tool }: { tool: Tool }) {
 
             {/* FULL-SCREEN DEDICATED PDF EDITOR STUDIO PORTAL (WHITE, ORANGE & BLACK THEME) */}
             <PdfStudioPortal {...pdfWorkspaceScope} />
+          </>
+        ) : isAnnotateTool && activeFile ? (
+          /* DEDICATED FULL-SCREEN ANNOTATE PDF STUDIO */
+          <>
+            {annotateIsFullscreen && (
+              <AnnotatePdfStudio
+                file={activeFile}
+                annotations={annotateItems}
+                setAnnotations={setAnnotateItems}
+                processing={processing}
+                onExportAnnotatedPdf={handleProcess}
+                onQuickDownloadAnnotatedPdf={handleQuickDownloadAnnotatedPdf}
+                onUploadNewPdf={() => fileInputRef.current?.click()}
+                onClose={() => setAnnotateIsFullscreen(false)}
+              />
+            )}
+
+            <div className="flex flex-col items-center justify-center text-center rounded-3xl border border-border bg-card/70 p-10 sm:p-14 shadow-lg my-6">
+              <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-[#ff5500] text-white shadow-xl mb-5">
+                <FileText className="h-10 w-10" />
+              </div>
+              <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-foreground">
+                Annotate PDF Studio
+              </h2>
+              <p className="mt-2 max-w-lg text-sm text-muted-foreground">
+                Editing <span className="font-bold text-foreground">{activeFile.name}</span>
+                {activeFile.pageCount ? ` (${activeFile.pageCount} page${activeFile.pageCount === 1 ? "" : "s"})` : ""} ·{" "}
+                <span className="font-bold text-[#ff5500]">{annotateItems.length}</span> annotation
+                {annotateItems.length === 1 ? "" : "s"} added.
+              </p>
+              <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setAnnotateIsFullscreen(true)}
+                  className="inline-flex items-center gap-2.5 rounded-full bg-[#ff5500] hover:bg-[#e04b00] px-7 py-3.5 text-sm font-extrabold text-white shadow-xl hover:scale-105 transition-all cursor-pointer"
+                >
+                  <Maximize2 className="h-4 w-4" />
+                  <span>Open Full-Screen Annotator</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={processing}
+                  onClick={handleProcess}
+                  className="inline-flex items-center gap-2 rounded-full bg-[#0a0a0a] hover:bg-[#1f1f1f] text-white dark:bg-white dark:text-black dark:hover:bg-neutral-200 px-6 py-3.5 text-sm font-extrabold shadow-lg transition-all cursor-pointer disabled:opacity-50"
+                >
+                  {processing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4 stroke-[2.5]" />}
+                  <span>Save &amp; Export PDF ({annotateItems.length})</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="inline-flex items-center gap-2 rounded-full border border-border bg-secondary hover:bg-secondary/80 px-5 py-3.5 text-sm font-bold text-foreground transition-all cursor-pointer"
+                >
+                  <Upload className="h-4 w-4 text-[#ff5500]" />
+                  <span>Change PDF</span>
+                </button>
+              </div>
+            </div>
+          </>
+        ) : isFillPdfTool && activeFile ? (
+          /* DEDICATED FULL-SCREEN FILL OUT PDF STUDIO (AUTO-DETECT ACROFORM FIELDS + TEXT + SIGN + IMAGE + SHAPES) */
+          <>
+            {fillPdfIsFullscreen && (
+              <FillOutPdfStudio
+                file={activeFile}
+                processing={processing}
+                onDone={handleDoneFillPdf}
+                onQuickSave={handleQuickSaveFilledPdf}
+                onUploadNewPdf={() => fileInputRef.current?.click()}
+                onClose={() => setFillPdfIsFullscreen(false)}
+              />
+            )}
+
+            <div className="flex flex-col items-center justify-center text-center rounded-3xl border border-border bg-card/70 p-10 sm:p-14 shadow-lg my-6">
+              <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-[#ff5500] text-white shadow-xl mb-5">
+                <FileText className="h-10 w-10" />
+              </div>
+              <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-foreground">
+                Fill Out PDF Studio
+              </h2>
+              <p className="mt-2 max-w-lg text-sm text-muted-foreground">
+                Ready to fill <span className="font-bold text-foreground">{activeFile.name}</span>
+                {activeFile.pageCount ? ` (${activeFile.pageCount} page${activeFile.pageCount === 1 ? "" : "s"})` : ""} — automatically detects editable form fields, plus add text, signatures, images, checkmarks, and shapes.
+              </p>
+              <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setFillPdfIsFullscreen(true)}
+                  className="inline-flex items-center gap-2.5 rounded-full bg-[#ff5500] hover:bg-[#e04b00] px-7 py-3.5 text-sm font-extrabold text-white shadow-xl hover:scale-105 transition-all cursor-pointer"
+                >
+                  <Maximize2 className="h-4 w-4" />
+                  <span>Open Full-Screen Form Filler</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="inline-flex items-center gap-2 rounded-full border border-border bg-secondary hover:bg-secondary/80 px-5 py-3.5 text-sm font-bold text-foreground transition-all cursor-pointer"
+                >
+                  <Upload className="h-4 w-4 text-[#ff5500]" />
+                  <span>Change PDF</span>
+                </button>
+              </div>
+            </div>
+          </>
+        ) : isBookmarkTool && activeFile ? (
+          /* DEDICATED FULL-SCREEN BOOKMARK PDF STUDIO (ISO /OUTLINES + CLICKABLE TOC + AUTO-DETECT HEADINGS + EDITOR) */
+          <>
+            {bookmarkIsFullscreen && (
+              <BookmarkPdfStudio
+                file={activeFile}
+                processing={processing}
+                onDownloadNow={handleQuickDownloadBookmarkedPdf}
+                onExportAndFinish={handleFinishBookmarkedPdf}
+                onUploadNewPdf={() => fileInputRef.current?.click()}
+                onClose={() => setBookmarkIsFullscreen(false)}
+              />
+            )}
+
+            <div className="flex flex-col items-center justify-center text-center rounded-3xl border border-border bg-card/70 p-10 sm:p-14 shadow-lg my-6">
+              <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-[#ff5500] text-white shadow-xl mb-5">
+                <FileText className="h-10 w-10" />
+              </div>
+              <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-foreground">
+                Bookmark PDF Studio
+              </h2>
+              <p className="mt-2 max-w-lg text-sm text-muted-foreground">
+                Editing <span className="font-bold text-foreground">{activeFile.name}</span>
+                {activeFile.pageCount ? ` (${activeFile.pageCount} page${activeFile.pageCount === 1 ? "" : "s"})` : ""} — add nested bookmarks, auto-detect headings, generate a clickable Table of Contents page, and annotate pages.
+              </p>
+              <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setBookmarkIsFullscreen(true)}
+                  className="inline-flex items-center gap-2.5 rounded-full bg-[#ff5500] hover:bg-[#e04b00] px-7 py-3.5 text-sm font-extrabold text-white shadow-xl hover:scale-105 transition-all cursor-pointer"
+                >
+                  <Maximize2 className="h-4 w-4" />
+                  <span>Open Full-Screen Bookmark Studio</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="inline-flex items-center gap-2 rounded-full border border-border bg-secondary hover:bg-secondary/80 px-5 py-3.5 text-sm font-bold text-foreground transition-all cursor-pointer"
+                >
+                  <Upload className="h-4 w-4 text-[#ff5500]" />
+                  <span>Change PDF</span>
+                </button>
+              </div>
+            </div>
           </>
         ) : isInvoiceTool ? (
           <RefrensInvoiceStudio

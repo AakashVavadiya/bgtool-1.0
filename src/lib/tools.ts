@@ -15,7 +15,6 @@ export const tools: Tool[] = [
   ...pdfConversionTools,
 ];
 
-
 export const LEGACY_TOOL_SLUG_ALIASES: Record<string, string> = {
   "clean-upscale": "upscale-image",
   "rotate-crop": "rotate-image",

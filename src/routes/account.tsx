@@ -1,3 +1,4 @@
+import { ThemedSelect } from "@/components/ui/ThemedSelect";
 import { createFileRoute, Link, Outlet, useMatchRoute, useNavigate } from "@tanstack/react-router";
 import { useState, useEffect, useMemo } from "react";
 import { AuthUser, type CurrentUser } from "@/lib/auth-user";
@@ -1098,11 +1099,11 @@ export function AccountPage() {
                     <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-950 text-white font-bold text-xs">
                       {currentUser.name.charAt(0).toUpperCase()}
                     </div>
-                    <select className="h-7 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 text-[11px] font-bold text-slate-700 dark:text-zinc-300 focus:outline-none">
+                    <ThemedSelect className="h-7 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 text-[11px] font-bold text-slate-700 dark:text-zinc-300 focus:outline-none">
                       <option>Usual text</option>
                       <option>Important Note</option>
                       <option>System Feedback</option>
-                    </select>
+                    </ThemedSelect>
                   </div>
 
                   {/* Format Buttons */}

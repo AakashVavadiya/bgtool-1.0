@@ -1,3 +1,4 @@
+import { ThemedSelect } from "@/components/ui/ThemedSelect";
 import { useState, useEffect, useMemo } from "react";
 import { AdminStore, type ToolGearReport } from "@/admin/lib/admin-store";
 import { TOOL_CATEGORIES, type ToolCategory } from "@/lib/tools";
@@ -585,7 +586,7 @@ export function ToolGearView() {
               />
             </div>
 
-            <select
+            <ThemedSelect
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value as any)}
               className="h-9 rounded-2xl border border-border bg-background px-3 text-xs font-semibold text-foreground focus:outline-none focus:ring-1 focus:ring-accent cursor-pointer"
@@ -596,7 +597,7 @@ export function ToolGearView() {
                   {cat}
                 </option>
               ))}
-            </select>
+            </ThemedSelect>
           </div>
         </div>
 

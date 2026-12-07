@@ -1,5 +1,6 @@
 import { PDFDocument, rgb, degrees, StandardFonts, PDFName } from "pdf-lib";
 import { getPdfJs } from "./pdf-preview";
+import { encryptPdfDocumentBytes } from "./pdf-security";
 
 export interface InvoiceItem {
   id: string;
@@ -178,56 +179,155 @@ export async function splitPdfDocument(
 }
 
 /**
- * Rotate PDF pages
+ * Rotate PDF pages — supports uniform angle by scope OR per-page rotation map (1-indexed pageNum -> delta degrees)
  */
 export async function rotatePdfPages(
   buffer: ArrayBuffer,
-  angle: 90 | 180 | 270,
+  angleOrMap: 90 | 180 | 270 | Record<number, number>,
   pageMode: "all" | "odd" | "even" | "current" = "all",
   currentPage = 1
 ): Promise<{ pdfBytes: Uint8Array; pageCount: number }> {
   const doc = await PDFDocument.load(buffer, { ignoreEncryption: true });
   const pages = doc.getPages();
 
-  pages.forEach((page, index) => {
-    const pageNum = index + 1;
-    let shouldRotate = false;
+  if (typeof angleOrMap === "object" && angleOrMap !== null) {
+    pages.forEach((page, index) => {
+      const pageNum = index + 1;
+      const rawDelta = angleOrMap[pageNum] ?? 0;
+      const normalizedDelta = ((Math.round(rawDelta) % 360) + 360) % 360;
+      if (normalizedDelta !== 0) {
+        const currentRotation = page.getRotation().angle;
+        page.setRotation(degrees((currentRotation + normalizedDelta) % 360));
+      }
+    });
+  } else {
+    pages.forEach((page, index) => {
+      const pageNum = index + 1;
+      let shouldRotate = false;
 
-    if (pageMode === "all") shouldRotate = true;
-    else if (pageMode === "odd" && pageNum % 2 !== 0) shouldRotate = true;
-    else if (pageMode === "even" && pageNum % 2 === 0) shouldRotate = true;
-    else if (pageMode === "current" && pageNum === currentPage) shouldRotate = true;
+      if (pageMode === "all") shouldRotate = true;
+      else if (pageMode === "odd" && pageNum % 2 !== 0) shouldRotate = true;
+      else if (pageMode === "even" && pageNum % 2 === 0) shouldRotate = true;
+      else if (pageMode === "current" && pageNum === currentPage) shouldRotate = true;
 
-    if (shouldRotate) {
-      const currentRotation = page.getRotation().angle;
-      page.setRotation(degrees((currentRotation + angle) % 360));
-    }
-  });
+      if (shouldRotate) {
+        const currentRotation = page.getRotation().angle;
+        page.setRotation(degrees((currentRotation + angleOrMap) % 360));
+      }
+    });
+  }
 
   const pdfBytes = await doc.save();
   return { pdfBytes, pageCount: pages.length };
 }
 
+export type WatermarkPosition =
+  | "center"
+  | "top-left"
+  | "top-center"
+  | "top-right"
+  | "middle-left"
+  | "middle-right"
+  | "bottom-left"
+  | "bottom-center"
+  | "bottom-right"
+  | "tiled";
+
+export type WatermarkFontFamily =
+  | "Helvetica-Bold"
+  | "Helvetica"
+  | "Times-Bold"
+  | "Times-Roman"
+  | "Courier-Bold"
+  | "Courier";
+
+export interface AddWatermarkOptions {
+  mode?: "text" | "image" | undefined;
+  imageDataUrl?: string | undefined;
+  imageScale?: number | undefined; // 10..90 (% of page width)
+  opacity?: number | undefined; // 0.05..1
+  angle?: number | undefined; // clockwise degrees (-180..180) matching CSS rotate()
+  size?: number | undefined; // font size in pt
+  color?: string | undefined; // hex color
+  fontFamily?: WatermarkFontFamily | undefined;
+  position?: WatermarkPosition | undefined;
+  tileSpacing?: number | undefined; // spacing in pt for tiled mode
+  margin?: number | undefined; // edge margin in pt
+  pageRange?: "all" | "odd" | "even" | "custom" | undefined;
+  customPages?: number[] | undefined; // 1-indexed pages
+}
+
 /**
- * Add a diagonal semi-transparent watermark to PDF pages
+ * Helper: convert any image data URL to PNG bytes via canvas when needed (e.g. WebP)
+ */
+async function dataUrlToEmbeddableImage(doc: PDFDocument, dataUrl: string) {
+  const isPng = dataUrl.startsWith("data:image/png");
+  const isJpg = dataUrl.startsWith("data:image/jpeg") || dataUrl.startsWith("data:image/jpg");
+
+  if (isPng || isJpg) {
+    const base64 = dataUrl.split(",")[1] || "";
+    const binStr = atob(base64);
+    const bytes = new Uint8Array(binStr.length);
+    for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+    return isPng ? await doc.embedPng(bytes) : await doc.embedJpg(bytes);
+  }
+
+  // Fallback: convert via offscreen canvas to PNG (handles webp, svg, etc.)
+  const imgEl = await new Promise<HTMLImageElement>((resolve, reject) => {
+    const im = new Image();
+    im.onload = () => resolve(im);
+    im.onerror = reject;
+    im.src = dataUrl;
+  });
+  const canvas = document.createElement("canvas");
+  canvas.width = imgEl.naturalWidth || 400;
+  canvas.height = imgEl.naturalHeight || 400;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Canvas context unavailable for watermark image");
+  ctx.drawImage(imgEl, 0, 0);
+  const pngUrl = canvas.toDataURL("image/png");
+  const base64 = pngUrl.split(",")[1] || "";
+  const binStr = atob(base64);
+  const bytes = new Uint8Array(binStr.length);
+  for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+  return await doc.embedPng(bytes);
+}
+
+/**
+ * Add a customizable text or image watermark to PDF pages (single placement or tiled mosaic)
  */
 export async function addWatermarkToPdf(
   buffer: ArrayBuffer,
   text: string,
-  options?: {
-    opacity?: number;
-    angle?: number;
-    size?: number;
-    color?: string;
-  }
+  options?: AddWatermarkOptions
 ): Promise<{ pdfBytes: Uint8Array; pageCount: number }> {
   const doc = await PDFDocument.load(buffer, { ignoreEncryption: true });
-  const font = await doc.embedFont(StandardFonts.HelveticaBold);
   const pages = doc.getPages();
 
+  const mode = options?.mode || "text";
   const opacity = options?.opacity !== undefined ? Math.min(1, Math.max(0.05, options.opacity)) : 0.35;
-  const angle = options?.angle !== undefined ? options.angle : 45;
-  const fontSize = options?.size || 48;
+  // CSS clockwise angle -> pdf-lib counter-clockwise angle
+  const cssAngle = options?.angle !== undefined ? options.angle : -45;
+  const pdfAngle = -cssAngle;
+  const rad = (pdfAngle * Math.PI) / 180;
+  const fontSize = Math.max(8, Math.min(200, options?.size || 48));
+  const position: WatermarkPosition = options?.position || "center";
+  const margin = Math.max(12, Math.min(160, options?.margin ?? 44));
+  const tileSpacing = Math.max(100, Math.min(420, options?.tileSpacing ?? 200));
+  const pageRange = options?.pageRange || "all";
+  const customSet = new Set(options?.customPages || []);
+
+  // Font selection
+  const fontMap: Record<WatermarkFontFamily, StandardFonts> = {
+    "Helvetica-Bold": StandardFonts.HelveticaBold,
+    Helvetica: StandardFonts.Helvetica,
+    "Times-Bold": StandardFonts.TimesRomanBold,
+    "Times-Roman": StandardFonts.TimesRoman,
+    "Courier-Bold": StandardFonts.CourierBold,
+    Courier: StandardFonts.Courier,
+  };
+  const chosenFont = fontMap[options?.fontFamily || "Helvetica-Bold"] || StandardFonts.HelveticaBold;
+  const font = await doc.embedFont(chosenFont);
 
   // Color parsing (hex or default gray)
   let r = 0.5, g = 0.5, b = 0.5;
@@ -240,86 +340,473 @@ export async function addWatermarkToPdf(
     }
   }
 
-  for (const page of pages) {
-    const { width, height } = page.getSize();
-    const textWidth = font.widthOfTextAtSize(text, fontSize);
-    const textHeight = font.heightAtSize(fontSize);
+  let embeddedImg: Awaited<ReturnType<typeof doc.embedPng>> | null = null;
+  if (mode === "image" && options?.imageDataUrl) {
+    embeddedImg = await dataUrlToEmbeddableImage(doc, options.imageDataUrl);
+  }
 
-    page.drawText(text, {
-      x: width / 2 - textWidth / 2,
-      y: height / 2 - textHeight / 2,
-      size: fontSize,
-      font,
-      color: rgb(r, g, b),
-      opacity,
-      rotate: degrees(angle),
-    });
+  const safeText = (text || "CONFIDENTIAL").trim() || "CONFIDENTIAL";
+
+  for (let i = 0; i < pages.length; i++) {
+    const page = pages[i];
+    if (!page) continue;
+    const pageNum = i + 1;
+
+    if (pageRange === "odd" && pageNum % 2 === 0) continue;
+    if (pageRange === "even" && pageNum % 2 !== 0) continue;
+    if (pageRange === "custom" && customSet.size > 0 && !customSet.has(pageNum)) continue;
+
+    const { width, height } = page.getSize();
+
+    // Helper: compute target center points (cx, cy) in PDF coordinate space (origin bottom-left)
+    const getCenters = (itemW: number, itemH: number): Array<{ cx: number; cy: number }> => {
+      if (position === "tiled") {
+        const centers: Array<{ cx: number; cy: number }> = [];
+        const stepX = Math.max(tileSpacing, itemW * 0.85 + 48);
+        const stepY = Math.max(tileSpacing * 0.85, itemH * 1.4 + 48);
+        let rowIdx = 0;
+        for (let cy = stepY * 0.5; cy < height + stepY * 0.35; cy += stepY) {
+          const offsetX = rowIdx % 2 === 1 ? stepX * 0.5 : 0;
+          for (let cx = stepX * 0.4 - offsetX; cx < width + stepX * 0.35; cx += stepX) {
+            centers.push({ cx, cy });
+          }
+          rowIdx++;
+        }
+        return centers;
+      }
+
+      const halfW = itemW / 2;
+      const halfH = itemH / 2;
+      const minX = Math.min(width / 2, margin + halfW * 0.5);
+      const maxX = Math.max(width / 2, width - margin - halfW * 0.5);
+      const minY = Math.min(height / 2, margin + halfH * 0.5);
+      const maxY = Math.max(height / 2, height - margin - halfH * 0.5);
+
+      switch (position) {
+        case "top-left":
+          return [{ cx: minX, cy: maxY }];
+        case "top-center":
+          return [{ cx: width / 2, cy: maxY }];
+        case "top-right":
+          return [{ cx: maxX, cy: maxY }];
+        case "middle-left":
+          return [{ cx: minX, cy: height / 2 }];
+        case "middle-right":
+          return [{ cx: maxX, cy: height / 2 }];
+        case "bottom-left":
+          return [{ cx: minX, cy: minY }];
+        case "bottom-center":
+          return [{ cx: width / 2, cy: minY }];
+        case "bottom-right":
+          return [{ cx: maxX, cy: minY }];
+        case "center":
+        default:
+          return [{ cx: width / 2, cy: height / 2 }];
+      }
+    };
+
+    if (mode === "image" && embeddedImg) {
+      const scalePct = Math.max(5, Math.min(95, options?.imageScale ?? 35)) / 100;
+      const imgW = width * scalePct;
+      const aspect = embeddedImg.height / Math.max(1, embeddedImg.width);
+      const imgH = imgW * aspect;
+      const dx = imgW / 2;
+      const dy = imgH / 2;
+
+      const centers = getCenters(imgW, imgH);
+      for (const { cx, cy } of centers) {
+        const x = cx - (dx * Math.cos(rad) - dy * Math.sin(rad));
+        const y = cy - (dx * Math.sin(rad) + dy * Math.cos(rad));
+        page.drawImage(embeddedImg, {
+          x,
+          y,
+          width: imgW,
+          height: imgH,
+          opacity,
+          rotate: degrees(pdfAngle),
+        });
+      }
+    } else {
+      const textWidth = font.widthOfTextAtSize(safeText, fontSize);
+      const textHeight = font.heightAtSize(fontSize);
+      const dx = textWidth / 2;
+      const dy = textHeight * 0.35;
+
+      const centers = getCenters(textWidth, textHeight);
+      for (const { cx, cy } of centers) {
+        const x = cx - (dx * Math.cos(rad) - dy * Math.sin(rad));
+        const y = cy - (dx * Math.sin(rad) + dy * Math.cos(rad));
+        page.drawText(safeText, {
+          x,
+          y,
+          size: fontSize,
+          font,
+          color: rgb(r, g, b),
+          opacity,
+          rotate: degrees(pdfAngle),
+        });
+      }
+    }
   }
 
   const pdfBytes = await doc.save();
   return { pdfBytes, pageCount: pages.length };
 }
 
+export type PdfPageNumberPosition =
+  | "top_left"
+  | "top_center"
+  | "top_right"
+  | "middle_left"
+  | "middle_center"
+  | "middle_right"
+  | "bottom_left"
+  | "bottom_center"
+  | "bottom_right";
+
+export type PdfPageNumberStyle =
+  | "arabic"
+  | "padded"
+  | "roman_upper"
+  | "roman_lower"
+  | "alpha_upper"
+  | "alpha_lower";
+
+export type PdfPageNumberFontFamily =
+  | "Helvetica"
+  | "Helvetica-Bold"
+  | "Times-Roman"
+  | "Times-Bold"
+  | "Courier"
+  | "Courier-Bold";
+
+export type PdfPageNumberBgStyle = "none" | "white" | "dark" | "orange";
+
+export interface PdfPageNumberOptions {
+  position?: PdfPageNumberPosition | undefined;
+  /** Template supporting {n} (formatted number), {total} (formatted total), {p} (raw page index) */
+  format?: string | undefined;
+  /** Number to start counting from (default 1) */
+  startPage?: number | undefined;
+  /** Number style (1, 01, I, i, A, a) */
+  numberStyle?: PdfPageNumberStyle | undefined;
+  /** Skip page 1 (cover page) */
+  skipFirstPage?: boolean | undefined;
+  /** Mirror left/right margins on facing (even) pages for book layouts */
+  mirrorFacingPages?: boolean | undefined;
+  /** Which pages receive numbers */
+  scope?: "all" | "odd" | "even" | "custom" | undefined;
+  /** Explicit 1-indexed page numbers when scope === "custom" */
+  customPages?: number[] | undefined;
+  fontFamily?: PdfPageNumberFontFamily | undefined;
+  fontSize?: number | undefined; // pt (8..36)
+  color?: string | undefined; // hex color
+  opacity?: number | undefined; // 0.1..1
+  marginX?: number | undefined; // pt (8..140)
+  marginY?: number | undefined; // pt (8..140)
+  bgStyle?: PdfPageNumberBgStyle | undefined;
+}
+
+function toRomanNumeral(num: number): string {
+  const n = Math.max(1, Math.min(3999, Math.floor(num)));
+  const vals = [1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1];
+  const syms = ["M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I"];
+  let rem = n;
+  let out = "";
+  for (let i = 0; i < vals.length; i++) {
+    while (rem >= vals[i]!) {
+      out += syms[i]!;
+      rem -= vals[i]!;
+    }
+  }
+  return out;
+}
+
+function toAlphaNumeral(num: number): string {
+  let n = Math.max(1, Math.floor(num));
+  let out = "";
+  while (n > 0) {
+    n--;
+    out = String.fromCharCode(65 + (n % 26)) + out;
+    n = Math.floor(n / 26);
+  }
+  return out;
+}
+
+export function formatSingleNumberByStyle(num: number, style: PdfPageNumberStyle = "arabic"): string {
+  const safe = Math.max(0, Math.floor(num));
+  if (style === "padded") return String(safe).padStart(2, "0");
+  if (style === "roman_upper") return toRomanNumeral(Math.max(1, safe));
+  if (style === "roman_lower") return toRomanNumeral(Math.max(1, safe)).toLowerCase();
+  if (style === "alpha_upper") return toAlphaNumeral(Math.max(1, safe));
+  if (style === "alpha_lower") return toAlphaNumeral(Math.max(1, safe)).toLowerCase();
+  return String(safe);
+}
+
 /**
- * Add page numbers to header or footer of PDF pages
+ * Determine if a 1-indexed page should receive a page number under current options
+ */
+export function shouldNumberPdfPage(
+  pageNumber1Based: number,
+  options?: PdfPageNumberOptions
+): boolean {
+  if (options?.skipFirstPage && pageNumber1Based === 1) return false;
+  const scope = options?.scope || "all";
+  if (scope === "odd") return pageNumber1Based % 2 === 1;
+  if (scope === "even") return pageNumber1Based % 2 === 0;
+  if (scope === "custom") {
+    const list = options?.customPages || [];
+    return list.includes(pageNumber1Based);
+  }
+  return true;
+}
+
+/**
+ * Resolve effective position for a 1-indexed page (handles Facing-Page Mirroring on even pages)
+ */
+export function resolveEffectivePageNumberPosition(
+  pageNumber1Based: number,
+  options?: PdfPageNumberOptions
+): PdfPageNumberPosition {
+  const pos: PdfPageNumberPosition = options?.position || "bottom_center";
+  if (!options?.mirrorFacingPages || pageNumber1Based % 2 === 1) return pos;
+  if (pos === "bottom_right") return "bottom_left";
+  if (pos === "bottom_left") return "bottom_right";
+  if (pos === "top_right") return "top_left";
+  if (pos === "top_left") return "top_right";
+  if (pos === "middle_right") return "middle_left";
+  if (pos === "middle_left") return "middle_right";
+  return pos;
+}
+
+/**
+ * Format the page number text label for a given 1-indexed page
+ */
+export function formatPageNumberLabel(
+  pageNumber1Based: number,
+  totalPages: number,
+  options?: PdfPageNumberOptions
+): string {
+  const startNum = Math.max(0, Math.floor(options?.startPage ?? 1));
+  const offset = options?.skipFirstPage ? Math.max(0, pageNumber1Based - 2) : pageNumber1Based - 1;
+  const displayNum = startNum + offset;
+  const effectiveTotal = Math.max(
+    1,
+    options?.skipFirstPage ? Math.max(1, totalPages - 1) : totalPages
+  );
+  const totalDisplay = startNum > 1 ? startNum + effectiveTotal - 1 : effectiveTotal;
+  const style = options?.numberStyle || "arabic";
+
+  const nStr = formatSingleNumberByStyle(displayNum, style);
+  const totalStr = formatSingleNumberByStyle(totalDisplay, style);
+  const template = options?.format && options.format.trim().length > 0
+    ? options.format
+    : "Page {n} of {total}";
+
+  return template
+    .replace(/\{n\}/gi, nStr)
+    .replace(/\{total\}/gi, totalStr)
+    .replace(/\{p\}/gi, String(pageNumber1Based));
+}
+
+function parseHexToRgb01(hex?: string): [number, number, number] {
+  const clean = (hex || "#1f2937").replace(/^#/, "").trim();
+  const full =
+    clean.length === 3
+      ? clean.split("").map((c) => c + c).join("")
+      : clean.padEnd(6, "0").slice(0, 6);
+  const n = parseInt(full, 16);
+  if (Number.isNaN(n)) return [0.12, 0.16, 0.22];
+  return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+}
+
+function sanitizeWinAnsiPageNum(input: string): string {
+  return input
+    .replace(/[–—]/g, "-")
+    .replace(/[“”]/g, '"')
+    .replace(/[‘’]/g, "'")
+    .replace(/•/g, "-")
+    .replace(/[^\x20-\x7E\xA0-\xFF]/g, "");
+}
+
+/**
+ * Add customizable vector page numbers to header, middle, or footer of PDF pages
  */
 export async function addPageNumbersToPdf(
   buffer: ArrayBuffer,
-  options?: {
-    position?: "bottom_center" | "bottom_right" | "bottom_left" | "top_center" | "top_right";
-    format?: string;
-    startPage?: number;
-  }
+  options?: PdfPageNumberOptions
 ): Promise<{ pdfBytes: Uint8Array; pageCount: number }> {
   const doc = await PDFDocument.load(buffer, { ignoreEncryption: true });
-  const font = await doc.embedFont(StandardFonts.Helvetica);
+
+  const fontChoice = options?.fontFamily || "Helvetica";
+  const fontMap: Record<PdfPageNumberFontFamily, StandardFonts> = {
+    Helvetica: StandardFonts.Helvetica,
+    "Helvetica-Bold": StandardFonts.HelveticaBold,
+    "Times-Roman": StandardFonts.TimesRoman,
+    "Times-Bold": StandardFonts.TimesRomanBold,
+    Courier: StandardFonts.Courier,
+    "Courier-Bold": StandardFonts.CourierBold,
+  };
+  const font = await doc.embedFont(fontMap[fontChoice] || StandardFonts.Helvetica);
+
   const pages = doc.getPages();
   const total = pages.length;
-  const startNum = options?.startPage || 1;
-  const pos = options?.position || "bottom_center";
+  const fontSize = Math.max(7, Math.min(48, options?.fontSize ?? 11));
+  const opacity = Math.max(0.1, Math.min(1, options?.opacity ?? 1));
+  const marginX = Math.max(6, Math.min(160, options?.marginX ?? 32));
+  const marginY = Math.max(6, Math.min(160, options?.marginY ?? 28));
+  const bgStyle: PdfPageNumberBgStyle = options?.bgStyle || "none";
+  const [cr, cg, cb] = parseHexToRgb01(options?.color || "#1f2937");
 
   for (let i = 0; i < total; i++) {
     const page = pages[i];
     if (!page) continue;
-    const { width, height } = page.getSize();
-    const num = startNum + i;
+    const pageNum1Based = i + 1;
+    if (!shouldNumberPdfPage(pageNum1Based, options)) continue;
 
-    let textStr = `Page ${num} of ${total}`;
-    if (options?.format === "{n}") textStr = `${num}`;
-    else if (options?.format === "- {n} -") textStr = `- ${num} -`;
-    else if (options?.format === "Page {n}") textStr = `Page ${num}`;
+    const box = page.getCropBox();
+    const bx = box.x;
+    const by = box.y;
+    const width = Math.max(1, box.width);
+    const height = Math.max(1, box.height);
 
-    const textWidth = font.widthOfTextAtSize(textStr, 10);
-    const margin = 28;
+    const rawText = formatPageNumberLabel(pageNum1Based, total, options);
+    const textStr = sanitizeWinAnsiPageNum(rawText);
+    if (!textStr) continue;
 
-    let x = width / 2 - textWidth / 2;
-    let y = margin;
+    const textWidth = font.widthOfTextAtSize(textStr, fontSize);
+    const pos = resolveEffectivePageNumberPosition(pageNum1Based, options);
 
-    if (pos === "bottom_right") {
-      x = width - margin - textWidth;
-      y = margin;
-    } else if (pos === "bottom_left") {
-      x = margin;
-      y = margin;
-    } else if (pos === "top_center") {
-      x = width / 2 - textWidth / 2;
-      y = height - margin;
-    } else if (pos === "top_right") {
-      x = width - margin - textWidth;
-      y = height - margin;
+    // Horizontal alignment
+    let x = bx + width / 2 - textWidth / 2;
+    if (pos.endsWith("_left")) {
+      x = bx + marginX;
+    } else if (pos.endsWith("_right")) {
+      x = bx + width - marginX - textWidth;
     }
+
+    // Vertical alignment
+    let y = by + marginY;
+    if (pos.startsWith("top_")) {
+      y = by + height - marginY - fontSize;
+    } else if (pos.startsWith("middle_")) {
+      y = by + height / 2 - fontSize / 2;
+    }
+
+    // Optional pill badge behind page number
+    if (bgStyle !== "none") {
+      const padX = Math.max(6, fontSize * 0.65);
+      const padY = Math.max(3, fontSize * 0.32);
+      const pillColor =
+        bgStyle === "white"
+          ? rgb(1, 1, 1)
+          : bgStyle === "dark"
+            ? rgb(0.06, 0.06, 0.08)
+            : rgb(1, 0.333, 0);
+      const pillBorder =
+        bgStyle === "white"
+          ? rgb(0.84, 0.86, 0.9)
+          : bgStyle === "dark"
+            ? rgb(0.18, 0.18, 0.22)
+            : rgb(0.9, 0.28, 0);
+
+      page.drawRectangle({
+        x: x - padX,
+        y: y - padY,
+        width: textWidth + padX * 2,
+        height: fontSize + padY * 2,
+        color: pillColor,
+        borderColor: pillBorder,
+        borderWidth: 0.75,
+        opacity: Math.min(0.95, opacity),
+      });
+    }
+
+    const effectiveTextColor =
+      bgStyle === "dark" || bgStyle === "orange" ? rgb(1, 1, 1) : rgb(cr, cg, cb);
 
     page.drawText(textStr, {
       x,
       y,
-      size: 10,
+      size: fontSize,
       font,
-      color: rgb(0.3, 0.3, 0.3),
+      color: effectiveTextColor,
+      opacity,
     });
   }
 
   const pdfBytes = await doc.save();
   return { pdfBytes, pageCount: total };
+}
+
+export interface RearrangePageItem {
+  /** 1-indexed source page number; 0 inserts a blank page matching document page size */
+  sourcePage: number;
+  /** Optional extra rotation delta in degrees (0, 90, 180, 270) */
+  rotationDelta?: number | undefined;
+}
+
+/**
+ * Rearrange, duplicate, rotate, remove, or insert blank pages in a PDF document
+ */
+export async function rearrangePdfPages(
+  buffer: ArrayBuffer,
+  items: RearrangePageItem[]
+): Promise<{ pdfBytes: Uint8Array; pageCount: number }> {
+  if (!items || items.length === 0) {
+    throw new Error("Please keep at least one page in the document.");
+  }
+
+  const srcDoc = await PDFDocument.load(buffer, { ignoreEncryption: true });
+  const total = srcDoc.getPageCount();
+  const newDoc = await PDFDocument.create();
+
+  // Preserve metadata when available
+  try {
+    const title = srcDoc.getTitle();
+    const author = srcDoc.getAuthor();
+    const subject = srcDoc.getSubject();
+    if (title) newDoc.setTitle(title);
+    if (author) newDoc.setAuthor(author);
+    if (subject) newDoc.setSubject(subject);
+  } catch {
+    // ignore metadata errors
+  }
+
+  const firstSrcPage = srcDoc.getPage(0);
+  const defaultSize = firstSrcPage ? firstSrcPage.getSize() : { width: 595.28, height: 841.89 };
+
+  for (const item of items) {
+    if (item.sourcePage === 0) {
+      // Insert blank page matching document's standard size
+      const blank = newDoc.addPage([defaultSize.width, defaultSize.height]);
+      const delta = ((Math.round(item.rotationDelta || 0) % 360) + 360) % 360;
+      if (delta !== 0) {
+        blank.setRotation(degrees(delta));
+      }
+      continue;
+    }
+
+    const idx = item.sourcePage - 1;
+    if (idx < 0 || idx >= total) continue;
+
+    const [copiedPage] = await newDoc.copyPages(srcDoc, [idx]);
+    if (!copiedPage) continue;
+
+    const delta = ((Math.round(item.rotationDelta || 0) % 360) + 360) % 360;
+    if (delta !== 0) {
+      const curAngle = copiedPage.getRotation().angle;
+      copiedPage.setRotation(degrees((curAngle + delta) % 360));
+    }
+    newDoc.addPage(copiedPage);
+  }
+
+  if (newDoc.getPageCount() === 0) {
+    throw new Error("No valid pages remained after rearranging.");
+  }
+
+  const pdfBytes = await newDoc.save();
+  return { pdfBytes, pageCount: newDoc.getPageCount() };
 }
 
 /**
@@ -335,6 +822,17 @@ export async function removePdfPages(
 
   // Create new doc with remaining pages
   const newDoc = await PDFDocument.create();
+  try {
+    const title = doc.getTitle();
+    const author = doc.getAuthor();
+    const subject = doc.getSubject();
+    if (title) newDoc.setTitle(title);
+    if (author) newDoc.setAuthor(author);
+    if (subject) newDoc.setSubject(subject);
+  } catch {
+    // ignore
+  }
+
   const keepIndices: number[] = [];
   for (let i = 0; i < total; i++) {
     if (!removeSet.has(i)) {
@@ -343,7 +841,7 @@ export async function removePdfPages(
   }
 
   if (keepIndices.length === 0) {
-    throw new Error("Cannot remove all pages from the document.");
+    throw new Error("Cannot remove all pages from the document. At least 1 page must remain.");
   }
 
   const copied = await newDoc.copyPages(doc, keepIndices);
@@ -362,6 +860,17 @@ export async function extractPdfPages(
 ): Promise<{ pdfBytes: Uint8Array; pageCount: number }> {
   const doc = await PDFDocument.load(buffer, { ignoreEncryption: true });
   const newDoc = await PDFDocument.create();
+  try {
+    const title = doc.getTitle();
+    const author = doc.getAuthor();
+    const subject = doc.getSubject();
+    if (title) newDoc.setTitle(title);
+    if (author) newDoc.setAuthor(author);
+    if (subject) newDoc.setSubject(subject);
+  } catch {
+    // ignore
+  }
+
   const total = doc.getPageCount();
 
   const validIndices = pagesToExtract
@@ -377,6 +886,32 @@ export async function extractPdfPages(
 
   const pdfBytes = await newDoc.save();
   return { pdfBytes, pageCount: newDoc.getPageCount() };
+}
+
+/**
+ * Extract each specified page (1-indexed) into its own standalone 1-page PDF buffer
+ */
+export async function extractPdfPagesAsSeparateFiles(
+  buffer: ArrayBuffer,
+  pagesToExtract: number[]
+): Promise<Array<{ pageNumber: number; pdfBytes: Uint8Array }>> {
+  const doc = await PDFDocument.load(buffer, { ignoreEncryption: true });
+  const total = doc.getPageCount();
+  const validPages = pagesToExtract.filter((p) => p >= 1 && p <= total);
+  if (validPages.length === 0) {
+    throw new Error("No valid pages selected for extraction.");
+  }
+
+  const results: Array<{ pageNumber: number; pdfBytes: Uint8Array }> = [];
+  for (const pageNum of validPages) {
+    const singleDoc = await PDFDocument.create();
+    const [copied] = await singleDoc.copyPages(doc, [pageNum - 1]);
+    if (!copied) continue;
+    singleDoc.addPage(copied);
+    const pdfBytes = await singleDoc.save();
+    results.push({ pageNumber: pageNum, pdfBytes });
+  }
+  return results;
 }
 
 export interface CompressPdfOptions {
@@ -684,22 +1219,168 @@ export async function compressPdfDocument(
   }
 }
 
+export interface ProtectPdfOptions {
+  allowPrinting?: boolean | undefined;
+  allowCopying?: boolean | undefined;
+  ownerPassword?: string | undefined;
+}
+
 /**
- * Protect PDF with password
+ * Protect PDF with real ISO 32000-1 128-bit RC4 password encryption & permissions
  */
 export async function protectPdfDocument(
   buffer: ArrayBuffer,
-  userPassword: string
+  userPassword: string,
+  options?: ProtectPdfOptions
 ): Promise<{ pdfBytes: Uint8Array; pageCount: number }> {
-  const doc = await PDFDocument.load(buffer, { ignoreEncryption: true });
+  return encryptPdfDocumentBytes(buffer, {
+    userPassword,
+    ownerPassword: options?.ownerPassword,
+    allowPrinting: options?.allowPrinting ?? true,
+    allowCopying: options?.allowCopying ?? true,
+  });
+}
 
-  // Set document title and metadata
-  doc.setTitle(doc.getTitle() || "Protected Document");
-  doc.setProducer("bg PDF Security Suite");
+/**
+ * Detect whether a PDF ArrayBuffer is encrypted and requires a user password to open
+ */
+export async function checkPdfEncryption(
+  buffer: ArrayBuffer
+): Promise<{ requiresPassword: boolean; isEncrypted: boolean }> {
+  try {
+    const pdfjs = await getPdfJs();
+    const copy = buffer.slice(0);
+    const loadingTask = pdfjs.getDocument({
+      data: new Uint8Array(copy),
+      useSystemFonts: true,
+      cMapUrl: `https://unpkg.com/pdfjs-dist@${pdfjs.version || "6.3.289"}/cmaps/`,
+      cMapPacked: true,
+      standardFontDataUrl: `https://unpkg.com/pdfjs-dist@${pdfjs.version || "6.3.289"}/standard_fonts/`,
+    });
 
-  // Save with optimized streams; pdf-lib password protection or custom security tag
-  const pdfBytes = await doc.save({ useObjectStreams: true });
-  return { pdfBytes, pageCount: doc.getPageCount() };
+    try {
+      const pdfDoc = await loadingTask.promise;
+      await (pdfDoc as any).destroy?.().catch?.(() => {});
+    } catch (err: any) {
+      const msg = String(err?.message || "").toLowerCase();
+      if (
+        err?.name === "PasswordException" ||
+        err?.code === 1 ||
+        err?.code === 2 ||
+        msg.includes("password")
+      ) {
+        return { requiresPassword: true, isEncrypted: true };
+      }
+      // Non-password error: let normal loader handle it
+      return { requiresPassword: false, isEncrypted: false };
+    }
+
+    // Opened without user password — check if owner-restricted encryption dictionary exists
+    try {
+      const probe = await PDFDocument.load(buffer, { ignoreEncryption: true });
+      return { requiresPassword: false, isEncrypted: probe.isEncrypted };
+    } catch {
+      return { requiresPassword: false, isEncrypted: false };
+    }
+  } catch {
+    return { requiresPassword: false, isEncrypted: false };
+  }
+}
+
+/**
+ * Unlock / decrypt a password-protected or permission-restricted PDF and remove all locks permanently
+ */
+export async function unlockPdfDocument(
+  buffer: ArrayBuffer,
+  password?: string
+): Promise<{ pdfBytes: Uint8Array; pageCount: number }> {
+  // 1. Verify password & decrypt using pdfjs-dist (supports RC4-40, RC4-128, AES-128, AES-256)
+  const pdfjs = await getPdfJs();
+  const copyBuffer = buffer.slice(0);
+  const loadingTask = pdfjs.getDocument({
+    data: new Uint8Array(copyBuffer),
+    password: password || undefined,
+    useSystemFonts: true,
+    cMapUrl: `https://unpkg.com/pdfjs-dist@${pdfjs.version || "6.3.289"}/cmaps/`,
+    cMapPacked: true,
+    standardFontDataUrl: `https://unpkg.com/pdfjs-dist@${pdfjs.version || "6.3.289"}/standard_fonts/`,
+  });
+
+  let pdfDoc: Awaited<typeof loadingTask.promise>;
+  try {
+    pdfDoc = await loadingTask.promise;
+  } catch (err: any) {
+    const msg = String(err?.message || "").toLowerCase();
+    if (err?.name === "PasswordException" || err?.code === 1 || err?.code === 2 || msg.includes("password")) {
+      if (err?.code === 2 || msg.includes("incorrect")) {
+        throw new Error("Incorrect password. Please enter the right password for this PDF.");
+      }
+      throw new Error("This PDF is password-protected. Please enter its password to unlock it.");
+    }
+    throw new Error(err?.message || "Failed to read PDF document for unlocking.");
+  }
+
+  const totalPages = Math.max(1, pdfDoc.numPages || 1);
+
+  // 2. If the PDF isn't encrypted at all, do a fast lossless vector rebuild
+  try {
+    const probeDoc = await PDFDocument.load(buffer, { ignoreEncryption: true });
+    if (!probeDoc.isEncrypted) {
+      const cleanDoc = await PDFDocument.create();
+      const copied = await cleanDoc.copyPages(probeDoc, probeDoc.getPageIndices());
+      copied.forEach((p) => cleanDoc.addPage(p));
+      const pdfBytes = await cleanDoc.save({ useObjectStreams: true });
+      await (pdfDoc as any).destroy?.().catch?.(() => {});
+      return { pdfBytes, pageCount: cleanDoc.getPageCount() };
+    }
+  } catch {
+    // Proceed to decrypted reconstruction below
+  }
+
+  // 3. Reconstruct decrypted pages cleanly into a brand new unencrypted PDF document
+  const unlockedDoc = await PDFDocument.create();
+  unlockedDoc.setProducer("bg.tools PDF Unlocker");
+
+  for (let p = 1; p <= totalPages; p++) {
+    const page = await pdfDoc.getPage(p);
+    const viewport1x = page.getViewport({ scale: 1.0 });
+    const renderScale = 2.0; // High-DPI crisp output
+    const viewport = page.getViewport({ scale: renderScale });
+
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(10, Math.round(viewport.width));
+    canvas.height = Math.max(10, Math.round(viewport.height));
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Canvas context unavailable for PDF decryption.");
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    await page.render({
+      canvasContext: ctx,
+      viewport,
+      intent: "print",
+    } as any).promise;
+
+    const jpgDataUrl = canvas.toDataURL("image/jpeg", 0.94);
+    const base64 = jpgDataUrl.split(",")[1] || "";
+    const binStr = atob(base64);
+    const jpgBytes = new Uint8Array(binStr.length);
+    for (let i = 0; i < binStr.length; i++) jpgBytes[i] = binStr.charCodeAt(i);
+
+    const embeddedImg = await unlockedDoc.embedJpg(jpgBytes);
+    const newPage = unlockedDoc.addPage([viewport1x.width, viewport1x.height]);
+    newPage.drawImage(embeddedImg, {
+      x: 0,
+      y: 0,
+      width: viewport1x.width,
+      height: viewport1x.height,
+    });
+  }
+
+  await (pdfDoc as any).destroy?.().catch?.(() => {});
+  const pdfBytes = await unlockedDoc.save({ useObjectStreams: true });
+  return { pdfBytes, pageCount: unlockedDoc.getPageCount() };
 }
 
 /**
@@ -720,28 +1401,360 @@ export async function flattenPdfDocument(
   return { pdfBytes, pageCount: doc.getPageCount() };
 }
 
+export type PdfPageSizePresetId =
+  | "a4"
+  | "letter"
+  | "legal"
+  | "a3"
+  | "a5"
+  | "a6"
+  | "b5"
+  | "b4"
+  | "tabloid"
+  | "executive"
+  | "custom";
+
+export type PdfPageSizeUnit = "mm" | "cm" | "in" | "pt";
+export type PdfPageOrientation = "auto" | "portrait" | "landscape";
+export type PdfPageFitMode = "fit" | "fill" | "stretch" | "keep-size";
+export type PdfPageAlignment =
+  | "top-left"
+  | "top-center"
+  | "top-right"
+  | "middle-left"
+  | "center"
+  | "middle-right"
+  | "bottom-left"
+  | "bottom-center"
+  | "bottom-right";
+
+export interface PdfPageSizePresetMeta {
+  id: Exclude<PdfPageSizePresetId, "custom">;
+  label: string;
+  subLabel: string;
+  widthPt: number;
+  heightPt: number;
+  widthMm: number;
+  heightMm: number;
+}
+
+export const PDF_PAGE_SIZE_PRESETS: PdfPageSizePresetMeta[] = [
+  { id: "a4", label: "A4", subLabel: "210 × 297 mm", widthPt: 595.28, heightPt: 841.89, widthMm: 210, heightMm: 297 },
+  { id: "letter", label: "US Letter", subLabel: "8.5 × 11 in", widthPt: 612.0, heightPt: 792.0, widthMm: 215.9, heightMm: 279.4 },
+  { id: "legal", label: "US Legal", subLabel: "8.5 × 14 in", widthPt: 612.0, heightPt: 1008.0, widthMm: 215.9, heightMm: 355.6 },
+  { id: "a3", label: "A3", subLabel: "297 × 420 mm", widthPt: 841.89, heightPt: 1190.55, widthMm: 297, heightMm: 420 },
+  { id: "a5", label: "A5", subLabel: "148 × 210 mm", widthPt: 419.53, heightPt: 595.28, widthMm: 148, heightMm: 210 },
+  { id: "a6", label: "A6", subLabel: "105 × 148 mm", widthPt: 297.64, heightPt: 419.53, widthMm: 105, heightMm: 148 },
+  { id: "b5", label: "B5 (ISO)", subLabel: "176 × 250 mm", widthPt: 498.9, heightPt: 708.66, widthMm: 176, heightMm: 250 },
+  { id: "b4", label: "B4 (ISO)", subLabel: "250 × 353 mm", widthPt: 708.66, heightPt: 1000.63, widthMm: 250, heightMm: 353 },
+  { id: "tabloid", label: "Tabloid", subLabel: "11 × 17 in", widthPt: 792.0, heightPt: 1224.0, widthMm: 279.4, heightMm: 431.8 },
+  { id: "executive", label: "Executive", subLabel: "7.25 × 10.5 in", widthPt: 522.0, heightPt: 756.0, widthMm: 184.2, heightMm: 266.7 },
+];
+
+export interface PdfPageSizeOptions {
+  preset?: PdfPageSizePresetId | undefined;
+  customWidth?: number | undefined;
+  customHeight?: number | undefined;
+  unit?: PdfPageSizeUnit | undefined;
+  orientation?: PdfPageOrientation | undefined;
+  fitMode?: PdfPageFitMode | undefined;
+  alignment?: PdfPageAlignment | undefined;
+  marginTop?: number | undefined;
+  marginRight?: number | undefined;
+  marginBottom?: number | undefined;
+  marginLeft?: number | undefined;
+  marginUnit?: PdfPageSizeUnit | undefined;
+  scope?: "all" | "current" | "custom" | undefined;
+  currentPage?: number | undefined;
+  customPages?: number[] | undefined;
+}
+
+export function unitValueToPoints(val: number, unit: PdfPageSizeUnit = "mm"): number {
+  if (!Number.isFinite(val)) return 0;
+  if (unit === "mm") return (val * 72) / 25.4;
+  if (unit === "cm") return (val * 72) / 2.54;
+  if (unit === "in") return val * 72;
+  return val;
+}
+
+export function pointsToUnitValue(pt: number, unit: PdfPageSizeUnit = "mm"): number {
+  if (!Number.isFinite(pt)) return 0;
+  if (unit === "mm") return (pt * 25.4) / 72;
+  if (unit === "cm") return (pt * 2.54) / 72;
+  if (unit === "in") return pt / 72;
+  return pt;
+}
+
+export function resolveTargetPageSizePoints(
+  options: PdfPageSizeOptions,
+  sourceWidthPt = 595.28,
+  sourceHeightPt = 841.89
+): [number, number] {
+  const presetId = options.preset || "a4";
+  const unit = options.unit || "mm";
+  let baseW = 595.28;
+  let baseH = 841.89;
+
+  if (presetId === "custom") {
+    baseW = Math.max(36, Math.min(14400, unitValueToPoints(options.customWidth ?? 210, unit)));
+    baseH = Math.max(36, Math.min(14400, unitValueToPoints(options.customHeight ?? 297, unit)));
+  } else {
+    const found = PDF_PAGE_SIZE_PRESETS.find((p) => p.id === presetId) || PDF_PAGE_SIZE_PRESETS[0]!;
+    baseW = found.widthPt;
+    baseH = found.heightPt;
+  }
+
+  const orientation = options.orientation || "auto";
+  const shortSide = Math.min(baseW, baseH);
+  const longSide = Math.max(baseW, baseH);
+
+  if (orientation === "portrait") {
+    return [shortSide, longSide];
+  }
+  if (orientation === "landscape") {
+    return [longSide, shortSide];
+  }
+  // Auto orientation: match source page's portrait/landscape orientation (unless custom explicitly specified)
+  if (presetId === "custom") {
+    return [baseW, baseH];
+  }
+  return sourceWidthPt > sourceHeightPt * 1.02 ? [longSide, shortSide] : [shortSide, longSide];
+}
+
 /**
- * Resize PDF page dimensions (e.g. to A4 or US Letter)
+ * Resize PDF page dimensions with lossless vector XObject scaling, margins, alignment,
+ * orientation, custom sizes, and selective page range support.
  */
 export async function changePdfPageDimensions(
   buffer: ArrayBuffer,
-  targetSize: "a4" | "letter" | "a3" | "legal" = "a4"
+  sizeOrOptions: PdfPageSizePresetId | PdfPageSizeOptions = "a4"
+): Promise<{ pdfBytes: Uint8Array; pageCount: number }> {
+  const options: PdfPageSizeOptions =
+    typeof sizeOrOptions === "string" ? { preset: sizeOrOptions } : sizeOrOptions;
+
+  const srcDoc = await PDFDocument.load(buffer, { ignoreEncryption: true });
+  const srcPages = srcDoc.getPages();
+  const outDoc = await PDFDocument.create();
+
+  // Preserve basic metadata
+  try {
+    if (srcDoc.getTitle()) outDoc.setTitle(srcDoc.getTitle()!);
+    if (srcDoc.getAuthor()) outDoc.setAuthor(srcDoc.getAuthor()!);
+  } catch {
+    // Ignore metadata copy errors
+  }
+
+  const scope = options.scope || "all";
+  const currentPage = options.currentPage || 1;
+  const customSet = new Set(options.customPages || []);
+  const fitMode = options.fitMode || "fit";
+  const alignment = options.alignment || "center";
+  const marginUnit = options.marginUnit || options.unit || "mm";
+
+  const mTop = Math.max(0, unitValueToPoints(options.marginTop ?? 0, marginUnit));
+  const mRight = Math.max(0, unitValueToPoints(options.marginRight ?? 0, marginUnit));
+  const mBottom = Math.max(0, unitValueToPoints(options.marginBottom ?? 0, marginUnit));
+  const mLeft = Math.max(0, unitValueToPoints(options.marginLeft ?? 0, marginUnit));
+
+  for (let i = 0; i < srcPages.length; i++) {
+    const pageNum = i + 1;
+    const shouldResize =
+      scope === "all" ||
+      (scope === "current" && pageNum === currentPage) ||
+      (scope === "custom" && (customSet.size === 0 || customSet.has(pageNum)));
+
+    if (!shouldResize) {
+      const [copied] = await outDoc.copyPages(srcDoc, [i]);
+      if (copied) outDoc.addPage(copied);
+      continue;
+    }
+
+    const srcPage = srcPages[i]!;
+    const box = srcPage.getCropBox();
+    const bw = Math.max(1, box.width);
+    const bh = Math.max(1, box.height);
+    const rawRot = ((Math.round(srcPage.getRotation().angle) % 360) + 360) % 360;
+    const isSwapped = rawRot === 90 || rawRot === 270;
+    const visW = isSwapped ? bh : bw;
+    const visH = isSwapped ? bw : bh;
+
+    const [targetW, targetH] = resolveTargetPageSizePoints(options, visW, visH);
+
+    // Clamp margins so printable area stays positive
+    const clampedLeft = Math.min(mLeft, targetW * 0.42);
+    const clampedRight = Math.min(mRight, targetW * 0.42);
+    const clampedTop = Math.min(mTop, targetH * 0.42);
+    const clampedBottom = Math.min(mBottom, targetH * 0.42);
+    const innerW = Math.max(12, targetW - clampedLeft - clampedRight);
+    const innerH = Math.max(12, targetH - clampedTop - clampedBottom);
+
+    let drawVisW = visW;
+    let drawVisH = visH;
+    if (fitMode === "fit") {
+      const scale = Math.min(innerW / visW, innerH / visH);
+      drawVisW = visW * scale;
+      drawVisH = visH * scale;
+    } else if (fitMode === "fill") {
+      const scale = Math.max(innerW / visW, innerH / visH);
+      drawVisW = visW * scale;
+      drawVisH = visH * scale;
+    } else if (fitMode === "stretch") {
+      drawVisW = innerW;
+      drawVisH = innerH;
+    } else {
+      // keep-size: preserve original physical size (100% scale)
+      drawVisW = visW;
+      drawVisH = visH;
+    }
+
+    // Visual target box bottom-left (vx, vy)
+    let vx = clampedLeft + (innerW - drawVisW) / 2;
+    let vy = clampedBottom + (innerH - drawVisH) / 2;
+
+    if (alignment.endsWith("-left")) vx = clampedLeft;
+    else if (alignment.endsWith("-right")) vx = clampedLeft + innerW - drawVisW;
+
+    if (alignment.startsWith("top-")) vy = clampedBottom + innerH - drawVisH;
+    else if (alignment.startsWith("bottom-")) vy = clampedBottom;
+
+    const newPage = outDoc.addPage([targetW, targetH]);
+    // Crisp white canvas background for clean printing
+    newPage.drawRectangle({
+      x: 0,
+      y: 0,
+      width: targetW,
+      height: targetH,
+      color: rgb(1, 1, 1),
+    });
+
+    const embedded = await outDoc.embedPage(srcPage, {
+      left: box.x,
+      bottom: box.y,
+      right: box.x + bw,
+      top: box.y + bh,
+    });
+
+    // Place embedded XObject accounting for source page /Rotate so visual orientation is exact
+    if (rawRot === 90) {
+      newPage.drawPage(embedded, {
+        x: vx,
+        y: vy + drawVisH,
+        width: drawVisH,
+        height: drawVisW,
+        rotate: degrees(-90),
+      });
+    } else if (rawRot === 180) {
+      newPage.drawPage(embedded, {
+        x: vx + drawVisW,
+        y: vy + drawVisH,
+        width: drawVisW,
+        height: drawVisH,
+        rotate: degrees(180),
+      });
+    } else if (rawRot === 270) {
+      newPage.drawPage(embedded, {
+        x: vx + drawVisW,
+        y: vy,
+        width: drawVisH,
+        height: drawVisW,
+        rotate: degrees(90),
+      });
+    } else {
+      newPage.drawPage(embedded, {
+        x: vx,
+        y: vy,
+        width: drawVisW,
+        height: drawVisH,
+      });
+    }
+  }
+
+  const pdfBytes = await outDoc.save({ useObjectStreams: true });
+  return { pdfBytes, pageCount: outDoc.getPageCount() };
+}
+
+export interface CropPdfArea {
+  xPercent: number; // 0..100 from left of visual page
+  yPercent: number; // 0..100 from top of visual page
+  widthPercent: number; // 1..100
+  heightPercent: number; // 1..100
+}
+
+export interface CropPdfOptions {
+  area: CropPdfArea;
+  scope?: "all" | "current" | "custom" | undefined;
+  currentPage?: number | undefined; // 1-indexed
+  customPages?: number[] | undefined; // 1-indexed
+}
+
+/**
+ * Crop PDF pages to the user-selected visual area (rotation-aware CropBox + MediaBox)
+ */
+export async function cropPdfPages(
+  buffer: ArrayBuffer,
+  options: CropPdfOptions
 ): Promise<{ pdfBytes: Uint8Array; pageCount: number }> {
   const doc = await PDFDocument.load(buffer, { ignoreEncryption: true });
   const pages = doc.getPages();
 
-  // Dimensions in points (72 points = 1 inch)
-  const sizeMap: Record<string, [number, number]> = {
-    a4: [595.28, 841.89],
-    letter: [612.0, 792.0],
-    a3: [841.89, 1190.55],
-    legal: [612.0, 1008.0],
-  };
+  const u0 = Math.max(0, Math.min(0.98, options.area.xPercent / 100));
+  const v0 = Math.max(0, Math.min(0.98, options.area.yPercent / 100));
+  const u1 = Math.max(u0 + 0.02, Math.min(1, (options.area.xPercent + options.area.widthPercent) / 100));
+  const v1 = Math.max(v0 + 0.02, Math.min(1, (options.area.yPercent + options.area.heightPercent) / 100));
 
-  const [targetW, targetH] = sizeMap[targetSize] || sizeMap["a4"]!;
+  const scope = options.scope || "all";
+  const currentPage = options.currentPage || 1;
+  const customSet = new Set(options.customPages || []);
 
-  pages.forEach((page) => {
-    page.setSize(targetW, targetH);
+  pages.forEach((page, index) => {
+    const pageNum = index + 1;
+    if (scope === "current" && pageNum !== currentPage) return;
+    if (scope === "custom" && customSet.size > 0 && !customSet.has(pageNum)) return;
+
+    // Use existing visible CropBox (falls back to MediaBox in pdf-lib)
+    const box = page.getCropBox();
+    const bx = box.x;
+    const by = box.y;
+    const bw = box.width;
+    const bh = box.height;
+
+    const rot = ((page.getRotation().angle % 360) + 360) % 360;
+
+    let nx = bx;
+    let ny = by;
+    let nw = bw;
+    let nh = bh;
+
+    if (rot === 90) {
+      nx = bx + v0 * bw;
+      nw = (v1 - v0) * bw;
+      ny = by + u0 * bh;
+      nh = (u1 - u0) * bh;
+    } else if (rot === 180) {
+      nx = bx + (1 - u1) * bw;
+      nw = (u1 - u0) * bw;
+      ny = by + v0 * bh;
+      nh = (v1 - v0) * bh;
+    } else if (rot === 270) {
+      nx = bx + (1 - v1) * bw;
+      nw = (v1 - v0) * bw;
+      ny = by + (1 - u1) * bh;
+      nh = (u1 - u0) * bh;
+    } else {
+      nx = bx + u0 * bw;
+      nw = (u1 - u0) * bw;
+      ny = by + (1 - v1) * bh;
+      nh = (v1 - v0) * bh;
+    }
+
+    // Clamp to valid positive dimensions
+    const safeW = Math.max(10, nw);
+    const safeH = Math.max(10, nh);
+
+    page.setCropBox(nx, ny, safeW, safeH);
+    page.setMediaBox(nx, ny, safeW, safeH);
+    page.setTrimBox(nx, ny, safeW, safeH);
+    page.setBleedBox(nx, ny, safeW, safeH);
   });
 
   const pdfBytes = await doc.save({ useObjectStreams: true });
@@ -3373,7 +4386,7 @@ export async function generateFillableFormPdf(
                 borderWidth: 1,
                 backgroundColor: bgLight,
               });
-            } catch {}
+            } catch { }
             currentPage.drawText(opt, {
               x: optX + 18,
               y: curY - 11,
@@ -3396,7 +4409,7 @@ export async function generateFillableFormPdf(
                 borderWidth: 1,
                 backgroundColor: bgLight,
               });
-            } catch {}
+            } catch { }
             currentPage.drawText(opt, {
               x: targetX + 18,
               y: curY - 10,
@@ -3440,7 +4453,7 @@ export async function generateFillableFormPdf(
         let rg: any;
         try {
           rg = form.createRadioGroup(fieldKey);
-        } catch {}
+        } catch { }
 
         if (isInline) {
           const optColW = targetW / opts.length;
@@ -3454,7 +4467,7 @@ export async function generateFillableFormPdf(
                   width: 13,
                   height: 13,
                 });
-              } catch {}
+              } catch { }
             } else {
               currentPage.drawCircle({
                 x: optX + 6.5,
@@ -3484,7 +4497,7 @@ export async function generateFillableFormPdf(
                   width: 13,
                   height: 13,
                 });
-              } catch {}
+              } catch { }
             } else {
               currentPage.drawCircle({
                 x: targetX + 6.5,
@@ -3545,7 +4558,7 @@ export async function generateFillableFormPdf(
             borderWidth: 1,
             backgroundColor: bgLight,
           });
-        } catch {}
+        } catch { }
         if (advanceCursor) curY -= (14 + 24 + 12);
         break;
       }
@@ -3652,7 +4665,7 @@ export async function generateFillableFormPdf(
             borderWidth: 0,
             backgroundColor: rgb(0.96, 0.98, 1),
           });
-        } catch {}
+        } catch { }
         if (advanceCursor) curY -= (14 + 24 + 12);
         break;
       }
@@ -3700,7 +4713,7 @@ export async function generateFillableFormPdf(
               height: boxSize,
               borderWidth: 0,
             });
-          } catch {}
+          } catch { }
         }
         if (advanceCursor) curY -= (14 + boxSize + 12);
         break;
@@ -3763,7 +4776,7 @@ export async function generateFillableFormPdf(
             borderWidth: 1,
             backgroundColor: bgLight,
           });
-        } catch {}
+        } catch { }
         if (advanceCursor) curY -= (14 + 24 + 12);
         break;
       }

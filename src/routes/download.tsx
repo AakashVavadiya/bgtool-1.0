@@ -1,9 +1,10 @@
 import { useState, useEffect, useRef } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { motion, AnimatePresence } from "motion/react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { toast } from "sonner";
-import { Monitor, Smartphone, Apple, Chrome, Zap, FolderDown, Cloud, Bell, ArrowRight, ChevronDown, Laptop, Check, Clock, ShieldCheck, MousePointerClick, Copy, Layers } from "lucide-react";
+import { Monitor, Smartphone, Apple, Chrome, Zap, FolderDown, Cloud, Bell, ArrowRight, ChevronDown, Laptop, Check, Clock, ShieldCheck, MousePointerClick, Copy, Layers, Wrench, FileText, Image as ImageIcon, Globe, Sparkles } from "lucide-react";
 
 import { buildPageMeta, buildBreadcrumbsSchema } from "@/lib/seo";
 
@@ -48,7 +49,9 @@ export const Route = createFileRoute("/download")({
   component: DownloadPage,
 });
 
-type Platform = "windows" | "mac" | "linux" | "android" | "ios" | "chrome";
+type CorePlatform = "windows" | "mac" | "linux" | "android" | "ios" | "chrome";
+type Platform = CorePlatform | "pdf-windows" | "pdf-mobile" | "jpg-windows" | "jpg-mobile";
+type DownloadTab = "suite" | "tools" | "browser";
 
 interface SystemReq {
   os: string;
@@ -57,7 +60,7 @@ interface SystemReq {
   storage: string;
 }
 
-const SYSTEM_REQS: Record<Platform, SystemReq> = {
+const SYSTEM_REQS: Record<CorePlatform, SystemReq> = {
   windows: {
     os: "Windows 10 / 11 (64-bit, v1903 or later)",
     ram: "4 GB RAM minimum",
@@ -129,12 +132,16 @@ const NOTIFY_PLATFORMS: {
   icon: any;
   tag: string;
 }[] = [
-  { id: "chrome", label: "Google Chrome Extension", icon: Chrome, tag: "Chrome Web Store" },
-  { id: "windows", label: "Windows Desktop", icon: Monitor, tag: "Win 10/11" },
-  { id: "mac", label: "macOS Desktop", icon: Apple, tag: "Apple Silicon & Intel" },
-  { id: "linux", label: "Linux Desktop", icon: Laptop, tag: "Ubuntu / Debian" },
-  { id: "android", label: "Android (Google Play)", icon: Smartphone, tag: "Play Store" },
-  { id: "ios", label: "iOS (Apple App Store)", icon: Apple, tag: "App Store" },
+  { id: "windows", label: "bg. Suite — Windows Desktop", icon: Monitor, tag: "Win 10/11" },
+  { id: "mac", label: "bg. Suite — macOS Desktop", icon: Apple, tag: "Apple Silicon & Intel" },
+  { id: "linux", label: "bg. Suite — Linux Desktop", icon: Laptop, tag: "Ubuntu / Debian" },
+  { id: "ios", label: "bg. Suite — iOS (App Store)", icon: Apple, tag: "iPhone & iPad" },
+  { id: "android", label: "bg. Suite — Android (Play Store)", icon: Smartphone, tag: "Android 9+" },
+  { id: "pdf-windows", label: "PDF Tools — Windows App", icon: FileText, tag: "Dedicated PDF Desktop" },
+  { id: "pdf-mobile", label: "PDF Tools — Mobile App", icon: Smartphone, tag: "Android & iOS PDF" },
+  { id: "jpg-windows", label: "JPG Tools — Windows App", icon: ImageIcon, tag: "Dedicated JPG Desktop" },
+  { id: "jpg-mobile", label: "JPG Tools — Mobile App", icon: Smartphone, tag: "Android & iOS JPG" },
+  { id: "chrome", label: "Browser Extension Tools", icon: Chrome, tag: "Chrome / Edge / Brave" },
 ];
 
 function CustomPlatformSelect({
@@ -257,8 +264,10 @@ function CustomPlatformSelect({
 }
 
 export function DownloadPage() {
-  const [detectedPlatform, setDetectedPlatform] = useState<Platform>("windows");
-  const [activeReqTab, setActiveReqTab] = useState<Platform>("windows");
+  const [activeDownloadTab, setActiveDownloadTab] = useState<DownloadTab>("suite");
+  const [hoveredDownloadTab, setHoveredDownloadTab] = useState<DownloadTab | null>(null);
+  const [detectedPlatform, setDetectedPlatform] = useState<CorePlatform>("windows");
+  const [activeReqTab, setActiveReqTab] = useState<CorePlatform>("windows");
   const [emailNotify, setEmailNotify] = useState("");
   const [selectedNotifyOs, setSelectedNotifyOs] = useState<Platform>("windows");
   const [subscribed, setSubscribed] = useState(false);
@@ -370,8 +379,141 @@ export function DownloadPage() {
             </div>
           </section>
 
+          {/* Animated Professional Download Category Dock: bg. Suite | Tools | Browser */}
+          <div className="flex justify-center mb-10 sm:mb-14">
+            <div
+              role="tablist"
+              aria-label="Download Categories"
+              onMouseLeave={() => setHoveredDownloadTab(null)}
+              className="relative grid grid-cols-1 sm:grid-cols-3 gap-1.5 w-full max-w-3xl rounded-[26px] border border-border/90 bg-card/90 p-1.5 shadow-[0_18px_45px_-16px_rgba(0,0,0,0.14)] dark:shadow-[0_18px_45px_-16px_rgba(0,0,0,0.65)] backdrop-blur-xl ring-1 ring-black/[0.03] dark:ring-white/[0.05]"
+            >
+              {[
+                {
+                  id: "suite" as DownloadTab,
+                  label: "bg. Suite",
+                  sub: "Desktop, iOS & Mobile",
+                  badge: "5 Apps",
+                  icon: Sparkles,
+                },
+                {
+                  id: "tools" as DownloadTab,
+                  label: "Tools",
+                  sub: "PDF & JPG Dedicated Apps",
+                  badge: "4 Apps",
+                  icon: Wrench,
+                },
+                {
+                  id: "browser" as DownloadTab,
+                  label: "Browser",
+                  sub: "Extension Tools",
+                  badge: "3 Tools",
+                  icon: Globe,
+                },
+              ].map((tab) => {
+                const TabIcon = tab.icon;
+                const isActive = activeDownloadTab === tab.id;
+                const isHovered = hoveredDownloadTab === tab.id && !isActive;
+
+                return (
+                  <motion.button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => setActiveDownloadTab(tab.id)}
+                    onMouseEnter={() => setHoveredDownloadTab(tab.id)}
+                    whileTap={{ scale: 0.985 }}
+                    className="relative z-10 flex items-center gap-3.5 rounded-[20px] px-4 sm:px-5 py-3.5 text-left cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-[#ff5500]"
+                  >
+                    {/* Magnetic Hover Pill */}
+                    {isHovered && (
+                      <motion.div
+                        layoutId="download-tab-hover"
+                        transition={{ type: "spring", stiffness: 480, damping: 36 }}
+                        className="absolute inset-0 rounded-[20px] bg-muted/75 dark:bg-white/[0.06] -z-10"
+                      />
+                    )}
+
+                    {/* Spring-Gliding Active Pill */}
+                    {isActive && (
+                      <motion.div
+                        layoutId="download-tab-active"
+                        transition={{ type: "spring", stiffness: 420, damping: 32, mass: 0.85 }}
+                        className="absolute inset-0 rounded-[20px] bg-foreground shadow-[0_10px_28px_-8px_rgba(0,0,0,0.35)] border border-white/10 overflow-hidden -z-10"
+                      >
+                        {/* Subtle top specular highlight */}
+                        <div className="absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent" />
+                        {/* Signature brand orange glow underline */}
+                        <div className="absolute inset-x-6 bottom-0 h-[2.5px] rounded-full bg-gradient-to-r from-transparent via-[#ff5500] to-transparent" />
+                      </motion.div>
+                    )}
+
+                    {/* Animated Icon Squircle */}
+                    <motion.div
+                      animate={
+                        isActive
+                          ? { scale: 1.06, rotate: [0, -8, 4, 0] }
+                          : isHovered
+                            ? { scale: 1.05, rotate: 0 }
+                            : { scale: 1, rotate: 0 }
+                      }
+                      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                      className={`flex h-10 w-10 items-center justify-center rounded-2xl shrink-0 transition-colors duration-200 ${
+                        isActive
+                          ? "bg-gradient-to-br from-[#ff6a1a] to-[#ff5500] text-white shadow-[0_6px_18px_-4px_rgba(255,85,0,0.65)] ring-1 ring-white/25"
+                          : "bg-[#ff5500]/10 text-[#ff5500] border border-[#ff5500]/15"
+                      }`}
+                    >
+                      <TabIcon className="h-4.5 w-4.5" />
+                    </motion.div>
+
+                    {/* Labels & Micro-Badge */}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={`font-display text-sm sm:text-[15px] font-black tracking-tight leading-none transition-colors duration-200 ${
+                            isActive ? "text-background" : "text-foreground"
+                          }`}
+                        >
+                          {tab.label}
+                        </span>
+                        <span
+                          className={`rounded-full px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider leading-none transition-colors duration-200 ${
+                            isActive
+                              ? "bg-[#ff5500]/20 text-[#ff7733] border border-[#ff5500]/30"
+                              : "bg-muted text-muted-foreground border border-border/70"
+                          }`}
+                        >
+                          {tab.badge}
+                        </span>
+                      </div>
+                      <div
+                        className={`text-[11px] font-medium leading-tight mt-1 truncate transition-colors duration-200 ${
+                          isActive ? "text-background/70" : "text-muted-foreground"
+                        }`}
+                      >
+                        {tab.sub}
+                      </div>
+                    </div>
+                  </motion.button>
+                );
+              })}
+            </div>
+          </div>
+
           {/* Apps Showcase */}
           <section className="space-y-12 w-full">
+            <AnimatePresence mode="wait">
+            {/* ==================== TAB 1: bg. SUITE (Desktop BG Software + iOS & Mobile Software) ==================== */}
+            {activeDownloadTab === "suite" && (
+              <motion.div
+                key="tab-suite"
+                initial={{ opacity: 0, y: 16, scale: 0.99 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -10, scale: 0.99 }}
+                transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                className="space-y-10"
+              >
             {/* 1. Desktop Apps Section */}
             <div className="rounded-3xl border border-border/80 bg-gradient-to-b from-card/90 to-card/50 p-6 sm:p-10 shadow-xl backdrop-blur-md w-full">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border/60 pb-6 mb-8">
@@ -712,7 +854,273 @@ export function DownloadPage() {
                 </div>
               </div>
             </div>
+              </motion.div>
+            )}
 
+            {/* ==================== TAB 2: TOOLS (Dedicated PDF Tools & JPG Tools for Windows & Mobile) ==================== */}
+            {activeDownloadTab === "tools" && (
+              <motion.div
+                key="tab-tools"
+                initial={{ opacity: 0, y: 16, scale: 0.99 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -10, scale: 0.99 }}
+                transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                className="space-y-10"
+              >
+                {/* 2A. PDF TOOLS — Dedicated Windows & Mobile Software */}
+                <div className="rounded-3xl border border-border/80 bg-gradient-to-b from-card/90 to-card/50 p-6 sm:p-10 shadow-xl backdrop-blur-md w-full">
+                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border/60 pb-6 mb-8">
+                    <div>
+                      <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-accent mb-1.5">
+                        <FileText className="h-4 w-4" />
+                        <span>Dedicated Utility App</span>
+                      </div>
+                      <h2 className="font-display text-2xl sm:text-3xl font-black text-foreground">
+                        PDF Tools — Windows &amp; Mobile
+                      </h2>
+                      <p className="text-xs sm:text-sm text-muted-foreground font-medium mt-1">
+                        All-in-one dedicated PDF software for Merge, Split, Compress, Crop, Rotate, Watermark, Sign, and Fillable Forms.
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2.5 flex-wrap">
+                      <Link
+                        to="/pdf-tools"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background hover:border-accent px-3.5 py-1.5 text-xs font-bold text-foreground transition-colors"
+                      >
+                        <span>Use Online Now</span>
+                        <ArrowRight className="h-3.5 w-3.5 text-accent" />
+                      </Link>
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30 px-3.5 py-1 text-xs font-bold">
+                        <Clock className="h-3.5 w-3.5" />
+                        <span>Coming Soon</span>
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
+                    {/* PDF Tools — Windows */}
+                    <div className="flex flex-col justify-between rounded-2xl border border-border/80 bg-background/60 hover:border-accent/50 hover:bg-card p-6 sm:p-7 transition-all">
+                      <div>
+                        <div className="flex items-start justify-between gap-2 mb-4">
+                          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#ff5500]/10 text-[#ff5500] border border-[#ff5500]/25">
+                            <Monitor className="h-6 w-6" />
+                          </div>
+                          <span className="rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider">
+                            Windows Dedicated
+                          </span>
+                        </div>
+                        <h3 className="font-display text-xl font-bold text-foreground">
+                          bg. PDF Tools for Windows
+                        </h3>
+                        <p className="text-xs sm:text-sm text-muted-foreground font-medium mt-1.5 leading-relaxed">
+                          Native Windows 10 &amp; 11 desktop suite built for heavy bulk PDF workflows with zero file-size bottlenecks.
+                        </p>
+                        <ul className="mt-4 space-y-2 text-xs font-semibold text-muted-foreground">
+                          <li className="flex items-center gap-2">
+                            <Check className="h-3.5 w-3.5 text-accent" />
+                            <span>Bulk Merge, Split, Crop, Rotate &amp; Watermark PDFs</span>
+                          </li>
+                          <li className="flex items-center gap-2">
+                            <Check className="h-3.5 w-3.5 text-accent" />
+                            <span>Target-KB PDF Compression &amp; E-Invoice Studio</span>
+                          </li>
+                          <li className="flex items-center gap-2">
+                            <Check className="h-3.5 w-3.5 text-accent" />
+                            <span>Windows Right-Click Context Menu &amp; Folder Drop</span>
+                          </li>
+                        </ul>
+                      </div>
+                      <div className="mt-6 pt-4 border-t border-border/50">
+                        <button
+                          type="button"
+                          onClick={() => handleNotifyAction("pdf-windows", "PDF Tools for Windows")}
+                          className="w-full flex items-center justify-center gap-2 rounded-xl bg-accent py-2.5 text-xs font-extrabold text-white hover:opacity-90 active:scale-98 transition-all cursor-pointer shadow-sm"
+                        >
+                          <Bell className="h-3.5 w-3.5" />
+                          <span>Notify Me — Windows PDF App</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* PDF Tools — Mobile (Android & iOS) */}
+                    <div className="flex flex-col justify-between rounded-2xl border border-border/80 bg-background/60 hover:border-accent/50 hover:bg-card p-6 sm:p-7 transition-all">
+                      <div>
+                        <div className="flex items-start justify-between gap-2 mb-4">
+                          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/25">
+                            <Smartphone className="h-6 w-6" />
+                          </div>
+                          <span className="rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider">
+                            Android &amp; iOS
+                          </span>
+                        </div>
+                        <h3 className="font-display text-xl font-bold text-foreground">
+                          bg. PDF Tools for Mobile
+                        </h3>
+                        <p className="text-xs sm:text-sm text-muted-foreground font-medium mt-1.5 leading-relaxed">
+                          Pocket PDF toolkit for Android &amp; iOS. Sign contracts, compress attachments, crop pages, and share instantly.
+                        </p>
+                        <ul className="mt-4 space-y-2 text-xs font-semibold text-muted-foreground">
+                          <li className="flex items-center gap-2">
+                            <Check className="h-3.5 w-3.5 text-accent" />
+                            <span>Touch-friendly Sign, Crop, Rotate &amp; Watermark PDF</span>
+                          </li>
+                          <li className="flex items-center gap-2">
+                            <Check className="h-3.5 w-3.5 text-accent" />
+                            <span>Compress PDFs to exact KB for mobile form uploads</span>
+                          </li>
+                          <li className="flex items-center gap-2">
+                            <Check className="h-3.5 w-3.5 text-accent" />
+                            <span>Direct WhatsApp, Mail &amp; Files app Share Sheet</span>
+                          </li>
+                        </ul>
+                      </div>
+                      <div className="mt-6 pt-4 border-t border-border/50">
+                        <button
+                          type="button"
+                          onClick={() => handleNotifyAction("pdf-mobile", "PDF Tools for Mobile")}
+                          className="w-full flex items-center justify-center gap-2 rounded-xl bg-accent py-2.5 text-xs font-extrabold text-white hover:opacity-90 active:scale-98 transition-all cursor-pointer shadow-sm"
+                        >
+                          <Bell className="h-3.5 w-3.5" />
+                          <span>Notify Me — Mobile PDF App</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 2B. JPG TOOLS — Dedicated Windows & Mobile Software */}
+                <div className="rounded-3xl border border-border/80 bg-gradient-to-b from-card/90 to-card/50 p-6 sm:p-10 shadow-xl backdrop-blur-md w-full">
+                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border/60 pb-6 mb-8">
+                    <div>
+                      <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-accent mb-1.5">
+                        <ImageIcon className="h-4 w-4" />
+                        <span>Dedicated Image Utility App</span>
+                      </div>
+                      <h2 className="font-display text-2xl sm:text-3xl font-black text-foreground">
+                        JPG Tools — Windows &amp; Mobile
+                      </h2>
+                      <p className="text-xs sm:text-sm text-muted-foreground font-medium mt-1">
+                        Dedicated high-speed JPG &amp; image utility suite for Batch Compression, Resizing, Cropping, Format Conversion, and Watermarking.
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2.5 flex-wrap">
+                      <Link
+                        to="/image-tools"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background hover:border-accent px-3.5 py-1.5 text-xs font-bold text-foreground transition-colors"
+                      >
+                        <span>Use Online Now</span>
+                        <ArrowRight className="h-3.5 w-3.5 text-accent" />
+                      </Link>
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30 px-3.5 py-1 text-xs font-bold">
+                        <Clock className="h-3.5 w-3.5" />
+                        <span>Coming Soon</span>
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
+                    {/* JPG Tools — Windows */}
+                    <div className="flex flex-col justify-between rounded-2xl border border-border/80 bg-background/60 hover:border-accent/50 hover:bg-card p-6 sm:p-7 transition-all">
+                      <div>
+                        <div className="flex items-start justify-between gap-2 mb-4">
+                          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-500/10 text-sky-500 border border-sky-500/25">
+                            <Monitor className="h-6 w-6" />
+                          </div>
+                          <span className="rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider">
+                            Windows Dedicated
+                          </span>
+                        </div>
+                        <h3 className="font-display text-xl font-bold text-foreground">
+                          bg. JPG Tools for Windows
+                        </h3>
+                        <p className="text-xs sm:text-sm text-muted-foreground font-medium mt-1.5 leading-relaxed">
+                          Ultra-fast desktop JPG &amp; photo batch processor for photographers, e-commerce sellers, and studios on Windows 10/11.
+                        </p>
+                        <ul className="mt-4 space-y-2 text-xs font-semibold text-muted-foreground">
+                          <li className="flex items-center gap-2">
+                            <Check className="h-3.5 w-3.5 text-accent" />
+                            <span>Batch Convert PNG, WEBP, HEIC &amp; AVIF to Crisp JPG</span>
+                          </li>
+                          <li className="flex items-center gap-2">
+                            <Check className="h-3.5 w-3.5 text-accent" />
+                            <span>Precision Target-KB Compressor, Resize &amp; Crop Presets</span>
+                          </li>
+                          <li className="flex items-center gap-2">
+                            <Check className="h-3.5 w-3.5 text-accent" />
+                            <span>Bulk Folder Watermarking &amp; EXIF Metadata Cleaner</span>
+                          </li>
+                        </ul>
+                      </div>
+                      <div className="mt-6 pt-4 border-t border-border/50">
+                        <button
+                          type="button"
+                          onClick={() => handleNotifyAction("jpg-windows", "JPG Tools for Windows")}
+                          className="w-full flex items-center justify-center gap-2 rounded-xl bg-accent py-2.5 text-xs font-extrabold text-white hover:opacity-90 active:scale-98 transition-all cursor-pointer shadow-sm"
+                        >
+                          <Bell className="h-3.5 w-3.5" />
+                          <span>Notify Me — Windows JPG App</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* JPG Tools — Mobile (Android & iOS) */}
+                    <div className="flex flex-col justify-between rounded-2xl border border-border/80 bg-background/60 hover:border-accent/50 hover:bg-card p-6 sm:p-7 transition-all">
+                      <div>
+                        <div className="flex items-start justify-between gap-2 mb-4">
+                          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-500/10 text-violet-500 border border-violet-500/25">
+                            <Smartphone className="h-6 w-6" />
+                          </div>
+                          <span className="rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider">
+                            Android &amp; iOS
+                          </span>
+                        </div>
+                        <h3 className="font-display text-xl font-bold text-foreground">
+                          bg. JPG Tools for Mobile
+                        </h3>
+                        <p className="text-xs sm:text-sm text-muted-foreground font-medium mt-1.5 leading-relaxed">
+                          Compress, resize, crop, and convert camera photos to exact JPG dimensions right on your Android or iPhone.
+                        </p>
+                        <ul className="mt-4 space-y-2 text-xs font-semibold text-muted-foreground">
+                          <li className="flex items-center gap-2">
+                            <Check className="h-3.5 w-3.5 text-accent" />
+                            <span>Instant 20KB / 50KB / 100KB Photo Size Compressor</span>
+                          </li>
+                          <li className="flex items-center gap-2">
+                            <Check className="h-3.5 w-3.5 text-accent" />
+                            <span>HEIC &amp; WEBP to JPG Converter directly from Gallery</span>
+                          </li>
+                          <li className="flex items-center gap-2">
+                            <Check className="h-3.5 w-3.5 text-accent" />
+                            <span>Batch Rotate, Aspect-Ratio Crop &amp; Logo Watermark</span>
+                          </li>
+                        </ul>
+                      </div>
+                      <div className="mt-6 pt-4 border-t border-border/50">
+                        <button
+                          type="button"
+                          onClick={() => handleNotifyAction("jpg-mobile", "JPG Tools for Mobile")}
+                          className="w-full flex items-center justify-center gap-2 rounded-xl bg-accent py-2.5 text-xs font-extrabold text-white hover:opacity-90 active:scale-98 transition-all cursor-pointer shadow-sm"
+                        >
+                          <Bell className="h-3.5 w-3.5" />
+                          <span>Notify Me — Mobile JPG App</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+
+            {/* ==================== TAB 3: BROWSER (Extension Tools) ==================== */}
+            {activeDownloadTab === "browser" && (
+              <motion.div
+                key="tab-browser"
+                initial={{ opacity: 0, y: 16, scale: 0.99 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -10, scale: 0.99 }}
+                transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                className="space-y-10"
+              >
             {/* 3. Chrome Extension Section */}
             <div className="rounded-3xl border border-border/80 bg-gradient-to-b from-card/90 to-card/50 p-6 sm:p-10 shadow-xl backdrop-blur-md w-full">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border/60 pb-6 mb-8">
@@ -836,6 +1244,116 @@ export function DownloadPage() {
                 </div>
               </div>
             </div>
+
+                {/* Additional Browser Extension Tools Grid */}
+                <div className="rounded-3xl border border-border/80 bg-gradient-to-b from-card/90 to-card/50 p-6 sm:p-10 shadow-xl backdrop-blur-md w-full">
+                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border/60 pb-6 mb-8">
+                    <div>
+                      <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-accent mb-1.5">
+                        <Globe className="h-4 w-4" />
+                        <span>Browser Extension Suite</span>
+                      </div>
+                      <h2 className="font-display text-2xl sm:text-3xl font-black text-foreground">
+                        All-in-One Browser Extension Tools
+                      </h2>
+                      <p className="text-xs sm:text-sm text-muted-foreground font-medium mt-1">
+                        Quick-access extensions for Chrome, Edge, Brave, Opera &amp; Firefox — process images and PDFs without switching tabs.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full">
+                    <div className="flex flex-col justify-between rounded-2xl border border-border/80 bg-background/60 hover:border-accent/40 hover:bg-card p-6 transition-all">
+                      <div>
+                        <div className="flex items-center justify-between mb-4">
+                          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#ff5500]/10 text-[#ff5500] border border-[#ff5500]/25">
+                            <Sparkles className="h-5 w-5" />
+                          </div>
+                          <span className="rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30 px-2.5 py-0.5 text-[10px] font-black uppercase">
+                            Coming Soon
+                          </span>
+                        </div>
+                        <h3 className="font-display text-lg font-bold text-foreground">
+                          BG Remover Extension
+                        </h3>
+                        <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
+                          Right-click any image across e-commerce stores, design boards, or social feeds to remove backgrounds in one click.
+                        </p>
+                      </div>
+                      <div className="mt-5 pt-4 border-t border-border/50">
+                        <button
+                          type="button"
+                          onClick={() => handleNotifyAction("chrome", "BG Remover Extension")}
+                          className="w-full flex items-center justify-center gap-2 rounded-xl border border-border bg-card hover:border-accent hover:text-accent py-2 text-xs font-extrabold transition-all cursor-pointer"
+                        >
+                          <Bell className="h-3.5 w-3.5" />
+                          <span>Notify Me</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col justify-between rounded-2xl border border-border/80 bg-background/60 hover:border-accent/40 hover:bg-card p-6 transition-all">
+                      <div>
+                        <div className="flex items-center justify-between mb-4">
+                          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/25">
+                            <FileText className="h-5 w-5" />
+                          </div>
+                          <span className="rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30 px-2.5 py-0.5 text-[10px] font-black uppercase">
+                            Coming Soon
+                          </span>
+                        </div>
+                        <h3 className="font-display text-lg font-bold text-foreground">
+                          PDF Quick-Tools Extension
+                        </h3>
+                        <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
+                          Open any web PDF directly into Compress, Crop, Rotate, Sign, or Watermark studio from a single toolbar button.
+                        </p>
+                      </div>
+                      <div className="mt-5 pt-4 border-t border-border/50">
+                        <button
+                          type="button"
+                          onClick={() => handleNotifyAction("chrome", "PDF Quick-Tools Extension")}
+                          className="w-full flex items-center justify-center gap-2 rounded-xl border border-border bg-card hover:border-accent hover:text-accent py-2 text-xs font-extrabold transition-all cursor-pointer"
+                        >
+                          <Bell className="h-3.5 w-3.5" />
+                          <span>Notify Me</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col justify-between rounded-2xl border border-border/80 bg-background/60 hover:border-accent/40 hover:bg-card p-6 transition-all">
+                      <div>
+                        <div className="flex items-center justify-between mb-4">
+                          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-sky-500/10 text-sky-500 border border-sky-500/25">
+                            <ImageIcon className="h-5 w-5" />
+                          </div>
+                          <span className="rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30 px-2.5 py-0.5 text-[10px] font-black uppercase">
+                            Coming Soon
+                          </span>
+                        </div>
+                        <h3 className="font-display text-lg font-bold text-foreground">
+                          Save Image as JPG / PNG
+                        </h3>
+                        <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
+                          Right-click any WebP or AVIF web image to instantly download it as a clean compressed JPG or lossless PNG.
+                        </p>
+                      </div>
+                      <div className="mt-5 pt-4 border-t border-border/50">
+                        <button
+                          type="button"
+                          onClick={() => handleNotifyAction("chrome", "Save Image as JPG / PNG Extension")}
+                          className="w-full flex items-center justify-center gap-2 rounded-xl border border-border bg-card hover:border-accent hover:text-accent py-2 text-xs font-extrabold transition-all cursor-pointer"
+                        >
+                          <Bell className="h-3.5 w-3.5" />
+                          <span>Notify Me</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+            </AnimatePresence>
 
             {/* 4. Online Cloud AI Superpowers */}
             <div className="rounded-3xl border border-border/80 bg-card/60 p-6 sm:p-10 backdrop-blur-md w-full">

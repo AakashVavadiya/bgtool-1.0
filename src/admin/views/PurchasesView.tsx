@@ -1,7 +1,9 @@
+import { ThemedSelect } from "@/components/ui/ThemedSelect";
 import { useState, useEffect } from "react";
 import { AdminStore, type PurchaseTransaction, type PurchasePlanConfig, type AdminPromoCode } from "@/admin/lib/admin-store";
 import { FestivalOffersDialog } from "@/components/FestivalOffersDialog";
 import { REALTIME_EVENT_NAME } from "@/lib/telemetry";
+import { ThemedDatePicker } from "@/components/ui/ThemedDatePicker";
 import { CreditCard, Search, CheckCircle2, Receipt, Download, ShieldCheck, Plus, Wand2, Gift, Zap, Eye, Edit2, Trash2, Check, X, Image as ImageIcon, Clock, RefreshCw, AlertCircle, Tag } from "lucide-react";
 import { toast } from "sonner";
 
@@ -1157,14 +1159,14 @@ export function PurchasesView() {
 
                 <div>
                   <label className="text-xs font-bold text-foreground">Discount Type</label>
-                  <select
+                  <ThemedSelect
                     value={promoFormType}
                     onChange={(e) => setPromoFormType(e.target.value as any)}
                     className="mt-1.5 w-full rounded-2xl border border-input bg-background/60 px-4 py-2.5 text-xs font-semibold text-foreground focus:border-foreground focus:outline-none"
                   >
                     <option value="percentage">Percentage (%) Discount</option>
                     <option value="fixed">Fixed Amount (₹ INR) Off</option>
-                  </select>
+                  </ThemedSelect>
                 </div>
               </div>
 
@@ -1225,11 +1227,13 @@ export function PurchasesView() {
               {/* Expiry Date */}
               <div>
                 <label className="text-xs font-bold text-foreground">Expiration Date</label>
-                <input
-                  type="date"
+                <ThemedDatePicker
+                  mode="date"
                   value={promoFormExpiresAt}
-                  onChange={(e) => setPromoFormExpiresAt(e.target.value)}
-                  className="mt-1.5 w-full rounded-2xl border border-input bg-background/60 px-4 py-2.5 text-xs font-semibold text-foreground focus:border-foreground focus:outline-none"
+                  onChange={setPromoFormExpiresAt}
+                  placeholder="Optional (No expiration)"
+                  className="mt-1.5"
+                  inputClassName="rounded-2xl px-4 py-2.5 bg-background/60"
                 />
               </div>
 
@@ -1350,7 +1354,7 @@ export function PurchasesView() {
 
                 <div>
                   <label className="text-xs font-bold text-foreground">Plan Type</label>
-                  <select
+                  <ThemedSelect
                     value={formType}
                     onChange={(e) => setFormType(e.target.value as any)}
                     className="mt-1.5 w-full rounded-2xl border border-input bg-background/60 px-4 py-2.5 text-xs font-semibold text-foreground focus:border-foreground focus:outline-none"
@@ -1358,12 +1362,12 @@ export function PurchasesView() {
                     <option value="festival">Festival / Special Offer</option>
                     <option value="pack">Credit Pack (One-time)</option>
                     <option value="subscription">Monthly Subscription</option>
-                  </select>
+                  </ThemedSelect>
                 </div>
 
                 <div>
                   <label className="text-xs font-bold text-foreground">Billing Period</label>
-                  <select
+                  <ThemedSelect
                     value={formBilling}
                     onChange={(e) => setFormBilling(e.target.value as any)}
                     className="mt-1.5 w-full rounded-2xl border border-input bg-background/60 px-4 py-2.5 text-xs font-semibold text-foreground focus:border-foreground focus:outline-none"
@@ -1371,7 +1375,7 @@ export function PurchasesView() {
                     <option value="one-time">One-time payment</option>
                     <option value="month">Per Month</option>
                     <option value="year">Per Year</option>
-                  </select>
+                  </ThemedSelect>
                 </div>
               </div>
 

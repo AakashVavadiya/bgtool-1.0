@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useMemo, useRef, useEffect } from "react";
 import { tools } from "@/lib/tools";
+import { filterAndRankTools } from "@/lib/smart-search";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { AdminStore } from "@/admin/lib/admin-store";
@@ -151,12 +152,9 @@ function PdfToolsPage() {
     });
   }, []);
 
-  // Map subcategory filters
+  // Map subcategory filters + smart search ranking (spaceless & typo-tolerant)
   const filteredTools = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-
-    return pdfToolsList.filter((tool) => {
-      // Subcategory check
+    const bySubcategory = pdfToolsList.filter((tool) => {
       if (activeTab === "Organize & Pages") {
         const isOrganize =
           tool.slug.includes("merge") ||
@@ -165,6 +163,7 @@ function PdfToolsPage() {
           tool.slug.includes("extract") ||
           tool.slug.includes("remove-pages") ||
           tool.slug.includes("reorder") ||
+          tool.slug.includes("rearrange") ||
           tool.slug.includes("delete");
         if (!isOrganize) return false;
       } else if (activeTab === "Convert From PDF") {
@@ -193,20 +192,14 @@ function PdfToolsPage() {
           tool.slug.includes("compress") ||
           tool.slug.includes("ocr") ||
           tool.slug.includes("flatten") ||
-          tool.slug.includes("repair");
+          tool.slug.includes("repair") ||
+          tool.slug.includes("optimize");
         if (!isOpt) return false;
       }
-
-      // Search query check
-      if (!q) return true;
-      const matchName = tool.name.toLowerCase().includes(q);
-      const matchBlurb = tool.blurb.toLowerCase().includes(q);
-      const matchTag = tool.tag?.toLowerCase().includes(q);
-      const matchAccepts = tool.accepts.toLowerCase().includes(q);
-      const matchOutputs = tool.outputs.toLowerCase().includes(q);
-
-      return matchName || matchBlurb || matchTag || matchAccepts || matchOutputs;
+      return true;
     });
+
+    return filterAndRankTools(bySubcategory, searchQuery);
   }, [pdfToolsList, activeTab, searchQuery]);
 
   return (

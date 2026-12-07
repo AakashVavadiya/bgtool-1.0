@@ -1,5 +1,5 @@
 // PDF24-style EN 16931 / ZUGFeRD / XRechnung PDF Invoice to E-Invoice Studio.
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useMemo } from "react";
 import {
   FileText,
   UserCheck,
@@ -26,8 +26,13 @@ import {
   Check,
 } from "lucide-react";
 import { type InvoiceData, type InvoiceItem } from "@/lib/pdf-engine";
+import { validateEInvoiceData } from "@/lib/einvoice-validator";
 import { type Tool } from "@/lib/tools";
+import { ThemedDatePicker } from "@/components/ui/ThemedDatePicker";
+import { ThemedSelect } from "@/components/ui/ThemedSelect";
 import { toast } from "sonner";
+
+const SAVED_BILLER_PROFILE_KEY = "bgtools_einvoice_saved_biller_v1";
 
 interface UploadedPdfItem {
   id: string;
@@ -141,81 +146,24 @@ function CustomSelectDropdown({
   className = "",
   compact = false,
 }: CustomSelectDropdownProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleOutside = (e: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        setIsOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleOutside);
-    return () => document.removeEventListener("mousedown", handleOutside);
-  }, [isOpen]);
-
-  const selectedOpt = options.find((o) => o.value === value) || options[0];
-
   return (
-    <div ref={containerRef} className={`relative ${className}`}>
-      <button
-        type="button"
-        onClick={() => setIsOpen((prev) => !prev)}
-        className={`w-full flex items-center justify-between gap-2 rounded-xl text-left transition-all cursor-pointer ${
+    <div className={className}>
+      <ThemedSelect
+        value={value}
+        onValueChange={onChange}
+        options={options.map((opt) => ({
+          value: opt.value,
+          label: opt.label,
+          description: opt.sublabel,
+        }))}
+        className={`w-full rounded-xl ${
           compact ? "px-2.5 py-1.5 text-[11px]" : "px-3.5 py-2.5 text-xs"
         } ${
           highlighted
             ? "border-2 border-[#ff5500]/70 bg-[#ff5500]/10 dark:bg-[#ff5500]/15 font-black text-slate-900 dark:text-white shadow-2xs"
-            : isOpen
-              ? "border border-[#ff5500] bg-white dark:bg-zinc-900 font-bold text-slate-900 dark:text-white shadow-xs"
-              : "border border-slate-200 dark:border-zinc-700/90 bg-slate-50/70 dark:bg-zinc-800/70 hover:border-slate-300 dark:hover:border-zinc-600 font-bold text-slate-900 dark:text-zinc-100"
+            : "border border-slate-200 dark:border-zinc-700/90 bg-slate-50/70 dark:bg-zinc-800/70 hover:border-slate-300 dark:hover:border-zinc-600 font-bold text-slate-900 dark:text-zinc-100"
         }`}
-      >
-        <span className="truncate">{selectedOpt?.label || value}</span>
-        <ChevronDown
-          className={`h-4 w-4 shrink-0 transition-transform duration-150 ${
-            highlighted ? "text-[#ff5500]" : "text-slate-400"
-          } ${isOpen ? "rotate-180 text-[#ff5500]" : ""}`}
-        />
-      </button>
-
-      {isOpen && (
-        <div className="absolute left-0 right-0 top-full mt-1.5 z-50 min-w-[190px] max-h-64 overflow-y-auto rounded-2xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-1.5 shadow-2xl animate-in fade-in zoom-in-95 duration-150">
-          {options.map((opt) => {
-            const isSelected = opt.value === value;
-            return (
-              <button
-                key={opt.value}
-                type="button"
-                onClick={() => {
-                  onChange(opt.value);
-                  setIsOpen(false);
-                }}
-                className={`w-full flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs transition-colors cursor-pointer ${
-                  isSelected
-                    ? "bg-[#ff5500] text-white font-black shadow-2xs"
-                    : "text-slate-700 dark:text-zinc-200 font-semibold hover:bg-orange-500/10 hover:text-[#ff5500]"
-                }`}
-              >
-                <div className="min-w-0 flex-1">
-                  <div className="truncate">{opt.label}</div>
-                  {opt.sublabel && (
-                    <div
-                      className={`text-[10px] truncate ${
-                        isSelected ? "text-white/80" : "text-slate-400 dark:text-zinc-500"
-                      }`}
-                    >
-                      {opt.sublabel}
-                    </div>
-                  )}
-                </div>
-                {isSelected && <Check className="h-3.5 w-3.5 shrink-0 stroke-[3]" />}
-              </button>
-            );
-          })}
-        </div>
-      )}
+      />
     </div>
   );
 }
@@ -239,15 +187,91 @@ export function PdfToEInvoiceStudio({
   const [showPaymentQr, setShowPaymentQr] = useState<string>("show");
   const [pageNumbersPosition, setPageNumbersPosition] = useState<string>("bottom_center");
   const [attachments, setAttachments] = useState<Array<{ id: string; name: string; size: number }>>([]);
-  const [validationResult, setValidationResult] = useState<{
-    checked: boolean;
-    valid: boolean;
-    messages: string[];
-  }>({ checked: false, valid: true, messages: [] });
+  const [showValidationReport, setShowValidationReport] = useState<boolean>(false);
+  const [billerTipDismissed, setBillerTipDismissed] = useState<boolean>(false);
+  const [savedBillerName, setSavedBillerName] = useState<string>("");
 
   const attachInputRef = useRef<HTMLInputElement>(null);
   const logoInputRef = useRef<HTMLInputElement>(null);
   const importJsonRef = useRef<HTMLInputElement>(null);
+
+  // Load saved biller profile from localStorage if user opted in previously
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      const raw = window.localStorage.getItem(SAVED_BILLER_PROFILE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw) as Partial<InvoiceData>;
+      if (saved.companyName) {
+        setSavedBillerName(saved.companyName);
+        setInvoiceData((prev) => ({
+          ...prev,
+          companyName: prev.companyName || saved.companyName || "",
+          companyTradeName: prev.companyTradeName || saved.companyTradeName || "",
+          companyGstin: prev.companyGstin || saved.companyGstin || "",
+          companyPan: prev.companyPan || saved.companyPan || "",
+          companyAddress: prev.companyAddress || saved.companyAddress || "",
+          companyCityState: prev.companyCityState || saved.companyCityState || "",
+          companyPostalCode: prev.companyPostalCode || saved.companyPostalCode || "",
+          companyCountry: prev.companyCountry || saved.companyCountry || "",
+          companyEmail: prev.companyEmail || saved.companyEmail || "",
+          companyPhone: prev.companyPhone || saved.companyPhone || "",
+          bankAccountHolder: prev.bankAccountHolder || saved.bankAccountHolder || "",
+          bankAccountNumber: prev.bankAccountNumber || saved.bankAccountNumber || "",
+          bankIfscCode: prev.bankIfscCode || saved.bankIfscCode || "",
+        }));
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const handleSaveBillerProfile = () => {
+    if (typeof window === "undefined" || !invoiceData.companyName?.trim()) return;
+    try {
+      const profile = {
+        companyName: invoiceData.companyName.trim(),
+        companyTradeName: invoiceData.companyTradeName || "",
+        companyGstin: invoiceData.companyGstin || "",
+        companyPan: invoiceData.companyPan || "",
+        companyAddress: invoiceData.companyAddress || "",
+        companyCityState: invoiceData.companyCityState || "",
+        companyPostalCode: invoiceData.companyPostalCode || "",
+        companyCountry: invoiceData.companyCountry || "",
+        companyEmail: invoiceData.companyEmail || "",
+        companyPhone: invoiceData.companyPhone || "",
+        bankAccountHolder: invoiceData.bankAccountHolder || "",
+        bankAccountNumber: invoiceData.bankAccountNumber || "",
+        bankIfscCode: invoiceData.bankIfscCode || "",
+      };
+      window.localStorage.setItem(SAVED_BILLER_PROFILE_KEY, JSON.stringify(profile));
+      setSavedBillerName(profile.companyName);
+      setBillerTipDismissed(true);
+      toast.success(`Saved "${profile.companyName}" as your default biller profile!`);
+    } catch {
+      toast.error("Could not save biller profile locally.");
+    }
+  };
+
+  const jumpToFix = (sectionId: string, fieldId?: string) => {
+    setActiveNav(sectionId);
+    const target = document.getElementById(fieldId || sectionId) || document.getElementById(sectionId);
+    if (!target) return;
+    target.scrollIntoView({ behavior: "smooth", block: "center" });
+    setTimeout(() => {
+      if (
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLTextAreaElement ||
+        target instanceof HTMLSelectElement
+      ) {
+        target.focus();
+      }
+      target.classList.add("ring-2", "ring-[#ff5500]", "ring-offset-2");
+      setTimeout(() => {
+        target.classList.remove("ring-2", "ring-[#ff5500]", "ring-offset-2");
+      }, 1800);
+    }, 260);
+  };
 
   const updateField = <K extends keyof InvoiceData>(key: K, value: InvoiceData[K]) => {
     setInvoiceData((prev) => ({ ...prev, [key]: value }));
@@ -331,36 +355,45 @@ export function PdfToEInvoiceStudio({
 
   const currSymbol = invoiceData.currency || "₹";
 
-  // Check / Validate EN 16931 compliance rules (BR-01 to BR-16)
+  // Live EN 16931 / Factur-X / ZUGFeRD Schematron + Form Completeness Validation Report
+  const validationReport = useMemo(
+    () => validateEInvoiceData(invoiceData, payableAmount),
+    [invoiceData, payableAmount]
+  );
+
+  // Check / Validate EN 16931 compliance rules + form completeness
   const handleCheckInvoice = () => {
-    const errs: string[] = [];
-    if (!invoiceData.invoiceNumber?.trim()) errs.push("Missing Invoice number (BT-1).");
-    if (!invoiceData.issueDate?.trim()) errs.push("Missing Invoice issue date (BT-2).");
-    if (!invoiceData.companyName?.trim()) errs.push("Missing Biller / Seller company name (BT-27).");
-    if (!invoiceData.clientName?.trim()) errs.push("Missing Invoice recipient / Buyer name (BT-44).");
-    if (invoiceData.items.length === 0) errs.push("At least one invoice line item (BG-25) is required.");
-    invoiceData.items.forEach((it, i) => {
-      if (!it.description?.trim()) errs.push(`Line item #${i + 1} is missing item name (BT-153).`);
-    });
+    setShowValidationReport(true);
+    setTimeout(() => {
+      document.getElementById("sec-validation-report")?.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+    }, 60);
 
-    setValidationResult({
-      checked: true,
-      valid: errs.length === 0,
-      messages:
-        errs.length === 0
-          ? [
-              "EN 16931 / ZUGFeRD / XRechnung syntax & business rules (BR-01..BR-16) passed.",
-              `Source PDF attached: ${activeFile ? activeFile.name : "Auto-generated visual PDF carrier"}.`,
-              `Payable amount (BT-115): ${currSymbol}${payableAmount.toFixed(2)} verified.`,
-            ]
-          : errs,
-    });
+    const ruleErrs = validationReport.ruleViolations.length;
+    const formWarns = validationReport.formCheckIssues.length;
 
-    if (errs.length === 0) {
-      toast.success("EN 16931 E-Invoice check passed! Ready to create e-invoice.");
+    if (ruleErrs === 0 && formWarns === 0) {
+      toast.success(`All ${validationReport.checkedWith} rules passed! Ready to create e-Invoice.`);
+    } else if (ruleErrs > 0) {
+      toast.error(
+        `The e-Invoice breaks ${ruleErrs} rule${ruleErrs === 1 ? "" : "s"} of its format. Review & fix below.`
+      );
     } else {
-      toast.error(`Found ${errs.length} validation issue(s). Please review.`);
+      toast.warning(
+        `Format rules passed, but form check found ${formWarns} missing field${formWarns === 1 ? "" : "s"}.`
+      );
     }
+  };
+
+  // Validate before creating; if strict format rules fail and user hasn't reviewed report yet, surface report first
+  const handleCreateInvoiceClick = () => {
+    if (validationReport.ruleViolations.length > 0 && !showValidationReport) {
+      handleCheckInvoice();
+      return;
+    }
+    handleProcess();
   };
 
   // Export / Import JSON invoice profile
@@ -464,19 +497,53 @@ export function PdfToEInvoiceStudio({
           {SIDEBAR_SECTIONS.map((sec) => {
             const Icon = sec.icon;
             const isActive = activeNav === sec.id;
+            const errCount = validationReport.sectionErrorCounts[sec.id] || 0;
+            const warnCount = validationReport.sectionIssueCounts[sec.id] || 0;
+            const isCheckableSection =
+              sec.id === "sec-invoice-data" ||
+              sec.id === "sec-biller" ||
+              sec.id === "sec-recipient" ||
+              sec.id === "sec-payment" ||
+              sec.id === "sec-items";
             return (
               <div key={sec.id}>
                 <button
                   type="button"
                   onClick={() => scrollToSection(sec.id)}
-                  className={`w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-bold transition-all cursor-pointer text-left ${
+                  className={`w-full flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs font-bold transition-all cursor-pointer text-left ${
                     isActive
                       ? "bg-[#ff5500] text-white shadow-xs"
                       : "text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 hover:text-slate-900 dark:hover:text-white"
                   }`}
                 >
-                  <Icon className="h-3.5 w-3.5 shrink-0" />
-                  <span className="truncate">{sec.label}</span>
+                  <span className="flex items-center gap-2.5 min-w-0">
+                    <Icon className="h-3.5 w-3.5 shrink-0" />
+                    <span className="truncate">{sec.label}</span>
+                  </span>
+                  {isCheckableSection && (
+                    <span
+                      title={
+                        errCount > 0
+                          ? `${errCount} format rule error(s)`
+                          : warnCount > 0
+                            ? `${warnCount} recommended field(s) missing`
+                            : "Section complete"
+                      }
+                      className={`h-2 w-2 rounded-full shrink-0 ${
+                        errCount > 0
+                          ? isActive
+                            ? "bg-white ring-2 ring-rose-300"
+                            : "bg-rose-500"
+                          : warnCount > 0
+                            ? isActive
+                              ? "bg-amber-200"
+                              : "bg-amber-500"
+                            : isActive
+                              ? "bg-emerald-200"
+                              : "bg-emerald-500"
+                      }`}
+                    />
+                  )}
                 </button>
                 {sec.children && (
                   <div className="ml-6 pl-2.5 border-l border-slate-200 dark:border-zinc-800 my-0.5 space-y-0.5">
@@ -585,6 +652,7 @@ export function PdfToEInvoiceStudio({
               Invoice number <BTBadge code="BT-1" />
             </label>
             <input
+              id="field-invoice-number"
               type="text"
               value={invoiceData.invoiceNumber}
               onChange={(e) => updateField("invoiceNumber", e.target.value)}
@@ -597,11 +665,14 @@ export function PdfToEInvoiceStudio({
             <label className={labelClass}>
               Invoice date <BTBadge code="BT-2" />
             </label>
-            <input
-              type="date"
+            <ThemedDatePicker
+              id="field-issue-date"
+              mode="date"
               value={invoiceData.issueDate}
-              onChange={(e) => updateField("issueDate", e.target.value)}
-              className={highlightedFieldClass}
+              onChange={(val) => updateField("issueDate", val)}
+              placeholder="Select invoice date"
+              className="sm:col-span-8"
+              inputClassName="border-amber-300/80 dark:border-amber-500/40 bg-amber-50/40 dark:bg-amber-950/20 px-3.5 py-2"
             />
           </div>
 
@@ -634,11 +705,14 @@ export function PdfToEInvoiceStudio({
               Due date <BTBadge code="BT-9" />
             </label>
             <div className="sm:col-span-8 grid grid-cols-12 gap-2">
-              <input
-                type="date"
+              <ThemedDatePicker
+                id="field-due-date"
+                mode="date"
                 value={invoiceData.dueDate}
-                onChange={(e) => updateField("dueDate", e.target.value)}
-                className="col-span-8 sm:col-span-9 rounded-xl border border-slate-200 dark:border-zinc-700/90 bg-slate-50/70 dark:bg-zinc-800/70 px-3.5 py-2 text-xs font-semibold text-slate-900 dark:text-zinc-100 focus:border-[#ff5500] focus:outline-none"
+                onChange={(val) => updateField("dueDate", val)}
+                placeholder="Select due date"
+                className="col-span-8 sm:col-span-9"
+                inputClassName="bg-slate-50/70 dark:bg-zinc-800/70 px-3.5 py-2"
               />
               <div className="col-span-4 sm:col-span-3 flex items-center rounded-xl border border-slate-200 dark:border-zinc-700/90 bg-slate-50/70 dark:bg-zinc-800/70 overflow-hidden">
                 <input
@@ -660,6 +734,7 @@ export function PdfToEInvoiceStudio({
               Buyer reference <BTBadge code="BT-10" />
             </label>
             <input
+              id="field-buyer-ref"
               type="text"
               value={invoiceData.buyerReference || ""}
               onChange={(e) => updateField("buyerReference", e.target.value)}
@@ -672,11 +747,14 @@ export function PdfToEInvoiceStudio({
             <label className={labelClass}>
               Delivery/Service date <BTBadge code="BT-72" />
             </label>
-            <input
-              type="date"
-              value={invoiceData.deliveryDate || invoiceData.issueDate}
-              onChange={(e) => updateField("deliveryDate", e.target.value)}
-              className={fieldClass}
+            <ThemedDatePicker
+              id="field-delivery-date"
+              mode="date"
+              value={invoiceData.deliveryDate || ""}
+              onChange={(val) => updateField("deliveryDate", val)}
+              placeholder="Select delivery / service date"
+              className="sm:col-span-8"
+              inputClassName="bg-slate-50/70 dark:bg-zinc-800/70 px-3.5 py-2"
             />
           </div>
 
@@ -685,18 +763,23 @@ export function PdfToEInvoiceStudio({
               Billing period <BTBadge code="BT-73, BT-74" />
             </label>
             <div className="sm:col-span-8 grid grid-cols-11 items-center gap-2">
-              <input
-                type="date"
+              <ThemedDatePicker
+                id="field-billing-start"
+                mode="date"
                 value={invoiceData.billingPeriodStart || ""}
-                onChange={(e) => updateField("billingPeriodStart", e.target.value)}
-                className="col-span-5 rounded-xl border border-slate-200 dark:border-zinc-700/90 bg-slate-50/70 dark:bg-zinc-800/70 px-3 py-2 text-xs font-semibold text-slate-900 dark:text-zinc-100 focus:border-[#ff5500] focus:outline-none"
+                onChange={(val) => updateField("billingPeriodStart", val)}
+                placeholder="Start date"
+                className="col-span-5"
+                inputClassName="bg-slate-50/70 dark:bg-zinc-800/70 px-3 py-2"
               />
               <span className="col-span-1 text-center text-xs font-bold text-slate-400">to</span>
-              <input
-                type="date"
+              <ThemedDatePicker
+                mode="date"
                 value={invoiceData.billingPeriodEnd || ""}
-                onChange={(e) => updateField("billingPeriodEnd", e.target.value)}
-                className="col-span-5 rounded-xl border border-slate-200 dark:border-zinc-700/90 bg-slate-50/70 dark:bg-zinc-800/70 px-3 py-2 text-xs font-semibold text-slate-900 dark:text-zinc-100 focus:border-[#ff5500] focus:outline-none"
+                onChange={(val) => updateField("billingPeriodEnd", val)}
+                placeholder="End date"
+                className="col-span-5"
+                inputClassName="bg-slate-50/70 dark:bg-zinc-800/70 px-3 py-2"
               />
             </div>
           </div>
@@ -785,6 +868,7 @@ export function PdfToEInvoiceStudio({
               Company <BTBadge code="BT-27" />
             </label>
             <input
+              id="field-biller-name"
               type="text"
               value={invoiceData.companyName}
               onChange={(e) => updateField("companyName", e.target.value)}
@@ -849,10 +933,11 @@ export function PdfToEInvoiceStudio({
               VAT / GST ID <BTBadge code="BT-31" />
             </label>
             <input
+              id="field-biller-vat"
               type="text"
               value={invoiceData.companyGstin || ""}
               onChange={(e) => updateField("companyGstin", e.target.value.toUpperCase())}
-              placeholder="e.g. 27AAPFU0939F1ZV or DE123456789"
+              placeholder="e.g. DE123456789 or IN27AAPFU0939F1ZV"
               className={fieldClass}
             />
           </div>
@@ -880,6 +965,7 @@ export function PdfToEInvoiceStudio({
                 Street &amp; No. <BTBadge code="BT-35" />
               </label>
               <input
+                id="field-biller-address"
                 type="text"
                 value={invoiceData.companyAddress}
                 onChange={(e) => updateField("companyAddress", e.target.value)}
@@ -1010,6 +1096,7 @@ export function PdfToEInvoiceStudio({
               Buyer Company <BTBadge code="BT-44" />
             </label>
             <input
+              id="field-recipient-name"
               type="text"
               value={invoiceData.clientName}
               onChange={(e) => updateField("clientName", e.target.value)}
@@ -1049,10 +1136,11 @@ export function PdfToEInvoiceStudio({
               Buyer VAT / GST ID <BTBadge code="BT-48" />
             </label>
             <input
+              id="field-recipient-vat"
               type="text"
               value={invoiceData.clientGstin || ""}
               onChange={(e) => updateField("clientGstin", e.target.value.toUpperCase())}
-              placeholder="Buyer GSTIN / VAT ID"
+              placeholder="e.g. DE987654321 or IN24AABCU9603R1ZM"
               className={fieldClass}
             />
           </div>
@@ -1067,6 +1155,7 @@ export function PdfToEInvoiceStudio({
                 Street &amp; No. <BTBadge code="BT-50" />
               </label>
               <input
+                id="field-recipient-address"
                 type="text"
                 value={invoiceData.clientAddress}
                 onChange={(e) => updateField("clientAddress", e.target.value)}
@@ -1196,10 +1285,11 @@ export function PdfToEInvoiceStudio({
               Account holder <BTBadge code="BT-85" />
             </label>
             <input
+              id="field-account-holder"
               type="text"
-              value={invoiceData.bankAccountHolder || invoiceData.companyName}
+              value={invoiceData.bankAccountHolder || ""}
               onChange={(e) => updateField("bankAccountHolder", e.target.value)}
-              placeholder="Payee account name"
+              placeholder={invoiceData.companyName || "Payee account name"}
               className={fieldClass}
             />
           </div>
@@ -1209,10 +1299,11 @@ export function PdfToEInvoiceStudio({
               IBAN / Account No. <BTBadge code="BT-84" />
             </label>
             <input
+              id="field-payment-iban"
               type="text"
               value={invoiceData.bankAccountNumber || ""}
               onChange={(e) => updateField("bankAccountNumber", e.target.value)}
-              placeholder="IBAN or Bank Account Number"
+              placeholder="IBAN or Bank Account Number (enter one, not both)"
               className={fieldClass}
             />
           </div>
@@ -1248,6 +1339,7 @@ export function PdfToEInvoiceStudio({
               Payment terms <BTBadge code="BT-20" />
             </label>
             <input
+              id="field-payment-terms"
               type="text"
               value={invoiceData.terms || ""}
               onChange={(e) => updateField("terms", e.target.value)}
@@ -1886,36 +1978,160 @@ export function PdfToEInvoiceStudio({
           </div>
         </section>
 
-        {/* Validation Result Banner (when Check Invoice is clicked) */}
-        {validationResult.checked && (
-          <div
-            className={`rounded-2xl border p-4 space-y-1.5 ${
-              validationResult.valid
-                ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300"
-                : "border-rose-500/40 bg-rose-500/10 text-rose-800 dark:text-rose-300"
+        {/* DETAILED EN 16931 / FACTUR-X SCHEMATRON + FORM CHECK VALIDATION REPORT */}
+        {showValidationReport && (
+          <section
+            id="sec-validation-report"
+            className={`rounded-2xl border p-5 sm:p-6 shadow-md space-y-5 transition-all animate-in fade-in duration-200 ${
+              validationReport.ruleViolations.length > 0
+                ? "border-amber-500/45 bg-amber-50/70 dark:bg-[#1f1912] text-slate-900 dark:text-zinc-100"
+                : validationReport.formCheckIssues.length > 0
+                  ? "border-[#ff5500]/35 bg-orange-50/50 dark:bg-[#1d1713] text-slate-900 dark:text-zinc-100"
+                  : "border-emerald-500/45 bg-emerald-50/70 dark:bg-emerald-950/35 text-emerald-950 dark:text-emerald-100"
             }`}
           >
-            <div className="flex items-center gap-2 font-black text-xs uppercase tracking-wider">
-              {validationResult.valid ? (
-                <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-              ) : (
-                <AlertTriangle className="h-4 w-4 text-rose-500" />
+            {/* Header Summary */}
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  {validationReport.ruleViolations.length > 0 ? (
+                    <AlertTriangle className="h-5 w-5 text-amber-500 shrink-0" />
+                  ) : validationReport.formCheckIssues.length > 0 ? (
+                    <AlertTriangle className="h-5 w-5 text-[#ff5500] shrink-0" />
+                  ) : (
+                    <CheckCircle2 className="h-5 w-5 text-emerald-500 shrink-0" />
+                  )}
+                  <h3 className="font-display text-sm sm:text-base font-black">
+                    {validationReport.ruleViolations.length > 0
+                      ? `The e-Invoice breaks ${validationReport.ruleViolations.length} rule${validationReport.ruleViolations.length === 1 ? "" : "s"} of its format.`
+                      : validationReport.formCheckIssues.length > 0
+                        ? "Format rules passed — optional portal fields need attention."
+                        : "All E-Invoice format & form checks passed!"}
+                  </h3>
+                </div>
+                <p className="text-xs text-slate-600 dark:text-zinc-300">
+                  {validationReport.ruleViolations.length > 0
+                    ? "Recipients and invoice portals may reject it. Fix the points below and create the invoice again."
+                    : validationReport.formCheckIssues.length > 0
+                      ? "Your XML is structurally valid, and filling the recommended items below improves acceptance on strict EU/GST portals."
+                      : `Payable amount (BT-115): ${currSymbol}${payableAmount.toFixed(2)} verified. Ready to generate your compliant e-Invoice.`}
+                </p>
+                <div className="text-[11px] font-mono font-semibold text-slate-500 dark:text-zinc-400">
+                  Checked with: {validationReport.checkedWith}
+                </div>
+              </div>
+
+              {validationReport.ruleViolations.length > 0 && (
+                <button
+                  type="button"
+                  disabled={processing}
+                  onClick={handleProcess}
+                  className="rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 hover:border-[#ff5500] hover:text-[#ff5500] px-3.5 py-1.5 text-xs font-extrabold text-slate-700 dark:text-zinc-200 transition cursor-pointer shrink-0"
+                >
+                  Create anyway
+                </button>
               )}
-              <span>
-                {validationResult.valid
-                  ? "EN 16931 / ZUGFeRD Validation Passed"
-                  : "EN 16931 Validation Issues Found"}
-              </span>
             </div>
-            <ul className="list-disc list-inside text-xs space-y-0.5">
-              {validationResult.messages.map((m, idx) => (
-                <li key={idx}>{m}</li>
-              ))}
-            </ul>
-          </div>
+
+            {/* 1. Strict Schematron / EN 16931 Format Rule Violations */}
+            {validationReport.ruleViolations.length > 0 && (
+              <div className="space-y-3 pt-1">
+                {validationReport.ruleViolations.map((rule) => (
+                  <div
+                    key={rule.id}
+                    className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 rounded-xl border border-rose-500/25 bg-white/85 dark:bg-black/35 p-3.5"
+                  >
+                    <div className="flex items-start gap-3 min-w-0 flex-1">
+                      <span className="inline-block rounded-md border border-rose-500/40 bg-rose-500/12 px-2 py-0.5 font-mono text-[10.5px] font-black text-rose-600 dark:text-rose-400 shrink-0 mt-0.5">
+                        {rule.code}
+                      </span>
+                      <div className="min-w-0 space-y-1">
+                        <div className="text-xs sm:text-[13px] font-extrabold text-slate-900 dark:text-white leading-snug">
+                          {rule.title}
+                        </div>
+                        <p className="text-[11px] text-slate-600 dark:text-zinc-400 leading-relaxed">
+                          {rule.description}
+                        </p>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => jumpToFix(rule.sectionId, rule.fieldId)}
+                      className="inline-flex items-center justify-center rounded-lg bg-[#ff5500] hover:bg-[#e04b00] text-white px-3 py-1.5 text-[11px] font-extrabold shadow-xs transition cursor-pointer shrink-0 self-start"
+                    >
+                      {rule.fixLabel}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* 2. Form Completeness Check Items */}
+            {validationReport.formCheckIssues.length > 0 && (
+              <div className="pt-3 border-t border-slate-200/80 dark:border-white/10 space-y-2">
+                <p className="text-xs font-bold text-slate-600 dark:text-zinc-300">
+                  But the form check found errors that these rules do not check:
+                </p>
+                <div className="divide-y divide-slate-200/70 dark:divide-white/8 rounded-xl border border-slate-200/80 dark:border-white/10 bg-white/75 dark:bg-black/25 overflow-hidden">
+                  {validationReport.formCheckIssues.map((issue) => (
+                    <div
+                      key={issue.id}
+                      className="flex items-center justify-between gap-3 px-3.5 py-2.5"
+                    >
+                      <span className="text-xs font-semibold text-slate-800 dark:text-zinc-200">
+                        {issue.label}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => jumpToFix(issue.sectionId, issue.fieldId)}
+                        className="rounded-lg bg-[#ff5500]/12 hover:bg-[#ff5500] text-[#ff5500] hover:text-white border border-[#ff5500]/35 px-3 py-1 text-[11px] font-extrabold transition cursor-pointer shrink-0"
+                      >
+                        Fix
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </section>
         )}
 
-        {/* BOTTOM ACTION BAR: "Check invoice" & "Create invoice" (Matches Screenshot 2) */}
+        {/* Saved Biller Profile Tip Bar (Keep company data for next invoices) */}
+        {!billerTipDismissed &&
+          invoiceData.companyName?.trim() &&
+          invoiceData.companyName.trim() !== savedBillerName && (
+            <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900/90 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div className="flex items-center gap-2 min-w-0">
+                <Building2 className="h-4 w-4 text-[#ff5500] shrink-0" />
+                <span className="text-slate-700 dark:text-zinc-300 font-medium">
+                  Tip: keep{" "}
+                  <strong className="text-slate-900 dark:text-white">
+                    &ldquo;{invoiceData.companyName.trim()}&rdquo;
+                  </strong>{" "}
+                  for your next invoices? Then your company data is filled in on every new invoice.
+                </span>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleSaveBillerProfile}
+                  className="rounded-lg bg-[#ff5500] hover:bg-[#e04b00] text-white px-3 py-1.5 text-[11px] font-extrabold transition cursor-pointer"
+                >
+                  Yes, keep
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBillerTipDismissed(true)}
+                  className="rounded-lg px-2.5 py-1.5 text-[11px] font-bold text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-200 transition cursor-pointer"
+                >
+                  No thanks
+                </button>
+              </div>
+            </div>
+          )}
+
+        {/* BOTTOM ACTION BAR: "Check invoice" & "Create invoice" */}
         <div
           id="sec-create"
           className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 sm:p-5 shadow-md flex flex-wrap items-center justify-between gap-4"
@@ -1933,15 +2149,20 @@ export function PdfToEInvoiceStudio({
             <button
               type="button"
               onClick={handleCheckInvoice}
-              className="rounded-xl border border-slate-300 dark:border-zinc-700 bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 px-5 py-3 text-xs sm:text-sm font-bold text-slate-800 dark:text-zinc-200 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-300 dark:border-zinc-700 bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 px-5 py-3 text-xs sm:text-sm font-bold text-slate-800 dark:text-zinc-200 transition-colors cursor-pointer"
             >
-              Check invoice
+              <span>Check invoice</span>
+              {validationReport.ruleViolations.length > 0 && (
+                <span className="rounded-full bg-rose-500 text-white px-1.5 py-0.2 text-[10px] font-black">
+                  {validationReport.ruleViolations.length}
+                </span>
+              )}
             </button>
 
             <button
               type="button"
               disabled={processing}
-              onClick={handleProcess}
+              onClick={handleCreateInvoiceClick}
               className="inline-flex items-center gap-2 rounded-xl bg-[#ff5500] hover:bg-[#e04b00] px-6 py-3 text-xs sm:text-sm font-black text-white shadow-lg transition-all cursor-pointer disabled:opacity-50"
             >
               {processing ? (

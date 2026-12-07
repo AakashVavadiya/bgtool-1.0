@@ -1,4 +1,5 @@
 // Fullscreen preview, binary code lab, and live HTML/CSS editor modals for the tool workspace.
+import { ThemedSelect } from "@/components/ui/ThemedSelect";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { Layers, Image as ImageIcon, Download, X, ChevronLeft, ChevronRight, Code2, Search, WrapText, Copy, EyeOff, ShieldCheck, Activity, Binary, Cpu, Eye, Terminal, Check, Wand2 } from "lucide-react";
@@ -475,7 +476,7 @@ export function WorkspaceFullscreenModals(props: any) {
                   </div>
 
                   {/* Theme Selector */}
-                  <select
+                  <ThemedSelect
                     value={editorTheme}
                     onChange={(e) => setEditorTheme(e.target.value as EditorThemeKey)}
                     className="rounded-lg border px-2.5 py-1 text-xs font-bold focus:outline-none cursor-pointer"
@@ -490,7 +491,7 @@ export function WorkspaceFullscreenModals(props: any) {
                         {EDITOR_THEMES[tk].name}
                       </option>
                     ))}
-                  </select>
+                  </ThemedSelect>
 
                   {/* Copy Full Dataset */}
                   <button

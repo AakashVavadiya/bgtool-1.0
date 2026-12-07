@@ -1,10 +1,11 @@
-import { useState, useMemo, useEffect, useRef } from "react";
+import { useState, useMemo, useEffect, useRef, useDeferredValue } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { tools, type Tool } from "@/lib/tools";
 import { bgModels, type BgModel } from "@/lib/bg-models";
 import { getNewsArticles, type NewsArticle } from "@/lib/news";
+import { parseSearchQuery, scoreToolMatch, scoreGenericItem } from "@/lib/smart-search";
 import { Search, X, Sparkles, ArrowRight, Wand2, Cpu, BookOpen, Compass, Zap, Flame, Layers, CheckCircle2 } from "lucide-react";
 
 interface SearchParams {
@@ -160,18 +161,23 @@ const POPULAR_SEARCHES = [
   "Developer API",
 ];
 
-// Highlight helper component
+// Highlight helper component (supports multi-word & spaceless segmented terms without stateful /g regex bug)
 function HighlightText({ text, query }: { text: string; query: string }) {
-  if (!query || !query.trim()) return <>{text}</>;
+  const terms = useMemo(() => {
+    if (!query || !query.trim()) return [];
+    return parseSearchQuery(query).highlightTerms;
+  }, [query]);
 
-  const cleanQuery = query.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const regex = new RegExp(`(${cleanQuery})`, "gi");
+  if (!terms.length) return <>{text}</>;
+
+  const escaped = terms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const regex = new RegExp(`(${escaped.join("|")})`, "gi");
   const parts = text.split(regex);
 
   return (
     <>
       {parts.map((part, i) =>
-        regex.test(part) ? (
+        i % 2 === 1 ? (
           <mark
             key={i}
             className="bg-amber-500/25 text-amber-900 dark:text-amber-200 font-extrabold rounded-xs px-0.5"
@@ -185,21 +191,6 @@ function HighlightText({ text, query }: { text: string; query: string }) {
     </>
   );
 }
-
-// Synonyms map for smarter match
-const SYNONYMS: Record<string, string[]> = {
-  bg: ["background", "cutout", "transparent"],
-  cutout: ["background", "remove", "matting", "transparent"],
-  erase: ["remove", "watermark", "cleaner"],
-  clean: ["remove", "erase", "blur"],
-  upscale: ["super resolution", "enlarge", "enhance", "hd", "4k"],
-  compress: ["shrink", "reduce", "optimize", "size"],
-  convert: ["format", "transcode", "transform", "converter"],
-  pdf: ["document", "merge", "split", "compress pdf"],
-  face: ["portrait", "blur", "censor", "privacy"],
-  api: ["developer", "rest", "endpoints", "curl", "keys"],
-  pricing: ["tokens", "cost", "plans", "bronze", "gold"],
-};
 
 const TYPEWRITER_SEARCH_PROMPTS = [
   'Search "Background Remover"...',
@@ -216,6 +207,7 @@ const TYPEWRITER_SEARCH_PROMPTS = [
 
 function useTypewriter(
   words: string[],
+  isPaused = false,
   typingSpeed = 65,
   deletingSpeed = 30,
   holdDuration = 1900,
@@ -226,7 +218,7 @@ function useTypewriter(
   const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
-    if (!words.length) return;
+    if (!words.length || isPaused) return;
     const currentWord = words[wordIndex % words.length]!;
     let timer: ReturnType<typeof setTimeout>;
 
@@ -258,7 +250,7 @@ function useTypewriter(
     }
 
     return () => clearTimeout(timer);
-  }, [text, isDeleting, wordIndex, words, typingSpeed, deletingSpeed, holdDuration, pauseBeforeRetype]);
+  }, [text, isDeleting, wordIndex, words, isPaused, typingSpeed, deletingSpeed, holdDuration, pauseBeforeRetype]);
 
   return text;
 }
@@ -274,32 +266,45 @@ function DedicatedSearchPage() {
   const navigate = useNavigate();
 
   const [query, setQuery] = useState(searchParams.q || "");
+  const deferredQuery = useDeferredValue(query);
   const [activeCategory, setActiveCategory] = useState<string>(searchParams.cat || "all");
   const inputRef = useRef<HTMLInputElement>(null);
-  
-  const animatedText = useTypewriter(TYPEWRITER_SEARCH_PROMPTS);
+
+  // Track the last URL params we pushed ourselves so router commits NEVER overwrite live typing/spaces
+  const lastPushedUrlQRef = useRef<string>(searchParams.q || "");
+  const lastPushedUrlCatRef = useRef<string>(searchParams.cat || "all");
+
   const [cursorVisible, setCursorVisible] = useState(true);
   const [isFocused, setIsFocused] = useState(false);
 
-  // Blinking cursor ticker
+  // Pause placeholder animations completely while user is typing or focused for silky smooth input
+  const isPlaceholderPaused = isFocused || query.length > 0;
+  const animatedText = useTypewriter(TYPEWRITER_SEARCH_PROMPTS, isPlaceholderPaused);
+
+  // Blinking cursor ticker (paused while focused or non-empty)
   useEffect(() => {
+    if (isPlaceholderPaused) return;
     const interval = setInterval(() => {
       setCursorVisible((prev) => !prev);
     }, 530);
     return () => clearInterval(interval);
-  }, []);
+  }, [isPlaceholderPaused]);
 
   const animatedPlaceholder = isFocused
     ? animatedText
     : `${animatedText}${cursorVisible ? "|" : " "}`;
 
-  // Sync state if URL search params change
+  // Sync state ONLY when URL search params change externally (e.g. Back/Forward or external link)
   useEffect(() => {
-    if (searchParams.q !== undefined && searchParams.q !== query) {
-      setQuery(searchParams.q);
+    const incomingQ = searchParams.q || "";
+    if (incomingQ !== lastPushedUrlQRef.current) {
+      lastPushedUrlQRef.current = incomingQ;
+      setQuery(incomingQ);
     }
-    if (searchParams.cat !== undefined && searchParams.cat !== activeCategory) {
-      setActiveCategory(searchParams.cat);
+    const incomingCat = searchParams.cat || "all";
+    if (incomingCat !== lastPushedUrlCatRef.current) {
+      lastPushedUrlCatRef.current = incomingCat;
+      setActiveCategory(incomingCat);
     }
   }, [searchParams.q, searchParams.cat]);
 
@@ -310,15 +315,16 @@ function DedicatedSearchPage() {
     }
   }, []);
 
-  // Update URL search params as query changes (debounced smooth replace, only if changed)
+  // Update URL search params as query changes (debounced smooth replace, never interferes with typing/spaces)
   useEffect(() => {
     const timer = setTimeout(() => {
-      const currentQ = searchParams.q || "";
-      const currentCat = searchParams.cat || "all";
       const targetQ = query.trim();
       const targetCat = activeCategory;
 
-      if (currentQ !== targetQ || currentCat !== targetCat) {
+      if (lastPushedUrlQRef.current !== targetQ || lastPushedUrlCatRef.current !== targetCat) {
+        lastPushedUrlQRef.current = targetQ;
+        lastPushedUrlCatRef.current = targetCat;
+
         const nextSearch: SearchParams = {};
         if (targetQ) nextSearch.q = targetQ;
         if (targetCat !== "all") nextSearch.cat = targetCat;
@@ -329,9 +335,9 @@ function DedicatedSearchPage() {
           replace: true,
         });
       }
-    }, 150);
+    }, 300);
     return () => clearTimeout(timer);
-  }, [query, activeCategory, navigate, searchParams.q, searchParams.cat]);
+  }, [query, activeCategory, navigate]);
 
   const [isClosing, setIsClosing] = useState(false);
 
@@ -372,134 +378,75 @@ function DedicatedSearchPage() {
   // All guides
   const articles: NewsArticle[] = useMemo(() => getNewsArticles(), []);
 
-  // Filtered & Ranked Results Engine
+  // Filtered & Ranked Results Engine (supports spaces, spaceless compounds, abbreviations & typos)
   const { results, counts } = useMemo(() => {
-    const rawQ = query.trim().toLowerCase();
-    const tokens = rawQ ? rawQ.split(/\s+/).filter(Boolean) : [];
+    const parsed = parseSearchQuery(deferredQuery);
 
     // Return empty results if user has not entered a search term yet
-    if (!tokens.length) {
+    if (!parsed.compact) {
       return {
         results: [],
         counts: { all: 0, tools: 0, models: 0, guides: 0, pages: 0 },
       };
     }
 
-    // Expand search query with synonyms
-    const expandedTokens = [...tokens];
-    tokens.forEach((t) => {
-      if (SYNONYMS[t]) {
-        expandedTokens.push(...SYNONYMS[t]);
-      }
-    });
-
     // 1. Filter Tools
     const scoredTools: SearchResultItem[] = tools
-      .map((tool) => {
-        let score = 0;
-        const nameLower = tool.name.toLowerCase();
-        const blurbLower = tool.blurb.toLowerCase();
-        const catLower = tool.category.toLowerCase();
-        const tagLower = (tool.tag || "").toLowerCase();
-        const keywordsLower = (tool.seo?.keywords || []).map((k) => k.toLowerCase());
-        const acceptsLower = (tool.accepts || "").toLowerCase();
-        const outputsLower = (tool.outputs || "").toLowerCase();
-
-        // Exact name match
-        if (nameLower === rawQ) score += 150;
-        else if (nameLower.includes(rawQ)) score += 90;
-
-        tokens.forEach((tok) => {
-          if (nameLower.includes(tok)) score += 40;
-          if (tagLower.includes(tok)) score += 30;
-          if (catLower.includes(tok)) score += 20;
-          if (keywordsLower.some((k) => k.includes(tok))) score += 25;
-          if (blurbLower.includes(tok)) score += 15;
-          if (acceptsLower.includes(tok) || outputsLower.includes(tok)) score += 15;
-        });
-
-        expandedTokens.forEach((tok) => {
-          if (nameLower.includes(tok)) score += 15;
-          if (keywordsLower.some((k) => k.includes(tok))) score += 10;
-        });
-
-        return { item: tool, type: "tool" as const, score };
-      })
+      .map((tool) => ({
+        item: tool,
+        type: "tool" as const,
+        score: scoreToolMatch(tool, parsed),
+      }))
       .filter((entry) => entry.score > 0);
 
     // 2. Filter Models
     const scoredModels: SearchResultItem[] = bgModels
-      .map((model) => {
-        if (!tokens.length) return { item: model, type: "model" as const, score: 2 };
-
-        let score = 0;
-        const nameLower = model.name.toLowerCase();
-        const specialtyLower = model.specialty.toLowerCase();
-        const blurbLower = model.blurb.toLowerCase();
-        const traitsLower = model.traits.map((t) => t.toLowerCase()).join(" ");
-
-        if (nameLower === rawQ) score += 160;
-        else if (nameLower.includes(rawQ)) score += 95;
-
-        tokens.forEach((tok) => {
-          if (nameLower.includes(tok)) score += 45;
-          if (specialtyLower.includes(tok)) score += 35;
-          if (traitsLower.includes(tok)) score += 25;
-          if (blurbLower.includes(tok)) score += 15;
-        });
-
-        expandedTokens.forEach((tok) => {
-          if (specialtyLower.includes(tok) || blurbLower.includes(tok)) score += 15;
-        });
-
-        return { item: model, type: "model" as const, score };
-      })
+      .map((model) => ({
+        item: model,
+        type: "model" as const,
+        score: scoreGenericItem(
+          {
+            primary: model.name,
+            secondary: model.specialty,
+            tags: model.traits,
+            description: model.blurb,
+          },
+          parsed
+        ),
+      }))
       .filter((entry) => entry.score > 0);
 
     // 3. Filter News & Guides
     const scoredGuides: SearchResultItem[] = articles
-      .map((article) => {
-        if (!tokens.length) return { item: article, type: "guide" as const, score: 1 };
-
-        let score = 0;
-        const titleLower = article.title.toLowerCase();
-        const descLower = article.description.toLowerCase();
-        const toolNameLower = article.toolName.toLowerCase();
-        const categoryLower = article.category.toLowerCase();
-
-        if (titleLower.includes(rawQ)) score += 80;
-        if (toolNameLower.includes(rawQ)) score += 70;
-
-        tokens.forEach((tok) => {
-          if (titleLower.includes(tok)) score += 30;
-          if (toolNameLower.includes(tok)) score += 25;
-          if (categoryLower.includes(tok)) score += 15;
-          if (descLower.includes(tok)) score += 10;
-        });
-
-        return { item: article, type: "guide" as const, score };
-      })
+      .map((article) => ({
+        item: article,
+        type: "guide" as const,
+        score: scoreGenericItem(
+          {
+            primary: article.title,
+            secondary: article.toolName,
+            tags: [article.category],
+            description: article.description,
+          },
+          parsed
+        ),
+      }))
       .filter((entry) => entry.score > 0);
 
     // 4. Filter Pages
-    const scoredPages: SearchResultItem[] = STATIC_PAGES.map((page) => {
-      if (!tokens.length) return { item: page, type: "page" as const, score: 2 };
-
-      let score = 0;
-      const titleLower = page.title.toLowerCase();
-      const descLower = page.description.toLowerCase();
-      const keywordsLower = page.keywords.join(" ").toLowerCase();
-
-      if (titleLower.includes(rawQ)) score += 85;
-
-      tokens.forEach((tok) => {
-        if (titleLower.includes(tok)) score += 35;
-        if (keywordsLower.includes(tok)) score += 30;
-        if (descLower.includes(tok)) score += 15;
-      });
-
-      return { item: page, type: "page" as const, score };
-    }).filter((entry) => entry.score > 0);
+    const scoredPages: SearchResultItem[] = STATIC_PAGES.map((page) => ({
+      item: page,
+      type: "page" as const,
+      score: scoreGenericItem(
+        {
+          primary: page.title,
+          secondary: page.badge,
+          tags: page.keywords,
+          description: page.description,
+        },
+        parsed
+      ),
+    })).filter((entry) => entry.score > 0);
 
     // Counts by category
     const counts = {
@@ -524,11 +471,21 @@ function DedicatedSearchPage() {
       combined = scoredPages;
     }
 
-    // Sort descending by score
-    combined.sort((a, b) => b.score - a.score);
+    // Sort Tools first, then Models, Pages, Guides; descending by relevance score within each group
+    const TYPE_PRIORITY: Record<SearchResultItem["type"], number> = {
+      tool: 0,
+      model: 1,
+      page: 2,
+      guide: 3,
+    };
+    combined.sort((a, b) => {
+      const priorityDiff = TYPE_PRIORITY[a.type] - TYPE_PRIORITY[b.type];
+      if (priorityDiff !== 0) return priorityDiff;
+      return b.score - a.score;
+    });
 
     return { results: combined, counts };
-  }, [query, activeCategory, articles]);
+  }, [deferredQuery, activeCategory, articles]);
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col justify-between selection:bg-accent/20">
@@ -584,6 +541,10 @@ function DedicatedSearchPage() {
                       onChange={(e) => setQuery(e.target.value)}
                       onFocus={() => setIsFocused(true)}
                       onBlur={() => setIsFocused(false)}
+                      autoComplete="off"
+                      autoCorrect="off"
+                      autoCapitalize="off"
+                      spellCheck={false}
                       placeholder={query ? "" : animatedPlaceholder}
                       className="w-full bg-transparent px-3 sm:px-4 py-3.5 sm:py-5 text-sm sm:text-base md:text-lg font-bold text-foreground placeholder:text-muted-foreground/75 placeholder:font-semibold focus:outline-none"
                       aria-label="Search tools, models, guides"

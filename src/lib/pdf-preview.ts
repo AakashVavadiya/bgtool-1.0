@@ -98,11 +98,13 @@ export async function renderPdfPage(
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+    const enableAnnotationMode = (pdfjs as any).AnnotationMode?.ENABLE ?? 1;
     try {
       const renderTask = page.render({
         canvasContext: ctx,
         viewport,
         intent: "display",
+        annotationMode: enableAnnotationMode,
       } as any);
       await renderTask.promise;
     } catch (renderErr) {
@@ -111,6 +113,7 @@ export async function renderPdfPage(
         canvasContext: ctx,
         viewport,
         intent: "print",
+        annotationMode: enableAnnotationMode,
       } as any);
       await renderTask.promise;
     }
