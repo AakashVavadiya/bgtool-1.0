@@ -46,6 +46,19 @@ Tracks all SEO fixes applied from the 2026-12-15 external audit, mapped by Audit
 
 ---
 
+## Phase 2 — Sitemap (T3, T4, T5) — 2026-12-15
+
+- **Status:** Complete
+- **Audit IDs addressed:** T3 (remove `<priority>`/`<changefreq>`, real `<lastmod>` dates, never build date), T4 (exclude `/search`, noindexed, redirected, and robots-disallowed URLs), T5 (`/faq` verified real page, kept in sitemap, linked from header/footer/search, added `<h1>`)
+- **Files changed:**
+  - `scripts/generate_sitemap.ts` — removed `<priority>` and `<changefreq>`, removed `/search`, switched `lastmod` to real registry `updatedAt` or `git log -1 --format=%cs` (using `-c safe.directory`), omitted `<lastmod>` when no trustworthy date exists (never uses build date), mapped each tool to its specific catalog file, cross-checked against `public/robots.txt`
+  - `public/sitemap.xml` — regenerated from build (`261` unique verified URLs: 15 core + 123 tools + 123 guides)
+  - `scripts/validate-sitemap.mjs` & `package.json` (`validate:sitemap`) — validates XML syntax, HTTPS host `bg.tools`, unique URLs, zero `<priority>`/`<changefreq>`, zero disallowed/forbidden paths, and verifies every URL maps to a real route
+  - `src/components/SiteHeader.tsx`, `src/components/SiteFooter.tsx`, `src/routes/search.tsx` — pointed FAQ links directly to `/faq` (Addendum item 5)
+  - `src/routes/faq.tsx` — added semantic `<h1>` and `<nav aria-label="Breadcrumb">`
+
+---
+
 ## Claim Reconciliation Table (To Be Updated in Phase 5)
 
 | Claim | Real Behaviour (from Phase 0) | Target Wording / Fix | Files Edited |

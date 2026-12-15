@@ -16,7 +16,7 @@ const links = [
   { label: "Tools.", to: "/tools" },
   { label: "Pricing.", to: "/pricing" },
   { label: "Download.", to: "/download" },
-  { label: "FAQ.", to: "/pricing", hash: "faq" },
+  { label: "FAQ.", to: "/faq" },
 ] as const;
 
 function renderTabLabel(label: string) {
@@ -159,10 +159,10 @@ export function SiteHeader({ floating = false }: { floating?: boolean }) {
       return uiSettings.showToolsLink && AdminStore.isPageEnabled("/tools");
     }
     if (l.to === "/pricing") {
-      if ("hash" in l && l.hash === "faq") {
-        return uiSettings.showFaqLink && AdminStore.isPageEnabled("/pricing");
-      }
       return uiSettings.showPricingLink && AdminStore.isPageEnabled("/pricing");
+    }
+    if (l.to === "/faq") {
+      return uiSettings.showFaqLink && AdminStore.isPageEnabled("/faq");
     }
     if (l.to === "/download") {
       return AdminStore.isPageEnabled("/download");
@@ -315,16 +315,7 @@ export function SiteHeader({ floating = false }: { floating?: boolean }) {
               );
             }
 
-            return "hash" in l ? (
-              <Link
-                key={l.label}
-                to={l.to}
-                hash={l.hash}
-                className="transition-all hover:text-accent hover:opacity-80 shrink-0 select-none"
-              >
-                {renderTabLabel(l.label)}
-              </Link>
-            ) : (
+            return (
               <Link key={l.label} to={l.to} className="transition-all hover:text-accent hover:opacity-80 shrink-0 select-none">
                 {renderTabLabel(l.label)}
               </Link>
@@ -682,18 +673,7 @@ export function SiteHeader({ floating = false }: { floating?: boolean }) {
                   );
                 }
 
-                return "hash" in l ? (
-                  <Link
-                    key={l.label}
-                    to={l.to}
-                    hash={l.hash}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center justify-between rounded-2xl px-4 py-3 text-base font-bold text-foreground hover:bg-muted/70 transition-colors select-none"
-                  >
-                    <span>{renderTabLabel(l.label)}</span>
-                    <ArrowRight className="h-4 w-4 text-muted-foreground" />
-                  </Link>
-                ) : (
+                return (
                   <Link
                     key={l.label}
                     to={l.to}

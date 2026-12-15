@@ -141,7 +141,7 @@ const STATIC_PAGES: SitePageItem[] = [
     id: "page-faq",
     title: "Frequently Asked Questions (General FAQs)",
     description: "Answers about privacy guarantees, token expiration, refund policies, and batch processing limits.",
-    to: "/pricing#faq",
+    to: "/faq",
     category: "Pages & Features",
     badge: "FAQ",
     keywords: ["faq", "questions", "privacy guarantee", "zero storage", "refund", "tokens"],

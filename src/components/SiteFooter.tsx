@@ -271,7 +271,7 @@ export function SiteFooter() {
                 </Link>
               </li>
               <li>
-                <Link to="/pricing" hash="faq" className="hover:text-accent transition-colors">
+                <Link to="/faq" className="hover:text-accent transition-colors">
                   General FAQs
                 </Link>
               </li>

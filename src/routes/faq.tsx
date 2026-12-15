@@ -50,11 +50,18 @@ function FaqPage() {
         <SiteHeader />
 
         <main className="mx-auto max-w-6xl px-6 pt-16 md:px-12 md:pt-24">
-          <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-6">
+          <nav
+            aria-label="Breadcrumb"
+            className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-6"
+          >
             <Link to="/" className="hover:underline">Home</Link>
             <span>/</span>
             <span className="text-foreground">FAQ</span>
-          </div>
+          </nav>
+
+          <h1 className="font-display text-4xl font-semibold tracking-tight md:text-5xl mb-6">
+            Frequently Asked Questions<span className="text-accent">.</span>
+          </h1>
 
           <Faq />
         </main>
