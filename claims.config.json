@@ -1,0 +1,24 @@
+{
+  "$schema": "https://bg.tools/schemas/claims.config.json",
+  "description": "Banned contradictory or unverifiable claims that must never appear in built indexable HTML (checked case-insensitively by npm run seo:check).",
+  "bannedClaims": [
+    "no sign-up",
+    "no signup",
+    "zero tracking",
+    "zero data tracking",
+    "4,000+ word",
+    "4000+ word",
+    "99.9% uptime",
+    "99.9%",
+    "1s avg",
+    "flagcdn.com",
+    "Flagged for confirmation",
+    "Policy subject to confirmation",
+    "aggregateRating",
+    "Priority GPU",
+    "hundred product shots",
+    "Bulk editing up to 20 images",
+    "LOCAL ENGINE",
+    "In-Tab Private"
+  ]
+}

@@ -5,8 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite dev",
+    "prebuild": "npx tsx scripts/seo-check.ts --prebuild",
     "build": "vite build",
     "postbuild": "npx tsx scripts/generate_sitemap.ts && npx tsx scripts/generate-llms.ts",
+    "seo:check": "npx tsx scripts/seo-check.ts",
     "generate-sitemap": "npx tsx scripts/generate_sitemap.ts",
     "generate-llms": "npx tsx scripts/generate-llms.ts",
     "test:robots": "node scripts/test-robots.mjs",

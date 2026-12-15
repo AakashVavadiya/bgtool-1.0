@@ -186,6 +186,17 @@ Tracks all SEO fixes applied from the 2026-12-15 external audit, mapped by Audit
 
 ---
 
+## Phase 12 — Automated SEO Checks (`npm run seo:check`) — 2026-12-15
+
+- **Status:** Complete
+- **Files changed:**
+  - `claims.config.json` — banned claims list (`no sign-up`, `zero tracking`, `4,000+ word`, `99.9%`, `1s avg`, `flagcdn.com`, `aggregateRating`, `Priority GPU`, `LOCAL ENGINE`, `In-Tab Private`, etc.)
+  - `scripts/seo-check.ts` — unified automated check suite covering production guards, `robots.txt`, `sitemap.xml`, metadata rules, banned claims across all built SSR HTML, valid JSON-LD, HTML completeness (`<title>`, canonical, `<h1>`, body text), heading order (`<h2>` never before `<h1>`), internal links (no broken targets, no `/auth`, no `/search?q=`, no links to draft pages), and `<img>` `alt` attributes
+  - `package.json` — added `prebuild` (`seo-check.ts --prebuild`) and `seo:check` (`seo-check.ts`)
+  - `.github/workflows/ci.yml` — added `npm run seo:check` step after production build
+
+---
+
 ## Claim Reconciliation Table (Phase 5 — Completed)
 
 | Claim | Real Behaviour (Verified in Code) | Updated Copy / Implementation | Files Edited |

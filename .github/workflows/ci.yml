@@ -33,5 +33,8 @@ jobs:
       - name: Run Production Build
         run: npm run build
 
+      - name: Run Automated SEO Check Suite
+        run: npm run seo:check
+
       - name: Run High/Critical Vulnerability Audit
         run: npm audit --audit-level=high

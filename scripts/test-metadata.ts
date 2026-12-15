@@ -66,7 +66,7 @@ function extractMeta(html: string, attrName: string, attrVal: string): string | 
   return m ? decodeHtmlEntities(m[1]!) : null;
 }
 
-async function main() {
+export async function runMetadataTest(options: { skipSsr?: boolean } = {}) {
   const errors: string[] = [];
   const seenTitles = new Map<string, string>();
   const seenDescs = new Map<string, string>();
@@ -105,11 +105,12 @@ async function main() {
     registerUnique(route, art.metaTitle, art.description);
   }
 
-  // 3. Probe built SSR server for all 15 core routes + representative tool & guide routes
+  // 3. Probe built SSR server for all core routes + representative tool & guide routes
   const serverPath = path.resolve(process.cwd(), "dist", "server", "server.js");
-  if (!fs.existsSync(serverPath)) {
-    errors.push(`Built server not found at ${serverPath}. Run npm run build first.`);
-  } else {
+  if (!options.skipSsr) {
+    if (!fs.existsSync(serverPath)) {
+      errors.push(`Built server not found at ${serverPath}. Run npm run build first.`);
+    } else {
     const mod = await import(pathToFileURL(serverPath).href);
     const server = mod.default;
 
@@ -172,27 +173,37 @@ async function main() {
         registerUnique(p, title, desc);
       }
     }
-  }
-
-  if (errors.length > 0) {
-    console.error(`[metadata test] FAILED with ${errors.length} error(s):`);
-    for (const err of errors.slice(0, 40)) {
-      console.error(`  - ${err}`);
     }
-    process.exit(1);
   }
 
-  console.log(
-    `[metadata test] PASSED — ${seenTitles.size} unique pages validated (15 core + ${tools.length} tools + ${articles.length} guides), 0 meta keywords, matching OG/Twitter/canonical tags.`
-  );
-  process.exit(0);
+  return {
+    uniqueCount: seenTitles.size,
+    toolCount: tools.length,
+    guideCount: articles.length,
+    coreCount: CORE_INDEXABLE_PATHS.length,
+    errors,
+  };
 }
 
 const isDirectRun =
   process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
 if (isDirectRun) {
-  main().catch((err) => {
-    console.error(err);
-    process.exit(1);
-  });
+  runMetadataTest()
+    .then(({ uniqueCount, toolCount, guideCount, coreCount, errors }) => {
+      if (errors.length > 0) {
+        console.error(`[metadata test] FAILED with ${errors.length} error(s):`);
+        for (const err of errors.slice(0, 40)) {
+          console.error(`  - ${err}`);
+        }
+        process.exit(1);
+      }
+      console.log(
+        `[metadata test] PASSED — ${uniqueCount} unique pages validated (${coreCount} core + ${toolCount} tools + ${guideCount} guides), 0 meta keywords, matching OG/Twitter/canonical tags.`,
+      );
+      process.exit(0);
+    })
+    .catch((err) => {
+      console.error(err);
+      process.exit(1);
+    });
 }
