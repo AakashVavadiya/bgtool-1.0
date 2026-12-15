@@ -230,8 +230,13 @@ export function SiteFooter() {
                 </Link>
               </li>
               <li>
-                <Link to="/auth" className="hover:text-accent transition-colors">
-                  Account Sign In / Register
+                <Link to="/login" className="hover:text-accent transition-colors">
+                  Log in
+                </Link>
+              </li>
+              <li>
+                <Link to="/signup" className="hover:text-accent transition-colors">
+                  Sign up
                 </Link>
               </li>
             </ul>

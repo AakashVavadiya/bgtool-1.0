@@ -45,6 +45,7 @@ export interface PageMetaOptions {
   image?: string | undefined;
   keywords?: string[] | undefined;
   noindex?: boolean | undefined;
+  robots?: string | undefined;
   type?: ("website" | "article" | "profile") | undefined;
   jsonLd?: Record<string, unknown> | Array<Record<string, unknown>> | undefined;
 }
@@ -60,6 +61,7 @@ export function buildPageMeta({
   image = `${SITE_URL}/og-image.png`,
   keywords,
   noindex = false,
+  robots,
   type = "website",
   jsonLd,
 }: PageMetaOptions) {
@@ -88,7 +90,9 @@ export function buildPageMeta({
     meta.push({ name: "keywords", content: keywords.join(", ") });
   }
 
-  if (noindex) {
+  if (robots) {
+    meta.push({ name: "robots", content: robots });
+  } else if (noindex) {
     meta.push({ name: "robots", content: "noindex, nofollow" });
   } else {
     meta.push({
@@ -120,23 +124,16 @@ export function buildPageMeta({
 // 
 
 /**
- * WebSite Schema with Google Sitelinks SearchBox Action
+ * WebSite Schema
  */
 export function buildWebSiteSchema() {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
+    "@id": `${SITE_URL}/#website`,
     name: BRAND_NAME,
-    url: SITE_URL,
-    description: "Free online AI background removal, image upscaling, compression, and PDF converter tools.",
-    potentialAction: {
-      "@type": "SearchAction",
-      target: {
-        "@type": "EntryPoint",
-        urlTemplate: `${SITE_URL}/search?q={search_term_string}`,
-      },
-      "query-input": "required name=search_term_string",
-    },
+    url: `${SITE_URL}/`,
+    inLanguage: "en",
   };
 }
 

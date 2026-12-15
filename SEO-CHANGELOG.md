@@ -29,6 +29,23 @@ Tracks all SEO fixes applied from the 2026-12-15 external audit, mapped by Audit
 
 ---
 
+## Phase 1 — Crawl Control (T1, T2, T7) — 2026-12-15
+
+- **Status:** Complete
+- **Audit IDs addressed:** T1 (robots.txt named bot groups bypassing Disallow), T2 (`/search?q=` crawl trap & `/search` noindex), T7 (unified `/login` & `/signup` auth URLs + `/auth` 301)
+- **Files changed:**
+  - `public/robots.txt` — replaced with single `User-agent: *` group containing all 11 Disallow rules (including `/search?`) and `Sitemap: https://bg.tools/sitemap.xml`; removed `Googlebot`, `Bingbot`, `Twitterbot`, and `facebookexternalhit` blocks
+  - `scripts/generate_sitemap.ts` — updated `robots.txt` output in `postbuild` to match `public/robots.txt` verbatim so builds never re-introduce named bot groups
+  - `src/lib/seo.ts` — added `robots` option to `buildPageMeta()` (supports `noindex, follow`) and removed `SearchAction` (`urlTemplate: .../search?q={search_term_string}`) from `buildWebSiteSchema()` so no HTML/JSON-LD points to `/search?q=`
+  - `src/routes/search.tsx` — set `<meta name="robots" content="noindex, follow">` on `/search`
+  - `src/components/SiteFooter.tsx` — replaced `/auth` link with `/login` ("Log in") and `/signup` ("Sign up") to match header
+  - `src/server.ts` — added HTTP 301 redirect `/auth` -> `/login` in `resolveCanonicalRedirectPath()`
+  - `src/routes/auth.tsx` — added `beforeLoad` 301 redirect to `/login` for client-side transitions
+  - `public/_redirects` — added `/auth /login 301!` rule
+  - `scripts/test-robots.mjs` & `package.json` (`test:robots`) — added parser & validator failing if any named user-agent group lacks required Disallow rules or if `User-agent: *` / `Sitemap` is invalid
+
+---
+
 ## Claim Reconciliation Table (To Be Updated in Phase 5)
 
 | Claim | Real Behaviour (from Phase 0) | Target Wording / Fix | Files Edited |

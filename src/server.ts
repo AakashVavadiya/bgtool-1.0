@@ -189,6 +189,11 @@ function resolveCanonicalRedirectPath(pathname: string): string {
   // 2. Strip trailing slashes on non-root public paths (e.g. /pricing/ -> /pricing)
   const trimmed = decoded.length > 1 && !decoded.startsWith("/api/") ? decoded.replace(/\/+$/, "") : decoded;
 
+  // 2.5 Canonical single auth URL pattern: /auth -> /login (301)
+  if (trimmed === "/auth") {
+    return "/login";
+  }
+
   // 3. Handle legacy tool & news slugs (e.g. /tools/image-to-text -> /tools/image-to-text-ocr)
   const toolMatch = trimmed.match(/^\/tools\/([^/]+)$/);
   if (toolMatch?.[1]) {

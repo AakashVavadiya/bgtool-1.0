@@ -8,6 +8,7 @@
     "build": "vite build",
     "postbuild": "npx tsx scripts/generate_sitemap.ts",
     "generate-sitemap": "npx tsx scripts/generate_sitemap.ts",
+    "test:robots": "node scripts/test-robots.mjs",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",

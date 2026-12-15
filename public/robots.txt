@@ -1,36 +1,5 @@
-# robots.txt for https://bg.tools
-User-agent: Googlebot
-Allow: /
-
-User-agent: Bingbot
-Allow: /
-
-User-agent: Twitterbot
-Allow: /
-
-User-agent: facebookexternalhit
-Allow: /
-
 User-agent: *
-Allow: /
-Allow: /tools/
-Allow: /news
-Allow: /news/
-Allow: /search
-Allow: /developer
-Allow: /pricing
-Allow: /faq
-Allow: /download
-Allow: /api
-Allow: /docs/api
-Allow: /models
-Allow: /contact
-Allow: /privacy
-Allow: /terms
-
-# Disallow admin panel, private portals, and raw API endpoints
 Disallow: /admin
-Disallow: /admin/
 Disallow: /api/v1/
 Disallow: /account
 Disallow: /auth
@@ -40,6 +9,6 @@ Disallow: /signup
 Disallow: /forgot-password
 Disallow: /reset-password
 Disallow: /verify-email
+Disallow: /search?
 
-# Sitemap location
 Sitemap: https://bg.tools/sitemap.xml

@@ -3,6 +3,8 @@ https://www.bg.tools/* https://bg.tools/:splat 301!
 http://www.bg.tools/* https://bg.tools/:splat 301!
 http://bg.tools/* https://bg.tools/:splat 301!
 
+/auth /login 301!
+
 /tools/image-to-text /tools/image-to-text-ocr 301!
 /tools/clean-upscale /tools/upscale-image 301!
 /tools/rotate-crop /tools/rotate-image 301!

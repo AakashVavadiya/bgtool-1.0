@@ -29,6 +29,7 @@ export const Route = createFileRoute("/search")({
       description:
         "Instant global search across all 130+ AI image processing tools, neural cutout models, developer REST API documentation, and step-by-step guides.",
       path: "/search",
+      robots: "noindex, follow",
       keywords: [
         "search ai tools",
         "find image converter",

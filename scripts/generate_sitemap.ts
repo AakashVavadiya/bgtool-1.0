@@ -152,40 +152,9 @@ if (!fs.existsSync(publicDir)) {
 fs.writeFileSync(path.join(publicDir, "sitemap.xml"), xml, "utf-8");
 console.log(`Generated public/sitemap.xml with ${includedCount} verified public URLs for ${BASE_URL} (Admin panel strictly excluded).`);
 
-// 4. Update robots.txt with strict security disallows
-const robotsTxt = `# robots.txt for https://bg.tools
-User-agent: Googlebot
-Allow: /
-
-User-agent: Bingbot
-Allow: /
-
-User-agent: Twitterbot
-Allow: /
-
-User-agent: facebookexternalhit
-Allow: /
-
-User-agent: *
-Allow: /
-Allow: /tools/
-Allow: /news
-Allow: /news/
-Allow: /search
-Allow: /developer
-Allow: /pricing
-Allow: /faq
-Allow: /download
-Allow: /api
-Allow: /docs/api
-Allow: /models
-Allow: /contact
-Allow: /privacy
-Allow: /terms
-
-# Disallow admin panel, private portals, and raw API endpoints
+// 4. Update robots.txt with unified User-agent: * disallow rules
+const robotsTxt = `User-agent: *
 Disallow: /admin
-Disallow: /admin/
 Disallow: /api/v1/
 Disallow: /account
 Disallow: /auth
@@ -195,10 +164,10 @@ Disallow: /signup
 Disallow: /forgot-password
 Disallow: /reset-password
 Disallow: /verify-email
+Disallow: /search?
 
-# Sitemap location
 Sitemap: ${BASE_URL}/sitemap.xml
 `;
 
 fs.writeFileSync(path.join(publicDir, "robots.txt"), robotsTxt, "utf-8");
-console.log("Updated public/robots.txt with strict /admin and internal route disallow rules.");
+console.log("Updated public/robots.txt with unified User-agent: * crawl rules.");

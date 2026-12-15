@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { AuthUser, type CurrentUser } from "@/lib/auth-user";
 import { REALTIME_EVENT_NAME } from "@/lib/telemetry";
@@ -8,6 +8,9 @@ import { Eye, EyeOff, Loader2, Zap, LogOut, ArrowRight, Wand2 } from "lucide-rea
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/auth")({
+  beforeLoad: () => {
+    throw redirect({ to: "/login", statusCode: 301 });
+  },
   head: () => ({
     meta: [
       { title: "Log In or Sign Up | bg.tools" },
