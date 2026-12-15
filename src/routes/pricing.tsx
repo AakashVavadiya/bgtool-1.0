@@ -164,17 +164,10 @@ export const Route = createFileRoute("/pricing")({
     };
 
     return buildPageMeta({
-      title: "Pricing Plans & Token Packs — Free Daily Credits & Gold Packs | bg.tools",
+      title: "Pricing and Token Packs, Free Daily Credits | bg.tools",
       description:
-        "Transparent pricing for bg.tools. Free 10 daily Bronze Tokens, Pay-as-you-go Gold Token packs from ₹199, and flexible Lite & Pro Silver token plans with commercial license.",
+        "Free daily Bronze Tokens, monthly Silver Token plans (Lite, Medium, Pro) and permanent Gold Token packs from ₹199.",
       path: "/pricing",
-      keywords: [
-        "bg.tools pricing",
-        "background remover pricing",
-        "ai photo editor cost",
-        "gold tokens",
-        "free daily ai credits",
-      ],
       jsonLd: [
         buildBreadcrumbsSchema([
           { name: "Home", path: "/" },

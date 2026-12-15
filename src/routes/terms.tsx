@@ -7,9 +7,9 @@ import { buildPageMeta, buildBreadcrumbsSchema } from "@/lib/seo";
 export const Route = createFileRoute("/terms")({
   head: () =>
     buildPageMeta({
-      title: "Terms of Service | bg.tools",
+      title: "Terms of Service, Tokens & Refund Policy | bg.tools",
       description:
-        "Official Terms of Service for bg.tools. Details on token usage, Bronze/Silver/Gold credit lifecycle, asset ownership, acceptable use policy, and zero data archiving.",
+        "Read the bg.tools Terms of Service covering Bronze, Silver, and Gold token usage, asset ownership, acceptable use, and our refund policy.",
       path: "/terms",
       jsonLd: buildBreadcrumbsSchema([
         { name: "Home", path: "/" },

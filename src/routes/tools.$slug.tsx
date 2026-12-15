@@ -114,10 +114,11 @@ export const Route = createFileRoute("/tools/$slug")({
     const tool = getTool(loaderData.slug);
     const seo = tool?.seo;
 
-    // Preserve rich keyword-targeted title without destructive character slicing
-    const rawTitle = seo?.title || `${loaderData.name} Online Free — Fast, Secure & No Watermark`;
-    const title = rawTitle.includes("bg.tools") ? rawTitle : `${rawTitle} | bg.tools`;
-    const description = seo?.description || loaderData.blurb || `Free online ${loaderData.name} tool on bg.tools with zero tracking.`;
+    const title = tool?.metaTitle || `${loaderData.name} Online Free | bg.tools`;
+    const description =
+      tool?.metaDescription ||
+      loaderData.blurb ||
+      `Use ${loaderData.name} online on bg.tools to process your files quickly with clean controls and instant download.`;
 
     const toolSchema = {
       "@context": "https://schema.org",
@@ -161,7 +162,7 @@ export const Route = createFileRoute("/tools/$slug")({
       title,
       description,
       path: `/tools/${loaderData.slug}`,
-      keywords: seo?.keywords,
+      ogImage: tool?.ogImage,
       jsonLd: allSchemas,
     });
 

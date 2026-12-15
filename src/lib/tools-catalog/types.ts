@@ -27,6 +27,10 @@ export type Tool = {
   blurb: string;
   accepts: string;
   outputs: string;
+  metaTitle?: string;
+  metaDescription?: string;
+  ogImage?: string;
+  updatedAt?: string;
   seo: {
     title: string;
     description: string;

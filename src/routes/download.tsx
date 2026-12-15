@@ -26,17 +26,10 @@ export const Route = createFileRoute("/download")({
     };
 
     return buildPageMeta({
-      title: "Download Desktop & Mobile Apps, Chrome Extension — bg.tools",
+      title: "Download BG. Suite Desktop Apps & Extension | bg.tools",
       description:
-        "Official bg.tools applications for Windows, macOS, Linux, Android, iOS, and Google Chrome Extension. Powered by neural AI models with real-time cloud sync.",
+        "Explore BG. Suite desktop apps for Windows, macOS, and Linux plus upcoming mobile apps and the Chrome extension for fast bg.tools workflows.",
       path: "/download",
-      keywords: [
-        "bg.tools app",
-        "background remover app",
-        "chrome extension background remover",
-        "download bg tools",
-        "ai image editor desktop app",
-      ],
       jsonLd: [
         buildBreadcrumbsSchema([
           { name: "Home", path: "/" },

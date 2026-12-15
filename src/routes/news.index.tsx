@@ -11,17 +11,10 @@ export const Route = createFileRoute("/news/")({
   head: () => {
     const articles = getNewsArticles();
     return buildPageMeta({
-      title: "News & Guides: Free Online Tool Tutorials & Masterclasses | bg.tools",
+      title: "Image & PDF Tool Guides, Tips & Tutorials | bg.tools",
       description:
-        "In-depth guides for every bg.tools tool: background removal, image compression, PDF and document conversion. Step-by-step tutorials, tips and FAQs.",
+        "Practical step-by-step guides, format tips, and troubleshooting walkthroughs for bg.tools image editing, background removal, and PDF utilities.",
       path: "/news",
-      keywords: [
-        "bg.tools guides",
-        "photo editing tutorials",
-        "background removal guide",
-        "image compression tips",
-        "pdf converter tutorials",
-      ],
       jsonLd: [
         {
           "@context": "https://schema.org",

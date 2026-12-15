@@ -23,6 +23,7 @@ This file logs every ambiguity, product discrepancy, or missing business fact un
 
 ## Remaining Open Decisions for Later Review
 
+- **15 Priority Tools & Guides Metadata (`needs-human-review`, Phase 4):** Custom `metaTitle` and `metaDescription` values in `src/lib/tool-metadata.ts` for the 15 priority tools (`remove-background`, `upscale-image`, `remove-watermark`, `compress-image`, `image-to-text-ocr`, `blur-face`, `photo-editor`, `crop-image`, `resize-image`, `merge-pdf`, `image-to-pdf`, `convert-to-jpg`, `pdf-to-word`, `sign-pdf`, `heic-to-pdf`) and their 15 guides are flagged `needs-human-review`. Note: for `/tools/remove-background`, the audit's 101-char draft description was extended to 126 chars (`"Remove an image background online and download a transparent PNG at full resolution. Try free or sign in for 10 daily credits."`) to satisfy the 110–155 char rule with verified Phase 5 export behaviour.
 - **Search Console review (`INDEX_ONLY_REVIEWED_GUIDES` & tiny converters):** After deploy, review Search Console impressions to decide whether to enable `INDEX_ONLY_REVIEWED_GUIDES = true` or adjust tiny converter pages.
 - **VPS PM2 command (`pm2 describe bgtool-web`):** Owner will verify on the VPS before running the Phase 13 deployment checklist.
 

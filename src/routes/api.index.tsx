@@ -27,17 +27,10 @@ export const Route = createFileRoute("/api/")({
     ]);
 
     const seo = buildPageMeta({
-      title: "Developer REST API for AI Background Removal & Image Processing | bg.tools",
-      description: "Integrate ultra-fast AI background removal, watermark erasing, face blur, and image optimization into your apps with the bg.tools developer REST API. 99.9% uptime SLA.",
+      title: "Image Processing & Background Removal API | bg.tools",
+      description:
+        "Automate background removal, watermark removal, face blur, compression, resizing, and format conversion with the bg.tools developer REST API.",
       path: "/api",
-      keywords: [
-        "background removal api",
-        "remove bg api",
-        "image processing rest api",
-        "watermark remover api",
-        "face blur api",
-        "curl python javascript image api",
-      ],
       jsonLd: [apiSchema, breadcrumbsSchema],
     });
 

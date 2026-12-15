@@ -39,20 +39,10 @@ export const Route = createFileRoute("/")({
     };
 
     const seo = buildPageMeta({
-      title: "bg.tools — Free Online AI Background Remover & 4K Export",
-      description: "Remove image backgrounds online in 1-click with bg.tools. Sub-pixel edge matting, 4K exports, free daily credits, and zero data tracking.",
+      title: "AI Background Remover & Online Image Toolkit | bg.tools",
+      description:
+        "Remove image backgrounds online and export full-resolution transparent PNGs, plus 120+ browser image and PDF tools with free daily credits.",
       path: "/",
-      keywords: [
-        "background remover",
-        "free background remover online",
-        "remove background from image",
-        "ai photo editor",
-        "upscale image 4k",
-        "compress image online",
-        "pdf editor free",
-        "sub pixel matting",
-        "transparent png",
-      ],
       jsonLd: [webAppSchema, buildWebSiteSchema(), buildOrganizationSchema()],
     });
 

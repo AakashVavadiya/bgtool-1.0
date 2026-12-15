@@ -10,18 +10,10 @@ import { buildPageMeta, buildBreadcrumbsSchema } from "@/lib/seo";
 export const Route = createFileRoute("/docs/api")({
   head: () =>
     buildPageMeta({
-      title: "API Reference & Developer Documentation — bg.tools Public REST API",
+      title: "Public REST API Documentation & Reference | bg.tools",
       description:
-        "Comprehensive API documentation for bg.tools public REST API. Endpoints, cURL/Python/Node.js code examples, JSON schemas, error codes, and API key authentication.",
+        "Developer reference for the bg.tools REST API: API key authentication, endpoint parameters, cURL and code examples, rate limits, and error codes.",
       path: "/docs/api",
-      keywords: [
-        "bg.tools api",
-        "background removal api",
-        "image processing api",
-        "rest api documentation",
-        "ai photo api",
-        "image upscaler api",
-      ],
       jsonLd: [
         buildBreadcrumbsSchema([
           { name: "Home", path: "/" },

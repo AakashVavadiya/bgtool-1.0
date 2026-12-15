@@ -5,15 +5,26 @@ import { imageAndAiTools } from "./tools-catalog/image-and-ai-tools";
 import { pdfCoreTools } from "./tools-catalog/pdf-core-tools";
 import { pdfLayoutTools } from "./tools-catalog/pdf-layout-tools";
 import { pdfConversionTools } from "./tools-catalog/pdf-conversion-tools";
+import { getToolMetadata } from "./tool-metadata";
 
 export { TOOL_CATEGORIES, type Tool, type ToolCategory };
 
-export const tools: Tool[] = [
+const rawTools: Tool[] = [
   ...imageAndAiTools,
   ...pdfCoreTools,
   ...pdfLayoutTools,
   ...pdfConversionTools,
 ];
+
+export const tools: Tool[] = rawTools.map((tool) => {
+  const meta = getToolMetadata(tool);
+  return {
+    ...tool,
+    metaTitle: tool.metaTitle || meta.metaTitle,
+    metaDescription: tool.metaDescription || meta.metaDescription,
+    ogImage: tool.ogImage || meta.ogImage,
+  };
+});
 
 export const LEGACY_TOOL_SLUG_ALIASES: Record<string, string> = {
   "clean-upscale": "upscale-image",

@@ -78,17 +78,10 @@ import { buildPageMeta, buildBreadcrumbsSchema, SITE_URL } from "@/lib/seo";
 export const Route = createFileRoute("/contact")({
   head: () =>
     buildPageMeta({
-      title: "Contact Us & Support — Enterprise, API & Customer Help | bg.tools",
+      title: "Contact Support, Billing & Enterprise API | bg.tools",
       description:
-        "Contact the bg.tools team for high-volume enterprise API keys, billing inquiries, technical support, bug reports, and partnership inquiries.",
+        "Contact the bg.tools support team for billing help, refund requests, bug reports, privacy inquiries, or custom high-volume API plans.",
       path: "/contact",
-      keywords: [
-        "contact bg.tools",
-        "bg tools support",
-        "api sales contact",
-        "enterprise background remover",
-        "customer help desk",
-      ],
       jsonLd: [
         buildBreadcrumbsSchema([
           { name: "Home", path: "/" },

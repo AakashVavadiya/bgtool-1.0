@@ -25,17 +25,11 @@ export const Route = createFileRoute("/search")({
   },
   head: () =>
     buildPageMeta({
-      title: "Search 130+ AI Tools, Neural Models & Guides | bg.tools",
+      title: "Search 123 Online Image, AI & PDF Tools | bg.tools",
       description:
-        "Instant global search across all 130+ AI image processing tools, neural cutout models, developer REST API documentation, and step-by-step guides.",
+        "Search across 123 online image editing, background removal, format conversion, and PDF tools, plus guides and API docs on bg.tools.",
       path: "/search",
       robots: "noindex, follow",
-      keywords: [
-        "search ai tools",
-        "find image converter",
-        "background remover search",
-        "bg.tools directory search",
-      ],
       jsonLd: buildBreadcrumbsSchema([
         { name: "Home", path: "/" },
         { name: "Search", path: "/search" },

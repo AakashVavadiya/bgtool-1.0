@@ -33,6 +33,7 @@ export const Route = createFileRoute("/news/$slug")({
       title: article.metaTitle,
       description: article.description,
       path: `/news/${article.slug}`,
+      type: "article",
       jsonLd: [
         {
           "@context": "https://schema.org",
@@ -42,7 +43,6 @@ export const Route = createFileRoute("/news/$slug")({
           datePublished: article.publishedAt,
           dateModified: article.updatedAt,
           mainEntityOfPage: url,
-          keywords: article.keywords.join(", "),
           author: { "@type": "Organization", name: "bg.tools", url: SITE_URL },
           publisher: {
             "@type": "Organization",
@@ -70,11 +70,7 @@ export const Route = createFileRoute("/news/$slug")({
         },
       ],
     });
-    // Article pages should advertise themselves as articles to social networks.
-    const meta = seo.meta.map((m) =>
-      m["property"] === "og:type" ? { property: "og:type", content: "article" } : m,
-    );
-    return { meta, links: seo.links, scripts: seo.scripts };
+    return { meta: seo.meta, links: seo.links, scripts: seo.scripts };
   },
   notFoundComponent: () => (
     <div className="min-h-screen bg-background text-foreground flex flex-col">

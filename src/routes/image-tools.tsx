@@ -72,20 +72,10 @@ export const Route = createFileRoute("/image-tools")({
     const faqSchema = buildFaqSchema(imageFaqs);
 
     const seo = buildPageMeta({
-      title: "AI Image Tools & Creative Photo Studio (40+ Tools) | bg.tools",
+      title: "Online AI Image Tools & Photo Utilities | bg.tools",
       description:
-        "Dedicated creative suite for AI background removal, precision cutout brush, lossless image compression, 4K upscaling, resizing, and format conversions.",
+        "Remove backgrounds, erase watermarks, blur faces, upscale, compress, crop, resize, and convert PNG, JPG, and WebP images online on bg.tools.",
       path: "/image-tools",
-      keywords: [
-        "image tools",
-        "ai photo editor",
-        "background remover online",
-        "compress image lossless",
-        "resize photo 4k",
-        "cutout brush editor",
-        "photo watermark remover",
-        "face blur privacy",
-      ],
       jsonLd: [breadcrumbsSchema, ...(faqSchema ? [faqSchema] : [])],
     });
 

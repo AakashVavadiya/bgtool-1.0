@@ -10,18 +10,10 @@ import { buildPageMeta, buildBreadcrumbsSchema } from "@/lib/seo";
 export const Route = createFileRoute("/developer")({
   head: () =>
     buildPageMeta({
-      title: "Meet the Developers & Founders — Upanishad | bg.tools",
+      title: "Meet the Upanishad Team Behind bg.tools | bg.tools",
       description:
-        "Meet the engineers and creators behind bg.tools. Founded by Upanishad, lead developer Aakash Vavadiya, and co-founder Piyush Chodvadiya. Privacy-first AI photo tools built in Bharat.",
+        "Meet Upanishad, developer Aakash Vavadiya, and co-founder Piyush Chodvadiya—the independent team building bg.tools image and PDF tools.",
       path: "/developer",
-      keywords: [
-        "bg.tools developer",
-        "Aakash Vavadiya",
-        "Piyush Chodvadiya",
-        "Upanishad",
-        "bg tools team",
-        "ai background removal creators",
-      ],
       jsonLd: [
         buildBreadcrumbsSchema([
           { name: "Home", path: "/" },

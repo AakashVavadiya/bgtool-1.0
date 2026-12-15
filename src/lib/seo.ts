@@ -38,11 +38,20 @@ export function buildCanonicalUrl(rawPath: string): string {
   return `${SITE_URL}${normPath}`;
 }
 
+export const METADATA_RULES = {
+  minTitle: 30,
+  maxTitle: 60,
+  minDescription: 110,
+  maxDescription: 155,
+} as const;
+
 export interface PageMetaOptions {
   title: string;
   description: string;
   path: string;
   image?: string | undefined;
+  ogImage?: string | undefined;
+  /** @deprecated Meta keywords tag is intentionally omitted from rendered HTML. */
   keywords?: string[] | undefined;
   noindex?: boolean | undefined;
   robots?: string | undefined;
@@ -50,26 +59,33 @@ export interface PageMetaOptions {
   jsonLd?: Record<string, unknown> | Array<Record<string, unknown>> | undefined;
 }
 
+export function resolveOgImageUrl(rawImage?: string): string {
+  const value = (rawImage || "/og-image.png").trim();
+  if (/^https?:\/\//i.test(value)) return value;
+  return `${SITE_URL}${value.startsWith("/") ? value : `/${value}`}`;
+}
+
 /**
- * Builds standard Google-friendly and social metadata.
- * Preserves high-value target keywords without arbitrary character destruction.
+ * Single metadata helper used by every page.
+ * Emits matching <title>, description, canonical, Open Graph, and Twitter Card tags,
+ * never outputs <meta name="keywords">, and supports per-page ogImage with /og-image.png fallback.
  */
 export function buildPageMeta({
   title,
   description,
   path,
-  image = `${SITE_URL}/og-image.png`,
-  keywords,
+  image,
+  ogImage,
   noindex = false,
   robots,
   type = "website",
   jsonLd,
 }: PageMetaOptions) {
   const canonicalUrl = buildCanonicalUrl(path);
-  
-  // Clean, trim whitespace without damaging keywords
-  const cleanTitle = title.trim();
-  const cleanDescription = description.trim();
+  const resolvedImage = resolveOgImageUrl(ogImage || image);
+
+  const cleanTitle = title.replace(/\s+/g, " ").trim();
+  const cleanDescription = description.replace(/\s+/g, " ").trim();
 
   const meta: Array<Record<string, string>> = [
     { title: cleanTitle },
@@ -79,16 +95,12 @@ export function buildPageMeta({
     { property: "og:url", content: canonicalUrl },
     { property: "og:type", content: type },
     { property: "og:site_name", content: BRAND_NAME },
-    { property: "og:image", content: image },
+    { property: "og:image", content: resolvedImage },
     { name: "twitter:card", content: "summary_large_image" },
     { name: "twitter:title", content: cleanTitle },
     { name: "twitter:description", content: cleanDescription },
-    { name: "twitter:image", content: image },
+    { name: "twitter:image", content: resolvedImage },
   ];
-
-  if (keywords && keywords.length > 0) {
-    meta.push({ name: "keywords", content: keywords.join(", ") });
-  }
 
   if (robots) {
     meta.push({ name: "robots", content: robots });

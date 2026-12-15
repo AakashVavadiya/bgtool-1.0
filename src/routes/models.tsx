@@ -52,17 +52,10 @@ export const Route = createFileRoute("/models")({
     ]);
 
     const seo = buildPageMeta({
-      title: "AI Neural Models & Engine Specs (Ganga, Karudi, Brahmaputra) | bg.tools",
-      description: "Explore the proprietary AI neural models powering bg.tools: Karudi Master Model, Ganga Sub-Pixel Matting, Brahmaputra Format Converter, and Narmada OCR Engine.",
+      title: "AI Image Models & Matting Engines Overview | bg.tools",
+      description:
+        "Learn how bg.tools engines handle background matting, edge refinement, watermark removal, OCR text extraction, and format conversion workflows.",
       path: "/models",
-      keywords: [
-        "ai models",
-        "ganga model",
-        "karudi prime",
-        "brahmaputra engine",
-        "sub pixel matting model",
-        "neural network specs",
-      ],
       jsonLd: [
         breadcrumbsSchema,
         ...(faqSchema ? [faqSchema] : []),

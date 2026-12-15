@@ -50,17 +50,10 @@ export const Route = createFileRoute("/tools/")({
     ]);
 
     const seo = buildPageMeta({
-      title: "All 130+ Free Online AI Tools & Image Utilities | bg.tools",
-      description: "Explore 130+ free online AI image editing, document processing, and PDF tools on bg.tools. 100% privacy-first, zero tracking, and no watermark.",
+      title: "All 123 Free Online Image, AI & PDF Tools | bg.tools",
+      description:
+        "Browse 123 online image editing, AI background removal, format conversion, and PDF tools on bg.tools. Try free as a guest or with daily credits.",
       path: "/tools",
-      keywords: [
-        "all ai tools",
-        "free online tools directory",
-        "image tools",
-        "pdf tools online",
-        "convert tools",
-        "photo editor online",
-      ],
       jsonLd: [collectionSchema, breadcrumbsSchema],
     });
 

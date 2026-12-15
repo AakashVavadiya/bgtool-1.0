@@ -1,4 +1,5 @@
 import { tools, resolveCanonicalToolSlug, type Tool, type ToolCategory } from "@/lib/tools";
+import { getGuideMetadata } from "@/lib/tool-metadata";
 
 /**
  * News & Guides engine.
@@ -542,16 +543,16 @@ function buildArticle(tool: Tool): NewsArticle {
     .join(" ")
     .split(/\s+/).length;
 
+  const guideMeta = getGuideMetadata(tool);
+
   return {
     slug: tool.slug,
     toolSlug: tool.slug,
     toolName: n,
     category: tool.category,
     title: `${n} Online Free: The Complete Guide, Tips and Use Cases`,
-    metaTitle: buildMetaTitle(n),
-    description: trimDescription(
-      `Learn how to use ${lowerName} online for free. ${art.intro}`,
-    ),
+    metaTitle: guideMeta.metaTitle,
+    description: guideMeta.metaDescription,
     keywords: tool.seo.keywords,
     publishedAt: NEWS_PUBLISHED_AT,
     updatedAt: NEWS_PUBLISHED_AT,

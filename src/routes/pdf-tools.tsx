@@ -73,22 +73,10 @@ export const Route = createFileRoute("/pdf-tools")({
     const faqSchema = buildFaqSchema(pdfFaqs);
 
     const seo = buildPageMeta({
-      title: "PDF Tools Space (94+ Free Online PDF Utilities) | bg.tools",
+      title: "87 Free Online PDF Tools: Merge, Split & Edit | bg.tools",
       description:
-        "Complete PDF Tools Space: merge, split, compress, convert, sign, protect, unlock, and OCR extract text from PDFs online with 100% client privacy.",
+        "Merge, split, compress, rotate, sign, protect, unlock, and convert PDFs to Word, Excel, PowerPoint, or images directly in your browser.",
       path: "/pdf-tools",
-      keywords: [
-        "pdf tools",
-        "pdf tools space",
-        "merge pdf free",
-        "compress pdf online",
-        "split pdf pages",
-        "pdf to word converter",
-        "pdf to excel table",
-        "pdf ocr text",
-        "unlock pdf password",
-        "protect pdf aes",
-      ],
       jsonLd: [breadcrumbsSchema, ...(faqSchema ? [faqSchema] : [])],
     });
 

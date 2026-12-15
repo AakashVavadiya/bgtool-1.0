@@ -7,9 +7,9 @@ import { buildPageMeta, buildBreadcrumbsSchema } from "@/lib/seo";
 export const Route = createFileRoute("/privacy")({
   head: () =>
     buildPageMeta({
-      title: "Privacy Notice & Zero-Retention Policy | bg.tools",
+      title: "Privacy Policy & Image Handling Notice | bg.tools",
       description:
-        "Official Privacy Notice for bg.tools. Details on our zero image retention guarantee, ephemeral in-memory processing, no AI model training, data security, and GDPR/DPDP user rights.",
+        "Read how bg.tools handles uploaded images in memory, browser-side PDF tools, account data, cookies, analytics, and your GDPR and DPDP rights.",
       path: "/privacy",
       jsonLd: buildBreadcrumbsSchema([
         { name: "Home", path: "/" },

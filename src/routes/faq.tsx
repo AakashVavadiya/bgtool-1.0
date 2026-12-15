@@ -20,17 +20,10 @@ export const Route = createFileRoute("/faq")({
     };
 
     return buildPageMeta({
-      title: "FAQ & Help Center — Answers to Background Removal & Credit Questions | bg.tools",
+      title: "FAQ: Credits, Plans, File Privacy & Limits | bg.tools",
       description:
-        "Find answers about free daily credits, background removal models, high-resolution downloads, file formats, and zero-retention privacy guarantees on bg.tools.",
+        "Answers to common questions about bg.tools free daily Bronze Tokens, Silver subscriptions, Gold packs, image privacy, and export limits.",
       path: "/faq",
-      keywords: [
-        "bg.tools faq",
-        "free background remover questions",
-        "ai model differences",
-        "bg tools credit system",
-        "is bg tools safe",
-      ],
       jsonLd: [
         buildBreadcrumbsSchema([
           { name: "Home", path: "/" },

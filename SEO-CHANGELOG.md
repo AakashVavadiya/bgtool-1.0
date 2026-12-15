@@ -70,6 +70,18 @@ Tracks all SEO fixes applied from the 2026-12-15 external audit, mapped by Audit
 
 ---
 
+## Phase 4 — Titles, Descriptions & Social Tags (O1, O2, O5) — 2026-12-15
+
+- **Status:** Complete
+- **Audit IDs addressed:** O1 (unique 30–60 char titles, no ellipsis, no template tokens), O2 (unique 110–155 char descriptions, never reusing first paragraph or truncated), O5 (removed `<meta name="keywords">` everywhere; matching OG/Twitter titles, descriptions, per-page `ogImage` with `/og-image.png` fallback, self-referencing HTTPS canonical)
+- **Files changed:**
+  - `src/lib/seo.ts` — removed `<meta name="keywords">` emission globally, added `ogImage` support with `/og-image.png` fallback, exported `METADATA_RULES`
+  - `src/lib/tools-catalog/types.ts`, `src/lib/tool-metadata.ts`, `src/lib/tools.ts`, `src/lib/news.ts` — added `metaTitle`, `metaDescription`, `ogImage` to tool registry and built unique, specific metadata for all 123 tools and 123 guides (exact audit titles/descriptions for `/tools/remove-background`, `/pricing`, `/news/remove-background`; 15 priority tools flagged `needs-human-review` in `DECISIONS-NEEDED.md`)
+  - `src/routes/tools.$slug.tsx`, `src/routes/news.$slug.tsx`, and all 15 core routes (`index`, `tools.index`, `image-tools`, `pdf-tools`, `pricing`, `faq`, `download`, `api.index`, `docs.api`, `models`, `news.index`, `developer`, `contact`, `privacy`, `terms`, plus `search`) — updated to use unified `buildPageMeta()` with compliant titles/descriptions and zero `keywords` meta tags
+  - `scripts/test-metadata.ts` & `package.json` (`test:metadata`) — validates all 261 indexable pages (15 core SSR + 123 tools + 123 guides) for length, uniqueness, no ellipsis, no template tokens, zero `<meta name="keywords">`, self-referencing canonical, and matching OG/Twitter tags
+
+---
+
 ## Claim Reconciliation Table (To Be Updated in Phase 5)
 
 | Claim | Real Behaviour (from Phase 0) | Target Wording / Fix | Files Edited |
