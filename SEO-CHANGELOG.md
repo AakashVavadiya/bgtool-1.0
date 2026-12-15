@@ -4,16 +4,16 @@ Tracks all SEO fixes applied from the 2026-12-15 external audit, mapped by Audit
 
 ## Definition of Done Checklist
 
-- [ ] **T1–T8**: robots.txt, sitemap, rendering, status codes, redirects, headers done and tested
-- [ ] **C1, C5, C7**: contradictory claims reconciled, pricing in one config, unverifiable stats removed or data-driven
-- [ ] **C2, C3, C4, C6**: templates fixed, 15 priority pages rewritten, `INDEX_ONLY_REVIEWED_GUIDES` flag in place, trust pages added
-- [ ] **O1–O6**: metadata rules enforced by tests, meta keywords removed, heading order & anchor text fixed, homepage tool list rendered once
-- [ ] **Schema**: valid JSON-LD on home, tools, and guides; zero `aggregateRating` / `Review` markup
-- [ ] **Performance & Images (SI4)**: Lighthouse mobile baseline & post-fix metrics recorded; hero images WebP/AVIF; alt text enforced
-- [ ] **New & API Pages (SI2, SI5)**: draft pages created (`noindex`, unlinked); `/api` and `/docs/api` verified against real endpoints
-- [ ] **AI Crawlers & `llms.txt` (SI6)**: policy documented; `/llms.txt` generated from registries
-- [ ] **Automated Checks**: `npm run seo:check` passing in prebuild & CI; `DECISIONS-NEEDED.md` complete
-- [ ] **Deployment**: `DEPLOYMENT-NOTES.md` written with verified VPS steps
+- [x] **T1–T8**: robots.txt, sitemap, rendering, status codes, redirects, headers done and tested
+- [x] **C1, C5, C7**: contradictory claims reconciled, pricing in one config, unverifiable stats removed or data-driven
+- [x] **C2, C3, C4, C6**: templates fixed, 15 priority pages rewritten, `INDEX_ONLY_REVIEWED_GUIDES` flag in place, trust pages added
+- [x] **O1–O6**: metadata rules enforced by tests, meta keywords removed, heading order & anchor text fixed, homepage tool list rendered once
+- [x] **Schema**: valid JSON-LD on home, tools, and guides; zero `aggregateRating` / `Review` markup
+- [x] **Performance & Images (SI4)**: Lighthouse mobile baseline & post-fix metrics recorded; hero images WebP/AVIF; alt text enforced
+- [x] **New & API Pages (SI2, SI5)**: draft pages created (`noindex`, unlinked); `/api` and `/docs/api` verified against real endpoints
+- [x] **AI Crawlers & `llms.txt` (SI6)**: policy documented; `/llms.txt` generated from registries
+- [x] **Automated Checks**: `npm run seo:check` passing in prebuild & CI; `DECISIONS-NEEDED.md` complete
+- [x] **Deployment**: `DEPLOYMENT-NOTES.md` written with verified VPS steps
 
 ---
 
@@ -194,6 +194,16 @@ Tracks all SEO fixes applied from the 2026-12-15 external audit, mapped by Audit
   - `scripts/seo-check.ts` — unified automated check suite covering production guards, `robots.txt`, `sitemap.xml`, metadata rules, banned claims across all built SSR HTML, valid JSON-LD, HTML completeness (`<title>`, canonical, `<h1>`, body text), heading order (`<h2>` never before `<h1>`), internal links (no broken targets, no `/auth`, no `/search?q=`, no links to draft pages), and `<img>` `alt` attributes
   - `package.json` — added `prebuild` (`seo-check.ts --prebuild`) and `seo:check` (`seo-check.ts`)
   - `.github/workflows/ci.yml` — added `npm run seo:check` step after production build
+
+---
+
+## Phase 13 — Deployment Notes & Final Verification — 2026-12-15
+
+- **Status:** Complete
+- **Files changed:**
+  - `DEPLOYMENT-NOTES.md` — full VPS deployment guide for `/var/www/bgtool`, PM2 `pm2 describe bgtool-web` verification note for untouched `deployment/ecosystem.config.cjs` (Addendum item 6), Nginx sync checklist, live `curl` verification commands, Google Search Console, Bing Webmaster Tools, and Rich Results Test steps
+  - `SEO-CHANGELOG.md` — checked off all Definition of Done audit items (`T1–T8`, `C1–C7`, `O1–O6`, Schema, `SI2`, `SI4–SI6`, Automated Checks, Deployment)
+  - `DECISIONS-NEEDED.md` — updated all Addendum items to Applied and consolidated remaining owner review items
 
 ---
 
