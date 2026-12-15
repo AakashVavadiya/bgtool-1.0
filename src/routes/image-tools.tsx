@@ -7,12 +7,6 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { AdminStore } from "@/admin/lib/admin-store";
 import { REALTIME_EVENT_NAME } from "@/lib/telemetry";
 import { Wand2, Sparkles, Search, X, ArrowRight, Zap, ShieldCheck, CheckCircle2, Flame, ArrowUpRight, Minimize2, Eye } from "lucide-react";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
 import { buildPageMeta, buildBreadcrumbsSchema, buildFaqSchema } from "@/lib/seo";
 import { useTypewriterPlaceholder } from "@/hooks/use-typewriter";
 
@@ -473,22 +467,23 @@ function ImageToolsPage() {
             </p>
           </div>
 
-          <Accordion type="single" collapsible className="w-full space-y-2.5">
+          <div className="w-full space-y-2.5">
             {imageFaqs.map((faq, idx) => (
-              <AccordionItem
+              <details
                 key={idx}
-                value={`faq-${idx}`}
-                className="rounded-2xl border border-border bg-card px-4 py-1 shadow-2xs"
+                open={idx === 0}
+                className="group rounded-2xl border border-border bg-card px-5 py-3 shadow-2xs"
               >
-                <AccordionTrigger className="text-sm font-bold text-foreground hover:text-accent text-left">
-                  {faq.q}
-                </AccordionTrigger>
-                <AccordionContent className="text-xs text-muted-foreground leading-relaxed pt-1 pb-3">
+                <summary className="cursor-pointer list-none flex items-center justify-between gap-4 py-1 text-sm font-bold text-foreground hover:text-accent text-left [&::-webkit-details-marker]:hidden">
+                  <span>{faq.q}</span>
+                  <span className="text-accent transition-transform group-open:rotate-45 text-lg leading-none" aria-hidden>+</span>
+                </summary>
+                <p className="text-xs text-muted-foreground leading-relaxed pt-2 pb-1">
                   {faq.a}
-                </AccordionContent>
-              </AccordionItem>
+                </p>
+              </details>
             ))}
-          </Accordion>
+          </div>
         </section>
       </main>
 

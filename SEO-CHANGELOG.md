@@ -115,6 +115,19 @@ Tracks all SEO fixes applied from the 2026-12-15 external audit, mapped by Audit
 
 ---
 
+## Phase 8 — Structured Data — 2026-12-15
+
+- **Status:** Complete
+- **Files changed:**
+  - `src/routes/index.tsx` — emits clean `@graph` JSON-LD with `WebSite` (`#website`) and `WebApplication` (`#app`) sourced from `PRICING_CONFIG` (zero `aggregateRating`/`Review`)
+  - `src/routes/tools.$slug.tsx` — switched to `WebApplication` (`name`, `url`, `applicationCategory`, `operatingSystem: "Any (web browser)"`, `offers` from `buildPricingOffersJsonLd()`), `BreadcrumbList` (shared with visible breadcrumbs), and `FAQPage` (only when visible Q&A exists); removed deprecated `HowTo`
+  - `src/routes/news.$slug.tsx` — emits `Article` (`headline`, `datePublished`, `dateModified`, `author`, `mainEntityOfPage`, conditional `publisher` Organization from `COMPANY_CONFIG` backed by real `/logo.png`), `BreadcrumbList`, and `FAQPage` (matching visible `<details>`)
+  - `src/routes/image-tools.tsx`, `src/routes/pdf-tools.tsx`, `src/routes/models.tsx` — replaced Radix `<Accordion>` with native `<details>`/`<summary>` so `FAQPage` answers are visibly rendered in initial SSR HTML
+  - `src/routes/download.tsx` — wired `offers` to `buildPricingOffersJsonLd()` (INR)
+  - `scripts/test-schema.ts` & `package.json` (`test:schema`) — validates every `<script type="application/ld+json">` block on every built page in `public/sitemap.xml` (valid JSON, required fields per `@type`, visible SSR FAQ answer check, zero `aggregateRating`/`Review`)
+
+---
+
 ## Claim Reconciliation Table (Phase 5 — Completed)
 
 | Claim | Real Behaviour (Verified in Code) | Updated Copy / Implementation | Files Edited |

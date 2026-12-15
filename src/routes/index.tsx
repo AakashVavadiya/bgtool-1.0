@@ -13,30 +13,41 @@ import { tools } from "@/lib/tools";
 import { getCurrentWebsiteLanguage, getLocalizedHeroPhrases } from "@/lib/translator";
 import {
   buildPageMeta,
-  buildWebSiteSchema,
-  buildOrganizationSchema,
   SITE_URL,
 } from "@/lib/seo";
+import {
+  FREE_ACCOUNT_DAILY_BRONZE_TOKENS,
+  GUEST_DAILY_USES,
+} from "@/lib/pricing-config";
 import { Zap, Maximize2, Layers, Gift } from "lucide-react";
 
 export const Route = createFileRoute("/")({
   head: () => {
-    const webAppSchema = {
+    const homeGraphSchema = {
       "@context": "https://schema.org",
-      "@type": "WebApplication",
-      name: "bg.tools",
-      url: SITE_URL,
-      applicationCategory: "MultimediaApplication",
-      operatingSystem: "All",
-      offers: {
-        "@type": "Offer",
-        price: "0",
-        priceCurrency: "INR",
-        priceValidUntil: "2027-12-31",
-        availability: "https://schema.org/InStock",
-      },
-      description:
-        "Online AI background remover and browser image & PDF toolkit with full-resolution transparent PNG exports and daily free credits.",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": `${SITE_URL}/#website`,
+          url: `${SITE_URL}/`,
+          name: "bg.tools",
+          inLanguage: "en",
+        },
+        {
+          "@type": "WebApplication",
+          "@id": `${SITE_URL}/#app`,
+          name: "bg.tools",
+          url: `${SITE_URL}/`,
+          applicationCategory: "MultimediaApplication",
+          operatingSystem: "Any (web browser)",
+          offers: {
+            "@type": "Offer",
+            price: "0",
+            priceCurrency: "INR",
+            description: `${GUEST_DAILY_USES} free guest uses/day or ${FREE_ACCOUNT_DAILY_BRONZE_TOKENS} free daily Bronze Tokens with login`,
+          },
+        },
+      ],
     };
 
     const seo = buildPageMeta({
@@ -44,7 +55,7 @@ export const Route = createFileRoute("/")({
       description:
         "Remove image backgrounds online and export full-resolution transparent PNGs, plus 120+ browser image and PDF tools with free daily credits.",
       path: "/",
-      jsonLd: [webAppSchema, buildWebSiteSchema(), buildOrganizationSchema()],
+      jsonLd: homeGraphSchema,
     });
 
     return {

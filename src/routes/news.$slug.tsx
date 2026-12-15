@@ -3,7 +3,8 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { getNewsArticle, getRelatedArticles } from "@/lib/news";
 import { LEGACY_TOOL_SLUG_ALIASES } from "@/lib/tools";
-import { buildPageMeta, SITE_URL } from "@/lib/seo";
+import { buildPageMeta, buildBreadcrumbsSchema, buildFaqSchema, SITE_URL } from "@/lib/seo";
+import { COMPANY_CONFIG } from "@/lib/company-config";
 import { ArrowRight, Clock, CalendarDays, Sparkles, CheckCircle2 } from "lucide-react";
 
 export const Route = createFileRoute("/news/$slug")({
@@ -29,6 +30,39 @@ export const Route = createFileRoute("/news/$slug")({
     if (!article) return {};
 
     const url = `${SITE_URL}/news/${article.slug}`;
+    const hasPublisher = Boolean(
+      COMPANY_CONFIG.brandName && COMPANY_CONFIG.url && COMPANY_CONFIG.logoPath,
+    );
+    const articleSchema: Record<string, unknown> = {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      headline: article.title,
+      description: article.description,
+      datePublished: article.publishedAt,
+      dateModified: article.updatedAt,
+      mainEntityOfPage: url,
+      author: { "@type": "Organization", name: article.author, url: COMPANY_CONFIG.url },
+    };
+    if (hasPublisher) {
+      articleSchema["publisher"] = {
+        "@type": "Organization",
+        name: COMPANY_CONFIG.brandName,
+        url: COMPANY_CONFIG.url,
+        logo: {
+          "@type": "ImageObject",
+          url: `${COMPANY_CONFIG.url}${COMPANY_CONFIG.logoPath}`,
+        },
+      };
+    }
+
+    const faqSchema =
+      article.faqs.length > 0 ? buildFaqSchema(article.faqs) : null;
+    const breadcrumbsSchema = buildBreadcrumbsSchema([
+      { name: "Home", path: "/" },
+      { name: "News", path: "/news" },
+      { name: article.toolName, path: `/news/${article.slug}` },
+    ]);
+
     const seo = buildPageMeta({
       title: article.metaTitle,
       description: article.description,
@@ -36,43 +70,9 @@ export const Route = createFileRoute("/news/$slug")({
       type: "article",
       robots: article.noindex ? "noindex, follow" : undefined,
       jsonLd: [
-        {
-          "@context": "https://schema.org",
-          "@type": "Article",
-          headline: article.title,
-          description: article.description,
-          datePublished: article.publishedAt,
-          dateModified: article.updatedAt,
-          mainEntityOfPage: url,
-          author: { "@type": "Organization", name: article.author, url: SITE_URL },
-          publisher: {
-            "@type": "Organization",
-            name: "bg.tools",
-            url: SITE_URL,
-            logo: {
-              "@type": "ImageObject",
-              url: `${SITE_URL}/logo.png`,
-            },
-          },
-        },
-        {
-          "@context": "https://schema.org",
-          "@type": "FAQPage",
-          mainEntity: article.faqs.map((f) => ({
-            "@type": "Question",
-            name: f.q,
-            acceptedAnswer: { "@type": "Answer", text: f.a },
-          })),
-        },
-        {
-          "@context": "https://schema.org",
-          "@type": "BreadcrumbList",
-          itemListElement: [
-            { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
-            { "@type": "ListItem", position: 2, name: "News", item: `${SITE_URL}/news` },
-            { "@type": "ListItem", position: 3, name: article.toolName, item: url },
-          ],
-        },
+        articleSchema,
+        breadcrumbsSchema,
+        ...(faqSchema ? [faqSchema] : []),
       ],
     });
     return { meta: seo.meta, links: seo.links, scripts: seo.scripts };

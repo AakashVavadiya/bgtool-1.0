@@ -95,10 +95,11 @@ function getStepMeta(step: string, i: number, total: number, usedTitles: Set<str
 
 import {
   buildPageMeta,
+  buildCanonicalUrl,
   buildBreadcrumbsSchema,
   buildFaqSchema,
-  buildHowToSchema,
 } from "@/lib/seo";
+import { buildPricingOffersJsonLd } from "@/lib/pricing-config";
 
 function getToolBreadcrumbs(slug: string, name: string) {
   return [
@@ -141,19 +142,20 @@ export const Route = createFileRoute("/tools/$slug")({
       loaderData.blurb ||
       `Use ${loaderData.name} online on bg.tools to process your files quickly with clean controls and instant download.`;
 
+    const toolUrl = buildCanonicalUrl(`/tools/${loaderData.slug}`);
+    const applicationCategory =
+      tool?.category === "PDF Tools" || tool?.category === "Utilities"
+        ? "UtilitiesApplication"
+        : "MultimediaApplication";
+
     const toolSchema = {
       "@context": "https://schema.org",
-      "@type": "SoftwareApplication",
+      "@type": "WebApplication",
       name: loaderData.name,
-      operatingSystem: "All",
-      applicationCategory: "DesignApplication",
-      offers: {
-        "@type": "Offer",
-        price: "0",
-        priceCurrency: "INR",
-        priceValidUntil: "2027-12-31",
-        availability: "https://schema.org/InStock",
-      },
+      url: toolUrl,
+      operatingSystem: "Any (web browser)",
+      applicationCategory,
+      offers: buildPricingOffersJsonLd(),
       description,
     };
 
@@ -161,20 +163,15 @@ export const Route = createFileRoute("/tools/$slug")({
       getToolBreadcrumbs(loaderData.slug, loaderData.name),
     );
 
-    const faqSchema = seo?.article?.faqs ? buildFaqSchema(seo.article.faqs) : null;
-    const howToSchema = seo?.article?.howTo
-      ? buildHowToSchema({
-        name: loaderData.name,
-        description,
-        steps: seo.article.howTo,
-      })
-      : null;
+    const faqSchema =
+      seo?.article?.faqs && seo.article.faqs.length > 0
+        ? buildFaqSchema(seo.article.faqs)
+        : null;
 
     const allSchemas = [
       toolSchema,
       breadcrumbsSchema,
       ...(faqSchema ? [faqSchema] : []),
-      ...(howToSchema ? [howToSchema] : []),
     ];
 
     const pageMeta = buildPageMeta({

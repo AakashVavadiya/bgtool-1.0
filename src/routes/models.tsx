@@ -7,12 +7,6 @@ import { bgModels } from "@/lib/bg-models";
 import { AdminStore } from "@/admin/lib/admin-store";
 import { REALTIME_EVENT_NAME } from "@/lib/telemetry";
 import { BotOff, Wrench } from "lucide-react";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
 
 const modelFaqs = [
   {
@@ -307,18 +301,23 @@ function ModelsPage() {
             </p>
           </div>
 
-          <Accordion type="single" collapsible className="mt-12 w-full space-y-4">
+          <div className="mt-12 w-full space-y-4">
             {modelFaqs.map((f, i) => (
-              <AccordionItem key={f.q} value={`model-faq-${i}`} className="rounded-2xl border border-border bg-card px-6 sm:px-8 shadow-sm">
-                <AccordionTrigger className="py-6 text-left font-display text-lg font-bold hover:no-underline">
-                  {f.q}
-                </AccordionTrigger>
-                <AccordionContent className="pb-6 text-base leading-relaxed text-muted-foreground">
+              <details
+                key={f.q}
+                open={i === 0}
+                className="group rounded-2xl border border-border bg-card px-6 sm:px-8 py-5 shadow-sm"
+              >
+                <summary className="cursor-pointer list-none flex items-center justify-between gap-4 text-left font-display text-lg font-bold [&::-webkit-details-marker]:hidden">
+                  <span>{f.q}</span>
+                  <span className="text-accent transition-transform group-open:rotate-45 text-2xl leading-none" aria-hidden>+</span>
+                </summary>
+                <p className="pt-4 pb-1 text-base leading-relaxed text-muted-foreground">
                   {f.a}
-                </AccordionContent>
-              </AccordionItem>
+                </p>
+              </details>
             ))}
-          </Accordion>
+          </div>
         </div>
       </section>
 

@@ -6,7 +6,8 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { toast } from "sonner";
 import { Monitor, Smartphone, Apple, Chrome, Zap, FolderDown, Cloud, Bell, ArrowRight, ChevronDown, Laptop, Check, Clock, ShieldCheck, MousePointerClick, Copy, Layers, Wrench, FileText, Image as ImageIcon, Globe, Sparkles } from "lucide-react";
 
-import { buildPageMeta, buildBreadcrumbsSchema } from "@/lib/seo";
+import { buildPageMeta, buildBreadcrumbsSchema, SITE_URL } from "@/lib/seo";
+import { buildPricingOffersJsonLd } from "@/lib/pricing-config";
 
 export const Route = createFileRoute("/download")({
   head: () => {
@@ -14,15 +15,10 @@ export const Route = createFileRoute("/download")({
       "@context": "https://schema.org",
       "@type": "SoftwareApplication",
       name: "bg.tools - AI Background Remover Apps & Extensions",
+      url: `${SITE_URL}/download`,
       operatingSystem: "Windows, macOS, Linux, Android, iOS, ChromeOS",
-      applicationCategory: "DesignApplication",
-      offers: {
-        "@type": "Offer",
-        price: "0",
-        priceCurrency: "USD",
-        priceValidUntil: "2027-12-31",
-        availability: "https://schema.org/InStock",
-      },
+      applicationCategory: "MultimediaApplication",
+      offers: buildPricingOffersJsonLd(),
     };
 
     return buildPageMeta({

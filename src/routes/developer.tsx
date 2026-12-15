@@ -5,7 +5,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { BuyMeCoffeeDialog } from "@/components/BuyMeCoffeeDialog";
 import { Code2, Coffee, Heart, ShieldCheck, Zap, ArrowRight, CheckCircle2, Terminal, Compass } from "lucide-react";
 
-import { buildPageMeta, buildBreadcrumbsSchema } from "@/lib/seo";
+import { buildPageMeta, buildBreadcrumbsSchema, SITE_URL } from "@/lib/seo";
 
 export const Route = createFileRoute("/developer")({
   head: () =>
@@ -22,6 +22,8 @@ export const Route = createFileRoute("/developer")({
         {
           "@context": "https://schema.org",
           "@type": "ProfilePage",
+          name: "Developers & Founders | bg.tools",
+          url: `${SITE_URL}/developer`,
           mainEntity: {
             "@type": "Person",
             name: "Aakash Vavadiya",

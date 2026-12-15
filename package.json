@@ -12,6 +12,7 @@
     "validate:sitemap": "node scripts/validate-sitemap.mjs",
     "test:metadata": "npx tsx scripts/test-metadata.ts",
     "test:guards": "node scripts/test-production-guards.mjs",
+    "test:schema": "npx tsx scripts/test-schema.ts",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
