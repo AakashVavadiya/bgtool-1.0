@@ -160,6 +160,20 @@ Tracks all SEO fixes applied from the 2026-12-15 external audit, mapped by Audit
 
 ---
 
+## Phase 10 — New Draft Pages & API Pages (SI2, SI5) — 2026-12-15
+
+- **Status:** Complete
+- **Audit IDs addressed:** SI2 (5 product-verified draft landing/use-case pages, `noindex, nofollow`, excluded from sitemap, unlinked until owner approval), SI5 (`/api` and `/docs/api` reconciled against real endpoints in `src/lib/api/handler.ts`, `guard.ts`, and `pricing.ts`)
+- **Files changed:**
+  - `src/routes/how-we-handle-images.tsx`, `src/routes/batch-background-remover.tsx`, `src/routes/use-cases.product-photos.tsx`, `src/routes/use-cases.white-background.tsx`, `src/routes/use-cases.profile-photos.tsx` — created 5 draft pages (`PAGE_STATUS = "draft"`, `robots: "noindex, nofollow"`, unlinked from navigation/content, excluded from `sitemap.xml`)
+  - `src/routeTree.gen.ts` — regenerated with the 5 draft routes
+  - `src/routes/api.index.tsx` — replaced "4K resolution" with verified `6000×6000 px (36 MP / 30 MB)` and removed unverified "The Fastest" superlative
+  - `src/routes/docs.api.tsx` — removed nonexistent "upscaling / batch" reference from `TechArticle` schema; added `X-API-Key` header docs, per-endpoint credit & `60 req/min` rate-limit table, `POST /api/v1/detect-faces`, `GET /api/v1/account`, `GET /api/v1/usage`, `GET /api/v1/health`, and `422 idempotency_payload_mismatch` error row
+  - `scripts/validate-sitemap.mjs` — added all 5 draft routes to `FORBIDDEN_PATHS` so builds fail if any draft leaks into `sitemap.xml`
+  - `DECISIONS-NEEDED.md` — logged the 5 draft pages for owner review & publish approval
+
+---
+
 ## Claim Reconciliation Table (Phase 5 — Completed)
 
 | Claim | Real Behaviour (Verified in Code) | Updated Copy / Implementation | Files Edited |

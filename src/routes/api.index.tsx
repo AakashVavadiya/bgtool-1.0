@@ -160,7 +160,7 @@ export function ApiMarketingPage() {
           </div>
 
           <h1 className="font-display text-4xl sm:text-6xl font-black tracking-tight text-slate-950 dark:text-white leading-[1.1]">
-            The Fastest Background Removal & Image AI API
+            Background Removal &amp; Image Processing REST API
           </h1>
 
           <p className="text-base sm:text-lg text-slate-600 dark:text-zinc-400 max-w-3xl mx-auto leading-relaxed font-medium">
@@ -309,7 +309,7 @@ export function ApiMarketingPage() {
             <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-800/40 p-4 space-y-2">
               <div className="text-xs font-bold text-slate-900 dark:text-white">Remove Background</div>
               <div className="font-mono text-2xl font-black text-orange-600">1 Credit</div>
-              <p className="text-[11px] text-slate-500">Transparent PNG output up to 4K resolution.</p>
+              <p className="text-[11px] text-slate-500">Transparent PNG output up to 6000×6000 px (36 MP / 30 MB).</p>
             </div>
 
             <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-800/40 p-4 space-y-2">

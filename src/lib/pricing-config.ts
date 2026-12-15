@@ -26,8 +26,10 @@ export const PAYG_PACKS: PaygPack[] = [
 export const GUEST_DAILY_USES = 5;
 export const FREE_ACCOUNT_DAILY_BRONZE_TOKENS = 10;
 export const MAX_UPLOAD_SIZE_MB = 30;
+export const MAX_UPLOAD_MB = MAX_UPLOAD_SIZE_MB;
 export const MAX_IMAGE_DIMENSION_PX = 6000;
 export const MAX_IMAGE_MEGAPIXELS = 36;
+export const MAX_RESOLUTION_LABEL = `${MAX_IMAGE_DIMENSION_PX}×${MAX_IMAGE_DIMENSION_PX} px (${MAX_IMAGE_MEGAPIXELS} MP)`;
 
 export const REFUND_POLICY_TEXT =
   "Refund within 7 days of purchase if no tokens were used. Monthly plans can be cancelled anytime, with no refund for the current billing period. Duplicate or failed-payment charges are refunded.";

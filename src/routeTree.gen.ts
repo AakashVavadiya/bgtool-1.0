@@ -16,6 +16,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as BatchBackgroundRemoverRouteImport } from './routes/batch-background-remover'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as ChatRouteImport } from './routes/chat'
 import { Route as ContactRouteImport } from './routes/contact'
@@ -23,6 +24,7 @@ import { Route as DeveloperRouteImport } from './routes/developer'
 import { Route as DownloadRouteImport } from './routes/download'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as HowWeHandleImagesRouteImport } from './routes/how-we-handle-images'
 import { Route as ImageToolsRouteImport } from './routes/image-tools'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ModelsRouteImport } from './routes/models'
@@ -54,6 +56,9 @@ import { Route as NewsIndexRouteImport } from './routes/news.index'
 import { Route as NewsSlugRouteImport } from './routes/news.$slug'
 import { Route as ToolsIndexRouteImport } from './routes/tools.index'
 import { Route as ToolsSlugRouteImport } from './routes/tools.$slug'
+import { Route as UseCasesProductPhotosRouteImport } from './routes/use-cases.product-photos'
+import { Route as UseCasesProfilePhotosRouteImport } from './routes/use-cases.profile-photos'
+import { Route as UseCasesWhiteBackgroundRouteImport } from './routes/use-cases.white-background'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -90,6 +95,11 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BatchBackgroundRemoverRoute = BatchBackgroundRemoverRouteImport.update({
+  id: '/batch-background-remover',
+  path: '/batch-background-remover',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CartRoute = CartRouteImport.update({
   id: '/cart',
   path: '/cart',
@@ -123,6 +133,11 @@ const FaqRoute = FaqRouteImport.update({
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
   id: '/forgot-password',
   path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HowWeHandleImagesRoute = HowWeHandleImagesRouteImport.update({
+  id: '/how-we-handle-images',
+  path: '/how-we-handle-images',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ImageToolsRoute = ImageToolsRouteImport.update({
@@ -280,6 +295,21 @@ const ToolsSlugRoute = ToolsSlugRouteImport.update({
   path: '/tools/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const UseCasesProductPhotosRoute = UseCasesProductPhotosRouteImport.update({
+  id: '/use-cases/product-photos',
+  path: '/use-cases/product-photos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UseCasesProfilePhotosRoute = UseCasesProfilePhotosRouteImport.update({
+  id: '/use-cases/profile-photos',
+  path: '/use-cases/profile-photos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UseCasesWhiteBackgroundRoute = UseCasesWhiteBackgroundRouteImport.update({
+  id: '/use-cases/white-background',
+  path: '/use-cases/white-background',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -289,6 +319,7 @@ export interface FileRoutesByFullPath {
   '/account': typeof AccountRouteWithChildren
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
+  '/batch-background-remover': typeof BatchBackgroundRemoverRoute
   '/cart': typeof CartRoute
   '/chat': typeof ChatRouteWithChildren
   '/contact': typeof ContactRoute
@@ -296,6 +327,7 @@ export interface FileRoutesByFullPath {
   '/download': typeof DownloadRoute
   '/faq': typeof FaqRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/how-we-handle-images': typeof HowWeHandleImagesRoute
   '/image-tools': typeof ImageToolsRoute
   '/login': typeof LoginRoute
   '/models': typeof ModelsRoute
@@ -323,6 +355,9 @@ export interface FileRoutesByFullPath {
   '/docs/api': typeof DocsApiRoute
   '/news/$slug': typeof NewsSlugRoute
   '/tools/$slug': typeof ToolsSlugRoute
+  '/use-cases/product-photos': typeof UseCasesProductPhotosRoute
+  '/use-cases/profile-photos': typeof UseCasesProfilePhotosRoute
+  '/use-cases/white-background': typeof UseCasesWhiteBackgroundRoute
   '/api/': typeof ApiIndexRoute
   '/chat/': typeof ChatIndexRoute
   '/news/': typeof NewsIndexRoute
@@ -336,12 +371,14 @@ export interface FileRoutesByTo {
   '/account': typeof AccountRouteWithChildren
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
+  '/batch-background-remover': typeof BatchBackgroundRemoverRoute
   '/cart': typeof CartRoute
   '/contact': typeof ContactRoute
   '/developer': typeof DeveloperRoute
   '/download': typeof DownloadRoute
   '/faq': typeof FaqRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/how-we-handle-images': typeof HowWeHandleImagesRoute
   '/image-tools': typeof ImageToolsRoute
   '/login': typeof LoginRoute
   '/models': typeof ModelsRoute
@@ -369,6 +406,9 @@ export interface FileRoutesByTo {
   '/docs/api': typeof DocsApiRoute
   '/news/$slug': typeof NewsSlugRoute
   '/tools/$slug': typeof ToolsSlugRoute
+  '/use-cases/product-photos': typeof UseCasesProductPhotosRoute
+  '/use-cases/profile-photos': typeof UseCasesProfilePhotosRoute
+  '/use-cases/white-background': typeof UseCasesWhiteBackgroundRoute
   '/api': typeof ApiIndexRoute
   '/chat': typeof ChatIndexRoute
   '/news': typeof NewsIndexRoute
@@ -383,6 +423,7 @@ export interface FileRoutesById {
   '/account': typeof AccountRouteWithChildren
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
+  '/batch-background-remover': typeof BatchBackgroundRemoverRoute
   '/cart': typeof CartRoute
   '/chat': typeof ChatRouteWithChildren
   '/contact': typeof ContactRoute
@@ -390,6 +431,7 @@ export interface FileRoutesById {
   '/download': typeof DownloadRoute
   '/faq': typeof FaqRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/how-we-handle-images': typeof HowWeHandleImagesRoute
   '/image-tools': typeof ImageToolsRoute
   '/login': typeof LoginRoute
   '/models': typeof ModelsRoute
@@ -417,6 +459,9 @@ export interface FileRoutesById {
   '/docs/api': typeof DocsApiRoute
   '/news/$slug': typeof NewsSlugRoute
   '/tools/$slug': typeof ToolsSlugRoute
+  '/use-cases/product-photos': typeof UseCasesProductPhotosRoute
+  '/use-cases/profile-photos': typeof UseCasesProfilePhotosRoute
+  '/use-cases/white-background': typeof UseCasesWhiteBackgroundRoute
   '/api/': typeof ApiIndexRoute
   '/chat/': typeof ChatIndexRoute
   '/news/': typeof NewsIndexRoute
@@ -432,6 +477,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/admin'
     | '/auth'
+    | '/batch-background-remover'
     | '/cart'
     | '/chat'
     | '/contact'
@@ -439,6 +485,7 @@ export interface FileRouteTypes {
     | '/download'
     | '/faq'
     | '/forgot-password'
+    | '/how-we-handle-images'
     | '/image-tools'
     | '/login'
     | '/models'
@@ -466,6 +513,9 @@ export interface FileRouteTypes {
     | '/docs/api'
     | '/news/$slug'
     | '/tools/$slug'
+    | '/use-cases/product-photos'
+    | '/use-cases/profile-photos'
+    | '/use-cases/white-background'
     | '/api/'
     | '/chat/'
     | '/news/'
@@ -479,12 +529,14 @@ export interface FileRouteTypes {
     | '/account'
     | '/admin'
     | '/auth'
+    | '/batch-background-remover'
     | '/cart'
     | '/contact'
     | '/developer'
     | '/download'
     | '/faq'
     | '/forgot-password'
+    | '/how-we-handle-images'
     | '/image-tools'
     | '/login'
     | '/models'
@@ -512,6 +564,9 @@ export interface FileRouteTypes {
     | '/docs/api'
     | '/news/$slug'
     | '/tools/$slug'
+    | '/use-cases/product-photos'
+    | '/use-cases/profile-photos'
+    | '/use-cases/white-background'
     | '/api'
     | '/chat'
     | '/news'
@@ -525,6 +580,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/admin'
     | '/auth'
+    | '/batch-background-remover'
     | '/cart'
     | '/chat'
     | '/contact'
@@ -532,6 +588,7 @@ export interface FileRouteTypes {
     | '/download'
     | '/faq'
     | '/forgot-password'
+    | '/how-we-handle-images'
     | '/image-tools'
     | '/login'
     | '/models'
@@ -559,6 +616,9 @@ export interface FileRouteTypes {
     | '/docs/api'
     | '/news/$slug'
     | '/tools/$slug'
+    | '/use-cases/product-photos'
+    | '/use-cases/profile-photos'
+    | '/use-cases/white-background'
     | '/api/'
     | '/chat/'
     | '/news/'
@@ -573,6 +633,7 @@ export interface RootRouteChildren {
   AccountRoute: typeof AccountRouteWithChildren
   AdminRoute: typeof AdminRoute
   AuthRoute: typeof AuthRoute
+  BatchBackgroundRemoverRoute: typeof BatchBackgroundRemoverRoute
   CartRoute: typeof CartRoute
   ChatRoute: typeof ChatRouteWithChildren
   ContactRoute: typeof ContactRoute
@@ -580,6 +641,7 @@ export interface RootRouteChildren {
   DownloadRoute: typeof DownloadRoute
   FaqRoute: typeof FaqRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
+  HowWeHandleImagesRoute: typeof HowWeHandleImagesRoute
   ImageToolsRoute: typeof ImageToolsRoute
   LoginRoute: typeof LoginRoute
   ModelsRoute: typeof ModelsRoute
@@ -605,6 +667,9 @@ export interface RootRouteChildren {
   DocsApiRoute: typeof DocsApiRoute
   NewsSlugRoute: typeof NewsSlugRoute
   ToolsSlugRoute: typeof ToolsSlugRoute
+  UseCasesProductPhotosRoute: typeof UseCasesProductPhotosRoute
+  UseCasesProfilePhotosRoute: typeof UseCasesProfilePhotosRoute
+  UseCasesWhiteBackgroundRoute: typeof UseCasesWhiteBackgroundRoute
   ApiIndexRoute: typeof ApiIndexRoute
   NewsIndexRoute: typeof NewsIndexRoute
   ToolsIndexRoute: typeof ToolsIndexRoute
@@ -661,6 +726,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/batch-background-remover': {
+      id: '/batch-background-remover'
+      path: '/batch-background-remover'
+      fullPath: '/batch-background-remover'
+      preLoaderRoute: typeof BatchBackgroundRemoverRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/cart': {
       id: '/cart'
       path: '/cart'
@@ -708,6 +780,13 @@ declare module '@tanstack/react-router' {
       path: '/forgot-password'
       fullPath: '/forgot-password'
       preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/how-we-handle-images': {
+      id: '/how-we-handle-images'
+      path: '/how-we-handle-images'
+      fullPath: '/how-we-handle-images'
+      preLoaderRoute: typeof HowWeHandleImagesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/image-tools': {
@@ -927,6 +1006,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ToolsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/use-cases/product-photos': {
+      id: '/use-cases/product-photos'
+      path: '/use-cases/product-photos'
+      fullPath: '/use-cases/product-photos'
+      preLoaderRoute: typeof UseCasesProductPhotosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/use-cases/profile-photos': {
+      id: '/use-cases/profile-photos'
+      path: '/use-cases/profile-photos'
+      fullPath: '/use-cases/profile-photos'
+      preLoaderRoute: typeof UseCasesProfilePhotosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/use-cases/white-background': {
+      id: '/use-cases/white-background'
+      path: '/use-cases/white-background'
+      fullPath: '/use-cases/white-background'
+      preLoaderRoute: typeof UseCasesWhiteBackgroundRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -961,6 +1061,7 @@ const rootRouteChildren: RootRouteChildren = {
   AccountRoute: AccountRouteWithChildren,
   AdminRoute: AdminRoute,
   AuthRoute: AuthRoute,
+  BatchBackgroundRemoverRoute: BatchBackgroundRemoverRoute,
   CartRoute: CartRoute,
   ChatRoute: ChatRouteWithChildren,
   ContactRoute: ContactRoute,
@@ -968,6 +1069,7 @@ const rootRouteChildren: RootRouteChildren = {
   DownloadRoute: DownloadRoute,
   FaqRoute: FaqRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
+  HowWeHandleImagesRoute: HowWeHandleImagesRoute,
   ImageToolsRoute: ImageToolsRoute,
   LoginRoute: LoginRoute,
   ModelsRoute: ModelsRoute,
@@ -993,6 +1095,9 @@ const rootRouteChildren: RootRouteChildren = {
   DocsApiRoute: DocsApiRoute,
   NewsSlugRoute: NewsSlugRoute,
   ToolsSlugRoute: ToolsSlugRoute,
+  UseCasesProductPhotosRoute: UseCasesProductPhotosRoute,
+  UseCasesProfilePhotosRoute: UseCasesProfilePhotosRoute,
+  UseCasesWhiteBackgroundRoute: UseCasesWhiteBackgroundRoute,
   ApiIndexRoute: ApiIndexRoute,
   NewsIndexRoute: NewsIndexRoute,
   ToolsIndexRoute: ToolsIndexRoute,

@@ -39,6 +39,11 @@ const FORBIDDEN_PATHS = new Set([
   "/cart",
   "/404",
   "/500",
+  "/how-we-handle-images",
+  "/batch-background-remover",
+  "/use-cases/product-photos",
+  "/use-cases/white-background",
+  "/use-cases/profile-photos",
 ]);
 
 function loadToolSlugsFromCatalog(rootDir) {

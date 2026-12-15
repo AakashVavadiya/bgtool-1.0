@@ -25,7 +25,7 @@ export const Route = createFileRoute("/docs/api")({
           "@type": "TechArticle",
           headline: "bg.tools Public REST API Documentation & Reference",
           description:
-            "Complete reference for authenticating, removing image backgrounds, upscaling images, and batch processing via the bg.tools REST API.",
+            "Complete reference for authenticating, removing image backgrounds, erasing watermarks, blurring faces, and converting images via the bg.tools REST API.",
           url: "https://bg.tools/docs/api",
           author: {
             "@type": "Organization",
@@ -190,11 +190,13 @@ export function ApiDocsPage() {
               </h2>
 
               <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
-                Authenticate your API requests by including your secret API key in the standard <code>Authorization</code> header:
+                Authenticate your API requests by sending your secret API key in either the standard <code>Authorization</code> header or the <code>X-API-Key</code> header (keys in URL query parameters are rejected with <code>400 api_key_in_query</code>):
               </p>
 
-              <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-100 dark:bg-zinc-900 p-3 font-mono text-xs text-slate-800 dark:text-zinc-200">
-                Authorization: Bearer bgt_live_YOUR_API_KEY
+              <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-100 dark:bg-zinc-900 p-3 font-mono text-xs text-slate-800 dark:text-zinc-200 space-y-1">
+                <div>Authorization: Bearer bgt_live_YOUR_API_KEY</div>
+                <div className="text-slate-500 dark:text-zinc-400"># or</div>
+                <div>X-API-Key: bgt_live_YOUR_API_KEY</div>
               </div>
 
               <div className="rounded-xl border border-amber-300 dark:border-amber-900/60 bg-amber-50 dark:bg-amber-950/20 p-4 flex items-start gap-3">
@@ -243,6 +245,28 @@ export function ApiDocsPage() {
 
               <p className="text-xs text-slate-600 dark:text-zinc-400">
                 Credits are reserved inside an atomic SQLite transaction before image processing. If downstream inference fails for any reason, all credits are automatically refunded.
+              </p>
+
+              <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden text-xs">
+                <table className="w-full text-left">
+                  <thead className="bg-slate-50 dark:bg-zinc-800/60 font-bold border-b border-slate-100 dark:border-zinc-800">
+                    <tr>
+                      <th className="py-2.5 px-4 font-mono">Endpoint</th>
+                      <th className="py-2.5 px-4">Credit Cost</th>
+                      <th className="py-2.5 px-4">Rate Limit (Default)</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-zinc-800 font-mono text-[11px]">
+                    <tr><td className="py-2 px-4">POST /api/v1/remove-background (alias /remove-bg)</td><td className="py-2 px-4">1 credit</td><td className="py-2 px-4 font-sans">60 req/min per key</td></tr>
+                    <tr><td className="py-2 px-4">POST /api/v1/remove-watermark</td><td className="py-2 px-4">1 credit</td><td className="py-2 px-4 font-sans">60 req/min per key</td></tr>
+                    <tr><td className="py-2 px-4">POST /api/v1/blur-face</td><td className="py-2 px-4">1 credit</td><td className="py-2 px-4 font-sans">60 req/min per key</td></tr>
+                    <tr><td className="py-2 px-4">POST /api/v1/detect-faces</td><td className="py-2 px-4">0.5 credit</td><td className="py-2 px-4 font-sans">60 req/min per key</td></tr>
+                    <tr><td className="py-2 px-4">POST /api/v1/compress-image, /convert-image, /resize-image, /crop-image</td><td className="py-2 px-4">0.25 credit</td><td className="py-2 px-4 font-sans">60 req/min per key</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p className="text-xs text-slate-600 dark:text-zinc-400">
+                Every response includes rate-limit headers (<code>X-RateLimit-Limit</code>, <code>X-RateLimit-Remaining</code>, <code>X-RateLimit-Reset</code>). Repeated invalid API keys (20 failures from one IP) trigger a temporary 10-minute <code>429</code> lockout.
               </p>
             </section>
 
@@ -343,6 +367,17 @@ export function ApiDocsPage() {
               </p>
             </section>
 
+            {/* 7b. POST /detect-faces */}
+            <section id="detect-faces" className="space-y-4 scroll-mt-24">
+              <div className="flex items-center gap-2">
+                <span className="rounded-lg bg-emerald-500 text-white font-mono text-xs font-black px-2.5 py-1">POST</span>
+                <h2 className="font-mono text-xl font-bold text-slate-900 dark:text-white">/api/v1/detect-faces</h2>
+              </div>
+              <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
+                Detects faces in an uploaded image and returns bounding box coordinates as JSON (0.5 credit per call).
+              </p>
+            </section>
+
             {/* 8. Conversion Tools */}
             <section id="conversion-tools" className="space-y-4 scroll-mt-24">
               <h2 className="font-display text-2xl font-black text-slate-900 dark:text-white flex items-center gap-2">
@@ -373,6 +408,27 @@ export function ApiDocsPage() {
               </div>
             </section>
 
+            {/* 8b. Account, Usage & Health Endpoints */}
+            <section id="account-usage" className="space-y-4 scroll-mt-24">
+              <h2 className="font-display text-2xl font-black text-slate-900 dark:text-white">
+                Account, Usage &amp; Health Endpoints
+              </h2>
+              <div className="space-y-3 text-xs">
+                <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4">
+                  <div className="font-mono font-bold text-slate-900 dark:text-white">GET /api/v1/account</div>
+                  <div className="text-slate-500 mt-1">Returns authenticated key metadata, active scopes, configured rate limit per minute, and current credit balance.</div>
+                </div>
+                <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4">
+                  <div className="font-mono font-bold text-slate-900 dark:text-white">GET /api/v1/usage</div>
+                  <div className="text-slate-500 mt-1">Returns recent API call logs, credit consumption, and per-endpoint totals for your account.</div>
+                </div>
+                <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4">
+                  <div className="font-mono font-bold text-slate-900 dark:text-white">GET /api/v1/health</div>
+                  <div className="text-slate-500 mt-1">Unauthenticated liveness probe returning HTTP 200 when processing workers are ready or HTTP 503 if unavailable.</div>
+                </div>
+              </div>
+            </section>
+
             {/* 9. Error Codes Table */}
             <section id="error-codes" className="space-y-4 scroll-mt-24">
               <h2 className="font-display text-2xl font-black text-slate-900 dark:text-white">
@@ -395,6 +451,7 @@ export function ApiDocsPage() {
                     <tr><td className="py-2.5 px-4 font-bold text-rose-600">403</td><td className="py-2.5 px-4">insufficient_scope / ip_not_allowed</td><td className="font-sans text-slate-600">Scope violation or IP allowlist block</td></tr>
                     <tr><td className="py-2.5 px-4 font-bold text-rose-600">413</td><td className="py-2.5 px-4">payload_too_large</td><td className="font-sans text-slate-600">File size exceeds 30 MB</td></tr>
                     <tr><td className="py-2.5 px-4 font-bold text-rose-600">415</td><td className="py-2.5 px-4">unsupported_media_type</td><td className="font-sans text-slate-600">Non-image or executable binary detected</td></tr>
+                    <tr><td className="py-2.5 px-4 font-bold text-amber-600">422</td><td className="py-2.5 px-4">idempotency_payload_mismatch</td><td className="font-sans text-slate-600">Same Idempotency-Key reused with a different request payload</td></tr>
                     <tr><td className="py-2.5 px-4 font-bold text-amber-600">429</td><td className="py-2.5 px-4">rate_limit_exceeded / quota_exceeded</td><td className="font-sans text-slate-600">Requests per minute or daily quota reached</td></tr>
                     <tr><td className="py-2.5 px-4 font-bold text-rose-600">503</td><td className="py-2.5 px-4">engine_busy / api_disabled</td><td className="font-sans text-slate-600">Inference queue saturated or maintenance</td></tr>
                   </tbody>
