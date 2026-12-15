@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import girlBefore from "@/assets/girl-before.jpg";
+import girlBeforeWebp from "@/assets/girl-before.webp";
+import girlBeforeAvif from "@/assets/girl-before.avif";
 import girlAfter from "@/assets/girl-after.png";
+import girlAfterWebp from "@/assets/girl-after.webp";
+import girlAfterAvif from "@/assets/girl-after.avif";
 
 // Industry-standard crisp Photoshop transparency grid pattern
 const cleanCheckerStyle: React.CSSProperties = {
@@ -154,18 +158,23 @@ export function ScrollBeforeAfter() {
         WebkitUserSelect: "none",
       }}
     >
-      {/* BASE LAYER: Background Removed Cutout PNG over crisp transparency grid */}
+      {/* BASE LAYER: Background Removed Cutout over crisp transparency grid */}
       <div className="absolute inset-0 h-full w-full pointer-events-none select-none">
-        <img
-          src={girlAfter}
-          alt="Portrait with background removed"
-          draggable={false}
-          loading="lazy"
-          width={1008}
-          height={1200}
-          className="h-full w-full object-cover object-top pointer-events-none select-none"
-          style={{ userSelect: "none", WebkitUserDrag: "none" } as React.CSSProperties}
-        />
+        <picture>
+          <source srcSet={girlAfterAvif} type="image/avif" />
+          <source srcSet={girlAfterWebp} type="image/webp" />
+          <img
+            src={girlAfter}
+            alt="Portrait with background removed"
+            draggable={false}
+            fetchPriority="high"
+            decoding="async"
+            width={1008}
+            height={1200}
+            className="h-full w-full object-cover object-top pointer-events-none select-none"
+            style={{ userSelect: "none", WebkitUserDrag: "none" } as React.CSSProperties}
+          />
+        </picture>
       </div>
 
       {/* TOP OVERLAY LAYER: Original Photo with Background (clipped from displayPos to 100%) */}
@@ -175,16 +184,21 @@ export function ScrollBeforeAfter() {
           clipPath: `polygon(${displayPos}% 0, 100% 0, 100% 100%, ${displayPos}% 100%)`,
         }}
       >
-        <img
-          src={girlBefore}
-          alt="Original portrait before background removal"
-          draggable={false}
-          loading="lazy"
-          width={1008}
-          height={1200}
-          className="pointer-events-none select-none absolute inset-0 h-full w-full object-cover object-top"
-          style={{ userSelect: "none", WebkitUserDrag: "none" } as React.CSSProperties}
-        />
+        <picture>
+          <source srcSet={girlBeforeAvif} type="image/avif" />
+          <source srcSet={girlBeforeWebp} type="image/webp" />
+          <img
+            src={girlBefore}
+            alt="Original portrait before background removal"
+            draggable={false}
+            fetchPriority="high"
+            decoding="async"
+            width={1008}
+            height={1200}
+            className="pointer-events-none select-none absolute inset-0 h-full w-full object-cover object-top"
+            style={{ userSelect: "none", WebkitUserDrag: "none" } as React.CSSProperties}
+          />
+        </picture>
       </div>
 
       {/* Vertical Slider Divider Line */}

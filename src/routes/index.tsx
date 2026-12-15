@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, useMemo } from "react";
 import shapeTwo from "@/assets/shape-2.png";
+import shapeTwoWebp from "@/assets/shape-2.webp";
+import shapeTwoAvif from "@/assets/shape-2.avif";
 import { TrendingToolsSection } from "@/components/TrendingToolsSection";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -578,15 +580,20 @@ function Index() {
         id="upload"
         className="relative overflow-hidden px-5 pt-36 pb-32 text-center md:px-10 md:py-44"
       >
-        <img
-          src={shapeTwo}
-          alt=""
-          aria-hidden
-          loading="lazy"
-          width={900}
-          height={900}
-          className="spin-slow pointer-events-none select-none absolute -right-6 sm:-right-10 md:-right-16 top-2 sm:top-4 md:top-10 w-32 sm:w-48 md:w-80 opacity-90 z-0"
-        />
+        <picture>
+          <source srcSet={shapeTwoAvif} type="image/avif" />
+          <source srcSet={shapeTwoWebp} type="image/webp" />
+          <img
+            src={shapeTwo}
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            decoding="async"
+            width={900}
+            height={900}
+            className="spin-slow pointer-events-none select-none absolute -right-6 sm:-right-10 md:-right-16 top-2 sm:top-4 md:top-10 w-32 sm:w-48 md:w-80 opacity-90 z-0"
+          />
+        </picture>
         <div className="relative z-10">
           <Reveal>
             <h2 className="mx-auto max-w-5xl font-display text-4xl leading-[0.95] font-medium md:text-8xl">

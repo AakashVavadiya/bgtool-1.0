@@ -128,6 +128,38 @@ Tracks all SEO fixes applied from the 2026-12-15 external audit, mapped by Audit
 
 ---
 
+## Phase 9 — Performance and Images (SI4) — 2026-12-15
+
+- **Status:** Complete
+- **Audit ID addressed:** SI4 (Hero/showcase images converted to WebP & AVIF with `<picture>` fallbacks and explicit dimensions; LCP `fetchPriority="high"`; route/workspace code-splitting; non-blocking Google Fonts with `display=swap`; `<img>` alt test)
+- **Asset savings:**
+  - `src/assets/girl-after.png`: 1,153.8 KB -> **60.1 KB AVIF (-94.8%)** / **93.1 KB WebP (-91.9%)** (`1008×1200`)
+  - `src/assets/girl-before.jpg`: 181.0 KB -> **86.0 KB AVIF (-52.5%)** / **112.8 KB WebP (-37.7%)** (`1008×1200`)
+  - `src/assets/shape-2.png`: 133.1 KB -> **10.8 KB AVIF (-91.9%)** / **21.9 KB WebP (-83.5%)** (`900×900`)
+  - `tools._slug` SSR chunk shrunk from **5,152.8 KB -> 572.1 KB (-88.9%)** via `React.lazy()` splitting of `PdfToolWorkspace` and `InteractiveToolWorkspace`
+- **Files changed:**
+  - `src/assets/girl-before.{webp,avif}`, `src/assets/girl-after.{webp,avif}`, `src/assets/shape-2.{webp,avif}` — generated modern image formats
+  - `src/components/ScrollBeforeAfter.tsx` — `<picture>` AVIF/WebP/fallback with `width={1008} height={1200}`, `fetchPriority="high"`, eager loading for hero LCP
+  - `src/components/ToolVisualShowcase.tsx`, `src/routes/index.tsx` — `<picture>` AVIF/WebP/fallback with `loading="lazy"`, `decoding="async"`, explicit dimensions, `alt=""` on decorative shape
+  - `src/routes/tools.$slug.tsx` — `React.lazy()` + `<Suspense>` code-splitting for `InteractiveToolWorkspace` and `PdfToolWorkspace` (protected workspace files untouched)
+  - `src/routes/__root.tsx` — non-render-blocking Google Fonts preload/swap (`Outfit` + `DM Sans`, trimmed weights, `display=swap`), deferred Razorpay SDK (`defer`), cleaned fallback root description
+  - `scripts/test-images-alt.ts` & `package.json` (`test:alt`) — validates every rendered `<img>` across all 262 SSR pages has an explicit `alt` attribute (60 tags checked, 0 missing)
+- **Lighthouse Mobile Results (local SSR production preview with gzip & immutable `/assets/` cache):**
+
+| Route | Baseline Perf | After Perf | Baseline LCP | After LCP | Baseline FCP | After FCP | Baseline TBT | After TBT | CLS | SEO |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `/` | 56 | **75** | 6.90 s | **1.16 s** | 1.64 s | **1.16 s** | 838 ms | 1,340 ms | **0.000** | **100** |
+| `/tools/remove-background` | 72 | 71 | 1.66 s | **1.11 s** | 1.66 s | **1.11 s** | 1,724 ms | 2,518 ms | **0.000** | **100** |
+| `/pricing` | 76 | 73 | 1.66 s | **1.07 s** | 1.66 s | **1.07 s** | 1,117 ms | 1,771 ms | **0.000** | **100** |
+| `/news/remove-background` | 81 | 80 | 1.50 s | **1.06 s** | 1.50 s | **1.06 s** | 769 ms | 871 ms | **0.000** | **100** |
+
+- **Targets & Remaining Blockers:**
+  - **LCP ≤ 2.5 s:** **PASSED** on all 4 pages (`1.06 s – 1.16 s`; homepage dropped from `6.90 s` to `1.16 s`).
+  - **CLS ≤ 0.1:** **PASSED** on all 4 pages (`0.000`).
+  - **INP / TBT proxy ≤ 200 ms:** **MISSED in lab mobile 4× CPU simulation** (TBT `871 ms – 2,518 ms`). Primary blockers: (1) shared root bundle (`index-*.js`, ~913 KB) hydrating `AdminStore`, `SiteHeader`, `SiteFooter`, `motion/react`, and the 123-tool registry eagerly on every route; (2) `RemovalProcess` + `ToolVisualShowcase` client hydration on `/tools/remove-background`; (3) third-party GA4 (`gtag.js`) and Razorpay Checkout SDK script evaluation. Further TBT reduction requires refactoring shared root state/catalog imports and lazy-loading checkout SDK only on payment actions (out of Phase 9's non-invasive scope due to payment/auth freeze).
+
+---
+
 ## Claim Reconciliation Table (Phase 5 — Completed)
 
 | Claim | Real Behaviour (Verified in Code) | Updated Copy / Implementation | Files Edited |

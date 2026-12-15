@@ -1,9 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, lazy, Suspense } from "react";
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { getTool, tools, LEGACY_TOOL_SLUG_ALIASES } from "@/lib/tools";
 import { RemovalProcess } from "@/components/RemovalProcess";
-import { InteractiveToolWorkspace } from "@/components/InteractiveToolWorkspace";
-import { PdfToolWorkspace } from "@/components/PdfToolWorkspace";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { ToolMaintenanceDialog } from "@/components/ToolMaintenanceDialog";
@@ -18,6 +16,17 @@ import { AddCreditsDialog } from "@/components/AddCreditsDialog";
 import { GuestLoginDialog } from "@/components/GuestLoginDialog";
 import { ToolVisualShowcase } from "@/components/ToolVisualShowcase";
 import type { CurrentUser } from "@/lib/auth-user";
+
+const InteractiveToolWorkspace = lazy(() =>
+  import("@/components/InteractiveToolWorkspace").then((m) => ({
+    default: m.InteractiveToolWorkspace,
+  })),
+);
+const PdfToolWorkspace = lazy(() =>
+  import("@/components/PdfToolWorkspace").then((m) => ({
+    default: m.PdfToolWorkspace,
+  })),
+);
 
 function getStepMeta(step: string, i: number, total: number, usedTitles: Set<string>) {
   const lower = step.toLowerCase();
@@ -463,9 +472,25 @@ function ToolPage() {
               {isBgRemover ? (
                 <RemovalProcess key="removal-process" />
               ) : tool.category === "PDF Tools" || tool.slug === "image-to-pdf" ? (
-                <PdfToolWorkspace key={`pdf-${tool.slug}`} tool={tool} />
+                <Suspense
+                  fallback={
+                    <div className="min-h-[340px] rounded-3xl border border-border bg-card/50 flex items-center justify-center text-sm text-muted-foreground">
+                      Loading PDF workspace...
+                    </div>
+                  }
+                >
+                  <PdfToolWorkspace key={`pdf-${tool.slug}`} tool={tool} />
+                </Suspense>
               ) : (
-                <InteractiveToolWorkspace key={`workspace-${tool.slug}`} tool={tool} />
+                <Suspense
+                  fallback={
+                    <div className="min-h-[340px] rounded-3xl border border-border bg-card/50 flex items-center justify-center text-sm text-muted-foreground">
+                      Loading tool workspace...
+                    </div>
+                  }
+                >
+                  <InteractiveToolWorkspace key={`workspace-${tool.slug}`} tool={tool} />
+                </Suspense>
               )}
             </>
           )}

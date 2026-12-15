@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import girlBefore from "@/assets/girl-before.jpg";
+import girlBeforeWebp from "@/assets/girl-before.webp";
+import girlBeforeAvif from "@/assets/girl-before.avif";
 import girlAfter from "@/assets/girl-after.png";
+import girlAfterWebp from "@/assets/girl-after.webp";
+import girlAfterAvif from "@/assets/girl-after.avif";
 import type { Tool } from "@/lib/tools";
 import { Zap, ShieldCheck, ArrowUpRight, CheckCircle2, Crop, Scaling, Minimize2, RotateCw, FlipHorizontal, FlipVertical, FileSignature, EyeOff } from "lucide-react";
 import {
@@ -290,7 +294,7 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
   const activeModeImage =
     mode in SHOWCASE_IMAGES
       ? SHOWCASE_IMAGES[mode as keyof typeof SHOWCASE_IMAGES]
-      : girlBefore;
+      : girlBeforeWebp;
 
   // Build 4 unique, tool-specific workflow cards (NO cartoon avatars!)
   const getToolSpecificUseCases = () => {
@@ -974,20 +978,36 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
                 >
                   {(pos) => (
                     <>
-                      <img
-                        src={girlAfter}
-                        alt="Background removed cutout"
-                        className="h-full w-full object-cover object-top pointer-events-none"
-                      />
+                      <picture>
+                        <source srcSet={girlAfterAvif} type="image/avif" />
+                        <source srcSet={girlAfterWebp} type="image/webp" />
+                        <img
+                          src={girlAfter}
+                          alt="Background removed cutout"
+                          loading="lazy"
+                          decoding="async"
+                          width={1008}
+                          height={1200}
+                          className="h-full w-full object-cover object-top pointer-events-none"
+                        />
+                      </picture>
                       <div
                         className="absolute inset-0 overflow-hidden pointer-events-none will-change-[clip-path]"
                         style={{ clipPath: `polygon(0 0, ${pos}% 0, ${pos}% 100%, 0 100%)` }}
                       >
-                        <img
-                          src={girlBefore}
-                          alt="Original before background removal"
-                          className="h-full w-full object-cover object-top pointer-events-none"
-                        />
+                        <picture>
+                          <source srcSet={girlBeforeAvif} type="image/avif" />
+                          <source srcSet={girlBeforeWebp} type="image/webp" />
+                          <img
+                            src={girlBefore}
+                            alt="Original before background removal"
+                            loading="lazy"
+                            decoding="async"
+                            width={1008}
+                            height={1200}
+                            className="h-full w-full object-cover object-top pointer-events-none"
+                          />
+                        </picture>
                       </div>
                       <div
                         className="absolute inset-y-0 w-0.5 bg-white shadow-lg pointer-events-none will-change-[left]"
@@ -1499,9 +1519,10 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
                     />
                   ) : (
                     <img
-                      src={mode === "remove-background" ? girlAfter : activeModeImage}
+                      src={mode === "remove-background" ? girlAfterWebp : activeModeImage}
                       alt={card.title}
                       loading="lazy"
+                      decoding="async"
                       className={`object-cover object-center transition-transform duration-300 group-hover:scale-105 ${card.visualType === "crop-1-1"
                           ? "h-28 w-28 rounded-xl border-2 border-[#ff5500] shadow-md"
                           : card.visualType === "crop-16-9"

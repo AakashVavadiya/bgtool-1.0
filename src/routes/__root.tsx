@@ -19,12 +19,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1, maximum-scale=5" },
       { name: "theme-color", content: "#ffffff" },
       { name: "format-detection", content: "telephone=no" },
-      { title: "bg.tools | Free Online AI Background Remover & Image Toolkit" },
-      { name: "description", content: "Free online AI background removal, image upscaling, compression, and photo editing tools with zero data storage." },
+      { title: "AI Background Remover & Online Image Toolkit | bg.tools" },
+      { name: "description", content: "Remove image backgrounds online and export full-resolution transparent PNGs, plus 120+ browser image and PDF tools with free daily credits." },
       { name: "author", content: "bg.tools" },
       { property: "og:site_name", content: "bg.tools" },
-      { property: "og:title", content: "bg.tools | Free Online AI Background Remover & Image Toolkit" },
-      { property: "og:description", content: "Free online AI background removal, image upscaling, compression, and photo editing tools with zero data storage." },
+      { property: "og:title", content: "AI Background Remover & Online Image Toolkit | bg.tools" },
+      { property: "og:description", content: "Remove image backgrounds online and export full-resolution transparent PNGs, plus 120+ browser image and PDF tools with free daily credits." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "google-site-verification", content: "jC5UUl7aRRsi_dD89rywdzNZXQaKTZcVqDJQAUQffIE" },
@@ -37,8 +37,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap",
+        rel: "preload",
+        as: "style",
+        href: "https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;700&display=swap",
       },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
     ],
@@ -55,6 +56,20 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="en">
       <head>
         <HeadContent />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;700&display=swap"
+          media="print"
+          onLoad={(e) => {
+            (e.currentTarget as HTMLLinkElement).media = "all";
+          }}
+        />
+        <noscript>
+          <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;700&display=swap"
+          />
+        </noscript>
         {/* Canonical Host & Tracking Query Sanitizer */}
         <script
           dangerouslySetInnerHTML={{
@@ -75,7 +90,7 @@ function RootShell({ children }: { children: ReactNode }) {
           }}
         />
         {/* Razorpay Checkout SDK */}
-        <script async src="https://checkout.razorpay.com/v1/checkout.js" />
+        <script defer src="https://checkout.razorpay.com/v1/checkout.js" />
       </head>
       <body>
         <div id="google_translate_element" style={{ display: "none" }} className="notranslate" aria-hidden="true" />
