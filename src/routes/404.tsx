@@ -4,7 +4,7 @@ import { NotFoundPage } from "@/components/NotFoundPage";
 export const Route = createFileRoute("/404")({
   head: () => ({
     meta: [
-      { title: "404 - Page Not Found | bg" },
+      { title: "Page Not Found (404) | bg.tools" },
       { name: "description", content: "The page you are looking for does not exist." },
       { name: "robots", content: "noindex, nofollow" },
     ],

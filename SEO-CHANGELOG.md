@@ -59,6 +59,17 @@ Tracks all SEO fixes applied from the 2026-12-15 external audit, mapped by Audit
 
 ---
 
+## Phase 3 — Rendering, Status Codes, Redirects & Headers (T6, T8) — 2026-12-15
+
+- **Status:** Complete
+- **Audit IDs addressed:** T6 (SSR verified complete on first byte; 404 pages return real 404 with `noindex, nofollow` & proper title), T8 (single-hop `http`/`www`/trailing-slash 301s, security headers, gzip, immutable asset cache, short HTML cache)
+- **Files changed:**
+  - `src/server.ts` — added single-hop `http` -> `https://bg.tools` redirect check (`x-forwarded-proto`), injected `<meta name="robots" content="noindex, nofollow">`, `X-Robots-Tag: noindex, nofollow`, `Cache-Control: no-store`, and `Page Not Found (404) | bg.tools` title on all 404 HTML responses; set `Cache-Control: public, max-age=300, stale-while-revalidate=60` on public HTML and `no-store` on private/noindexed HTML
+  - `src/routes/404.tsx` — updated fallback `/404` route title to `Page Not Found (404) | bg.tools`
+  - `deployment/nginx-security.conf` — fixed 2-hop `http://www.bg.tools` redirect into a single 301 hop to `https://bg.tools`, added `/auth` -> `/login` 301, added `gzip` compression config, added `Cache-Control: public, max-age=31536000, immutable` for `/assets/`
+
+---
+
 ## Claim Reconciliation Table (To Be Updated in Phase 5)
 
 | Claim | Real Behaviour (from Phase 0) | Target Wording / Fix | Files Edited |

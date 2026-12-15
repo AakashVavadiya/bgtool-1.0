@@ -230,6 +230,11 @@ export default {
       .replace(/:\d+$/, "");
     const isWwwHost = rawHostHeader === "www.bg.tools" || url.hostname.toLowerCase() === "www.bg.tools";
     const isProdDomain = isWwwHost || rawHostHeader === "bg.tools" || url.hostname.toLowerCase() === "bg.tools";
+    const rawProto = (request.headers.get("x-forwarded-proto") || url.protocol.replace(":", ""))
+      .split(",")[0]!
+      .trim()
+      .toLowerCase();
+    const isHttpOnProd = isProdDomain && rawProto === "http";
     const canonicalPath = resolveCanonicalRedirectPath(url.pathname);
 
     let hasTrackingParams = false;
@@ -248,7 +253,7 @@ export default {
       }
     }
 
-    if (canonicalPath !== url.pathname || isWwwHost || hasTrackingParams) {
+    if (canonicalPath !== url.pathname || isWwwHost || isHttpOnProd || hasTrackingParams) {
       const targetOrigin = isProdDomain ? "https://bg.tools" : url.origin;
       const redirectUrl = `${targetOrigin}${canonicalPath}${cleanSearch}`;
       return applySecurityHeaders(
@@ -1629,14 +1634,57 @@ export default {
       const normalized = await normalizeCatastrophicSsrResponse(response);
       const secured = applySecurityHeaders(normalized);
       const ct = secured.headers.get("content-type") || "";
-      if (secured.status === 200 && ct.includes("text/html")) {
+      if (ct.includes("text/html")) {
         const headers = new Headers(secured.headers);
-        headers.set("Link", `<https://bg.tools${canonicalPath}>; rel="canonical"`);
-        return new Response(secured.body, {
-          status: secured.status,
-          statusText: secured.statusText,
-          headers,
-        });
+        const isPrivateOrNoindexPath =
+          canonicalPath === "/search" ||
+          canonicalPath === "/cart" ||
+          canonicalPath === "/404" ||
+          canonicalPath === "/500" ||
+          canonicalPath === "/login" ||
+          canonicalPath === "/signup" ||
+          canonicalPath === "/forgot-password" ||
+          canonicalPath === "/reset-password" ||
+          canonicalPath === "/verify-email" ||
+          canonicalPath.startsWith("/admin") ||
+          canonicalPath.startsWith("/account") ||
+          canonicalPath.startsWith("/chat");
+
+        if (secured.status === 404) {
+          let html = await secured.text();
+          if (!/<meta[^>]+name=["']robots["'][^>]*>/i.test(html)) {
+            html = html.replace(/<\/head>/i, '<meta name="robots" content="noindex, nofollow"/></head>');
+          }
+          if (!/<title>[^<]*(?:404|not found)[^<]*<\/title>/i.test(html)) {
+            html = html.replace(/<title>[\s\S]*?<\/title>/i, "<title>Page Not Found (404) | bg.tools</title>");
+          }
+          headers.set("X-Robots-Tag", "noindex, nofollow");
+          headers.set("Cache-Control", "no-store");
+          headers.delete("content-length");
+          return new Response(html, {
+            status: 404,
+            statusText: secured.statusText || "Not Found",
+            headers,
+          });
+        }
+
+        if (secured.status === 200) {
+          if (isPrivateOrNoindexPath) {
+            if (!headers.has("Cache-Control")) {
+              headers.set("Cache-Control", "no-store");
+            }
+          } else {
+            headers.set("Link", `<https://bg.tools${canonicalPath}>; rel="canonical"`);
+            if (!headers.has("Cache-Control")) {
+              headers.set("Cache-Control", "public, max-age=300, stale-while-revalidate=60");
+            }
+          }
+          return new Response(secured.body, {
+            status: secured.status,
+            statusText: secured.statusText,
+            headers,
+          });
+        }
       }
       return secured;
     } catch (error) {
