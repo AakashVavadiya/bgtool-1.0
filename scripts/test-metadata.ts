@@ -17,6 +17,7 @@ const CORE_INDEXABLE_PATHS = [
   "/docs/api",
   "/models",
   "/news",
+  "/about",
   "/developer",
   "/contact",
   "/privacy",

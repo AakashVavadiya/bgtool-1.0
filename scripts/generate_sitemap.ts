@@ -153,6 +153,7 @@ const staticRoutes: Array<{ path: string; file: string; updatedAt?: string }> = 
   { path: "/docs/api", file: "src/routes/docs.api.tsx" },
   { path: "/models", file: "src/routes/models.tsx" },
   { path: "/news", file: "src/routes/news.index.tsx" },
+  { path: "/about", file: "src/routes/about.tsx" },
   { path: "/developer", file: "src/routes/developer.tsx" },
   { path: "/contact", file: "src/routes/contact.tsx" },
   { path: "/privacy", file: "src/routes/privacy.tsx" },

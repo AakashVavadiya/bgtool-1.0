@@ -89,6 +89,20 @@ Tracks all SEO fixes applied from the 2026-12-15 external audit, mapped by Audit
 
 ---
 
+## Phase 6 — Content Quality (C2, C3, C4, C6) — 2026-12-15
+
+- **Status:** Complete
+- **Audit IDs addressed:** C2 (rebuilt guide template from real fields, removed generic filler, real `readingMinutes`/`datePublished`/`dateModified`/`author`), C3 (fixed duplicate step headings and mid-sentence template leaks), C4 (moved 5-engine block exclusively to `/models` with 1-sentence link on `/tools/remove-background`, removed off-topic FAQs), C6 (added `COMPANY_CONFIG`, `/about` trust page, footer company & social block)
+- **Files changed:**
+  - `src/lib/company-config.ts` — verified repo-only company metadata (`bg.tools`, `Upanishad`, `Support@bg.tools`, founders, Product Hunt & GitHub; `legalName`/`address` omitted)
+  - `src/lib/priority-content.ts` — product-verified rewrites (formats, limits, steps, benefits, common problems, FAQs) for all 15 priority tools & guides
+  - `src/lib/tools.ts`, `src/lib/news.ts` — merged priority rewrites, removed generic filler sections ("recognise patterns in pixels, text or audio", etc.), computed honest word-count `readingMinutes`, added `INDEX_ONLY_REVIEWED_GUIDES = false` (Addendum item 7) & `REVIEWED_GUIDE_SLUGS`
+  - `src/routes/tools.$slug.tsx` — guaranteed unique step headings per tool, removed `<BgModels compact />` 5-engine block from `/tools/remove-background`
+  - `src/routes/news.$slug.tsx` — respects `article.noindex` (`noindex, follow`), displays `Updated` date and `article.author` (`bg.tools team`)
+  - `src/routes/about.tsx`, `src/routeTree.gen.ts`, `src/components/SiteFooter.tsx`, `scripts/generate_sitemap.ts`, `scripts/test-metadata.ts` — added `/about` page, linked in footer, added to sitemap & metadata test
+
+---
+
 ## Claim Reconciliation Table (Phase 5 — Completed)
 
 | Claim | Real Behaviour (Verified in Code) | Updated Copy / Implementation | Files Edited |

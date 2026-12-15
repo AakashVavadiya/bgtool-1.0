@@ -7,6 +7,7 @@ import { ProductHuntBadge } from "@/components/ProductHuntBadge";
 import { AdminStore, type UiEditSettings } from "@/admin/lib/admin-store";
 import { REALTIME_EVENT_NAME } from "@/lib/telemetry";
 import { PRICING_CONFIG, PAYG_PACKS } from "@/lib/pricing-config";
+import { COMPANY_CONFIG } from "@/lib/company-config";
 import {
   ArrowRight,
   CheckCircle2,
@@ -103,8 +104,27 @@ export function SiteFooter() {
             <p className="mt-4 text-sm leading-relaxed font-medium text-muted-foreground">
               Ultra-fast online AI image toolkit. Sub-pixel alpha matting background removal, 4K upscaling, and object cleaning.
             </p>
-            <div className="mt-5">
+            <div className="mt-5 space-y-2.5">
               <ProductHuntBadge variant="compact" />
+              <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-muted-foreground pt-1">
+                {COMPANY_CONFIG.socialLinks.map((s) => (
+                  <a
+                    key={s.url}
+                    href={s.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-accent transition-colors"
+                  >
+                    {s.label}
+                  </a>
+                ))}
+                <a
+                  href={`mailto:${COMPANY_CONFIG.supportEmail}`}
+                  className="hover:text-accent transition-colors"
+                >
+                  {COMPANY_CONFIG.supportEmail}
+                </a>
+              </div>
             </div>
           </div>
 
@@ -261,8 +281,13 @@ export function SiteFooter() {
                 </Link>
               </li>
               <li>
+                <Link to="/about" className="hover:text-accent transition-colors">
+                  About {COMPANY_CONFIG.brandName}
+                </Link>
+              </li>
+              <li>
                 <Link to="/contact" className="hover:text-accent transition-colors">
-                  Contact Us & Support
+                  Contact Us &amp; Support
                 </Link>
               </li>
               <li>
@@ -320,14 +345,19 @@ export function SiteFooter() {
       <div className="border-t border-border bg-background px-4 sm:px-8 md:px-12 lg:px-16 xl:px-20 py-6 sm:py-8">
         <div className="w-full flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between text-xs md:text-sm font-semibold text-muted-foreground">
           <div className="flex flex-wrap items-center gap-2.5 sm:gap-4">
-            <span>© {new Date().getFullYear()} Upanishad. All rights reserved.</span>
+            <span>© {new Date().getFullYear()} {COMPANY_CONFIG.studioName}. All rights reserved.</span>
+            {COMPANY_CONFIG.legalName && <span>{COMPANY_CONFIG.legalName}</span>}
+            {COMPANY_CONFIG.address && <span>{COMPANY_CONFIG.address}</span>}
             <LanguageTranslator variant="footer" />
             <CurrencySwitcher variant="footer" />
           </div>
 
           <div className="flex flex-wrap items-center gap-3.5 sm:gap-6">
+            <Link to="/about" className="hover:text-foreground transition-colors font-bold text-foreground/80">
+              About
+            </Link>
             <Link to="/developer" className="hover:text-foreground transition-colors font-bold text-foreground/80 flex items-center gap-1">
-              <span>Upanishad Team</span>
+              <span>{COMPANY_CONFIG.studioName} Team</span>
             </Link>
             <Link to="/terms" className="hover:text-foreground transition-colors">Terms of Service</Link>
             <Link to="/privacy" className="hover:text-foreground transition-colors">Privacy Notice</Link>

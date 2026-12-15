@@ -34,6 +34,7 @@ export const Route = createFileRoute("/news/$slug")({
       description: article.description,
       path: `/news/${article.slug}`,
       type: "article",
+      robots: article.noindex ? "noindex, follow" : undefined,
       jsonLd: [
         {
           "@context": "https://schema.org",
@@ -43,11 +44,15 @@ export const Route = createFileRoute("/news/$slug")({
           datePublished: article.publishedAt,
           dateModified: article.updatedAt,
           mainEntityOfPage: url,
-          author: { "@type": "Organization", name: "bg.tools", url: SITE_URL },
+          author: { "@type": "Organization", name: article.author, url: SITE_URL },
           publisher: {
             "@type": "Organization",
             name: "bg.tools",
             url: SITE_URL,
+            logo: {
+              "@type": "ImageObject",
+              url: `${SITE_URL}/logo.png`,
+            },
           },
         },
         {
@@ -121,13 +126,14 @@ function NewsArticlePage() {
                 <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold text-muted-foreground">
                   <span className="inline-flex items-center gap-1.5">
                     <CalendarDays className="h-3.5 w-3.5" />
-                    <time dateTime={article.publishedAt}>{article.publishedAt}</time>
+                    <span>Updated </span>
+                    <time dateTime={article.updatedAt}>{article.updatedAt}</time>
                   </span>
                   <span className="inline-flex items-center gap-1.5">
                     <Clock className="h-3.5 w-3.5" />
                     {article.readingMinutes} min read
                   </span>
-                  <span>By the bg.tools team</span>
+                  <span>By {article.author}</span>
                 </div>
               </header>
 

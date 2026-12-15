@@ -6,6 +6,7 @@ import { pdfCoreTools } from "./tools-catalog/pdf-core-tools";
 import { pdfLayoutTools } from "./tools-catalog/pdf-layout-tools";
 import { pdfConversionTools } from "./tools-catalog/pdf-conversion-tools";
 import { getToolMetadata } from "./tool-metadata";
+import { PRIORITY_CONTENT } from "./priority-content";
 
 export { TOOL_CATEGORIES, type Tool, type ToolCategory };
 
@@ -17,12 +18,31 @@ const rawTools: Tool[] = [
 ];
 
 export const tools: Tool[] = rawTools.map((tool) => {
-  const meta = getToolMetadata(tool);
+  const priority = PRIORITY_CONTENT[tool.slug];
+  const mergedTool: Tool = priority
+    ? {
+        ...tool,
+        accepts: priority.accepts,
+        outputs: priority.outputs,
+        updatedAt: priority.guideDateModified,
+        seo: {
+          ...tool.seo,
+          article: {
+            intro: priority.intro,
+            howTo: priority.howTo,
+            benefits: priority.benefits,
+            faqs: priority.faqs,
+          },
+        },
+      }
+    : tool;
+
+  const meta = getToolMetadata(mergedTool);
   return {
-    ...tool,
-    metaTitle: tool.metaTitle || meta.metaTitle,
-    metaDescription: tool.metaDescription || meta.metaDescription,
-    ogImage: tool.ogImage || meta.ogImage,
+    ...mergedTool,
+    metaTitle: mergedTool.metaTitle || meta.metaTitle,
+    metaDescription: mergedTool.metaDescription || meta.metaDescription,
+    ogImage: mergedTool.ogImage || meta.ogImage,
   };
 });
 

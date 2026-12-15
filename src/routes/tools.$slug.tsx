@@ -4,7 +4,6 @@ import { getTool, tools, LEGACY_TOOL_SLUG_ALIASES } from "@/lib/tools";
 import { RemovalProcess } from "@/components/RemovalProcess";
 import { InteractiveToolWorkspace } from "@/components/InteractiveToolWorkspace";
 import { PdfToolWorkspace } from "@/components/PdfToolWorkspace";
-import { BgModels } from "@/components/BgModels";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { ToolMaintenanceDialog } from "@/components/ToolMaintenanceDialog";
@@ -20,7 +19,7 @@ import { GuestLoginDialog } from "@/components/GuestLoginDialog";
 import { ToolVisualShowcase } from "@/components/ToolVisualShowcase";
 import type { CurrentUser } from "@/lib/auth-user";
 
-function getStepMeta(step: string, i: number, total: number) {
+function getStepMeta(step: string, i: number, total: number, usedTitles: Set<string>) {
   const lower = step.toLowerCase();
   let title = `Step 0${i + 1}`;
   let Icon = Sparkles;
@@ -35,11 +34,11 @@ function getStepMeta(step: string, i: number, total: number) {
     lower.includes("allow")
   ) {
     Icon = UploadCloud;
-    if (lower.includes("upload")) title = "Upload Files";
+    if (lower.includes("upload") || lower.includes("drag")) title = "Upload Your File";
     else if (lower.includes("paste")) title = "Paste Input";
     else if (lower.includes("select") || lower.includes("choose")) title = "Select Source";
     else if (lower.includes("camera")) title = "Capture Photo";
-    else title = "Upload & Prepare";
+    else title = "Open Your File";
   } else if (
     i === total - 1 ||
     lower.includes("download") ||
@@ -52,6 +51,12 @@ function getStepMeta(step: string, i: number, total: number) {
     else if (lower.includes("copy")) title = "Copy to Clipboard";
     else if (lower.includes("save")) title = "Save Output File";
     else title = "Export Result";
+  } else if (lower.includes("preview") || lower.includes("inspect") || lower.includes("compare") || lower.includes("review") || lower.includes("check")) {
+    Icon = Sparkles;
+    title = "Review Preview";
+  } else if (lower.includes("wait") || lower.includes("detect") || lower.includes("extract") || lower.includes("parse") || lower.includes("decode")) {
+    Icon = Zap;
+    title = "Automatic Processing";
   } else if (
     lower.includes("click") ||
     lower.includes("convert") ||
@@ -59,23 +64,31 @@ function getStepMeta(step: string, i: number, total: number) {
     lower.includes("compress") ||
     lower.includes("merge") ||
     lower.includes("split") ||
-    lower.includes("generate")
+    lower.includes("generate") ||
+    lower.includes("apply")
   ) {
     Icon = Zap;
     if (lower.includes("merge")) title = "Merge Files";
     else if (lower.includes("split")) title = "Split Document";
-    else if (lower.includes("compress")) title = "Compress Document";
+    else if (lower.includes("compress")) title = "Compress File";
     else if (lower.includes("convert")) title = "Convert Format";
-    else if (lower.includes("generate") || lower.includes("process")) title = "Process Output";
-    else title = "Execute Action";
+    else if (lower.includes("apply")) title = "Apply Changes";
+    else title = "Run Processing";
   } else {
     Icon = Sliders;
-    if (lower.includes("reorder") || lower.includes("drag")) title = "Arrange & Reorder";
-    else if (lower.includes("adjust") || lower.includes("format") || lower.includes("style")) title = "Configure Settings";
-    else if (lower.includes("signature") || lower.includes("sign")) title = "Apply Signature";
-    else if (lower.includes("page")) title = "Select Pages";
-    else title = "Customize Options";
+    if (lower.includes("reorder") || lower.includes("arrange")) title = "Arrange Order";
+    else if (lower.includes("adjust") || lower.includes("slider") || lower.includes("format") || lower.includes("style") || lower.includes("quality")) title = "Configure Settings";
+    else if (lower.includes("signature") || lower.includes("sign")) title = "Place Signature";
+    else if (lower.includes("page")) title = "Choose Page Layout";
+    else title = "Refine Options";
   }
+
+  // Guarantee unique step titles on every tool page (prevents duplicate step headings)
+  if (usedTitles.has(title)) {
+    const fallbacks = ["Configure Settings", "Review Preview", "Refine Output", `Complete Step ${i + 1}`];
+    title = fallbacks.find((f) => !usedTitles.has(f)) || `Step ${i + 1}`;
+  }
+  usedTitles.add(title);
 
   return { title, Icon };
 }
@@ -455,10 +468,21 @@ function ToolPage() {
           </div>
         </section>
 
-        {/* MODELS SHOWCASE (bg remover only) */}
+        {/* Short link to /models (5-engine showcase lives exclusively on /models) */}
         {isBgRemover ? (
-          <section className="border-b border-border px-5 py-20 md:px-10 md:py-28">
-            <BgModels compact />
+          <section className="border-b border-border px-5 py-8 md:px-10">
+            <div className="mx-auto max-w-4xl flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl border border-border bg-card/60 px-6 py-4 text-sm">
+              <p className="text-muted-foreground">
+                Powered by our ONNX segmentation pipeline (RMBG-1.4 / IS-Net) with sub-pixel edge defringing.
+              </p>
+              <Link
+                to="/models"
+                className="inline-flex items-center gap-1.5 font-bold text-accent hover:underline shrink-0"
+              >
+                <span>Explore all models</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
           </section>
         ) : null}
 
@@ -494,10 +518,12 @@ function ToolPage() {
                 </div>
 
                 <ol className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
-                  {seo.article.howTo.map((step, i) => {
-                    const stepMeta = getStepMeta(step, i, seo.article.howTo.length);
-                    const StepIcon = stepMeta.Icon;
-                    return (
+                  {(() => {
+                    const usedTitles = new Set<string>();
+                    return seo.article.howTo.map((step, i) => {
+                      const stepMeta = getStepMeta(step, i, seo.article.howTo.length, usedTitles);
+                      const StepIcon = stepMeta.Icon;
+                      return (
                       <li
                         key={i}
                         className="group relative overflow-hidden rounded-2xl border border-border/80 bg-gradient-to-b from-card/90 to-card/50 p-6 flex flex-col justify-between transition-all duration-300 hover:border-accent/40 hover:shadow-xl hover:shadow-accent/5 hover:-translate-y-1.5 backdrop-blur-xs"
@@ -541,8 +567,9 @@ function ToolPage() {
                           </div>
                         </div>
                       </li>
-                    );
-                  })}
+                      );
+                    });
+                  })()}
                 </ol>
               </div>
 
