@@ -300,6 +300,22 @@ export default {
       }
     }
 
+    if (url.pathname === "/llms.txt") {
+      const llmsPath = path.join(process.cwd(), "public", "llms.txt");
+      if (fs.existsSync(llmsPath)) {
+        const text = fs.readFileSync(llmsPath, "utf-8");
+        return applySecurityHeaders(
+          new Response(text, {
+            status: 200,
+            headers: {
+              "Content-Type": "text/plain; charset=utf-8",
+              "Cache-Control": "public, max-age=3600, s-maxage=86400",
+            },
+          })
+        );
+      }
+    }
+
     // Static Branded Security Error Pages: /429 & /403
     if (url.pathname === "/429" || url.pathname === "/429.html") {
       const filePath = path.join(process.cwd(), "public", "429.html");

@@ -174,6 +174,18 @@ Tracks all SEO fixes applied from the 2026-12-15 external audit, mapped by Audit
 
 ---
 
+## Phase 11 — AI Crawlers & `/llms.txt` (SI6) — 2026-12-15
+
+- **Status:** Complete
+- **Audit ID addressed:** SI6 (AI crawler policy documented; registry-generated `/llms.txt` with factual site description, core pages, and 15 priority tools, no hidden instructions)
+- **Files changed:**
+  - `scripts/generate-llms.ts` & `package.json` (`generate-llms`, wired into `postbuild`) — generates `public/llms.txt` cleanly from `src/lib/tools.ts`, `src/lib/priority-content.ts`, and `src/lib/company-config.ts`
+  - `public/llms.txt` — generated output (14 core pages + 15 priority tools)
+  - `src/server.ts` — serves `/llms.txt` with `Content-Type: text/plain; charset=utf-8` and cache headers
+  - `DECISIONS-NEEDED.md` — recorded the AI crawler allow-via-`*` policy
+
+---
+
 ## Claim Reconciliation Table (Phase 5 — Completed)
 
 | Claim | Real Behaviour (Verified in Code) | Updated Copy / Implementation | Files Edited |

@@ -1,0 +1,38 @@
+# bg.tools
+
+> Online AI background remover and 120+ browser image and PDF tools with full-resolution transparent PNG exports, 5 free guest uses/day, and 10 daily Bronze Tokens with a free account.
+
+## Core Pages
+
+- [Home](https://bg.tools/): AI background remover and online image and PDF toolkit overview.
+- [All Tools](https://bg.tools/tools): Complete directory of 123 image, PDF, and utility tools.
+- [Image Tools](https://bg.tools/image-tools): Browser and AI image editors, converters, resizers, and compressors.
+- [PDF Tools](https://bg.tools/pdf-tools): Browser-based PDF merging, splitting, signing, protection, and conversion tools.
+- [Pricing](https://bg.tools/pricing): Free daily Bronze Tokens, monthly Silver Token plans (Lite, Medium, Pro), and permanent Gold Token packs from ₹199.
+- [FAQ](https://bg.tools/faq): Answers about free guest limits, daily Bronze Tokens, plans, privacy, and refunds.
+- [AI Models](https://bg.tools/models): Overview of bg.tools processing engines and segmentation workflows.
+- [Developer API](https://bg.tools/api): REST API overview, per-call credit pricing, and default rate limits.
+- [API Documentation](https://bg.tools/docs/api): Authentication, cURL examples, endpoints, headers, and error codes for /api/v1/.
+- [Guides](https://bg.tools/news): Step-by-step guides covering image and PDF workflows.
+- [About](https://bg.tools/about): Verified team, contact, and processing overview for bg.tools.
+- [Privacy Policy](https://bg.tools/privacy): How browser tools, temporary server RAM AI processing, analytics, and payments work.
+- [Terms of Service](https://bg.tools/terms): Usage terms and official refund policy.
+- [Contact](https://bg.tools/contact): Support contact details for bg.tools.
+
+## Priority Tools
+
+- [Remove Background](https://bg.tools/tools/remove-background): Edge-aware matting that keeps hair, fur and glass exactly where they belong.
+- [Upscale Image](https://bg.tools/tools/upscale-image): Enlarge up to 4× and reconstruct detail instead of smearing pixels.
+- [Remove Watermark](https://bg.tools/tools/remove-watermark): Erase overlays and stamps, then rebuild the texture underneath them.
+- [Compress Image](https://bg.tools/tools/compress-image): Shrink file size dramatically while keeping the detail your eye actually notices.
+- [Image To Text OCR](https://bg.tools/tools/image-to-text-ocr): Pull selectable, searchable text out of screenshots, scans and photographs.
+- [Blur Face](https://bg.tools/tools/blur-face): Detect faces automatically and blur or pixelate them for privacy.
+- [Photo Editor](https://bg.tools/tools/photo-editor): Exposure, contrast, curves, filters and crop in one lightweight editor.
+- [Crop Image](https://bg.tools/tools/crop-image): Free crop or snap to 1:1, 4:5, 16:9 and other common social ratios.
+- [Resize Image](https://bg.tools/tools/resize-image): Set exact pixel dimensions or scale by percentage with aspect ratio locked.
+- [Merge PDF](https://bg.tools/tools/merge-pdf): Combine multiple PDF files into one document in seconds, in any order.
+- [Image to PDF](https://bg.tools/tools/image-to-pdf): Convert one or multiple images (JPG, PNG, WEBP, HEIC) into a single multi-page PDF.
+- [Convert to JPG](https://bg.tools/tools/convert-to-jpg): Turn PNG, WEBP, HEIC, AVIF and RAW files into universally readable JPGs.
+- [PDF to Word](https://bg.tools/tools/pdf-to-word): Convert PDF documents to editable Word (.docx) files while preserving formatting.
+- [Sign PDF](https://bg.tools/tools/sign-pdf): Draw, type, or upload your signature and apply it to any PDF document.
+- [HEIC to PDF](https://bg.tools/tools/heic-to-pdf): Convert Apple iPhone & iPad HEIC / HEIF camera photos directly to PDF in seconds.
