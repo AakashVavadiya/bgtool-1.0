@@ -119,25 +119,28 @@ export function PrivacyPage() {
               </div>
               <div className="space-y-3 text-muted-foreground text-sm md:text-base leading-relaxed">
                 <p>
-                  When you upload an image for background removal, vector generation, upscaling, or editing:
+                  <strong>bg.tools</strong> uses two distinct processing paths depending on the tool you choose:
                 </p>
                 <ol className="list-decimal pl-5 space-y-2">
                   <li>
-                    <strong>Encrypted Ingest:</strong> The file is transmitted via TLS 1.3 encrypted HTTP directly to our
-                    secure inference cluster.
+                    <strong>Browser-Side Tools (No Server Upload):</strong> Standard image editing, resizing, cropping,
+                    compression, format conversion, client-side OCR, and browser PDF utilities run directly inside your
+                    browser tab. Those files never leave your device.
                   </li>
                   <li>
-                    <strong>In-Memory Processing:</strong> The image is decoded into volatile memory and processed by
-                    our neural network engines.
+                    <strong>Server-Side AI Tools (Ephemeral In-Memory Processing):</strong> AI background removal
+                    (<code className="text-xs bg-muted px-1 py-0.5 rounded font-mono">/api/remove-bg</code>), face blur and detection
+                    (<code className="text-xs bg-muted px-1 py-0.5 rounded font-mono">/api/blur-face</code>), server-side watermark cleanup
+                    (<code className="text-xs bg-muted px-1 py-0.5 rounded font-mono">/api/remove-watermark</code>), server OCR fallback
+                    (<code className="text-xs bg-muted px-1 py-0.5 rounded font-mono">/api/ocr</code>), and public REST API endpoints
+                    (<code className="text-xs bg-muted px-1 py-0.5 rounded font-mono">/api/v1/*</code>) transmit your file over HTTPS to our
+                    CPU-based inference servers, decode it in volatile memory (RAM), and discard the input and output immediately after returning the response.
                   </li>
                   <li>
-                    <strong>Immediate Purge:</strong> Once the transparent PNG or converted output is generated and
-                    returned to your client browser, both the source file and processed artifact are permanently
-                    purged from disk and RAM.
+                    <strong>Automated Temp Cleanup:</strong> Any isolated temporary workspace created on disk by server utilities is deleted immediately on completion, with a recurring background sweep removing anything older than 60 minutes.
                   </li>
                   <li>
-                    <strong>Automated Cleanup Daemon:</strong> An automated background cleanup daemon runs continuously
-                    to sweep and unlink any temporary cache entries older than 60 minutes.
+                    <strong>Execution Metadata Only:</strong> We log non-visual operational metadata (tool name, request status, processing duration, file byte size, and caller IP / user ID) for credit accounting and abuse prevention—never image pixels or file contents.
                   </li>
                 </ol>
                 <p className="font-medium text-foreground">
@@ -209,20 +212,24 @@ export function PrivacyPage() {
                 </h2>
               </div>
               <p className="text-muted-foreground text-sm md:text-base leading-relaxed">
-                We use strictly functional, essential cookies:
+                We use functional cookies, client-side storage, and limited third-party services:
               </p>
               <ul className="list-disc pl-5 space-y-2 text-muted-foreground text-sm md:text-base leading-relaxed">
                 <li>
-                  <strong className="text-foreground">Authentication Cookies:</strong> Secure, HTTPOnly, SameSite=Strict
-                  session tokens that maintain your logged-in state across page navigations.
+                  <strong className="text-foreground">Authentication &amp; Guest Limit Cookies:</strong> HTTPOnly session cookies keep you signed in, and a signed <code className="text-xs bg-muted px-1 py-0.5 rounded font-mono">bg_guest</code> cookie enforces daily guest usage limits (5 uses/day).
                 </li>
                 <li>
-                  <strong className="text-foreground">UI Preferences:</strong> Local storage flags to remember your dark/light
-                  mode theme preference.
+                  <strong className="text-foreground">UI Preferences:</strong> Local storage remembers your light/dark theme, language, and currency preferences.
+                </li>
+                <li>
+                  <strong className="text-foreground">Analytics &amp; Telemetry:</strong> We use Google Analytics 4 (<code className="text-xs bg-muted px-1 py-0.5 rounded font-mono">G-RP1JF6Q4TY</code>) and first-party pageview telemetry (<code className="text-xs bg-muted px-1 py-0.5 rounded font-mono">/api/telemetry</code>) to measure aggregate traffic, device types, and tool reliability.
+                </li>
+                <li>
+                  <strong className="text-foreground">Payments &amp; Embedded Assets:</strong> Checkout uses Razorpay (<code className="text-xs bg-muted px-1 py-0.5 rounded font-mono">checkout.razorpay.com</code>). Pages also load webfonts from Google Fonts, optional translation via Google Translate, PDF.js worker assets from unpkg when using PDF tools, and optional background presets from Unsplash inside the background editor.
                 </li>
               </ul>
               <p className="text-muted-foreground text-sm md:text-base leading-relaxed">
-                We do not employ third-party tracking pixels, marketing cookies, cross-site beacons, or intrusive session-recording scripts.
+                We do not sell your personal information, run third-party advertising networks, or use your uploaded images for analytics or model training.
               </p>
             </section>
 

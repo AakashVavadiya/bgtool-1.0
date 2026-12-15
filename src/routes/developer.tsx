@@ -139,8 +139,8 @@ function DeveloperPage() {
                 <div className="text-xs sm:text-sm font-semibold text-muted-foreground mt-1">Zero Cloud File Storage</div>
               </div>
               <div className="rounded-2xl border border-border bg-card/50 p-4 sm:p-6 text-center backdrop-blur-xs shadow-xs">
-                <div className="font-display text-2xl sm:text-3xl md:text-4xl font-black text-foreground">99.9%</div>
-                <div className="text-xs sm:text-sm font-semibold text-muted-foreground mt-1">Operational Reliability</div>
+                <div className="font-display text-2xl sm:text-3xl md:text-4xl font-black text-foreground">0</div>
+                <div className="text-xs sm:text-sm font-semibold text-muted-foreground mt-1">Images Archived on Disk</div>
               </div>
             </div>
           </div>
@@ -360,10 +360,10 @@ function DeveloperPage() {
                   <Zap className="h-6 w-6" />
                 </div>
                 <h3 className="font-display text-lg font-bold text-foreground">
-                  Sub-Second Local Acceleration
+                  Hybrid Browser &amp; In-Memory Speed
                 </h3>
                 <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                  By compiling optimized neural runtimes to WebAssembly and WebGPU, tasks that previously took 10 seconds in the cloud now execute in under 400 milliseconds locally.
+                  Standard image and PDF utilities run directly inside your browser tab, while AI segmentation runs in volatile server memory via native ONNX Runtime and discards files immediately.
                 </p>
               </div>
 

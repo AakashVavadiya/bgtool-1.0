@@ -23,144 +23,29 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { buildPageMeta, buildBreadcrumbsSchema, SITE_URL } from "@/lib/seo";
+import {
+  PAYG_PACKS,
+  PRICING_CONFIG,
+  COMPARISON_TABLE,
+  buildPricingOffersJsonLd,
+  type PaygPack,
+  type ComparisonRow,
+} from "@/lib/pricing-config";
+
+export { PAYG_PACKS, PRICING_CONFIG, COMPARISON_TABLE, type PaygPack, type ComparisonRow };
 
 export const Route = createFileRoute("/pricing")({
   head: () => {
-    const defaultReturnPolicy = {
-      "@type": "MerchantReturnPolicy",
-      applicableCountry: ["IN", "US", "GB", "CA", "AU", "DE", "FR"],
-      returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted",
-      merchantReturnDays: 0,
-      returnMethod: "https://schema.org/ReturnNotPermitted",
-      returnFees: "https://schema.org/FreeReturn",
-      merchantReturnLink: `${SITE_URL}/terms`,
-    };
-
-    const defaultShippingDetails = {
-      "@type": "OfferShippingDetails",
-      shippingRate: {
-        "@type": "MonetaryAmount",
-        value: "0",
-        currency: "INR",
-      },
-      shippingDestination: {
-        "@type": "DefinedRegion",
-        addressCountry: "IN",
-      },
-      deliveryTime: {
-        "@type": "ShippingDeliveryTime",
-        handlingTime: {
-          "@type": "QuantitativeValue",
-          minValue: 0,
-          maxValue: 0,
-          unitCode: "DAY",
-        },
-        transitTime: {
-          "@type": "QuantitativeValue",
-          minValue: 0,
-          maxValue: 0,
-          unitCode: "DAY",
-        },
-      },
-    };
-
     const pricingSchema = {
       "@context": "https://schema.org",
-      "@type": "Product",
-      name: "bg.tools AI Image Toolkit",
-      description: "AI Background Removal, Image Upscaling, and Photo Editing Tokens with Instant Digital Delivery",
-      image: [
-        `${SITE_URL}/logo.png`,
-        `${SITE_URL}/og-image.png`,
-      ],
-      sku: "BGTOOLS-TOKENS-2026",
-      mpn: "BGTOOLS-AI-2026",
-      brand: {
-        "@type": "Brand",
-        name: "bg.tools",
-      },
-      category: "Software > Digital Goods & Software Licenses",
-      aggregateRating: {
-        "@type": "AggregateRating",
-        ratingValue: "4.9",
-        reviewCount: "184",
-        bestRating: "5",
-        worstRating: "1",
-      },
-      offers: [
-        {
-          "@type": "Offer",
-          name: "Free Daily Allowance",
-          price: "0",
-          priceCurrency: "INR",
-          priceValidUntil: "2027-12-31",
-          availability: "https://schema.org/InStock",
-          url: `${SITE_URL}/pricing`,
-          image: `${SITE_URL}/logo.png`,
-          description: "10 free daily Bronze Tokens with background removal and conversion tools.",
-          seller: {
-            "@type": "Organization",
-            name: "bg.tools",
-            url: SITE_URL,
-          },
-          hasMerchantReturnPolicy: defaultReturnPolicy,
-          shippingDetails: defaultShippingDetails,
-        },
-        {
-          "@type": "Offer",
-          name: "Pay-as-you-go Gold Tokens",
-          price: "199",
-          priceCurrency: "INR",
-          priceValidUntil: "2027-12-31",
-          availability: "https://schema.org/InStock",
-          url: `${SITE_URL}/pricing`,
-          image: `${SITE_URL}/logo.png`,
-          description: "One-time Gold Token packs that never expire.",
-          seller: {
-            "@type": "Organization",
-            name: "bg.tools",
-            url: SITE_URL,
-          },
-          hasMerchantReturnPolicy: defaultReturnPolicy,
-          shippingDetails: defaultShippingDetails,
-        },
-        {
-          "@type": "Offer",
-          name: "Lite Monthly Subscription",
-          price: "499",
-          priceCurrency: "INR",
-          priceValidUntil: "2027-12-31",
-          availability: "https://schema.org/InStock",
-          url: `${SITE_URL}/pricing`,
-          image: `${SITE_URL}/logo.png`,
-          description: "40 Silver Tokens per month with AI background and photo editor.",
-          seller: {
-            "@type": "Organization",
-            name: "bg.tools",
-            url: SITE_URL,
-          },
-          hasMerchantReturnPolicy: defaultReturnPolicy,
-          shippingDetails: defaultShippingDetails,
-        },
-        {
-          "@type": "Offer",
-          name: "Pro Monthly Subscription",
-          price: "1999",
-          priceCurrency: "INR",
-          priceValidUntil: "2027-12-31",
-          availability: "https://schema.org/InStock",
-          url: `${SITE_URL}/pricing`,
-          image: `${SITE_URL}/logo.png`,
-          description: "200 Silver Tokens per month with bulk editing and priority processing.",
-          seller: {
-            "@type": "Organization",
-            name: "bg.tools",
-            url: SITE_URL,
-          },
-          hasMerchantReturnPolicy: defaultReturnPolicy,
-          shippingDetails: defaultShippingDetails,
-        },
-      ],
+      "@type": "WebApplication",
+      name: "bg.tools",
+      url: `${SITE_URL}/pricing`,
+      applicationCategory: "MultimediaApplication",
+      operatingSystem: "Any (web browser)",
+      description:
+        "Free daily Bronze Tokens, monthly Silver Token plans (Lite, Medium, Pro), and permanent Gold Token packs starting at 5 Gold Tokens for ₹199.",
+      offers: buildPricingOffersJsonLd(),
     };
 
     return buildPageMeta({
@@ -179,149 +64,6 @@ export const Route = createFileRoute("/pricing")({
   },
   component: Pricing,
 });
-
-// CENTRALIZED PLAN CONFIGURATION
-
-export interface PaygPack {
-  credits: number;
-  price: number;
-  label: string;
-}
-
-export const PAYG_PACKS: PaygPack[] = [
-  { credits: 5, price: 199, label: "5 Gold Tokens" },
-  { credits: 10, price: 399, label: "10 Gold Tokens" },
-  { credits: 75, price: 2499, label: "75 Gold Tokens" },
-  { credits: 100, price: 999, label: "100 Gold Tokens" },
-  { credits: 200, price: 5599, label: "200 Gold Tokens" },
-  { credits: 500, price: 9999, label: "500 Gold Tokens" },
-  { credits: 1200, price: 19999, label: "1,200 Gold Tokens" },
-  { credits: 4000, price: 49999, label: "4,000 Gold Tokens" },
-  { credits: 8000, price: 99999, label: "8,000 Gold Tokens" },
-];
-
-export const PRICING_CONFIG = {
-  free: {
-    name: "Free",
-    priceText: "₹0",
-    periodText: "/ day",
-    tokenType: "bronze" as const,
-    tokenQuota: "10 Bronze Tokens (Login Required)",
-    costPerToken: null,
-    features: [
-      "10 Bronze Tokens, refreshed daily",
-      "Need to login to claim 10 free daily credits",
-      "Bronze Tokens expire every day",
-      "Remove background",
-      "All conversion tools",
-      "High-speed AI processing",
-      "Standard quality exports",
-    ],
-    buttonText: "Start free (Login)",
-    buttonHref: "/login",
-  },
-  lite: {
-    name: "Lite",
-    monthlyPrice: 499,
-    yearlyPrice: 4990, // 2 months free (₹4,990 vs ₹5,988)
-    tokenType: "silver" as const,
-    tokenQuota: "40 Silver Tokens per month",
-    costPerTokenMonthly: 12.5,
-    costPerTokenYearly: 10.4,
-    badge: "Starter",
-    features: [
-      "40 Silver Tokens per month",
-      "Silver Tokens expire in month",
-      "AI photo editor",
-      "Remove background",
-      "AI background",
-      "Erase & restore",
-      "Bulk editing",
-      "Max quality exports",
-    ],
-    buttonText: "Subscribe",
-  },
-  medium: {
-    name: "Medium",
-    monthlyPrice: 999,
-    yearlyPrice: 9990, // 2 months free
-    tokenType: "silver" as const,
-    tokenQuota: "100 Silver Tokens per month",
-    costPerTokenMonthly: 10.0,
-    costPerTokenYearly: 8.3,
-    badge: "Most Popular",
-    features: [
-      "100 Silver Tokens per month",
-      "Silver Tokens expire in month",
-      "AI photo editor & background removal",
-      "AI generative background models",
-      "Erase & restore brush tools",
-      "Bulk editing up to 20 images",
-      "Priority GPU processing pipeline",
-      "Max quality 4K exports",
-    ],
-    buttonText: "Subscribe",
-  },
-  pro: {
-    name: "Pro",
-    monthlyPrice: 1999,
-    yearlyPrice: 19990, // 2 months free (₹19,990 vs ₹23,988)
-    tokenType: "silver" as const,
-    tokenQuota: "200 Silver Tokens per month",
-    costPerTokenMonthly: 10.0,
-    costPerTokenYearly: 8.3,
-    badge: "Studio Pro",
-    features: [
-      "200 Silver Tokens per month",
-      "Silver Tokens expire in month",
-      "Priority GPU processing pipeline",
-      "Bulk editing & queue priority",
-      "All AI models and 4K ultra downloads",
-      "24/7 dedicated support",
-    ],
-    buttonText: "Subscribe",
-  },
-  payg: {
-    name: "Pay-as-you-go",
-    basePriceText: "from ₹199",
-    periodText: "(one-time)",
-    tokenType: "gold" as const,
-    dropdownLabel: "Gold Tokens Pack",
-    copy: "Gold Tokens never expire. Full access to all Pro features with zero limits. Top up anytime on top of your daily & monthly allowances.",
-    packs: PAYG_PACKS,
-    buttonText: "Buy now",
-    features: [
-      "Gold Tokens never expire",
-      "All Pro & Lite features included",
-      "Bulk editing & queue priority",
-      "Max quality exports",
-      "Zero recurring commitments",
-    ],
-  },
-};
-
-export interface ComparisonRow {
-  feature: string;
-  free: string | boolean;
-  lite: string | boolean;
-  medium: string | boolean;
-  pro: string | boolean;
-  payg: string | boolean;
-}
-
-export const COMPARISON_TABLE: ComparisonRow[] = [
-  { feature: "Remove background", free: true, lite: true, medium: true, pro: true, payg: true },
-  { feature: "All conversion tools", free: true, lite: true, medium: true, pro: true, payg: true },
-  { feature: "High-speed AI processing", free: true, lite: true, medium: true, pro: true, payg: true },
-  { feature: "Export quality", free: "Standard", lite: "Max", medium: "Max (4K)", pro: "Max (4K)", payg: "Max" },
-  { feature: "AI photo editor", free: false, lite: true, medium: true, pro: true, payg: true },
-  { feature: "AI background", free: false, lite: true, medium: true, pro: true, payg: true },
-  { feature: "Erase & restore", free: false, lite: true, medium: true, pro: true, payg: true },
-  { feature: "Bulk editing queue", free: false, lite: false, medium: true, pro: true, payg: true },
-  { feature: "Token type", free: "Bronze", lite: "Silver", medium: "Silver", pro: "Silver", payg: "Gold" },
-  { feature: "Token allowance", free: "10 / day", lite: "40 / mo", medium: "100 / mo", pro: "200 / mo", payg: "Custom Pack" },
-  { feature: "Token expiry", free: "Expire every day", lite: "Expire in month", medium: "Expire in month", pro: "Expire in month", payg: "Never expire" },
-];
 
 function Pricing() {
   const navigate = useNavigate();
@@ -693,7 +435,7 @@ function Pricing() {
                 {PRICING_CONFIG.medium.features.map((f) => (
                   <li key={f} className="flex items-start gap-1.5">
                     <Check className="h-3.5 w-3.5 text-amber-500 shrink-0 mt-0.5" />
-                    <span className={f.includes("AI photo") || f.includes("GPU") ? "font-bold text-foreground" : ""}>
+                    <span className={f.includes("AI background") || f.includes("REST API") ? "font-bold text-foreground" : ""}>
                       {f}
                     </span>
                   </li>
@@ -895,12 +637,12 @@ function Pricing() {
           {/* Token Explainer */}
           <div className="mt-8 text-center max-w-3xl mx-auto space-y-1.5">
             <p className="text-sm font-semibold text-foreground">
-              <span className="text-orange-600 dark:text-orange-400 font-bold">Bronze Tokens</span> are free daily allowance (login required, resets daily).{" "}
-              <span className="text-slate-700 dark:text-slate-300 font-bold">Silver Tokens</span> are monthly subscriptions (Lite 40, Pro 200, resets monthly).{" "}
-              <span className="text-amber-600 dark:text-amber-400 font-bold">Gold Tokens</span> are pay-as-you-go and never expire.
+              <span className="text-orange-600 dark:text-orange-400 font-bold">Bronze Tokens</span> give 10 free daily credits with an account (5 free guest uses/day without login, resets daily).{" "}
+              <span className="text-slate-700 dark:text-slate-300 font-bold">Silver Tokens</span> are monthly plans (Lite 40, Medium 100, Pro 200, resets monthly).{" "}
+              <span className="text-amber-600 dark:text-amber-400 font-bold">Gold Tokens</span> start at 5 tokens for ₹199 and never expire.
             </p>
             <p className="text-xs text-muted-foreground">
-              Bronze Tokens power basic tools. Silver and Gold Tokens unlock full AI features, high-resolution downloads, and max-quality exports.
+              All plans export at your original uploaded resolution (up to 6000×6000 px / 30 MB) with no watermarks.
             </p>
           </div>
         </div>
@@ -914,12 +656,12 @@ function Pricing() {
           <div className="mt-3 flex items-center justify-center gap-4 text-xs text-muted-foreground flex-wrap">
             <span className="flex items-center gap-1 font-semibold text-foreground/90">
               <Lock className="h-3.5 w-3.5 text-amber-500" />
-              Secured by Razorpay Live
+              Secured by Razorpay
             </span>
             <span>•</span>
-            <span>256-Bit SSL Encryption</span>
+            <span>HTTPS / TLS Encrypted</span>
             <span>•</span>
-            <span>Zero Tracking Guarantee</span>
+            <span>No Image Archiving or AI Training</span>
           </div>
           <div className="mt-5 pt-4 border-t border-border/50 flex justify-center">
             <ProductHuntBadge variant="compact" />
@@ -927,8 +669,8 @@ function Pricing() {
         </div>
       </section>
 
-      {/* FAQ Accordion */}
-      <Faq />
+      {/* Short Billing FAQ Excerpt + Link to /faq */}
+      <Faq excerpt />
 
       <SiteFooter />
     </div>

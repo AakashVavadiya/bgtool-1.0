@@ -617,18 +617,18 @@ function ToolPage() {
                 </div>
               </div>
 
-              {/* Comprehensive Guide & Masterclass Callout */}
+              {/* Guide Link Callout */}
               <div className="mt-10 rounded-2xl border border-accent/30 bg-accent/5 p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 shadow-xs">
                 <div className="space-y-1.5">
                   <div className="inline-flex items-center gap-1.5 text-xs font-bold text-accent uppercase tracking-wider">
                     <BookOpen className="h-4 w-4" />
-                    <span>In-Depth Masterclass Guide</span>
+                    <span>Step-by-Step Guide</span>
                   </div>
                   <h3 className="font-display text-lg sm:text-xl font-bold text-foreground">
-                    Want to master {tool.name}?
+                    Need tips for {tool.name}?
                   </h3>
                   <p className="text-xs sm:text-sm text-muted-foreground max-w-xl leading-relaxed">
-                    Read our complete 4,000+ word masterclass guide with step-by-step pro tips, common workflows, and expert recommendations.
+                    See supported formats, practical workflow tips, and troubleshooting notes for {tool.name}.
                   </p>
                 </div>
                 <Link
@@ -636,7 +636,7 @@ function ToolPage() {
                   params={{ slug: tool.slug }}
                   className="inline-flex items-center gap-2 rounded-xl bg-foreground px-5 py-2.5 text-xs font-bold text-background transition-all hover:bg-foreground/90 shrink-0 shadow-md group"
                 >
-                  <span>Read Full Article</span>
+                  <span>Read the full guide</span>
                   <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                 </Link>
               </div>

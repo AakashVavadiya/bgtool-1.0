@@ -228,22 +228,22 @@ function ImageToolsPage() {
             </h1>
 
             <p className="text-sm sm:text-base md:text-lg text-muted-foreground font-medium leading-relaxed max-w-2xl mx-auto">
-              Precision background removal, sub-pixel cutout matting, lossless 4K compression, photo editing, and high-speed conversions — 100% private in your browser.
+              AI background removal, watermark cleanup, face blur, photo editing, compression, and format conversions in one online workspace.
             </p>
 
             {/* Quick Highlights Row */}
             <div className="pt-2 flex flex-wrap items-center justify-center gap-3 sm:gap-6 text-xs font-semibold text-muted-foreground">
               <span className="inline-flex items-center gap-1.5">
                 <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-                <span>4K Ultra-HD Output</span>
+                <span>Original-Resolution Output</span>
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <ShieldCheck className="h-4 w-4 text-accent" />
-                <span>Zero Tracking &amp; Privacy First</span>
+                <span>No Image Archiving</span>
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Zap className="h-4 w-4 text-amber-500" />
-                <span>Sub-Second AI Inference</span>
+                <span>Fast Browser &amp; ONNX Processing</span>
               </span>
             </div>
 

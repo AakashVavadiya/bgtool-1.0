@@ -228,7 +228,7 @@ function ContactPage() {
                   <div>
                     <h3 className="font-display text-lg font-bold">Enterprise & High Volume API</h3>
                     <p className="text-sm font-semibold text-foreground mt-0.5">enterprise@bg.tools</p>
-                    <p className="text-xs text-muted-foreground mt-1">Dedicated GPU nodes, custom SLAs & batch webhooks.</p>
+                    <p className="text-xs text-muted-foreground mt-1">Dedicated API capacity, custom SLAs &amp; volume pricing.</p>
                   </div>
                 </div>
 

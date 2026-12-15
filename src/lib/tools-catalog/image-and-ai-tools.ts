@@ -839,7 +839,7 @@ export const imageAndAiTools: Tool[] = [
     seo: {
       title: "PDF to Image Converter Online Free — Convert PDF Pages to JPG, PNG",
       description:
-        "Convert PDF documents to high-resolution images online for free. Extract every page as JPG or PNG. No watermark, no sign-up, instant download.",
+        "Convert PDF documents to high-resolution images online for free. Extract every page as JPG or PNG directly in your browser with no watermark.",
       keywords: [
         "pdf to image",
         "pdf to jpg converter",
@@ -1055,7 +1055,7 @@ export const imageAndAiTools: Tool[] = [
     seo: {
       title: "PowerPoint to Image Converter Online Free — Convert PPTX Slides to PNG, JPG",
       description:
-        "Convert PowerPoint PPTX slides to images (PNG, JPG) online free. Each slide becomes a separate image. No watermark, no sign-up, instant download.",
+        "Convert PowerPoint PPTX slides to PNG or JPG images directly in your browser. Each slide exports cleanly with no watermark.",
       keywords: [
         "powerpoint to image",
         "pptx to png",
@@ -1273,7 +1273,7 @@ export const imageAndAiTools: Tool[] = [
     seo: {
       title: "Remove Background Online Free — AI Background Remover Tool",
       description:
-        "Remove image backgrounds online for free using AI. Get transparent PNG output instantly. Works on photos, products, portraits and more. No watermark, no sign-up.",
+        "Remove an image background online and download a transparent PNG at full resolution. Try free or sign in for 10 daily credits.",
       keywords: [
         "remove background",
         "background remover",

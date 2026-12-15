@@ -372,7 +372,7 @@ export function CartPage() {
                   </div>
                   <div className="flex items-center gap-2">
                     <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
-                    <span>Priority GPU compute pipeline</span>
+                    <span>Full original resolution image export (up to 6000px)</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />

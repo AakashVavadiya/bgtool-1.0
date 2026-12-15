@@ -256,9 +256,9 @@ export function ApiMarketingPage() {
               <div className="h-10 w-10 rounded-xl bg-orange-50 dark:bg-orange-950/50 flex items-center justify-center text-orange-500">
                 <Zap className="h-5 w-5" />
               </div>
-              <h3 className="font-display text-lg font-black text-slate-900 dark:text-white">Sub-Second Processing</h3>
+              <h3 className="font-display text-lg font-black text-slate-900 dark:text-white">ONNX Neural Processing</h3>
               <p className="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed">
-                Native neural segmentation runs in pure C++ and ONNX runtimes. Returns hair-level transparent PNGs in under 600ms.
+                Native ONNX Runtime neural segmentation runs on our server workers and returns full-resolution transparent PNGs with no watermarks.
               </p>
             </div>
 
@@ -364,9 +364,9 @@ export function ApiMarketingPage() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 p-4 border-b border-slate-100 dark:border-zinc-800">
-              <div className="font-bold text-slate-900 dark:text-white">Uptime Target</div>
-              <div className="font-mono text-slate-600 dark:text-zinc-400">99.9% Uptime</div>
-              <div className="font-mono text-emerald-600 font-bold">99.99% with SLA Guarantee</div>
+              <div className="font-bold text-slate-900 dark:text-white">Availability</div>
+              <div className="font-mono text-slate-600 dark:text-zinc-400">Best-effort production monitoring</div>
+              <div className="font-mono text-emerald-600 font-bold">Custom SLA on request</div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 p-4">

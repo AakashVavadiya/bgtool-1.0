@@ -84,12 +84,11 @@
     "originalPriceINR": 1499,
     "billingPeriod": "month",
     "features": [
-      "100 credits every month",
-      "Priority GPU processing pipeline",
+      "100 Silver Tokens every month",
       "AI photo editor & background removal",
-      "AI generative background models",
-      "Bulk editing up to 20 images",
-      "Max 4K quality outputs"
+      "Erase & restore cutout refinement tools",
+      "Full original resolution exports (up to 6000x6000 px)",
+      "Developer REST API key access"
     ],
     "isFestivalOffer": false,
     "showInFestivalDialog": false,
@@ -108,11 +107,11 @@
     "originalPriceINR": 2499,
     "billingPeriod": "month",
     "features": [
-      "200 credits every month",
-      "Priority GPU processing pipeline",
-      "Bulk editing & queue priority",
-      "All AI models and 4K ultra downloads",
-      "24/7 dedicated support"
+      "200 Silver Tokens every month",
+      "All AI image, watermark, face blur & PDF tools",
+      "Full original resolution exports (up to 6000x6000 px)",
+      "Developer REST API key access",
+      "Email support via Support@bg.tools"
     ],
     "isFestivalOffer": false,
     "showInFestivalDialog": false,

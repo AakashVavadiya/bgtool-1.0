@@ -1212,15 +1212,15 @@ export function AnimatedWorkflowCardVisual({
           <div className="rounded-xl border border-border bg-card px-3 py-2 shadow-xs flex flex-col gap-1 min-w-0">
             <div className="flex items-center gap-1.5 font-mono text-[9px] font-black text-[#ff5500] leading-none">
               <Zap className="h-3 w-3 shrink-0" />
-              <span className="truncate">LOCAL ENGINE</span>
+              <span className="truncate">EPHEMERAL RAM</span>
             </div>
             <div className="flex items-center gap-1.5 text-[9.5px] font-bold text-foreground leading-none">
               <Cpu className="h-3 w-3 shrink-0 text-muted-foreground" />
-              <span className="truncate">Zero Cloud Storage</span>
+              <span className="truncate">No Image Archiving</span>
             </div>
             <div className="flex items-center gap-1 text-[9px] font-mono font-extrabold text-emerald-600 dark:text-emerald-400 leading-none">
               <CheckCircle2 className="h-3 w-3 shrink-0" />
-              <span className="truncate">In-Tab Private</span>
+              <span className="truncate">No AI Training</span>
             </div>
           </div>
         </div>

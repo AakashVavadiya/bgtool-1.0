@@ -35,7 +35,8 @@ export const Route = createFileRoute("/")({
         priceValidUntil: "2027-12-31",
         availability: "https://schema.org/InStock",
       },
-      description: "Free online AI background remover with sub-pixel hair matting and 4K exports. No watermark, zero tracking.",
+      description:
+        "Online AI background remover and browser image & PDF toolkit with full-resolution transparent PNG exports and daily free credits.",
     };
 
     const seo = buildPageMeta({
@@ -98,39 +99,39 @@ function Reveal({
 const stats = [
   {
     icon: Zap,
-    tag: "Processing Speed",
-    n: "1s",
-    unit: "avg",
-    t: "Average Cutout",
-    d: "Edge-aware matting runs in about a second, even on large, complex files.",
-    badge: "Sub-second neural inference",
+    tag: "Edge Matting",
+    n: "PNG",
+    unit: "alpha",
+    t: "Hair & Edge Precision",
+    d: "Neural segmentation with sub-pixel edge defringing for clean transparent cutouts.",
+    badge: "No watermarks on exported files",
   },
   {
     icon: Maximize2,
-    tag: "Lossless Output",
-    n: "4K",
-    unit: "UHD",
-    t: "Export Quality",
-    d: "Download transparent PNGs at full original resolution with zero downscaling.",
-    badge: "Pixel-perfect alpha transparency",
+    tag: "Original Size",
+    n: "6000px",
+    unit: "max",
+    t: "Full-Resolution Export",
+    d: "Download transparent PNGs at your original uploaded resolution (up to 6000×6000 px / 30 MB).",
+    badge: "Included on free and paid plans",
   },
   {
     icon: Layers,
     tag: "Creative Suite",
-    n: `${Math.floor(tools.length / 10) * 10}+`,
+    n: `${tools.length}`,
     unit: "tools",
-    t: "Studio Tools",
-    d: "Background removal, conversion, compression, and editing all in one place.",
-    badge: "All-in-one creator toolkit",
+    t: "Image & PDF Tools",
+    d: "AI background removal, format converters, image editing, and browser-side PDF utilities.",
+    badge: "One workspace for every workflow",
   },
   {
     icon: Gift,
     tag: "Daily Allowance",
     n: "10",
     unit: "free/day",
-    t: "Free Daily Credits",
-    d: "Generous daily credit allowance replenished every 24 hours for creators.",
-    badge: "Resets automatically at midnight",
+    t: "Daily Bronze Tokens",
+    d: "Try up to 5 free guest uses/day without signing in, or log in for 10 daily Bronze Tokens.",
+    badge: "Refreshes daily at midnight UTC",
   },
 ];
 
@@ -139,22 +140,22 @@ const features = [
   {
     k: "01",
     title: "Hair & fur precision.",
-    body: "A matting model trained on fine detail keeps every strand instead of carving a soft halo around your subject.",
+    body: "ONNX neural segmentation with edge defringing keeps fine hair strands and clean subject outlines intact.",
   },
   {
     k: "02",
-    title: "Batch in one drop.",
-    body: "Drag a hundred product shots at once. Consistent framing, consistent margins, one zip on the way out.",
+    title: "Multi-file & PDF workflows.",
+    body: "Process single high-resolution photos in Background Remover, batch-rotate or watermark multiple images, or merge up to 10–25 PDFs in your browser.",
   },
   {
     k: "03",
     title: "Transparent or styled.",
-    body: "Ship a clean alpha channel, or drop the subject onto a solid, gradient or studio-grey backdrop instantly.",
+    body: "Export a clean alpha PNG, or place your subject onto a solid, gradient, or studio backdrop right away.",
   },
   {
     k: "04",
-    title: "Nothing kept.",
-    body: "Uploads are processed and discarded. No archive, no training set, no quiet second life for your images.",
+    title: "Ephemeral processing.",
+    body: "Standard image and PDF tools run locally in your browser; AI tools process uploads in temporary server memory and discard them immediately—never archived or used for training.",
   },
 ];
 
@@ -343,7 +344,7 @@ function Index() {
         </div>
 
         <div className="mt-8 sm:mt-10 flex flex-wrap items-center justify-center gap-2 sm:gap-3 px-2">
-          {["· Transparent PNG", "· 4K export", "· Batch upload", "· No watermark"].map((p, i) => (
+          {["· Transparent PNG", "· Original resolution", "· 5 guest uses/day", "· No watermark"].map((p, i) => (
             <span
               key={p}
               style={{ animationDelay: `${300 + i * 120}ms` }}
@@ -585,7 +586,7 @@ function Index() {
               Keep the subject<span className="text-accent">.</span>
             </h2>
             <p className="mx-auto mt-8 max-w-xl text-sm text-muted-foreground md:text-base">
-              Up to 4K exports, batch uploads and credits that only spend when a job succeeds.
+              Full original resolution exports up to 6000×6000 px, 5 free guest uses/day or 10 daily Bronze Tokens with an account, and credits only spend when a job succeeds.
             </p>
             <Link
               to="/tools/$slug"
@@ -599,7 +600,7 @@ function Index() {
         </div>
       </section>
 
-      <Faq />
+      <Faq excerpt />
 
       <SiteFooter />
     </div>

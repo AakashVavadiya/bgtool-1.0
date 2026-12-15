@@ -16,7 +16,7 @@ export const Route = createFileRoute("/signup")({
       { title: "Create Free Account | bg.tools" },
       {
         name: "description",
-        content: "Create your free bg.tools account. Get 10 daily Bronze Tokens, instant AI background removal and image conversion tools with zero tracking.",
+        content: "Create your free bg.tools account. Get 10 daily Bronze Tokens for AI background removal and browser image and PDF tools.",
       },
     ],
   }),
@@ -324,14 +324,12 @@ function SignupPage() {
                       className="w-full h-12 rounded-2xl border border-border bg-muted/30 px-3 flex items-center justify-between gap-1.5 text-xs font-semibold text-foreground hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-accent/30 focus-visible:border-accent cursor-pointer transition-colors"
                     >
                       <div className="flex items-center gap-2 min-w-0 truncate">
-                        <img
-                          src={`https://flagcdn.com/w40/${selectedCountry.flagCode}.png`}
-                          alt={selectedCountry.name}
-                          className="w-4 h-3 object-cover rounded-xs border border-border/50 shrink-0"
-                          onError={(e) => {
-                            (e.target as HTMLElement).style.display = "none";
-                          }}
-                        />
+                        <span
+                          aria-hidden="true"
+                          className="inline-flex h-4 min-w-[22px] items-center justify-center rounded-xs bg-muted px-1 font-mono text-[9px] font-bold uppercase text-foreground border border-border/50 shrink-0"
+                        >
+                          {selectedCountry.code}
+                        </span>
                         <span className="font-bold text-foreground">
                           {selectedCountry.dialCode}
                         </span>
@@ -507,7 +505,7 @@ function SignupPage() {
               </p>
               <div className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground/80 font-medium">
                 <Shield className="h-3 w-3 text-emerald-500" />
-                <span>256-bit Encrypted • Zero Tracking Guarantee</span>
+                <span>HTTPS Encrypted • No Image Archiving or AI Training</span>
               </div>
             </div>
           </div>

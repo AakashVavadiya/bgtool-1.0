@@ -3,6 +3,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { Scale, Coins, Clock, Sparkles, Mail } from "lucide-react";
 import { buildPageMeta, buildBreadcrumbsSchema } from "@/lib/seo";
+import { REFUND_POLICY_TEXT, PRICING_CONFIG } from "@/lib/pricing-config";
 
 export const Route = createFileRoute("/terms")({
   head: () =>
@@ -152,8 +153,7 @@ export function TermsPage() {
                     receive 10 Bronze Tokens daily. Bronze Tokens refresh every 24 hours and do not roll over.
                   </li>
                   <li>
-                    <strong className="text-foreground">Silver Tokens (Monthly Subscriptions):</strong> Active Lite (40
-                    tokens/mo) and Pro (200 tokens/mo) plans receive Silver Tokens at the beginning of each billing
+                    <strong className="text-foreground">Silver Tokens (Monthly Subscriptions):</strong> Active Lite ({PRICING_CONFIG.lite.monthlyCredits} tokens/mo), Medium ({PRICING_CONFIG.medium.monthlyCredits} tokens/mo), and Pro ({PRICING_CONFIG.pro.monthlyCredits} tokens/mo) plans receive Silver Tokens at the beginning of each billing
                     cycle. Silver Tokens expire at the close of each monthly cycle and do not accumulate.
                   </li>
                   <li>
@@ -194,13 +194,11 @@ export function TermsPage() {
                   access to your Silver Tokens until the conclusion of the paid term.
                 </p>
                 <p>
-                  <strong>Refund Policy:</strong> For one-time Gold Token packs, if you have made a purchase and have not
-                  consumed any tokens from that pack, you may request a full refund within seven (7) business days of
-                  purchase by contacting{" "}
+                  <strong>Refund Policy:</strong> {REFUND_POLICY_TEXT} To request a refund, contact{" "}
                   <a href="mailto:Support@bg.tools" className="font-semibold text-foreground underline underline-offset-2">
                     Support@bg.tools
                   </a>
-                  . Consumed tokens are non-refundable.
+                  .
                 </p>
               </div>
             </section>
@@ -243,7 +241,7 @@ export function TermsPage() {
                 <p>When interacting with bg.tools, you explicitly agree not to:</p>
                 <ul className="list-disc pl-5 space-y-2">
                   <li>Upload, process, or disseminate child sexual abuse material (CSAM), terroristic content, non-consensual explicit imagery, or content promoting hate speech and violence.</li>
-                  <li>Upload malicious software, disguised executables, viruses, trojans, or scripts designed to compromise our GPU clusters or host servers.</li>
+                  <li>Upload malicious software, disguised executables, viruses, trojans, or scripts designed to compromise our processing servers or host infrastructure.</li>
                   <li>Exceed the platform file constraint of <strong>30 MB per file</strong> or circumvent system rate limiters.</li>
                   <li>Reverse-engineer, decompile, crawl, or mass-scrape API endpoints without explicit written consent.</li>
                   <li>Infringe upon the intellectual property, privacy, or publicity rights of any third party.</li>
@@ -265,7 +263,7 @@ export function TermsPage() {
                 </h2>
               </div>
               <p className="text-muted-foreground text-sm md:text-base leading-relaxed">
-                We make reasonable technical efforts to maintain 99.9% uptime for our AI processing infrastructure.
+                We make reasonable technical efforts to keep our image processing services reliable and available.
                 However, <strong>bg.tools</strong> is provided on an &quot;AS IS&quot; and &quot;AS AVAILABLE&quot; basis. We
                 disclaim all warranties of any kind, whether express or implied, including merchantability, fitness for
                 a particular purpose, and non-infringement. We do not warrant that output quality will meet every

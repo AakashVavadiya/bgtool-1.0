@@ -17,7 +17,7 @@ export const Route = createFileRoute("/auth")({
       {
         name: "description",
         content:
-          "Access your bg.tools account to remove backgrounds, upscale images and manage credits with zero tracking.",
+          "Access your bg.tools account to remove backgrounds, edit images, and manage your daily Bronze, Silver, and Gold tokens.",
       },
       { name: "robots", content: "noindex, nofollow" },
     ],

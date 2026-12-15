@@ -37,7 +37,7 @@ const modelFaqs = [
   },
   {
     q: "Do all models run in real-time?",
-    a: "Yes! All models are accelerated by high-throughput GPU clusters with WebAssembly browser acceleration, giving you near-instant responses with enterprise-grade quality.",
+    a: "AI segmentation models run on our server ONNX Runtime CPU workers in volatile memory, while standard image and PDF utilities execute directly in your browser.",
   },
 ];
 
@@ -185,7 +185,7 @@ function ModelsPage() {
                       )}
                     </div>
                     <span className="shrink-0 rounded-lg bg-muted px-2.5 py-1 text-[10px] font-bold text-foreground">
-                      {m.id === "karudi" ? "Supreme Master Pipeline" : "Dedicated GPU"}
+                      {m.id === "karudi" ? "Universal Pipeline" : "ONNX CPU Pipeline"}
                     </span>
                   </div>
                   <p className="text-xs font-semibold text-accent">{m.specialty}</p>
@@ -225,7 +225,7 @@ function ModelsPage() {
                         Performance Tier
                       </span>
                       <span className="font-bold text-emerald-600 dark:text-emerald-400 text-xs">
-                        {m.id === "karudi" ? "Supreme Pipeline" : "Ultra-Fast GPU"}
+                        {m.id === "karudi" ? "Universal Pipeline" : "ONNX Runtime"}
                       </span>
                     </div>
                   </div>
@@ -282,7 +282,7 @@ function ModelsPage() {
                       {m.id === "saraswati" && "Structured Research Reports"}
                     </td>
                     <td className="px-8 py-6 font-semibold">
-                      {m.id === "karudi" ? "Supreme Master Pipeline" : "Ultra-Fast Dedicated GPU"}
+                      {m.id === "karudi" ? "Universal Pipeline" : "ONNX CPU Runtime"}
                     </td>
                   </tr>
                 ))}

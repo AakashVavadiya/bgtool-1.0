@@ -7,24 +7,15 @@ interface CurrencySwitcherProps {
 }
 
 function CurrencyFlag({ flagCode, name }: { flagCode: string; name: string }) {
-  const [hasError, setHasError] = useState(false);
-  const code = (flagCode || "in").toLowerCase();
-
-  if (hasError) {
-    return <span className="text-xs">🪙</span>;
-  }
-
+  const code = (flagCode || "in").toUpperCase();
   return (
-    <img
-      src={`https://flagcdn.com/w40/${code}.png`}
-      srcSet={`https://flagcdn.com/w80/${code}.png 2x`}
-      width={18}
-      height={13}
-      alt={name || code}
-      onError={() => setHasError(true)}
-      className="inline-block rounded-xs object-cover shadow-2xs shrink-0 select-none border border-black/10 dark:border-white/10"
-      loading="lazy"
-    />
+    <span
+      title={name || code}
+      aria-hidden="true"
+      className="inline-flex h-4 min-w-[22px] items-center justify-center rounded-xs bg-muted px-1 font-mono text-[9px] font-bold uppercase text-foreground border border-border shrink-0 select-none"
+    >
+      {code}
+    </span>
   );
 }
 

@@ -174,14 +174,12 @@ export function CountrySelectModal({
                           : "bg-muted/40 hover:bg-muted border-border/60 text-foreground"
                       }`}
                     >
-                      <img
-                        src={`https://flagcdn.com/w40/${c.flagCode}.png`}
-                        alt={c.name}
-                        className="w-4 h-3 object-cover rounded-xs border border-border/40"
-                        onError={(e) => {
-                          (e.target as HTMLElement).style.display = "none";
-                        }}
-                      />
+                      <span
+                        aria-hidden="true"
+                        className="inline-flex h-4 min-w-[22px] items-center justify-center rounded-xs bg-muted px-1 font-mono text-[9px] font-bold uppercase text-foreground border border-border/60 shrink-0"
+                      >
+                        {c.code}
+                      </span>
                       <span>{c.code}</span>
                       <span className="text-muted-foreground font-mono text-[11px]">{c.dialCode}</span>
                     </button>
@@ -226,15 +224,12 @@ export function CountrySelectModal({
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0 pr-2">
-                      <img
-                        src={`https://flagcdn.com/w40/${c.flagCode}.png`}
-                        alt={c.name}
-                        className="w-5 h-3.5 object-cover rounded-xs border border-border/60 shrink-0"
-                        loading="lazy"
-                        onError={(e) => {
-                          (e.target as HTMLElement).style.display = "none";
-                        }}
-                      />
+                      <span
+                        aria-hidden="true"
+                        className="inline-flex h-4 min-w-[24px] items-center justify-center rounded-xs bg-muted px-1 font-mono text-[9px] font-bold uppercase text-foreground border border-border/60 shrink-0"
+                      >
+                        {c.code}
+                      </span>
                       <div className="min-w-0 truncate">
                         <div className="text-sm font-medium truncate group-hover:text-foreground flex items-center gap-2">
                           <span className="truncate">{c.name}</span>

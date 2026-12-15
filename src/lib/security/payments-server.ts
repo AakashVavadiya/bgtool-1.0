@@ -3,6 +3,7 @@ import { paymentsRepo } from "../db/payments-repo";
 import { configRepo } from "../db/config-repo";
 import { promoCodesRepo } from "../db/promo-codes-repo";
 import { convertInrToCurrency, type CurrencyCode, SUPPORTED_CURRENCIES } from "../currency";
+import { PAYG_PACKS } from "../pricing-config";
 import { toSafeUser } from "../db/users-repo";
 import { getUserFromRequest } from "./auth-user-server";
 import { isAuthorizedAdmin } from "./auth-admin";
@@ -131,19 +132,8 @@ export async function handleCreatePaymentOrder(
       expectedInrAmount = numAmount > 0 ? numAmount : 99;
       expectedCredits = 0;
     } else {
-      // Pack matching
-      const VALID_PACKS = [
-        { credits: 5, price: 199 },
-        { credits: 10, price: 399 },
-        { credits: 75, price: 2499 },
-        { credits: 100, price: 999 },
-        { credits: 200, price: 5599 },
-        { credits: 500, price: 9999 },
-        { credits: 1200, price: 19999 },
-        { credits: 4000, price: 49999 },
-        { credits: 8000, price: 99999 },
-      ];
-      const matchedPack = VALID_PACKS.find((p) => p.credits === numCredits);
+      // Pack matching (from centralized pricing config; 100 Gold Tokens = ₹2,999)
+      const matchedPack = PAYG_PACKS.find((p) => p.credits === numCredits);
       if (matchedPack) {
         expectedInrAmount = matchedPack.price;
         expectedCredits = matchedPack.credits;

@@ -15,43 +15,22 @@ interface LanguageTranslatorProps {
 export function LanguageFlag({
   countryCode,
   name,
-  flag,
-  className = "w-5 h-3.5",
+  className = "",
 }: {
   countryCode?: string;
   name?: string;
   flag?: string;
   className?: string;
 }) {
-  const [hasError, setHasError] = useState(false);
-  const code = (countryCode || "us").toLowerCase();
-
-  if (hasError) {
-    if (flag) {
-      return (
-        <span className="inline-flex items-center justify-center text-sm leading-none shrink-0" role="img" aria-label={name || code}>
-          {flag}
-        </span>
-      );
-    }
-    return (
-      <span className="inline-flex items-center justify-center rounded-xs bg-muted px-1.5 py-0.5 font-mono text-[9px] font-bold text-foreground border border-border">
-        {code.toUpperCase()}
-      </span>
-    );
-  }
-
+  const code = (countryCode || "us").toUpperCase();
   return (
-    <img
-      src={`https://flagcdn.com/w40/${code}.png`}
-      srcSet={`https://flagcdn.com/w80/${code}.png 2x`}
-      width={20}
-      height={14}
-      alt={name || code}
-      onError={() => setHasError(true)}
-      className={`inline-block rounded-xs object-cover shadow-2xs shrink-0 select-none border border-black/10 dark:border-white/10 ${className}`}
-      loading="lazy"
-    />
+    <span
+      title={name || code}
+      aria-hidden="true"
+      className={`inline-flex h-4 min-w-[22px] items-center justify-center rounded-xs bg-muted px-1 font-mono text-[9px] font-bold uppercase text-foreground border border-border shrink-0 select-none ${className}`}
+    >
+      {code}
+    </span>
   );
 }
 

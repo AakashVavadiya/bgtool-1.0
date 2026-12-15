@@ -99,7 +99,7 @@ const FAQS = [
   },
   {
     q: "Are the bg.tools apps and extension online or offline?",
-    a: "All bg.tools apps and the Chrome Extension are 100% online cloud-powered! This means all image processing is computed on our high-speed GPU cloud infrastructure. You get the full accuracy of our top AI models (Karudi, Ganga, Brahmaputra, Narmada, Saraswati) without slowing down your phone or computer.",
+    a: "All bg.tools apps and the Chrome Extension connect to our online processing servers for AI tasks, while standard image and PDF utilities run locally on your device.",
   },
   {
     q: "When will the Desktop, Mobile apps, and Chrome Extension launch?",
@@ -1217,7 +1217,7 @@ export function DownloadPage() {
                       Chrome Web Store Submission
                     </h4>
                     <p className="text-xs text-muted-foreground leading-relaxed">
-                      Built with modern Chrome Manifest V3 for fast load, minimal memory consumption, and zero tracking.
+                      Built with modern Chrome Manifest V3 for fast load, minimal memory consumption, and no ad trackers.
                     </p>
                   </div>
 
@@ -1367,7 +1367,7 @@ export function DownloadPage() {
                   </div>
                   <h4 className="font-bold text-sm text-foreground">High-Speed Online Cloud AI</h4>
                   <p className="text-xs text-muted-foreground leading-relaxed">
-                    Zero battery drain or heavy CPU heating. All complex neural network cutouts are calculated on our cloud GPU clusters in seconds.
+                    Complex AI segmentation runs on our online server workers in temporary memory without keeping your files on disk.
                   </p>
                 </div>
 

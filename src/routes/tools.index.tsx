@@ -28,9 +28,9 @@ export const Route = createFileRoute("/tools/")({
     const collectionSchema = {
       "@context": "https://schema.org",
       "@type": "CollectionPage",
-      name: "All 130+ Free Online AI Tools & Utilities",
+      name: "All 123 Online Image, AI & PDF Tools",
       url: `${SITE_URL}/tools`,
-      description: "Complete directory of 130+ free online image, document, and PDF tools on bg.tools with zero tracking.",
+      description: "Complete directory of 123 online image, AI, document, and PDF tools on bg.tools.",
       mainEntity: {
         "@type": "ItemList",
         numberOfItems: tools.length,

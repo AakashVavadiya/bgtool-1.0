@@ -490,7 +490,7 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
                       ? "Pixel & DPI Control"
                       : mode === "compress-image"
                         ? "Up to 90% Smaller"
-                        : "Sub-Second Speed"}
+                        : "Fast Processing"}
                 </div>
                 <div className="text-[11px] text-muted-foreground mt-0.5">
                   {mode === "crop-image"
@@ -499,7 +499,7 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
                       ? "Lanczos-3 anti-aliased scaling"
                       : mode === "compress-image"
                         ? "Smart perceptual quantization"
-                        : "Real-time browser execution"}
+                        : "Browser or in-memory server execution"}
                 </div>
               </div>
             </div>

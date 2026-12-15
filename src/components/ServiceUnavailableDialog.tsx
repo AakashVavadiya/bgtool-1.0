@@ -66,14 +66,12 @@ export function ServiceUnavailableDialog({
         <div className="flex justify-center pt-1">
           <div className="relative flex h-20 w-20 items-center justify-center rounded-3xl border-2 border-rose-500/30 bg-rose-500/10 text-rose-500 shadow-inner">
             <ShieldAlert className="h-10 w-10 animate-pulse" />
-            <img
-              src={`https://flagcdn.com/w40/${flagCode}.png`}
-              alt={countryName}
-              className="absolute -bottom-1 -right-1 w-6 h-4 object-cover rounded-xs border-2 border-card shadow-sm"
-              onError={(e) => {
-                (e.target as HTMLElement).style.display = "none";
-              }}
-            />
+            <span
+              aria-hidden="true"
+              className="absolute -bottom-1 -right-1 inline-flex h-5 min-w-[24px] items-center justify-center rounded-xs bg-card px-1 font-mono text-[10px] font-bold uppercase text-foreground border border-border shadow-sm"
+            >
+              {flagCode.toUpperCase()}
+            </span>
           </div>
         </div>
 

@@ -6,6 +6,7 @@ import { CurrencySwitcher } from "@/components/CurrencySwitcher";
 import { ProductHuntBadge } from "@/components/ProductHuntBadge";
 import { AdminStore, type UiEditSettings } from "@/admin/lib/admin-store";
 import { REALTIME_EVENT_NAME } from "@/lib/telemetry";
+import { PRICING_CONFIG, PAYG_PACKS } from "@/lib/pricing-config";
 import {
   ArrowRight,
   CheckCircle2,
@@ -51,7 +52,7 @@ export function SiteFooter() {
             <div className="max-w-xl">
               <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1 text-xs font-bold text-emerald-600 dark:text-emerald-400">
                 <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span>All 5 AI Models Online • 99.9% Uptime</span>
+                <span>AI &amp; Browser Toolkit Online</span>
               </div>
               <h3 className="mt-3 font-display text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight">
                 Stay ahead with AI image processing releases
@@ -216,17 +217,22 @@ export function SiteFooter() {
               </li>
               <li>
                 <Link to="/pricing" className="hover:text-accent transition-colors">
-                  Pay-As-You-Go Packs
+                  Gold Packs (from ₹{PAYG_PACKS[0]!.price} / {PAYG_PACKS[0]!.credits} tokens)
                 </Link>
               </li>
               <li>
                 <Link to="/pricing" className="hover:text-accent transition-colors">
-                  Lite Plan (₹499/mo)
+                  Lite Plan (₹{PRICING_CONFIG.lite.monthlyPrice}/mo)
                 </Link>
               </li>
               <li>
                 <Link to="/pricing" className="hover:text-accent transition-colors">
-                  Pro Plan (₹1,999/mo)
+                  Medium Plan (₹{PRICING_CONFIG.medium.monthlyPrice}/mo)
+                </Link>
+              </li>
+              <li>
+                <Link to="/pricing" className="hover:text-accent transition-colors">
+                  Pro Plan (₹{PRICING_CONFIG.pro.monthlyPrice.toLocaleString("en-IN")}/mo)
                 </Link>
               </li>
               <li>
@@ -285,15 +291,15 @@ export function SiteFooter() {
             <div className="flex flex-col sm:flex-row sm:flex-wrap items-start sm:items-center gap-3.5 sm:gap-6 text-xs md:text-sm font-bold">
               <div className="flex items-center gap-2 text-foreground">
                 <ShieldCheck className="h-4 w-4 text-emerald-500 shrink-0" />
-                <span>Zero File Storage Guarantee</span>
+                <span>No Image Archiving or AI Training</span>
               </div>
               <div className="flex items-center gap-2 text-foreground">
                 <Zap className="h-4 w-4 text-amber-500 shrink-0" />
-                <span>Sub-Second Latency</span>
+                <span>Browser &amp; In-Memory Processing</span>
               </div>
               <div className="flex items-center gap-2 text-foreground">
                 <CheckCircle2 className="h-4 w-4 text-orange-500 shrink-0" />
-                <span>4K HD Lossless Exports</span>
+                <span>Original-Resolution Exports</span>
               </div>
             </div>
 
