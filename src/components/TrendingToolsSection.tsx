@@ -200,27 +200,26 @@ export function TrendingToolsSection() {
                 </Link>
               </div>
 
-              {/* Card Footer with Read Article Link & Open Tool */}
-              <div className="mt-5 border-t border-border/50 pt-4 flex items-center justify-between text-xs relative z-10">
-                {/* Read Article Link */}
+              {/* Card Footer with Guide Link & Open Tool */}
+              <div className="mt-5 border-t border-border/50 pt-4 flex items-center justify-between gap-2 text-xs relative z-10">
                 <Link
                   to="/news/$slug"
                   params={{ slug: tool.slug }}
-                  title={`Read full article & guide: ${tool.name}`}
+                  aria-label={`${tool.name} guide`}
                   className="inline-flex items-center gap-1.5 rounded-lg border border-border/60 bg-muted/40 hover:bg-accent/10 hover:border-accent/40 px-2.5 py-1 text-[0.72rem] font-semibold text-muted-foreground hover:text-accent transition-all cursor-pointer shadow-2xs group/art"
                 >
-                  <BookOpen className="h-3.5 w-3.5 text-accent shrink-0 transition-transform group-hover/art:scale-110" />
-                  <span>Read Article</span>
+                  <BookOpen className="h-3.5 w-3.5 text-accent shrink-0 transition-transform group-hover/art:scale-110" aria-hidden="true" />
+                  <span aria-hidden="true">Guide</span>
                 </Link>
 
-                {/* Open Tool Link */}
                 <Link
                   to="/tools/$slug"
                   params={{ slug: tool.slug }}
+                  aria-label={`Open ${tool.name}`}
                   className="inline-flex items-center gap-1 font-semibold text-foreground group-hover:text-accent transition-all group-hover:gap-2"
                 >
-                  <span>Open</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  <span aria-hidden="true">Open</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               </div>
             </div>

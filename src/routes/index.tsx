@@ -457,25 +457,23 @@ function Index() {
             Hair, fur, smoke, glass, motion blur — the places where a cutout usually falls apart are
             exactly where bg does its best work.
           </p>
-          <a
-            href="#upload"
+          <Link
+            to="/tools/$slug"
+            params={{ slug: "remove-background" }}
             className="mt-10 inline-flex items-center gap-3 rounded-full border border-foreground px-7 py-4 text-sm font-medium transition-colors hover:bg-foreground hover:text-background"
           >
-            Try it now
+            Open Remove Background
             <span aria-hidden>→</span>
-          </a>
+          </Link>
         </Reveal>
       </section>
 
-      {/* Marquee — All Tools names with orange accent dot */}
-      <div className="grain overflow-hidden border-y border-border py-6 select-none group">
-        <div
-          className="marquee-track gap-14 whitespace-nowrap group-hover:[animation-play-state:paused]"
-          style={{ animationDuration: `${Math.max(80, scrollerTools.length * 2.2)}s` }}
-        >
-          {[...scrollerTools, ...scrollerTools].map((tool, i) => (
+      {/* Tools rail — rendered once in the DOM (no duplicated link list) */}
+      <div className="grain overflow-x-auto border-y border-border py-6 px-5 md:px-10 select-none scrollbar-none">
+        <div className="flex items-center gap-10 whitespace-nowrap w-max">
+          {scrollerTools.map((tool) => (
             <Link
-              key={`${tool.slug}-${i}`}
+              key={tool.slug}
               to="/tools/$slug"
               params={{ slug: tool.slug }}
               className="font-display text-2xl font-medium text-muted-foreground hover:text-foreground transition-colors inline-flex items-center"

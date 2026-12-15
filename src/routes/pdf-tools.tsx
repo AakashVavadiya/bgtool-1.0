@@ -333,7 +333,7 @@ function PdfToolsPage() {
                   Combine multiple PDFs into a single organized document in any order with intuitive drag-and-drop.
                 </p>
                 <div className="mt-4 flex items-center gap-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                  <span>Open Tool</span>
+                  <span>Open Merge PDF</span>
                   <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-1 transition-transform" />
                 </div>
               </Link>
@@ -359,7 +359,7 @@ function PdfToolsPage() {
                   Extract specific page ranges, separate even and odd pages, or burst an entire PDF into single pages.
                 </p>
                 <div className="mt-4 flex items-center gap-1.5 text-xs font-bold text-foreground group-hover:text-emerald-500">
-                  <span>Open Tool</span>
+                  <span>Open Split PDF</span>
                   <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-1 transition-transform" />
                 </div>
               </Link>
@@ -385,7 +385,7 @@ function PdfToolsPage() {
                   Encrypt PDF files with strong passwords and configure permissions for printing, copying, and edits.
                 </p>
                 <div className="mt-4 flex items-center gap-1.5 text-xs font-bold text-foreground group-hover:text-emerald-500">
-                  <span>Open Tool</span>
+                  <span>Open Protect PDF</span>
                   <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-1 transition-transform" />
                 </div>
               </Link>
@@ -450,7 +450,7 @@ function PdfToolsPage() {
                       {tool.outputs ? `→ ${tool.outputs}` : tool.category}
                     </span>
                     <span className="flex items-center gap-1 font-bold text-foreground group-hover:text-emerald-500 transition-colors">
-                      <span>Launch</span>
+                      <span>Open {tool.name}</span>
                       <ArrowUpRight className="h-3 w-3 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                     </span>
                   </div>

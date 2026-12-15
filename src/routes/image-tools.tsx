@@ -332,10 +332,10 @@ function ImageToolsPage() {
                   AI Background Remover
                 </h3>
                 <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
-                  Isolate portraits, products, and graphics with sub-pixel alpha matting and 4K transparent PNG export.
+                  Isolate portraits, products, and graphics with alpha matting and transparent PNG export.
                 </p>
                 <div className="mt-4 flex items-center gap-1.5 text-xs font-bold text-accent">
-                  <span>Open Tool</span>
+                  <span>Open Remove Background</span>
                   <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-1 transition-transform" />
                 </div>
               </Link>
@@ -361,7 +361,7 @@ function ImageToolsPage() {
                   Shrink PNG, JPG, and WebP files drastically without losing sharp edges, contrast, or color fidelity.
                 </p>
                 <div className="mt-4 flex items-center gap-1.5 text-xs font-bold text-foreground group-hover:text-accent">
-                  <span>Open Tool</span>
+                  <span>Open Compress Image</span>
                   <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-1 transition-transform" />
                 </div>
               </Link>
@@ -387,7 +387,7 @@ function ImageToolsPage() {
                   Automatically detect faces and license plates with AI neural detection and blur or pixelate them instantly.
                 </p>
                 <div className="mt-4 flex items-center gap-1.5 text-xs font-bold text-foreground group-hover:text-accent">
-                  <span>Open Tool</span>
+                  <span>Open Blur Face</span>
                   <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-1 transition-transform" />
                 </div>
               </Link>
@@ -452,7 +452,7 @@ function ImageToolsPage() {
                       {tool.outputs ? `→ ${tool.outputs}` : tool.category}
                     </span>
                     <span className="flex items-center gap-1 font-bold text-foreground group-hover:text-accent transition-colors">
-                      <span>Launch</span>
+                      <span>Open {tool.name}</span>
                       <ArrowUpRight className="h-3 w-3 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                     </span>
                   </div>

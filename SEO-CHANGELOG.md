@@ -103,6 +103,18 @@ Tracks all SEO fixes applied from the 2026-12-15 external audit, mapped by Audit
 
 ---
 
+## Phase 7 — On-Page Structure (O3, O4, O6) — 2026-12-15
+
+- **Status:** Complete
+- **Audit IDs addressed:** O3 (homepage tool rail rendered once instead of duplicating 123 links), O4 (tool pages place `<h1>` and breadcrumbs above the upload zone so `<h1>` always precedes any `<h2>`, without touching protected workspace files), O6 (replaced generic "Open" / "Read Article" / "Open tool" anchor text with tool-specific labels, added visible tool breadcrumbs matching `BreadcrumbList`, pointed homepage CTAs directly to `/tools/remove-background`)
+- **Files changed:**
+  - `src/routes/index.tsx` — deduplicated homepage tool rail (rendered once, 123 links instead of 246), pointed "Try it now" CTA directly to `/tools/remove-background`
+  - `src/routes/tools.$slug.tsx` — moved visible `<nav aria-label="Breadcrumb">` + `<h1>` + blurb + format pills above upload zone using shared `getToolBreadcrumbs()`; updated related-tool anchor text to `Open {tool.name}`
+  - `src/components/RemovalProcess.tsx` — restyled upload zone prompt from `<h2>` to `<p>` and fixed `"Any image"` copy
+  - `src/components/TrendingToolsSection.tsx`, `src/routes/tools.index.tsx`, `src/routes/news.index.tsx`, `src/components/ToolsGrid.tsx`, `src/routes/image-tools.tsx`, `src/routes/pdf-tools.tsx`, `src/routes/search.tsx` — replaced generic `Open` / `Read Article` / `Open tool` / `Open Tool` / `Launch` / `Launch Tool` / `Read guide` anchors with specific tool/guide accessible labels
+
+---
+
 ## Claim Reconciliation Table (Phase 5 — Completed)
 
 | Claim | Real Behaviour (Verified in Code) | Updated Copy / Implementation | Files Edited |

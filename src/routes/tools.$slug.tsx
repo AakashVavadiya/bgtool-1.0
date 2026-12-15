@@ -100,6 +100,14 @@ import {
   buildHowToSchema,
 } from "@/lib/seo";
 
+function getToolBreadcrumbs(slug: string, name: string) {
+  return [
+    { name: "Home", path: "/" },
+    { name: "Tools", path: "/tools" },
+    { name, path: `/tools/${slug}` },
+  ];
+}
+
 export const Route = createFileRoute("/tools/$slug")({
   loader: ({ params }) => {
     const rawSlug = decodeURIComponent(params.slug || "").trim();
@@ -149,11 +157,9 @@ export const Route = createFileRoute("/tools/$slug")({
       description,
     };
 
-    const breadcrumbsSchema = buildBreadcrumbsSchema([
-      { name: "Home", path: "/" },
-      { name: "Tools", path: "/tools" },
-      { name: loaderData.name, path: `/tools/${loaderData.slug}` },
-    ]);
+    const breadcrumbsSchema = buildBreadcrumbsSchema(
+      getToolBreadcrumbs(loaderData.slug, loaderData.name),
+    );
 
     const faqSchema = seo?.article?.faqs ? buildFaqSchema(seo.article.faqs) : null;
     const howToSchema = seo?.article?.howTo
@@ -300,6 +306,67 @@ function ToolPage() {
         {/* Guest 5 Free Uses Reached Dialog Popup */}
         <GuestLoginDialog toolName={tool.name} />
 
+        {/* TOOL HEADER: VISIBLE BREADCRUMBS + H1 ABOVE UPLOAD ZONE (H1 BEFORE ANY H2) */}
+        <section className="relative overflow-hidden border-b border-border px-4 pt-6 pb-5 md:px-8 md:pt-8 md:pb-6">
+          <div className="relative z-10 mx-auto max-w-5xl">
+            <nav
+              aria-label="Breadcrumb"
+              className="mb-4 inline-flex flex-wrap items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+            >
+              {getToolBreadcrumbs(tool.slug, tool.name).map((crumb, idx, arr) => (
+                <span key={crumb.path} className="inline-flex items-center gap-2">
+                  {idx < arr.length - 1 ? (
+                    <>
+                      <Link to={crumb.path as any} className="hover:underline">
+                        {crumb.name}
+                      </Link>
+                      <span aria-hidden="true">/</span>
+                    </>
+                  ) : (
+                    <span className="text-foreground">{crumb.name}</span>
+                  )}
+                </span>
+              ))}
+            </nav>
+
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex items-start gap-4">
+                <span className="tool-icon relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl">
+                  <Icon className="relative z-10 h-6 w-6" strokeWidth={1.75} aria-hidden />
+                </span>
+                <div>
+                  <h1 className="font-display text-2xl sm:text-3xl md:text-4xl font-semibold leading-tight">
+                    {tool.name}
+                    <span className="text-accent">.</span>
+                  </h1>
+                  <p className="mt-1 max-w-2xl text-sm text-muted-foreground md:text-base font-medium">
+                    {tool.blurb}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-2 text-xs font-medium shrink-0">
+                <span className="rounded-full border border-border bg-card/70 px-3 py-1.5">
+                  <span className="text-muted-foreground">Accepts: </span>
+                  <span className="font-semibold text-foreground">{tool.accepts}</span>
+                </span>
+                <span className="rounded-full border border-border bg-card/70 px-3 py-1.5">
+                  <span className="text-muted-foreground">Returns: </span>
+                  <span className="font-semibold text-foreground">{tool.outputs}</span>
+                </span>
+                {currentUser && (
+                  <span className="rounded-full border border-border bg-card/70 px-3 py-1.5">
+                    <span className="text-muted-foreground">Cost: </span>
+                    <span className="font-semibold text-accent">
+                      {creditCost === 0 ? "Free" : `${creditCost} Credit${creditCost === 1 ? "" : "s"}`}
+                    </span>
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* UPLOAD ZONE & WORKSPACE */}
         <section className="grain border-b border-border px-4 py-4 md:px-8 md:py-6 relative">
           {isRestricted ? (
@@ -405,67 +472,6 @@ function ToolPage() {
               )}
             </>
           )}
-        </section>
-
-        {/* HERO: ICON + HEADING (BELOW UPLOAD) */}
-        <section className="relative overflow-hidden border-b border-border px-5 py-14 md:px-10 md:py-20">
-          {/* Subtle light background mandala for decoration */}
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[580px] h-[580px] pointer-events-none opacity-[0.06] dark:opacity-[0.04] text-accent select-none" aria-hidden="true">
-            <MandalaDecor spin size={580} />
-          </div>
-
-          <div className="relative z-10 flex flex-col items-center text-center mx-auto max-w-3xl gap-5">
-            <span className="tool-icon rise-in relative flex h-16 w-16 items-center justify-center rounded-2xl">
-              <Icon className="relative z-10 h-8 w-8" strokeWidth={1.75} aria-hidden />
-            </span>
-            <div>
-              <div className="mb-3 flex items-center justify-center gap-2">
-                <span className="rounded-full bg-card border border-border px-3.5 py-1 text-[0.7rem] font-semibold text-muted-foreground">
-                  {tool.category}
-                </span>
-                {tool.tag ? (
-                  <span className="rounded-full bg-accent/20 border border-accent/30 px-3.5 py-1 text-[0.7rem] font-bold uppercase tracking-wider text-accent-foreground">
-                    {tool.tag}
-                  </span>
-                ) : null}
-              </div>
-              <h1 className="font-display text-4xl font-semibold leading-tight sm:text-5xl md:text-6xl">
-                {tool.name}
-                <span className="text-accent">.</span>
-              </h1>
-              <p className="mt-4 max-w-xl mx-auto text-base text-muted-foreground md:text-lg font-medium">
-                {tool.blurb}
-              </p>
-            </div>
-
-            {/* Stats row */}
-            <div className="mt-4 flex flex-wrap justify-center gap-4">
-              {currentUser && (
-                <div className="flex items-center gap-2 rounded-full border border-border bg-card/60 px-4 py-2 text-sm font-medium">
-                  <span className="text-muted-foreground">Credit Cost:</span>
-                  <span className="font-semibold text-accent">
-                    {creditCost === 0 ? "Free (0 Credits)" : `${creditCost} Credit${creditCost === 1 ? "" : "s"}`}
-                  </span>
-                </div>
-              )}
-              {dailyStatus.limit > 0 && (
-                <div className="flex items-center gap-2 rounded-full border border-border bg-card/60 px-4 py-2 text-sm font-medium">
-                  <span className="text-muted-foreground">Daily Limit:</span>
-                  <span className={`font-semibold ${dailyStatus.reached ? "text-destructive" : "text-foreground"}`}>
-                    {dailyStatus.usedToday} / {dailyStatus.limit} used today
-                  </span>
-                </div>
-              )}
-              <div className="flex items-center gap-2 rounded-full border border-border bg-card/60 px-4 py-2 text-sm font-medium">
-                <span className="text-muted-foreground">Accepts:</span>
-                <span className="font-semibold">{tool.accepts}</span>
-              </div>
-              <div className="flex items-center gap-2 rounded-full border border-border bg-card/60 px-4 py-2 text-sm font-medium">
-                <span className="text-muted-foreground">Returns:</span>
-                <span className="font-semibold">{tool.outputs}</span>
-              </div>
-            </div>
-          </div>
         </section>
 
         {/* Short link to /models (5-engine showcase lives exclusively on /models) */}
@@ -693,7 +699,7 @@ function ToolPage() {
                     {t.name}
                   </h3>
                   <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground transition-all duration-500 group-hover:gap-3 group-hover:text-foreground">
-                    Open tool <span aria-hidden>→</span>
+                    Open {t.name} <span aria-hidden>→</span>
                   </span>
                 </Link>
               );

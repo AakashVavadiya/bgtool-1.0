@@ -673,13 +673,13 @@ export function RemovalProcess() {
             <span className="absolute -inset-1 rounded-3xl bg-foreground/20 blur-lg animate-pulse" />
           </div>
 
-          <h2 className="mt-8 font-display text-3xl font-extrabold md:text-4xl">
-            Select File or Drag & Drop Image Here
-          </h2>
+          <p className="mt-8 font-display text-3xl font-extrabold md:text-4xl">
+            Select File or Drag &amp; Drop Image Here
+          </p>
 
           <p className="mt-3 max-w-md text-sm font-semibold text-muted-foreground md:text-base">
-            Accepts <span className="font-extrabold text-foreground">Any image</span> · Returns{" "}
-            <span className="font-extrabold text-foreground">Transparent PNG</span>
+            Accepts <span className="font-extrabold text-foreground">PNG, JPG, WebP (up to 30 MB)</span> · Returns{" "}
+            <span className="font-extrabold text-foreground">transparent PNG</span>
           </p>
 
           <div className="mt-8 inline-flex items-center gap-3 rounded-full bg-foreground px-10 py-5 text-base font-extrabold text-background shadow-2xl transition-all group-hover:scale-105">

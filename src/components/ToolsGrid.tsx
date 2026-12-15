@@ -114,7 +114,7 @@ export function ToolsGrid() {
                 {t.blurb}
               </p>
               <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground group-hover:text-foreground transition-all duration-500 group-hover:gap-3">
-                Open tool <span aria-hidden>→</span>
+                Open {t.name} <span aria-hidden>→</span>
               </span>
             </Link>
           );

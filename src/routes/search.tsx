@@ -743,15 +743,15 @@ function DedicatedSearchPage() {
                               to={targetHref as any}
                               className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-foreground px-3.5 py-2 text-xs font-bold text-background shadow-xs hover:bg-accent hover:text-white transition-all cursor-pointer"
                             >
-                              <span>Launch Tool</span>
-                              <ArrowRight className="h-3.5 w-3.5" />
+                              <span>Open {tool.name}</span>
+                              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                             </Link>
                             <Link
                               to={`/news/${tool.slug}` as any}
-                              title="Read detailed tutorial & guide"
+                              aria-label={`${tool.name} guide`}
                               className="flex h-8 w-8 items-center justify-center rounded-xl border border-border bg-card hover:bg-muted text-muted-foreground hover:text-foreground text-xs transition-colors shrink-0"
                             >
-                              <BookOpen className="h-3.5 w-3.5" />
+                              <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
                             </Link>
                           </div>
                         </div>
