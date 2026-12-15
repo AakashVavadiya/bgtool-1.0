@@ -1,0 +1,43 @@
+# bg.tools SEO Remediation Changelog
+
+Tracks all SEO fixes applied from the 2026-12-15 external audit, mapped by Audit ID (`T1–T8`, `C1–C7`, `O1–O6`, `SI2`, `SI4–SI6`).
+
+## Definition of Done Checklist
+
+- [ ] **T1–T8**: robots.txt, sitemap, rendering, status codes, redirects, headers done and tested
+- [ ] **C1, C5, C7**: contradictory claims reconciled, pricing in one config, unverifiable stats removed or data-driven
+- [ ] **C2, C3, C4, C6**: templates fixed, 15 priority pages rewritten, `INDEX_ONLY_REVIEWED_GUIDES` flag in place, trust pages added
+- [ ] **O1–O6**: metadata rules enforced by tests, meta keywords removed, heading order & anchor text fixed, homepage tool list rendered once
+- [ ] **Schema**: valid JSON-LD on home, tools, and guides; zero `aggregateRating` / `Review` markup
+- [ ] **Performance & Images (SI4)**: Lighthouse mobile baseline & post-fix metrics recorded; hero images WebP/AVIF; alt text enforced
+- [ ] **New & API Pages (SI2, SI5)**: draft pages created (`noindex`, unlinked); `/api` and `/docs/api` verified against real endpoints
+- [ ] **AI Crawlers & `llms.txt` (SI6)**: policy documented; `/llms.txt` generated from registries
+- [ ] **Automated Checks**: `npm run seo:check` passing in prebuild & CI; `DECISIONS-NEEDED.md` complete
+- [ ] **Deployment**: `DEPLOYMENT-NOTES.md` written with verified VPS steps
+
+---
+
+## Phase 0 — Discovery (Read-Only) — 2026-12-15
+
+- **Status:** Complete
+- **Files added:** `SEO-DISCOVERY.md`, `SEO-CHANGELOG.md`, `DECISIONS-NEEDED.md`
+- **Source files edited:** None (read-only phase)
+- **Verification:**
+  - Inspected `vite.config.ts`, `src/server.ts`, `src/start.ts`, `src/routes/__root.tsx`, `src/lib/seo.ts`, `src/lib/tools.ts`, `src/lib/news.ts`, `scripts/generate_sitemap.ts`, `deployment/ecosystem.config.cjs`, `deployment/nginx-security.conf`, `src/lib/security/*`, `scripts/bg_remover_server.py`, `scripts/ganga_engine.py`, `scripts/watermark_server.py`.
+  - Counted registries via `tsx`: **123 tools** and **123 guides**.
+  - Built production bundle (`npx vite build`) and probed `dist/server/server.js` directly for `/`, `/tools/remove-background`, `/pricing`, `/news/remove-background`, `/faq`, `/does-not-exist`, `/tools/does-not-exist`, `/news/does-not-exist`, `/tools/remove-background/`, `https://www.bg.tools/tools/remove-background`, `/robots.txt`, and `/sitemap.xml`.
+
+---
+
+## Claim Reconciliation Table (To Be Updated in Phase 5)
+
+| Claim | Real Behaviour (from Phase 0) | Target Wording / Fix | Files Edited |
+|---|---|---|---|
+| Sign-up / free credits | Guests: 5 free uses/day (+2 bonus on another tool) via cookie/IP (currently bypassed by `DISABLE_IP_TOOL_LIMIT_FOR_TESTING = true`); Free account: 10 daily Bronze Tokens | Pending Phase 5 | — |
+| Where images are processed & kept | AI tools (`remove-background`, fallback `remove-watermark`, `blur-face`, `detect-faces`, `/api/ocr`) process server-side in RAM on CPU (`CPUExecutionProvider`), discarded immediately; standard image/PDF tools run in browser | Pending Phase 5 | — |
+| Export resolution | No plan-based downscaling; BG remover outputs full original resolution up to 6000×6000 px / 36 MP / 30 MB | Pending Phase 5 | — |
+| Batch size limits | BG remover: 1 image at a time; `rotate-image` & `watermark-image`: multi-file; PDF tools: 10 or 25 files max; no plan-tier gating | Pending Phase 5 | — |
+| "4,000+ word masterclass" | Guides target 4,000 *characters* (~1,100–1,400 words) | Pending Phase 5 | — |
+| "Zero tracking" | GA4 (`G-RP1JF6Q4TY`), first-party `/api/telemetry`, Google Translate, Razorpay SDK, `flagcdn.com`, Google Fonts | Pending Phase 5 | — |
+| Unverifiable stats (`99.9%`, `1s avg`, `4.9/5`) | Hardcoded strings; custom SVG Product Hunt badge + hardcoded `aggregateRating` (184 reviews) | Pending Phase 5 | — |
+| Pricing & FAQ consistency | Medium plan missing from footer/FAQ/JSON-LD; Gold starts at 5 tokens for ₹199; Radix Accordion hides FAQ answers from SSR HTML | Pending Phase 5 | — |
