@@ -3,8 +3,8 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { getNewsArticle, getRelatedArticles } from "@/lib/news";
 import { LEGACY_TOOL_SLUG_ALIASES } from "@/lib/tools";
-import { buildPageMeta, buildBreadcrumbsSchema, buildFaqSchema, SITE_URL } from "@/lib/seo";
-import { COMPANY_CONFIG } from "@/lib/company-config";
+import { buildPageMeta } from "@/lib/seo";
+import { buildGuideArticleJsonLd } from "@/seo/schema";
 import { ArrowRight, Clock, CalendarDays, Sparkles, CheckCircle2 } from "lucide-react";
 
 export const Route = createFileRoute("/news/$slug")({
@@ -29,51 +29,23 @@ export const Route = createFileRoute("/news/$slug")({
     const article = loaderData ? getNewsArticle(loaderData.slug) : undefined;
     if (!article) return {};
 
-    const url = `${SITE_URL}/news/${article.slug}`;
-    const hasPublisher = Boolean(
-      COMPANY_CONFIG.brandName && COMPANY_CONFIG.url && COMPANY_CONFIG.logoPath,
-    );
-    const articleSchema: Record<string, unknown> = {
-      "@context": "https://schema.org",
-      "@type": "Article",
-      headline: article.title,
-      description: article.description,
-      datePublished: article.publishedAt,
-      dateModified: article.updatedAt,
-      mainEntityOfPage: url,
-      author: { "@type": "Organization", name: article.author, url: COMPANY_CONFIG.url },
-    };
-    if (hasPublisher) {
-      articleSchema["publisher"] = {
-        "@type": "Organization",
-        name: COMPANY_CONFIG.brandName,
-        url: COMPANY_CONFIG.url,
-        logo: {
-          "@type": "ImageObject",
-          url: `${COMPANY_CONFIG.url}${COMPANY_CONFIG.logoPath}`,
-        },
-      };
-    }
-
-    const faqSchema =
-      article.faqs.length > 0 ? buildFaqSchema(article.faqs) : null;
-    const breadcrumbsSchema = buildBreadcrumbsSchema([
-      { name: "Home", path: "/" },
-      { name: "News", path: "/news" },
-      { name: article.toolName, path: `/news/${article.slug}` },
-    ]);
+    const schemas = buildGuideArticleJsonLd({
+      article,
+      breadcrumbs: [
+        { name: "Home", path: "/" },
+        { name: "News", path: "/news" },
+        { name: article.toolName, path: `/news/${article.slug}` },
+      ],
+    });
 
     const seo = buildPageMeta({
       title: article.metaTitle,
       description: article.description,
       path: `/news/${article.slug}`,
+      ogImage: `/og/tools/${article.toolSlug}.png`,
       type: "article",
       robots: article.noindex ? "noindex, follow" : undefined,
-      jsonLd: [
-        articleSchema,
-        breadcrumbsSchema,
-        ...(faqSchema ? [faqSchema] : []),
-      ],
+      jsonLd: schemas,
     });
     return { meta: seo.meta, links: seo.links, scripts: seo.scripts };
   },

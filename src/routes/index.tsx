@@ -12,10 +12,8 @@ import { AdminStore, type UiEditSettings } from "@/admin/lib/admin-store";
 import { REALTIME_EVENT_NAME } from "@/lib/telemetry";
 import { tools } from "@/lib/tools";
 import { getCurrentWebsiteLanguage, getLocalizedHeroPhrases } from "@/lib/translator";
-import {
-  buildPageMeta,
-  SITE_URL,
-} from "@/lib/seo";
+import { buildPageMeta } from "@/lib/seo";
+import { buildHomeJsonLd } from "@/seo/schema";
 import { SITE_FACTS } from "@/config/siteFacts";
 import {
   FREE_ACCOUNT_DAILY_BRONZE_TOKENS,
@@ -25,39 +23,12 @@ import { Zap, Maximize2, Layers, Gift } from "lucide-react";
 
 export const Route = createFileRoute("/")({
   head: () => {
-    const homeGraphSchema = {
-      "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "WebSite",
-          "@id": `${SITE_URL}/#website`,
-          url: `${SITE_URL}/`,
-          name: "bg.tools",
-          inLanguage: "en",
-        },
-        {
-          "@type": "WebApplication",
-          "@id": `${SITE_URL}/#app`,
-          name: "bg.tools",
-          url: `${SITE_URL}/`,
-          applicationCategory: "MultimediaApplication",
-          operatingSystem: "Any (web browser)",
-          offers: {
-            "@type": "Offer",
-            price: "0",
-            priceCurrency: "INR",
-            description: `${GUEST_DAILY_USES} free guest uses/day or ${FREE_ACCOUNT_DAILY_BRONZE_TOKENS} free daily Bronze Tokens with login`,
-          },
-        },
-      ],
-    };
-
     const seo = buildPageMeta({
       title: "AI Background Remover & Online Image Toolkit | bg.tools",
       description:
         "Remove image backgrounds online and export full-resolution transparent PNGs, plus 120+ browser image and PDF tools with free daily credits.",
       path: "/",
-      jsonLd: homeGraphSchema,
+      jsonLd: buildHomeJsonLd(),
     });
 
     return {

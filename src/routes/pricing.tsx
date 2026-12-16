@@ -22,7 +22,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { buildPageMeta, buildBreadcrumbsSchema, SITE_URL } from "@/lib/seo";
+import { buildPageMeta } from "@/lib/seo";
+import { buildPricingJsonLd } from "@/seo/schema";
 import {
   PAYG_PACKS,
   PRICING_CONFIG,
@@ -36,30 +37,15 @@ export { PAYG_PACKS, PRICING_CONFIG, COMPARISON_TABLE, type PaygPack, type Compa
 
 export const Route = createFileRoute("/pricing")({
   head: () => {
-    const pricingSchema = {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      name: "bg.tools",
-      url: `${SITE_URL}/pricing`,
-      applicationCategory: "MultimediaApplication",
-      operatingSystem: "Any (web browser)",
-      description:
-        "Free daily Bronze Tokens, monthly Silver Token plans (Lite, Medium, Pro), and permanent Gold Token packs starting at 5 Gold Tokens for ₹199.",
-      offers: buildPricingOffersJsonLd(),
-    };
-
     return buildPageMeta({
       title: "Pricing and Token Packs, Free Daily Credits | bg.tools",
       description:
         "Free daily Bronze Tokens, monthly Silver Token plans (Lite, Medium, Pro) and permanent Gold Token packs from ₹199.",
       path: "/pricing",
-      jsonLd: [
-        buildBreadcrumbsSchema([
-          { name: "Home", path: "/" },
-          { name: "Pricing", path: "/pricing" },
-        ]),
-        pricingSchema,
-      ],
+      jsonLd: buildPricingJsonLd([
+        { name: "Home", path: "/" },
+        { name: "Pricing", path: "/pricing" },
+      ]),
     });
   },
   component: Pricing,

@@ -96,13 +96,27 @@ function validateNode(
     case "WebSite":
       req("url");
       req("name");
+      // Owner Confirmation 1: SearchAction MUST be omitted because /search is disallowed in robots.txt
+      if (node["potentialAction"] !== undefined) {
+        errors.push(`${routePath} (WebSite): forbidden "potentialAction" / SearchAction found`);
+      }
       break;
-    case "WebApplication":
+    case "WebApplication": {
       req("name");
       req("url");
       req("applicationCategory");
+      req("operatingSystem");
       req("offers");
+      const offers = node["offers"];
+      const offerList = Array.isArray(offers) ? offers : offers ? [offers] : [];
+      for (const o of offerList) {
+        const offerObj = o as Record<string, unknown>;
+        if (!offerObj["priceCurrency"] || offerObj["price"] === undefined) {
+          errors.push(`${routePath} (WebApplication.offers): missing price or priceCurrency`);
+        }
+      }
       break;
+    }
     case "SoftwareApplication":
       req("name");
       req("applicationCategory");
@@ -110,11 +124,28 @@ function validateNode(
       break;
     case "Article":
       req("headline");
+      req("image");
       req("datePublished");
       req("dateModified");
       req("author");
+      req("publisher");
       req("mainEntityOfPage");
       break;
+    case "OfferCatalog": {
+      req("name");
+      const list = node["itemListElement"];
+      if (!Array.isArray(list) || list.length === 0) {
+        errors.push(`${routePath} (OfferCatalog): empty itemListElement`);
+      } else {
+        list.forEach((it, idx) => {
+          const offerObj = it as Record<string, unknown>;
+          if (offerObj["price"] === undefined || !offerObj["priceCurrency"] || !offerObj["name"]) {
+            errors.push(`${routePath} (OfferCatalog[${idx}]): Offer missing name, price, or priceCurrency`);
+          }
+        });
+      }
+      break;
+    }
     case "BreadcrumbList": {
       const items = node["itemListElement"];
       if (!Array.isArray(items) || items.length === 0) {
@@ -158,6 +189,10 @@ function validateNode(
     case "Organization":
       req("name");
       req("url");
+      req("logo");
+      if (!Array.isArray(node["sameAs"]) || (node["sameAs"] as unknown[]).length === 0) {
+        errors.push(`${routePath} (Organization): missing sameAs social profiles`);
+      }
       break;
     default:
       if (!node["name"] && !node["headline"] && !node["url"]) {
@@ -237,14 +272,24 @@ export async function runSchemaTest(): Promise<{
     }
 
     if (routePath === "/") {
+      if (!seenTypes.has("Organization")) errors.push("/: missing Organization JSON-LD");
       if (!seenTypes.has("WebSite")) errors.push("/: missing WebSite JSON-LD");
       if (!seenTypes.has("WebApplication")) errors.push("/: missing WebApplication JSON-LD");
+    } else if (routePath === "/pricing") {
+      if (!seenTypes.has("OfferCatalog")) errors.push("/pricing: missing OfferCatalog JSON-LD");
+      if (!seenTypes.has("BreadcrumbList")) errors.push("/pricing: missing BreadcrumbList JSON-LD");
     } else if (routePath.startsWith("/tools/")) {
       if (!seenTypes.has("WebApplication")) errors.push(`${routePath}: missing WebApplication JSON-LD`);
       if (!seenTypes.has("BreadcrumbList")) errors.push(`${routePath}: missing BreadcrumbList JSON-LD`);
+      if (!seenTypes.has("FAQPage")) errors.push(`${routePath}: missing FAQPage JSON-LD`);
     } else if (routePath.startsWith("/news/")) {
       if (!seenTypes.has("Article")) errors.push(`${routePath}: missing Article JSON-LD`);
       if (!seenTypes.has("BreadcrumbList")) errors.push(`${routePath}: missing BreadcrumbList JSON-LD`);
+    }
+
+    // Raw-HTML safeguard: fail if aggregateRating or Review schema appears anywhere in HTML
+    if (/"@type"\s*:\s*"(AggregateRating|Review)"|["']aggregateRating["']\s*:/i.test(html)) {
+      errors.push(`${routePath}: forbidden AggregateRating/Review markup detected in raw HTML`);
     }
   }
 

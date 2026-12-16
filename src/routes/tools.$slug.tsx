@@ -96,13 +96,8 @@ function getStepMeta(step: string, i: number, total: number, usedTitles: Set<str
   return { title, Icon };
 }
 
-import {
-  buildPageMeta,
-  buildCanonicalUrl,
-  buildBreadcrumbsSchema,
-  buildFaqSchema,
-} from "@/lib/seo";
-import { buildPricingOffersJsonLd } from "@/lib/pricing-config";
+import { buildPageMeta } from "@/lib/seo";
+import { buildToolPageJsonLd } from "@/seo/schema";
 
 function getToolBreadcrumbs(slug: string, name: string) {
   return [
@@ -146,37 +141,14 @@ export const Route = createFileRoute("/tools/$slug")({
       loaderData.blurb ||
       `Use ${loaderData.name} online on bg.tools to process your files quickly with clean controls and instant download.`;
 
-    const toolUrl = buildCanonicalUrl(`/tools/${loaderData.slug}`);
-    const applicationCategory =
-      tool?.category === "PDF Tools"
-        ? "BusinessApplication"
-        : tool?.category === "Creative & Utilities"
-          ? "UtilitiesApplication"
-          : "MultimediaApplication";
-
-    const toolSchema = {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      name: toolSeo?.h1 || loaderData.name,
-      url: toolUrl,
-      operatingSystem: "Any (web browser)",
-      applicationCategory,
-      offers: buildPricingOffersJsonLd(),
-      description,
-    };
-
-    const breadcrumbsSchema = buildBreadcrumbsSchema(
-      getToolBreadcrumbs(loaderData.slug, loaderData.name),
-    );
-
-    const faqItems = toolSeo?.faq || tool?.seo?.article?.faqs || [];
-    const faqSchema = faqItems.length > 0 ? buildFaqSchema(faqItems) : null;
-
-    const allSchemas = [
-      toolSchema,
-      breadcrumbsSchema,
-      ...(faqSchema ? [faqSchema] : []),
-    ];
+    const allSchemas = tool
+      ? buildToolPageJsonLd({
+          tool,
+          toolSeo,
+          breadcrumbs: getToolBreadcrumbs(loaderData.slug, loaderData.name),
+          hasFreeTier: true,
+        })
+      : [];
 
     const pageMeta = buildPageMeta({
       title,
