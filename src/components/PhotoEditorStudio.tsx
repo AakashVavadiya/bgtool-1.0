@@ -40,6 +40,7 @@ import {
   Minimize2,
   Maximize,
   CheckCircle2,
+  ShieldCheck,
 } from "lucide-react";
 import {
   BLEND_MODES,
@@ -1333,11 +1334,12 @@ export function PhotoEditorStudio() {
   );
 
   /* ------------------------------------------------------------------------ */
-  /*  Empty State: Studio Dropzone                                            */
+  /*  Empty State: Standard Minimalist Upload Dropzone                        */
   /* ------------------------------------------------------------------------ */
   if (!sourceImage) {
     return (
       <div
+        onClick={() => fileInputRef.current?.click()}
         onDragOver={(e) => {
           e.preventDefault();
           setIsDraggingFile(true);
@@ -1349,58 +1351,42 @@ export function PhotoEditorStudio() {
           const f = e.dataTransfer.files?.[0];
           if (f) loadImageFile(f);
         }}
-        className={`w-full rounded-3xl border-2 border-dashed transition-all p-8 sm:p-14 text-center ${
+        className={`w-full min-h-[380px] sm:min-h-[430px] rounded-3xl border-2 border-dashed transition-all px-6 py-14 sm:py-20 flex flex-col items-center justify-center text-center cursor-pointer ${
           isDraggingFile
-            ? "border-accent bg-accent/10 scale-[1.005]"
-            : "border-border bg-card/60 hover:border-accent/50"
+            ? "border-accent bg-accent/5 scale-[1.003]"
+            : "border-foreground/50 bg-card hover:border-foreground/80"
         }`}
       >
         {hiddenInputs}
-        <div className="mx-auto max-w-2xl space-y-6">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-accent/10 text-accent border border-accent/20 shadow-sm">
-            <SlidersHorizontal className="h-8 w-8" />
+        <div className="mx-auto max-w-md flex flex-col items-center">
+          <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-foreground text-background shadow-xl">
+            <Upload className="h-6 w-6" strokeWidth={2} />
           </div>
 
-          <div className="space-y-2">
-            <p className="font-display text-2xl sm:text-3xl font-bold text-foreground">
-              Drop a photo to open the Pro Photo Editor Studio
-            </p>
-            <p className="text-sm text-muted-foreground leading-relaxed">
-              Full Photoshop-style workspace in your browser: RGB Tone Curves, Exposure/Highlights/Shadows, 16 Film &amp; Studio LUT Presets, Layers &amp; 11 Blend Modes, Brush/Eraser/Spot-Blur, Text &amp; Shapes, Duotone, Chromatic Aberration, Crop &amp; Straighten, and Live Histogram.
-            </p>
-          </div>
+          <p className="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-foreground">
+            Select File or Drag &amp; Drop Image Here
+          </p>
 
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-2 rounded-2xl bg-foreground px-7 py-3.5 text-sm font-bold text-background shadow-lg hover:opacity-90 transition-all cursor-pointer"
-            >
-              <Upload className="h-4 w-4" />
-              <span>Select Photo (PNG, JPG, WebP)</span>
-            </button>
-          </div>
+          <p className="mt-2 text-xs sm:text-sm text-muted-foreground leading-relaxed">
+            Accepts <strong className="font-semibold text-foreground">PNG, JPG, WebP</strong> · Returns{" "}
+            <strong className="font-semibold text-foreground">Edited PNG, JPG, or WebP</strong>
+          </p>
 
-          <div className="flex flex-wrap items-center justify-center gap-2 pt-2 text-[11px] text-muted-foreground">
-            {[
-              "RGB Tone Curves",
-              "Layers & Blend Modes",
-              "16 Film Presets",
-              "Brush & Spot Blur",
-              "Split Before/After",
-              "Live Histogram",
-              "100% Browser Private",
-            ].map((pill) => (
-              <span
-                key={pill}
-                className="rounded-full border border-border bg-background/80 px-3 py-1 font-medium"
-              >
-                {pill}
-              </span>
-            ))}
-          </div>
-          <p className="text-xs text-muted-foreground">
-            Tip: You can also press <kbd className="rounded border border-border bg-card px-1.5 py-0.5 font-mono text-[10px]">Ctrl+V</kbd> anywhere to paste an image directly from your clipboard.
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              fileInputRef.current?.click();
+            }}
+            className="mt-6 inline-flex items-center gap-2 rounded-full bg-foreground px-7 py-3.5 text-xs sm:text-sm font-bold text-background shadow-lg hover:opacity-90 transition-all cursor-pointer"
+          >
+            <span>Select Image File</span>
+            <span aria-hidden="true">→</span>
+          </button>
+
+          <p className="mt-5 inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
+            <ShieldCheck className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
+            <span>Enterprise-grade security &amp; privacy · Safe File Processing</span>
           </p>
         </div>
       </div>
