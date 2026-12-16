@@ -599,89 +599,6 @@ export function PhotoEditorStudio() {
     img.src = url;
   }, []);
 
-  // Load built-in studio sample photo (procedural high-res gradient portrait-style studio card or bundled sample)
-  const loadSamplePhoto = useCallback(() => {
-    const c = document.createElement("canvas");
-    c.width = 1280;
-    c.height = 854;
-    const ctx = c.getContext("2d")!;
-    // Rich sunset mountain + golden sky procedural test scene for color/curve/HDR testing
-    const sky = ctx.createLinearGradient(0, 0, 0, 560);
-    sky.addColorStop(0, "#0f172a");
-    sky.addColorStop(0.42, "#3b1d5e");
-    sky.addColorStop(0.75, "#e05a33");
-    sky.addColorStop(1, "#fcd34d");
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, 1280, 854);
-
-    // Sun glow
-    const sun = ctx.createRadialGradient(860, 420, 10, 860, 420, 260);
-    sun.addColorStop(0, "rgba(255,251,235,0.95)");
-    sun.addColorStop(0.25, "rgba(253,186,116,0.65)");
-    sun.addColorStop(1, "rgba(253,186,116,0)");
-    ctx.fillStyle = sun;
-    ctx.fillRect(0, 0, 1280, 854);
-
-    // Distant ridge
-    ctx.fillStyle = "#312e81";
-    ctx.beginPath();
-    ctx.moveTo(0, 540);
-    ctx.lineTo(220, 410);
-    ctx.lineTo(440, 490);
-    ctx.lineTo(700, 360);
-    ctx.lineTo(960, 470);
-    ctx.lineTo(1280, 390);
-    ctx.lineTo(1280, 854);
-    ctx.lineTo(0, 854);
-    ctx.closePath();
-    ctx.fill();
-
-    // Foreground ridge
-    ctx.fillStyle = "#18181b";
-    ctx.beginPath();
-    ctx.moveTo(0, 620);
-    ctx.lineTo(310, 490);
-    ctx.lineTo(590, 595);
-    ctx.lineTo(930, 465);
-    ctx.lineTo(1280, 575);
-    ctx.lineTo(1280, 854);
-    ctx.lineTo(0, 854);
-    ctx.closePath();
-    ctx.fill();
-
-    // Reflective lake band
-    const lake = ctx.createLinearGradient(0, 620, 0, 854);
-    lake.addColorStop(0, "rgba(251, 146, 60, 0.38)");
-    lake.addColorStop(0.5, "rgba(30, 27, 75, 0.72)");
-    lake.addColorStop(1, "rgba(9, 9, 11, 0.95)");
-    ctx.fillStyle = lake;
-    ctx.fillRect(0, 620, 1280, 234);
-
-    // Studio color checker swatches subtle overlay on bottom-left corner? No, keep pure scenic photo!
-    const img = new Image();
-    img.onload = () => {
-      const initial: EditorSnapshot = {
-        adjustments: createDefaultAdjustments(),
-        transform: createDefaultTransform(),
-        strokes: [],
-        layers: [],
-        activePreset: "original",
-        presetIntensity: 100,
-      };
-      setSourceImage(img);
-      setSourceName("studio-sample");
-      setSnapshot(initial);
-      setHistory([cloneSnapshot(initial)]);
-      setHistoryIndex(0);
-      setZoom(1);
-      setPan({ x: 0, y: 0 });
-      setSelectedLayerId(null);
-      setIsFullscreen(true);
-      toast.success("Loaded studio sample scene (1280×854)");
-    };
-    img.src = c.toDataURL("image/png");
-  }, []);
-
   // Support Ctrl+V paste from clipboard
   useEffect(() => {
     const handlePaste = (e: ClipboardEvent) => {
@@ -1460,14 +1377,6 @@ export function PhotoEditorStudio() {
             >
               <Upload className="h-4 w-4" />
               <span>Select Photo (PNG, JPG, WebP)</span>
-            </button>
-            <button
-              type="button"
-              onClick={loadSamplePhoto}
-              className="inline-flex items-center gap-2 rounded-2xl border border-border bg-card px-5 py-3.5 text-sm font-semibold text-foreground hover:border-accent/60 transition-all cursor-pointer"
-            >
-              <Sparkles className="h-4 w-4 text-accent" />
-              <span>Try Sample Studio Photo</span>
             </button>
           </div>
 
