@@ -204,6 +204,12 @@
   animation: marquee 32s linear infinite;
 }
 
+@utility marquee-track-single {
+  display: flex;
+  width: max-content;
+  animation: marquee-single 180s linear infinite alternate;
+}
+
 @utility float-slow {
   animation: floaty 9s ease-in-out infinite;
 }
@@ -255,6 +261,16 @@
 
   to {
     transform: translateX(-50%);
+  }
+}
+
+@keyframes marquee-single {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(calc(-100% + 100vw));
   }
 }
 

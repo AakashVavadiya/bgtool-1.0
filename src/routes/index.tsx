@@ -481,9 +481,12 @@ function Index() {
         </Reveal>
       </section>
 
-      {/* Tools rail — rendered once in the DOM (no duplicated link list) */}
-      <div className="grain overflow-x-auto border-y border-border py-6 px-5 md:px-10 select-none scrollbar-none">
-        <div className="flex items-center gap-10 whitespace-nowrap w-max">
+      {/* Tools marquee — rendered once in the DOM (no duplicated link list), smoothly animated */}
+      <div className="grain overflow-hidden border-y border-border py-6 select-none group">
+        <div
+          className="marquee-track-single items-center gap-14 whitespace-nowrap px-5 md:px-10 group-hover:[animation-play-state:paused]"
+          style={{ animationDuration: `${Math.max(80, scrollerTools.length * 2.2)}s` }}
+        >
           {scrollerTools.map((tool) => (
             <Link
               key={tool.slug}
