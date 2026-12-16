@@ -225,7 +225,7 @@ export function PrivacyPage() {
                   <strong className="text-foreground">Analytics &amp; Telemetry:</strong> We use Google Analytics 4 (<code className="text-xs bg-muted px-1 py-0.5 rounded font-mono">G-RP1JF6Q4TY</code>) and first-party pageview telemetry (<code className="text-xs bg-muted px-1 py-0.5 rounded font-mono">/api/telemetry</code>) to measure aggregate traffic, device types, and tool reliability.
                 </li>
                 <li>
-                  <strong className="text-foreground">Payments &amp; Embedded Assets:</strong> Checkout uses Razorpay (<code className="text-xs bg-muted px-1 py-0.5 rounded font-mono">checkout.razorpay.com</code>). Pages also load webfonts from Google Fonts, optional translation via Google Translate, PDF.js worker assets from unpkg when using PDF tools, and optional background presets from Unsplash inside the background editor.
+                  <strong className="text-foreground">Payments &amp; Embedded Assets:</strong> Checkout uses Razorpay (<code className="text-xs bg-muted px-1 py-0.5 rounded font-mono">checkout.razorpay.com</code>, loaded on demand at checkout). Webfonts are self-hosted on bg.tools; optional features may load Google Translate when enabled, PDF.js worker assets when using PDF tools, and optional background presets from Unsplash inside the background editor.
                 </li>
               </ul>
               <p className="text-muted-foreground text-sm md:text-base leading-relaxed">

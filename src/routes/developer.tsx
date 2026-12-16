@@ -87,6 +87,9 @@ function DeveloperPage() {
                 <img
                   src="/brand/upanishad-logo.png"
                   alt="Upanishad Logo"
+                  width={144}
+                  height={144}
+                  decoding="async"
                   className="relative h-24 sm:h-32 md:h-36 w-auto object-contain drop-shadow-md transition-transform duration-500 group-hover:scale-105"
                 />
               </div>
@@ -191,6 +194,10 @@ function DeveloperPage() {
                           <img
                             src="/profile-avatars/Boy6.jpg"
                             alt="Aakash Vavadiya"
+                            width={80}
+                            height={80}
+                            loading="lazy"
+                            decoding="async"
                             className="h-full w-full object-cover"
                           />
                         </div>
@@ -271,6 +278,10 @@ function DeveloperPage() {
                           <img
                             src="/profile-avatars/Boy10.jpg"
                             alt="Piyush Chodvadiya"
+                            width={80}
+                            height={80}
+                            loading="lazy"
+                            decoding="async"
                             className="h-full w-full object-cover"
                           />
                         </div>

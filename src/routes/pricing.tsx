@@ -199,6 +199,10 @@ function Pricing() {
                   <img
                     src={activeOffer.imageUrl || "/images/festival-offer-banner.jpg"}
                     alt={activeOffer.name}
+                    width={192}
+                    height={144}
+                    loading="lazy"
+                    decoding="async"
                     className="h-full w-full object-cover"
                     onError={(e) => {
                       (e.target as HTMLImageElement).src = "/images/celebration-gift-banner.jpg";

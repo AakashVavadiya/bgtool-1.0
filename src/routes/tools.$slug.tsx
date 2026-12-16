@@ -1,11 +1,11 @@
-import { useState, useEffect, lazy, Suspense } from "react";
+import { useState, useEffect } from "react";
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { getTool, tools, LEGACY_TOOL_SLUG_ALIASES } from "@/lib/tools";
 import { RemovalProcess } from "@/components/RemovalProcess";
+import { DeferredToolWorkspace } from "@/components/DeferredToolWorkspace";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { ToolMaintenanceDialog } from "@/components/ToolMaintenanceDialog";
-import { AdminStore } from "@/admin/lib/admin-store";
 import { AuthUser } from "@/lib/auth-user";
 import { REALTIME_EVENT_NAME } from "@/lib/telemetry";
 import { CheckCircle2, ShieldAlert, Wrench, UploadCloud, Download, Zap, Sliders, Sparkles, BookOpen, ArrowRight } from "lucide-react";
@@ -16,22 +16,6 @@ import { AddCreditsDialog } from "@/components/AddCreditsDialog";
 import { GuestLoginDialog } from "@/components/GuestLoginDialog";
 import { ToolVisualShowcase } from "@/components/ToolVisualShowcase";
 import type { CurrentUser } from "@/lib/auth-user";
-
-const InteractiveToolWorkspace = lazy(() =>
-  import("@/components/InteractiveToolWorkspace").then((m) => ({
-    default: m.InteractiveToolWorkspace,
-  })),
-);
-const PdfToolWorkspace = lazy(() =>
-  import("@/components/PdfToolWorkspace").then((m) => ({
-    default: m.PdfToolWorkspace,
-  })),
-);
-const PhotoEditorStudio = lazy(() =>
-  import("@/components/PhotoEditorStudio").then((m) => ({
-    default: m.PhotoEditorStudio,
-  })),
-);
 
 function getStepMeta(step: string, i: number, total: number, usedTitles: Set<string>) {
   const lower = step.toLowerCase();
@@ -209,10 +193,16 @@ function ToolPage() {
   const { slug } = Route.useParams();
   const tool = getTool(slug);
 
-  const [isEnabled, setIsEnabled] = useState(() => AdminStore.isToolEnabled(slug));
-  const [showMaintenanceModal, setShowMaintenanceModal] = useState(() => !AdminStore.isToolEnabled(slug));
-  const [dailyStatus, setDailyStatus] = useState(() => AdminStore.checkDailyToolLimit(slug));
-  const [showLimitModal, setShowLimitModal] = useState(() => AdminStore.checkDailyToolLimit(slug).reached);
+  const [isEnabled, setIsEnabled] = useState(true);
+  const [showMaintenanceModal, setShowMaintenanceModal] = useState(false);
+  const [dailyStatus, setDailyStatus] = useState<{ reached: boolean; usedToday: number; limit: number }>({
+    reached: false,
+    usedToday: 0,
+    limit: 20,
+  });
+  const [showLimitModal, setShowLimitModal] = useState(false);
+  const [creditCost, setCreditCost] = useState(0);
+  const [disabledSlugs, setDisabledSlugs] = useState<Set<string>>(() => new Set());
   const [showAddCreditsModal, setShowAddCreditsModal] = useState(false);
   const [addCreditsDetail, setAddCreditsDetail] = useState<{
     toolName?: string;
@@ -224,29 +214,34 @@ function ToolPage() {
   const [currentUser, setCurrentUser] = useState<CurrentUser | null>(() => AuthUser.getCurrentUser());
 
   useEffect(() => {
-    setIsRestricted(AuthUser.isUserRestricted());
-    setCurrentUser(AuthUser.getCurrentUser());
-    AdminStore.syncToolsConfigFromServer().then(() => {
-      const enabled = AdminStore.isToolEnabled(slug);
-      setIsEnabled(enabled);
-      if (!enabled) setShowMaintenanceModal(true);
-      const ds = AdminStore.checkDailyToolLimit(slug);
-      setDailyStatus(ds);
-      if (ds.reached) setShowLimitModal(true);
+    let active = true;
+    let adminStoreRef: (typeof import("@/admin/lib/admin-store"))["AdminStore"] | null = null;
+
+    const applyAdminState = () => {
+      if (!active || !adminStoreRef) return;
       setIsRestricted(AuthUser.isUserRestricted());
       setCurrentUser(AuthUser.getCurrentUser());
+      const enabled = adminStoreRef.isToolEnabled(slug);
+      setIsEnabled(enabled);
+      if (!enabled) setShowMaintenanceModal(true);
+      const ds = adminStoreRef.checkDailyToolLimit(slug);
+      setDailyStatus(ds);
+      if (ds.reached) setShowLimitModal(true);
+      setCreditCost(adminStoreRef.getToolCreditCost(slug));
+      setDisabledSlugs(new Set(tools.filter((t) => !adminStoreRef!.isToolEnabled(t.slug)).map((t) => t.slug)));
+    };
+
+    import("@/admin/lib/admin-store").then(({ AdminStore }) => {
+      if (!active) return;
+      adminStoreRef = AdminStore;
+      applyAdminState();
+      AdminStore.syncToolsConfigFromServer().then(applyAdminState);
     });
 
     const handleUpdate = () => {
       setIsRestricted(AuthUser.isUserRestricted());
       setCurrentUser(AuthUser.getCurrentUser());
-      const enabled = AdminStore.isToolEnabled(slug);
-      setIsEnabled(enabled);
-      if (!enabled) {
-        setShowMaintenanceModal(true);
-      }
-      const ds = AdminStore.checkDailyToolLimit(slug);
-      setDailyStatus(ds);
+      applyAdminState();
     };
 
     const handleAddCreditsEvent = (e: Event) => {
@@ -262,6 +257,7 @@ function ToolPage() {
     window.addEventListener("bg:show_restricted_dialog", handleUpdate);
     window.addEventListener("bg:show_add_credits_dialog", handleAddCreditsEvent);
     return () => {
+      active = false;
       window.removeEventListener(REALTIME_EVENT_NAME, handleUpdate);
       window.removeEventListener("storage", handleUpdate);
       window.removeEventListener("bg:show_restricted_dialog", handleUpdate);
@@ -273,12 +269,11 @@ function ToolPage() {
 
   const Icon = tool.icon;
   const isBgRemover = tool.slug === "remove-background";
-  const enabledTools = tools.filter((t) => AdminStore.isToolEnabled(t.slug));
+  const enabledTools = tools.filter((t) => !disabledSlugs.has(t.slug));
   const sameCat = enabledTools.filter((t) => t.category === tool.category && t.slug !== tool.slug);
   const otherCat = enabledTools.filter((t) => t.category !== tool.category && t.slug !== tool.slug);
   const related = [...sameCat, ...otherCat].slice(0, 4);
   const seo = tool.seo;
-  const creditCost = AdminStore.getToolCreditCost(tool.slug);
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col justify-between">
@@ -477,35 +472,11 @@ function ToolPage() {
               {isBgRemover ? (
                 <RemovalProcess key="removal-process" />
               ) : tool.slug === "photo-editor" ? (
-                <Suspense
-                  fallback={
-                    <div className="min-h-[480px] rounded-3xl border border-border bg-card/50 flex items-center justify-center text-sm text-muted-foreground">
-                      Loading Pro Photo Editor Studio...
-                    </div>
-                  }
-                >
-                  <PhotoEditorStudio key="photo-editor-studio" />
-                </Suspense>
+                <DeferredToolWorkspace key="photo-editor-deferred" kind="photo-editor" tool={tool} />
               ) : tool.category === "PDF Tools" || tool.slug === "image-to-pdf" ? (
-                <Suspense
-                  fallback={
-                    <div className="min-h-[340px] rounded-3xl border border-border bg-card/50 flex items-center justify-center text-sm text-muted-foreground">
-                      Loading PDF workspace...
-                    </div>
-                  }
-                >
-                  <PdfToolWorkspace key={`pdf-${tool.slug}`} tool={tool} />
-                </Suspense>
+                <DeferredToolWorkspace key={`pdf-${tool.slug}`} kind="pdf" tool={tool} />
               ) : (
-                <Suspense
-                  fallback={
-                    <div className="min-h-[340px] rounded-3xl border border-border bg-card/50 flex items-center justify-center text-sm text-muted-foreground">
-                      Loading tool workspace...
-                    </div>
-                  }
-                >
-                  <InteractiveToolWorkspace key={`workspace-${tool.slug}`} tool={tool} />
-                </Suspense>
+                <DeferredToolWorkspace key={`workspace-${tool.slug}`} kind="interactive" tool={tool} />
               )}
             </>
           )}

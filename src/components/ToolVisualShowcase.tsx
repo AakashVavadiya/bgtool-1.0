@@ -125,19 +125,64 @@ function BgBrandWatermarkTag() {
 }
 
 const SHOWCASE_IMAGES = {
-  "crop-image": "/images/showcase/crop-image.jpg",
-  "resize-image": "/images/showcase/resize-image.jpg",
-  "compress-image": "/images/showcase/compress-image.jpg",
-  "rotate-image": "/images/showcase/rotate-image.jpg",
-  "square-image": "/images/showcase/square-image.jpg",
-  "upscale-image": "/images/showcase/upscale-image.jpg",
-  "blur-face": "/images/showcase/blur-face.jpg",
-  "watermark-image": "/images/showcase/watermark-image.jpg",
-  "remove-watermark": "/images/showcase/remove-watermark.jpg",
-  "photo-editor": "/images/showcase/photo-editor.jpg",
-  "color-picker": "/images/showcase/color-picker.jpg",
-  "meme-generator": "/images/showcase/meme-generator.jpg",
+  "crop-image": "/images/showcase/crop-image.webp",
+  "resize-image": "/images/showcase/resize-image.webp",
+  "compress-image": "/images/showcase/compress-image.webp",
+  "rotate-image": "/images/showcase/rotate-image.webp",
+  "square-image": "/images/showcase/square-image.webp",
+  "upscale-image": "/images/showcase/upscale-image.webp",
+  "blur-face": "/images/showcase/blur-face.webp",
+  "watermark-image": "/images/showcase/watermark-image.webp",
+  "remove-watermark": "/images/showcase/remove-watermark.webp",
+  "photo-editor": "/images/showcase/photo-editor.webp",
+  "color-picker": "/images/showcase/color-picker.webp",
+  "meme-generator": "/images/showcase/meme-generator.webp",
 } as const;
+
+function ShowcasePicture({
+  src,
+  alt,
+  className,
+  style,
+}: {
+  src: string;
+  alt: string;
+  className?: string;
+  style?: React.CSSProperties | undefined;
+}) {
+  const isShowcase = src.startsWith("/images/showcase/") && src.endsWith(".webp");
+  const base = isShowcase ? src.slice(0, -".webp".length) : null;
+  if (!base) {
+    return (
+      <img
+        src={src}
+        alt={alt}
+        width={1200}
+        height={670}
+        loading="lazy"
+        decoding="async"
+        className={className}
+        style={style}
+      />
+    );
+  }
+  return (
+    <picture>
+      <source srcSet={`${base}.avif`} type="image/avif" />
+      <source srcSet={`${base}.webp`} type="image/webp" />
+      <img
+        src={`${base}.jpg`}
+        alt={alt}
+        width={1200}
+        height={670}
+        loading="lazy"
+        decoding="async"
+        className={className}
+        style={style}
+      />
+    </picture>
+  );
+}
 
 const softCheckerStyle: React.CSSProperties = {
   backgroundImage:
@@ -572,7 +617,7 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
               <div className="space-y-4">
                 <div className="relative h-[320px] sm:h-[350px] w-full rounded-2xl overflow-hidden bg-white dark:bg-[#0a0a0a] border border-border select-none">
                   {/* Outer Uncropped Image */}
-                  <img
+                  <ShowcasePicture
                     src={SHOWCASE_IMAGES["crop-image"]}
                     alt="Original uncropped workspace flatlay"
                     className="h-full w-full object-cover object-center opacity-35 pointer-events-none"
@@ -588,7 +633,7 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
                       height: cropBoxMap.height,
                     }}
                   >
-                    <img
+                    <ShowcasePicture
                       src={SHOWCASE_IMAGES["crop-image"]}
                       alt="Active crop region"
                       className="w-full h-full object-cover object-center pointer-events-none"
@@ -669,7 +714,7 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
                     className={`relative mt-4 rounded-xl overflow-hidden border-2 border-[#ff5500] shadow-xl transition-all duration-300 ${resizeMeta.scale}`}
                     style={{ maxWidth: "78%", maxHeight: "230px" }}
                   >
-                    <img
+                    <ShowcasePicture
                       src={SHOWCASE_IMAGES["resize-image"]}
                       alt="Resized studio sneaker product preview"
                       className="h-52 w-auto object-cover pointer-events-none"
@@ -730,7 +775,7 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
                 <div className="grid grid-cols-2 gap-3 h-[300px] sm:h-[320px]">
                   {/* Left: Uncompressed Original */}
                   <div className="relative rounded-2xl overflow-hidden border border-border bg-white dark:bg-[#0a0a0a]">
-                    <img
+                    <ShowcasePicture
                       src={SHOWCASE_IMAGES["compress-image"]}
                       alt="Uncompressed coastal landscape original"
                       className="h-full w-full object-cover object-center"
@@ -750,7 +795,7 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
 
                   {/* Right: Compressed Output */}
                   <div className="relative rounded-2xl overflow-hidden border-2 border-emerald-500 bg-white dark:bg-[#0a0a0a]">
-                    <img
+                    <ShowcasePicture
                       src={SHOWCASE_IMAGES["compress-image"]}
                       alt="Compressed coastal landscape output"
                       className="h-full w-full object-cover object-center"
@@ -804,7 +849,7 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
             {mode === "rotate-image" && (
               <div className="space-y-4">
                 <div className="relative h-[310px] sm:h-[340px] w-full rounded-2xl overflow-hidden bg-white dark:bg-[#0a0a0a] border border-border flex items-center justify-center p-6 shadow-inner">
-                  <img
+                  <ShowcasePicture
                     src={SHOWCASE_IMAGES["rotate-image"]}
                     alt="Rotated architectural skyline preview"
                     className="max-h-56 max-w-56 rounded-xl object-cover border-2 border-border dark:border-white/20 shadow-xl transition-transform duration-300"
@@ -869,13 +914,13 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
                     }}
                   >
                     {squareStyle === "blur" && (
-                      <img
+                      <ShowcasePicture
                         src={SHOWCASE_IMAGES["square-image"]}
                         alt="Blurred square backdrop"
                         className="absolute inset-0 w-full h-full object-cover scale-125 filter blur-md brightness-75"
                       />
                     )}
-                    <img
+                    <ShowcasePicture
                       src={SHOWCASE_IMAGES["square-image"]}
                       alt="1:1 uncropped coastal sports car subject"
                       className="relative z-10 w-56 h-36 object-cover rounded-lg shadow-xl border border-white/30"
@@ -919,7 +964,7 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
               <div className="space-y-4">
                 <div className="grid grid-cols-2 gap-3 h-[310px]">
                   <div className="relative rounded-2xl overflow-hidden border border-border bg-white dark:bg-[#0a0a0a]">
-                    <img
+                    <ShowcasePicture
                       src={SHOWCASE_IMAGES["upscale-image"]}
                       alt="Low-res mechanical watch input"
                       className="h-full w-full object-cover object-center filter blur-[2.5px] contrast-90 scale-105"
@@ -929,7 +974,7 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
                     </span>
                   </div>
                   <div className="relative rounded-2xl overflow-hidden border-2 border-[#ff5500] bg-white dark:bg-[#0a0a0a]">
-                    <img
+                    <ShowcasePicture
                       src={SHOWCASE_IMAGES["upscale-image"]}
                       alt="4K Upscaled mechanical watch output"
                       className="h-full w-full object-cover object-center filter contrast-105 saturate-105"
@@ -1063,7 +1108,7 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
             {mode === "blur-face" && (
               <div className="space-y-4">
                 <div className="relative h-[320px] w-full rounded-2xl overflow-hidden border border-border bg-white dark:bg-[#0a0a0a]">
-                  <img
+                  <ShowcasePicture
                     src={SHOWCASE_IMAGES["blur-face"]}
                     alt="Face blur privacy demo"
                     className="h-full w-full object-cover object-top"
@@ -1118,7 +1163,7 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
                   {(pos) => (
                     <>
                       {/* Base Clean Inpainted Image */}
-                      <img
+                      <ShowcasePicture
                         src={SHOWCASE_IMAGES["remove-watermark"]}
                         alt="Remove Watermark cleanly inpainted photo"
                         className="h-full w-full object-cover object-center pointer-events-none"
@@ -1192,7 +1237,7 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
               mode === "meme-generator") && (
                 <div className="space-y-4">
                   <div className="relative h-[320px] w-full rounded-2xl overflow-hidden border border-border bg-white dark:bg-[#0a0a0a] select-none">
-                    <img
+                    <ShowcasePicture
                       src={activeModeImage}
                       alt={tool.name}
                       className="h-full w-full object-cover object-center transition-all duration-300 pointer-events-none"
@@ -1468,7 +1513,10 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
                       <img
                         src={SHOWCASE_IMAGES["compress-image"]}
                         alt={card.title}
+                        width={96}
+                        height={112}
                         loading="lazy"
+                        decoding="async"
                         className="h-28 w-24 rounded-xl object-cover object-center border border-border shadow-sm"
                       />
                       <div className="rounded-xl bg-secondary/60 dark:bg-[#141418] border border-emerald-500/40 p-2.5 text-left font-mono shadow-xs">
@@ -1484,7 +1532,10 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
                       <img
                         src={SHOWCASE_IMAGES["resize-image"]}
                         alt={card.title}
+                        width={56}
+                        height={64}
                         loading="lazy"
+                        decoding="async"
                         className="h-16 w-14 rounded-lg object-cover object-center border border-border opacity-70 shadow-xs"
                       />
                       <span className="text-xs font-black text-[#ff5500] mb-5">→</span>
@@ -1492,7 +1543,10 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
                         <img
                           src={SHOWCASE_IMAGES["resize-image"]}
                           alt={card.title}
+                          width={96}
+                          height={112}
                           loading="lazy"
+                          decoding="async"
                           className="h-28 w-24 rounded-xl object-cover object-center border-2 border-[#ff5500] shadow-md"
                         />
                         <span className="absolute -bottom-1.5 inset-x-1 rounded bg-white/95 dark:bg-black/90 text-foreground dark:text-white border border-border dark:border-white/15 text-[8px] font-mono font-bold text-center py-0.5 shadow-2xs">
@@ -1504,7 +1558,10 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
                     <img
                       src={SHOWCASE_IMAGES["rotate-image"]}
                       alt={card.title}
+                      width={96}
+                      height={96}
                       loading="lazy"
+                      decoding="async"
                       className="h-24 w-24 rounded-xl object-cover object-center border-2 border-[#ff5500] shadow-md transition-transform duration-300"
                       style={{
                         transform:
@@ -1521,6 +1578,8 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
                     <img
                       src={mode === "remove-background" ? girlAfterWebp : activeModeImage}
                       alt={card.title}
+                      width={144}
+                      height={112}
                       loading="lazy"
                       decoding="async"
                       className={`object-cover object-center transition-transform duration-300 group-hover:scale-105 ${card.visualType === "crop-1-1"

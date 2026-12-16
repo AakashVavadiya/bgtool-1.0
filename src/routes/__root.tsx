@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Outlet, createRootRouteWithContext, useRouterState, HeadContent, Scripts } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { Toaster } from "@/components/ui/sonner";
@@ -9,8 +9,13 @@ import { NotFoundPage } from "@/components/NotFoundPage";
 import { ErrorPage } from "@/components/ErrorPage";
 import { Telemetry } from "@/lib/telemetry";
 import { initWebsiteTranslator } from "@/lib/translator";
-import { RestrictedUserDialog } from "@/components/RestrictedUserDialog";
-import { GlobalSiteDialog } from "@/components/GlobalSiteDialog";
+
+const RestrictedUserDialog = lazy(() =>
+  import("@/components/RestrictedUserDialog").then((m) => ({ default: m.RestrictedUserDialog })),
+);
+const GlobalSiteDialog = lazy(() =>
+  import("@/components/GlobalSiteDialog").then((m) => ({ default: m.GlobalSiteDialog })),
+);
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
@@ -34,12 +39,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "preload",
-        as: "style",
-        href: "https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;700&display=swap",
+        as: "font",
+        type: "font/woff2",
+        href: "/fonts/outfit-latin-wght-normal.woff2",
+        crossOrigin: "anonymous",
       },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
     ],
@@ -56,31 +61,16 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="en">
       <head>
         <HeadContent />
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;700&display=swap"
-          media="print"
-          onLoad={(e) => {
-            (e.currentTarget as HTMLLinkElement).media = "all";
-          }}
-        />
-        <noscript>
-          <link
-            rel="stylesheet"
-            href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;700&display=swap"
-          />
-        </noscript>
         {/* Canonical Host & Tracking Query Sanitizer */}
         <script
           dangerouslySetInnerHTML={{
             __html: `(function(){try{var l=window.location;var p=l.pathname.length>1?l.pathname.replace(/\\/+$/,""):l.pathname;var u=new URL(l.href);var k=["ref","utm_source","utm_medium","utm_campaign","utm_term","utm_content","utm_id","fbclid","gclid","msclkid","_ga","_gl"];var c=false;for(var i=0;i<k.length;i++){if(u.searchParams.has(k[i])){u.searchParams.delete(k[i]);c=true;}}var qs=u.searchParams.toString();var s=qs?"?"+qs:"";if(l.hostname==="www.bg.tools"){l.replace("https://bg.tools"+p+s+l.hash);return;}if((c||p!==l.pathname)&&window.history&&window.history.replaceState){window.history.replaceState(null,"",p+s+l.hash);}}catch(e){}})();`,
           }}
         />
-        {/* Google tag (gtag.js) */}
-        <script async src="https://www.googletagmanager.com/gtag/js?id=G-RP1JF6Q4TY" />
+        {/* Google tag (gtag.js) — queue immediately, load external script after window load + idle */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js', new Date());gtag('config', 'G-RP1JF6Q4TY');`,
+            __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-RP1JF6Q4TY');(function(){var loaded=false;function loadGtag(){if(loaded)return;loaded=true;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-RP1JF6Q4TY';document.head.appendChild(s);}function schedule(){if('requestIdleCallback' in window){requestIdleCallback(loadGtag,{timeout:2500});}else{setTimeout(loadGtag,1500);}}if(document.readyState==='complete'){schedule();}else{window.addEventListener('load',schedule,{once:true});}})();`,
           }}
         />
         {/* Day / Night Theme Initializer: Defaults to Day Mode unless user explicitly saved Night mode */}
@@ -89,8 +79,6 @@ function RootShell({ children }: { children: ReactNode }) {
             __html: `(function(){try{var t=localStorage.getItem("bg.theme.v1");if(t==="dark"){document.documentElement.classList.add("dark");}else{document.documentElement.classList.remove("dark");}}catch(e){}})();`,
           }}
         />
-        {/* Razorpay Checkout SDK */}
-        <script defer src="https://checkout.razorpay.com/v1/checkout.js" />
       </head>
       <body>
         <div id="google_translate_element" style={{ display: "none" }} className="notranslate" aria-hidden="true" />
@@ -171,14 +159,40 @@ function RootComponent() {
   }, [currentPath]);
 
   const isAdminRoute = currentPath.startsWith("/admin");
+  const [dialogsReady, setDialogsReady] = useState(false);
+
+  useEffect(() => {
+    if (isAdminRoute) return;
+    let cancelled = false;
+    const enable = () => {
+      if (!cancelled) setDialogsReady(true);
+    };
+    const w = window as unknown as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
+    if (typeof w.requestIdleCallback === "function") {
+      const id = w.requestIdleCallback(enable, { timeout: 3000 });
+      return () => {
+        cancelled = true;
+        w.cancelIdleCallback?.(id);
+      };
+    }
+    const t = setTimeout(enable, 2000);
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+    };
+  }, [isAdminRoute]);
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
       <Toaster />
-      {!isAdminRoute && <RestrictedUserDialog />}
-      {!isAdminRoute && <GlobalSiteDialog />}
+      {!isAdminRoute && dialogsReady && (
+        <Suspense fallback={null}>
+          <RestrictedUserDialog />
+          <GlobalSiteDialog />
+        </Suspense>
+      )}
     </QueryClientProvider>
   );
 }

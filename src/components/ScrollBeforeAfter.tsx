@@ -167,7 +167,7 @@ export function ScrollBeforeAfter() {
             src={girlAfter}
             alt="Portrait with background removed"
             draggable={false}
-            fetchPriority="high"
+            loading="lazy"
             decoding="async"
             width={1008}
             height={1200}
@@ -191,7 +191,7 @@ export function ScrollBeforeAfter() {
             src={girlBefore}
             alt="Original portrait before background removal"
             draggable={false}
-            fetchPriority="high"
+            loading="lazy"
             decoding="async"
             width={1008}
             height={1200}
