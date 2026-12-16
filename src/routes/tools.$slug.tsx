@@ -487,6 +487,13 @@ function ToolPage() {
                   {toolSeo.intro}
                 </p>
 
+                {/* Optional Authorized-Use / Rights Notice (e.g., remove-watermark) */}
+                {toolSeo.rightsNote && (
+                  <p className="mt-4 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs sm:text-sm text-amber-800 dark:text-amber-200 leading-relaxed">
+                    {toolSeo.rightsNote}
+                  </p>
+                )}
+
                 {/* Honest "Which one should I use?" block on differentiated twin pairs */}
                 {toolSeo.whichOneNote && toolSeo.twinSlug && (
                   <div className="mt-6 rounded-2xl border border-border bg-card/70 p-5 sm:p-6">
@@ -705,6 +712,27 @@ function ToolPage() {
                   <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                 </Link>
               </div>
+
+              {/* 7.5 Pricing CTA (Rendered ONLY on token-consuming tools) */}
+              {toolSeo.pricingCta && (
+                <div className="rounded-2xl border border-border bg-card/70 p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
+                  <div className="space-y-1">
+                    <h3 className="font-display text-lg font-bold text-foreground">
+                      {toolSeo.pricingCta.heading}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-muted-foreground max-w-2xl leading-relaxed">
+                      {toolSeo.pricingCta.body}
+                    </p>
+                  </div>
+                  <Link
+                    to="/pricing"
+                    className="inline-flex items-center gap-2 rounded-xl border border-border bg-background px-5 py-2.5 text-xs font-bold text-foreground hover:border-accent transition-colors shrink-0"
+                  >
+                    <span>{toolSeo.pricingCta.ctaLabel}</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+              )}
 
               {/* 8. Interactive Visual Preview (Positioned Below Main Content) */}
               <div className="pt-6 border-t border-border">

@@ -7,6 +7,7 @@ import {
   type ProcessingLocation,
 } from "@/config/siteFacts";
 import { TOOL_KEYWORD_MAP, type WhichOneNote } from "./keywordMap";
+import { BATCH_TOOL_CONTENT } from "./batchContent";
 
 export interface ToolSeoStep {
   title: string;
@@ -49,6 +50,12 @@ export interface ToolSeoEntry {
   canonicalGroup?: string | undefined;
   twinSlug?: string | undefined;
   whichOneNote?: WhichOneNote | undefined;
+  rightsNote?: string | undefined;
+  pricingCta?: {
+    heading: string;
+    body: string;
+    ctaLabel: string;
+  } | undefined;
   status: "draft" | "approved";
 }
 
@@ -272,6 +279,8 @@ function buildEntry(tool: Tool): ToolSeoEntry {
     .filter((s) => s !== tool.slug && validToolSlugs.has(s))
     .slice(0, 6);
 
+  const rich = BATCH_TOOL_CONTENT[tool.slug];
+
   return {
     slug: tool.slug,
     primaryKeyword,
@@ -279,24 +288,28 @@ function buildEntry(tool: Tool): ToolSeoEntry {
     title,
     metaDescription,
     h1,
-    intro,
-    steps: buildSteps(tool),
-    whyUse: buildWhyUse(tool, inputFormats, outputFormat, loc),
-    useCases: buildUseCases(tool, primaryKeyword, secondaryKeywords, outputFormat),
+    intro: rich ? sanitizeBannedText(rich.intro) : intro,
+    steps: rich ? rich.steps : buildSteps(tool),
+    whyUse: rich ? rich.whyUse : buildWhyUse(tool, inputFormats, outputFormat, loc),
+    useCases: rich
+      ? rich.useCases
+      : buildUseCases(tool, primaryKeyword, secondaryKeywords, outputFormat),
     specs: {
       inputFormats,
       maxFileSize: SITE_FACTS.maxFileSizeLabel,
       outputFormat,
       processingLocation: loc,
     },
-    faq: buildFaqs(tool, primaryKeyword, inputFormats, outputFormat, loc),
+    faq: rich ? rich.faq : buildFaqs(tool, primaryKeyword, inputFormats, outputFormat, loc),
     relatedSlugs,
     guideSlug: tool.slug,
     ogImage: `/og/tools/${tool.slug}.png`,
     canonicalGroup: seed?.canonicalGroup,
     twinSlug: seed?.twinSlug,
     whichOneNote: seed?.whichOneNote,
-    status: "draft",
+    rightsNote: rich?.rightsNote,
+    pricingCta: rich?.pricingCta,
+    status: rich?.status || "draft",
   };
 }
 
