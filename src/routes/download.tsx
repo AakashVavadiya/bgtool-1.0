@@ -26,6 +26,7 @@ export const Route = createFileRoute("/download")({
       description:
         "Explore BG. Suite desktop apps for Windows, macOS, and Linux plus upcoming mobile apps and the Chrome extension for fast bg.tools workflows.",
       path: "/download",
+      robots: "noindex, follow",
       jsonLd: [
         buildBreadcrumbsSchema([
           { name: "Home", path: "/" },

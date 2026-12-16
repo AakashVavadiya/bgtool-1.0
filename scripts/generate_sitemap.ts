@@ -23,6 +23,7 @@ const EXCLUDED_EXACT = new Set([
   "/forgot-password",
   "/reset-password",
   "/verify-email",
+  "/download",
   "/cart",
   "/404",
   "/500",
@@ -215,7 +216,6 @@ const staticRoutes: Array<{ path: string; file: string; updatedAt?: string }> = 
   { path: "/pdf-tools", file: "src/routes/pdf-tools.tsx" },
   { path: "/pricing", file: "src/routes/pricing.tsx" },
   { path: "/faq", file: "src/routes/faq.tsx" },
-  { path: "/download", file: "src/routes/download.tsx" },
   { path: "/api", file: "src/routes/api.index.tsx" },
   { path: "/docs/api", file: "src/routes/docs.api.tsx" },
   { path: "/models", file: "src/routes/models.tsx" },
@@ -234,12 +234,11 @@ for (const t of pdfCoreTools) toolSourceFileBySlug.set(t.slug, "src/lib/tools-ca
 for (const t of pdfLayoutTools) toolSourceFileBySlug.set(t.slug, "src/lib/tools-catalog/pdf-layout-tools.ts");
 for (const t of pdfConversionTools) toolSourceFileBySlug.set(t.slug, "src/lib/tools-catalog/pdf-conversion-tools.ts");
 
-let xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
+type SitemapEntry = { loc: string; lastmod: string | null };
 
 const seenUrls = new Set<string>();
-let includedCount = 0;
 
-function addEntry(routePath: string, lastmod: string | null) {
+function collectEntry(bucket: SitemapEntry[], routePath: string, lastmod: string | null) {
   if (!isSafePublicRoute(routePath, robotsRules)) {
     console.warn(`[Sitemap] Skipped excluded/disallowed route: ${routePath}`);
     return;
@@ -248,9 +247,36 @@ function addEntry(routePath: string, lastmod: string | null) {
   const fullUrl = `${BASE_URL}${normalizedPath}`;
   if (seenUrls.has(fullUrl)) return;
   seenUrls.add(fullUrl);
-  xml += formatUrlEntry(fullUrl, lastmod);
-  includedCount++;
+  bucket.push({
+    loc: fullUrl,
+    lastmod: lastmod && ISO_DATE_RE.test(lastmod) ? lastmod : null,
+  });
 }
+
+function buildUrlsetXml(entries: SitemapEntry[]): string {
+  let out = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
+  for (const entry of entries) {
+    out += formatUrlEntry(entry.loc, entry.lastmod);
+  }
+  out += `</urlset>\n`;
+  return out;
+}
+
+function getMaxLastMod(entries: SitemapEntry[]): string | null {
+  let maxDate: string | null = null;
+  for (const entry of entries) {
+    if (entry.lastmod && ISO_DATE_RE.test(entry.lastmod)) {
+      if (!maxDate || entry.lastmod > maxDate) {
+        maxDate = entry.lastmod;
+      }
+    }
+  }
+  return maxDate;
+}
+
+const pageEntries: SitemapEntry[] = [];
+const toolEntries: SitemapEntry[] = [];
+const guideEntries: SitemapEntry[] = [];
 
 // Core pages
 for (const route of staticRoutes) {
@@ -258,10 +284,10 @@ for (const route of staticRoutes) {
     route.updatedAt && ISO_DATE_RE.test(route.updatedAt)
       ? route.updatedAt
       : getGitLastMod(route.file);
-  addEntry(route.path, lastmod);
+  collectEntry(pageEntries, route.path, lastmod);
 }
 
-// Tool pages from tool registry
+// Tool pages from tool registry (includes all 14 differentiated twin-pair URLs)
 for (const tool of tools) {
   if (!tool.slug) continue;
   const toolWithDate = tool as { updatedAt?: string };
@@ -270,7 +296,7 @@ for (const tool of tools) {
     toolWithDate.updatedAt && ISO_DATE_RE.test(toolWithDate.updatedAt)
       ? toolWithDate.updatedAt
       : getGitLastMod(catalogFile);
-  addEntry(`/tools/${tool.slug}`, lastmod);
+  collectEntry(toolEntries, `/tools/${tool.slug}`, lastmod);
 }
 
 // Guide pages from guide registry
@@ -285,12 +311,40 @@ for (const art of articles) {
     artMeta.updatedAt && ISO_DATE_RE.test(artMeta.updatedAt)
       ? artMeta.updatedAt
       : newsFileDate;
-  addEntry(`/news/${art.slug}`, lastmod);
+  collectEntry(guideEntries, `/news/${art.slug}`, lastmod);
 }
 
-xml += `</urlset>\n`;
+const childSitemaps = [
+  { filename: "sitemap-pages.xml", entries: pageEntries },
+  { filename: "sitemap-tools.xml", entries: toolEntries },
+  { filename: "sitemap-guides.xml", entries: guideEntries },
+];
 
-fs.writeFileSync(path.join(publicDir, "sitemap.xml"), xml, "utf-8");
+let indexXml = `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
+for (const child of childSitemaps) {
+  const childXml = buildUrlsetXml(child.entries);
+  fs.writeFileSync(path.join(publicDir, child.filename), childXml, "utf-8");
+
+  const maxMod = getMaxLastMod(child.entries);
+  indexXml += `  <sitemap>\n    <loc>${BASE_URL}/${child.filename}</loc>\n`;
+  if (maxMod) {
+    indexXml += `    <lastmod>${maxMod}</lastmod>\n`;
+  }
+  indexXml += `  </sitemap>\n`;
+}
+indexXml += `</sitemapindex>\n`;
+
+fs.writeFileSync(path.join(publicDir, "sitemap.xml"), indexXml, "utf-8");
+
+// Sync generated crawl files to dist/client if a client build directory exists
+const distClientDir = path.resolve(process.cwd(), "dist", "client");
+if (fs.existsSync(distClientDir)) {
+  for (const fname of ["robots.txt", "sitemap.xml", ...childSitemaps.map((c) => c.filename)]) {
+    fs.copyFileSync(path.join(publicDir, fname), path.join(distClientDir, fname));
+  }
+}
+
+const includedCount = pageEntries.length + toolEntries.length + guideEntries.length;
 console.log(
-  `Generated public/sitemap.xml with ${includedCount} verified public URLs for ${BASE_URL} (no priority/changefreq, real dates only).`
+  `Generated sitemap index public/sitemap.xml -> sitemap-pages.xml (${pageEntries.length}), sitemap-tools.xml (${toolEntries.length}), sitemap-guides.xml (${guideEntries.length}) = ${includedCount} verified public URLs for ${BASE_URL} (no priority/changefreq, real dates only).`
 );

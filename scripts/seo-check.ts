@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { validateRobotsTxt } from "./test-robots.mjs";
-import { validateSitemap } from "./validate-sitemap.mjs";
+import { validateSitemap, readAllSitemapUrls } from "./validate-sitemap.mjs";
 import { runSchemaTest } from "./test-schema";
 import { runMetadataTest } from "./test-metadata";
 import { tools, LEGACY_TOOL_SLUG_ALIASES } from "../src/lib/tools";
@@ -168,13 +168,26 @@ async function main() {
   if (!fs.existsSync(serverPath) || !fs.existsSync(sitemapPath)) {
     errors.push("dist/server/server.js or public/sitemap.xml missing — run npm run build first.");
   } else {
-    const xml = fs.readFileSync(sitemapPath, "utf-8");
-    const routes = Array.from(xml.matchAll(/<loc>(.*?)<\/loc>/g)).map(
-      (m) => new URL(m[1]!.trim()).pathname || "/",
-    );
+    const { urls } = readAllSitemapUrls(sitemapPath);
+    const routes = urls.map((u: string) => new URL(u).pathname || "/");
 
     const mod = await import(pathToFileURL(serverPath).href);
     const srv = mod.default;
+
+    // Verify static crawl endpoints are served with 200 + proper Content-Type (not HTML shell)
+    for (const crawlCheck of [
+      { path: "/robots.txt", expectedType: "text/plain" },
+      { path: "/sitemap.xml", expectedType: "application/xml" },
+      { path: "/sitemap-pages.xml", expectedType: "application/xml" },
+      { path: "/sitemap-tools.xml", expectedType: "application/xml" },
+      { path: "/sitemap-guides.xml", expectedType: "application/xml" },
+    ]) {
+      const r = await srv.fetch(new Request(`https://bg.tools${crawlCheck.path}`));
+      const ct = (r.headers.get("content-type") || "").toLowerCase();
+      if (r.status !== 200 || !ct.includes(crawlCheck.expectedType)) {
+        errors.push(`[crawl-endpoint] ${crawlCheck.path}: expected 200 ${crawlCheck.expectedType}, got ${r.status} "${ct}"`);
+      }
+    }
 
     const toolSlugs = new Set(tools.map((t) => t.slug));
     const guideSlugs = new Set(getNewsArticles().map((g) => g.slug));
@@ -196,13 +209,17 @@ async function main() {
         .replace(/<script\b[\s\S]*?<\/script>/gi, "")
         .replace(/<style\b[\s\S]*?<\/style>/gi, "");
 
-      // 7. Completeness: <title>, canonical, <h1>, body text
+      // 7. Completeness: <title>, exact self-referencing canonical, <h1>, body text
       const titleMatch = html.match(/<title[^>]*>([^<]+)<\/title>/i);
       if (!titleMatch || !titleMatch[1]?.trim()) {
         errors.push(`[html] ${routePath}: missing <title>`);
       }
-      if (!/<link\b[^>]*rel=["']canonical["'][^>]*href=["']https:\/\/bg\.tools/i.test(html)) {
-        errors.push(`[html] ${routePath}: missing HTTPS bg.tools canonical link`);
+      const canonMatch = html.match(/<link\b[^>]*rel=["']canonical["'][^>]*href=["']([^"']+)["'][^>]*>/i);
+      const expectedCanonical = `https://bg.tools${routePath}`;
+      if (!canonMatch || canonMatch[1] !== expectedCanonical) {
+        errors.push(
+          `[canonical] ${routePath}: canonical "${canonMatch?.[1] ?? "(missing)"}" !== expected self-referencing "${expectedCanonical}"`,
+        );
       }
       const h1Idx = noScripts.search(/<h1\b/i);
       if (h1Idx === -1) {

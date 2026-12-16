@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate, useSearch } from "@tanstack/react-router";
+import { buildCanonicalUrl } from "@/lib/seo";
 import { useState, useEffect } from "react";
 import { AuthUser } from "@/lib/auth-user";
 import { Input } from "@/components/ui/input";
@@ -22,7 +23,9 @@ export const Route = createFileRoute("/login")({
     meta: [
       { title: "Log In | bg.tools" },
       { name: "description", content: "Log in to your bg.tools account to access tools, credits, and subscriptions." },
+      { name: "robots", content: "noindex, follow" },
     ],
+    links: [{ rel: "canonical", href: buildCanonicalUrl("/login") }],
   }),
   validateSearch: (search: Record<string, unknown>): { redirect?: string | undefined } => {
     return {

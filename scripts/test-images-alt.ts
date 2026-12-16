@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { readAllSitemapUrls } from "./validate-sitemap.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -26,8 +27,8 @@ export async function runImageAltTest(): Promise<{
     };
   }
 
-  const xml = fs.readFileSync(sitemapPath, "utf-8");
-  const routes = Array.from(xml.matchAll(/<loc>(.*?)<\/loc>/g)).map((m) => new URL(m[1]!.trim()).pathname || "/");
+  const { urls } = readAllSitemapUrls(sitemapPath);
+  const routes = urls.map((u: string) => new URL(u).pathname || "/");
 
   const mod = await import(pathToFileURL(serverPath).href);
   const srv = mod.default;

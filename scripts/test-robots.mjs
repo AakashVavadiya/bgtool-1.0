@@ -22,6 +22,64 @@ const REQUIRED_DISALLOWS = [
 
 const EXPECTED_SITEMAP = "https://bg.tools/sitemap.xml";
 
+const APPROVED_AI_TRAINING_BOTS = new Set([
+  "gptbot",
+  "claudebot",
+  "google-extended",
+  "ccbot",
+  "applebot-extended",
+  "bytespider",
+  "meta-externalagent",
+]);
+
+const NORMAL_SEARCH_CRAWLERS = [
+  "Googlebot",
+  "Bingbot",
+  "DuckDuckBot",
+  "Applebot",
+  "Yandex",
+];
+
+const PUBLIC_MUST_ALLOW_PATHS = [
+  "/",
+  "/tools/remove-background",
+  "/news/remove-background",
+  "/api",
+  "/docs/api",
+  "/pricing",
+  "/faq",
+  "/models",
+  "/developer",
+  "/author",
+  "/chat-tips",
+];
+
+const PRIVATE_MUST_BLOCK_PATHS = [
+  "/admin",
+  "/admin/users",
+  "/account",
+  "/account/api-keys",
+  "/auth",
+  "/auth/x",
+  "/chat",
+  "/chat/123",
+  "/login",
+  "/signup",
+  "/forgot-password",
+  "/reset-password",
+  "/verify-email",
+  "/api/v1/remove-bg",
+  "/search",
+  "/search?q=a",
+];
+
+export function resolveGroupForAgent(agentName, groups) {
+  const lower = agentName.toLowerCase();
+  const exact = groups.find((g) => g.userAgents.some((ua) => ua.toLowerCase() === lower));
+  if (exact) return exact;
+  return groups.find((g) => g.userAgents.includes("*")) || null;
+}
+
 export function matchRobotsPattern(targetPath, pattern) {
   if (!pattern) return -1;
   const anchoredEnd = pattern.endsWith("$");
@@ -126,7 +184,17 @@ export function validateRobotsTxt(robotsPath = path.resolve(process.cwd(), "publ
   for (const group of groups) {
     const isSitewideBlock =
       group.disallow.includes("/") && (!group.allow || group.allow.length === 0);
-    if (isSitewideBlock) continue;
+    if (isSitewideBlock) {
+      // Ensure ONLY approved AI training crawlers are blocked sitewide
+      for (const agent of group.userAgents) {
+        if (!APPROVED_AI_TRAINING_BOTS.has(agent.toLowerCase())) {
+          errors.push(
+            `Unexpected sitewide block (Disallow: /) on User-agent "${agent}". Only AI training crawlers may be blocked sitewide.`,
+          );
+        }
+      }
+      continue;
+    }
 
     const namedAgents = group.userAgents.filter((ua) => ua !== "*");
     for (const agent of namedAgents) {
@@ -144,6 +212,36 @@ export function validateRobotsTxt(robotsPath = path.resolve(process.cwd(), "publ
     const missing = REQUIRED_DISALLOWS.filter((rule) => !group.disallow.includes(rule));
     if (missing.length > 0) {
       errors.push(`User-agent: * is missing required Disallow rules: ${missing.join(", ")}`);
+    }
+  }
+
+  // Verify normal search crawlers (Googlebot, Bingbot, etc.) are NOT blocked on public routes
+  // and ARE blocked on private/utility routes
+  for (const crawler of [...NORMAL_SEARCH_CRAWLERS, "OAI-SearchBot", "PerplexityBot", "*"]) {
+    const grp = resolveGroupForAgent(crawler, groups);
+    if (!grp) {
+      errors.push(`No matching robots.txt group found for "${crawler}".`);
+      continue;
+    }
+    for (const pubPath of PUBLIC_MUST_ALLOW_PATHS) {
+      const res = evaluateRobotsGroup(pubPath, grp);
+      if (!res.allowed) {
+        errors.push(`Crawler "${crawler}" is unexpectedly blocked on public path "${pubPath}" (rule: ${res.matchedDisallowRule}).`);
+      }
+    }
+    for (const privPath of PRIVATE_MUST_BLOCK_PATHS) {
+      const res = evaluateRobotsGroup(privPath, grp);
+      if (res.allowed) {
+        errors.push(`Crawler "${crawler}" is unexpectedly ALLOWED on private/utility path "${privPath}".`);
+      }
+    }
+  }
+
+  // Verify every approved AI training crawler is blocked sitewide
+  for (const bot of APPROVED_AI_TRAINING_BOTS) {
+    const grp = resolveGroupForAgent(bot, groups);
+    if (!grp || evaluateRobotsGroup("/", grp).allowed) {
+      errors.push(`AI training bot "${bot}" is not blocked sitewide (expected Disallow: /).`);
     }
   }
 

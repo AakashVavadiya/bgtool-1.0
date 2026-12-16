@@ -12,7 +12,6 @@ const CORE_INDEXABLE_PATHS = [
   "/pdf-tools",
   "/pricing",
   "/faq",
-  "/download",
   "/api",
   "/docs/api",
   "/models",
@@ -22,6 +21,31 @@ const CORE_INDEXABLE_PATHS = [
   "/contact",
   "/privacy",
   "/terms",
+];
+
+// All 7 differentiated twin tool pairs (14 URLs) — must each have 200 + self-referencing canonical
+const TWIN_PAIR_PATHS = [
+  "/tools/pdf-to-word",
+  "/tools/pdf-to-docx",
+  "/tools/pdf-to-excel",
+  "/tools/pdf-to-xlsx",
+  "/tools/pdf-to-powerpoint",
+  "/tools/pdf-to-pptx",
+  "/tools/word-to-pdf",
+  "/tools/docx-to-pdf",
+  "/tools/excel-to-pdf",
+  "/tools/xlsx-to-pdf",
+  "/tools/powerpoint-to-pdf",
+  "/tools/pptx-to-pdf",
+  "/tools/pub-to-pdf",
+  "/tools/publisher-to-pdf",
+];
+
+const NOINDEX_EXPECTED_PATHS = [
+  { path: "/login", expectedRobots: "noindex, follow", requireCanonical: true },
+  { path: "/signup", expectedRobots: "noindex, follow", requireCanonical: true },
+  { path: "/download", expectedRobots: "noindex, follow", requireCanonical: true },
+  { path: "/search", expectedRobots: "noindex, follow", requireCanonical: false },
 ];
 
 const TEMPLATE_TOKEN_RE = /\{\{|\}\}|\$\{|\[EDIT:|TODO\b|\$slug\b/i;
@@ -120,6 +144,7 @@ export async function runMetadataTest(options: { skipSsr?: boolean } = {}) {
       "/tools/merge-pdf",
       "/news/remove-background",
       "/news/merge-pdf",
+      ...TWIN_PAIR_PATHS,
     ];
 
     for (const p of ssrPaths) {
@@ -133,6 +158,12 @@ export async function runMetadataTest(options: { skipSsr?: boolean } = {}) {
       // Ensure zero <meta name="keywords">
       if (/<meta[^>]*name=["']keywords["'][^>]*>/i.test(html)) {
         errors.push(`[SSR ${p}] contains forbidden <meta name="keywords"> tag`);
+      }
+
+      // Ensure indexable pages do NOT emit noindex
+      const robotsMeta = (extractMeta(html, "name", "robots") || "").toLowerCase();
+      if (robotsMeta.includes("noindex")) {
+        errors.push(`[SSR ${p}] indexable route unexpectedly contains noindex ("${robotsMeta}")`);
       }
 
       const titleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
@@ -171,6 +202,28 @@ export async function runMetadataTest(options: { skipSsr?: boolean } = {}) {
         checkTextField(p, "title", title, METADATA_RULES.minTitle, METADATA_RULES.maxTitle, errors);
         checkTextField(p, "description", desc, METADATA_RULES.minDescription, METADATA_RULES.maxDescription, errors);
         registerUnique(p, title, desc);
+      }
+    }
+
+    // 4. Verify noindex directives & self-canonicals on utility/auth/coming-soon pages
+    for (const check of NOINDEX_EXPECTED_PATHS) {
+      const res = await server.fetch(new Request(`${SITE_URL}${check.path}`), {}, {});
+      if (res.status !== 200) {
+        errors.push(`[SSR noindex ${check.path}] expected 200, got ${res.status}`);
+        continue;
+      }
+      const html = await res.text();
+      const robotsMeta = (extractMeta(html, "name", "robots") || "").toLowerCase();
+      if (!robotsMeta.includes("noindex")) {
+        errors.push(`[SSR noindex ${check.path}] missing noindex in robots meta (got "${robotsMeta}")`);
+      }
+      if (check.requireCanonical) {
+        const canonMatch = html.match(/<link[^>]*rel=["']canonical["'][^>]*href=["']([^"']+)["'][^>]*>/i);
+        const canonical = canonMatch ? canonMatch[1]! : "";
+        const expectedCanonical = `${SITE_URL}${check.path}`;
+        if (canonical !== expectedCanonical) {
+          errors.push(`[SSR noindex ${check.path}] canonical "${canonical}" !== expected "${expectedCanonical}"`);
+        }
       }
     }
     }

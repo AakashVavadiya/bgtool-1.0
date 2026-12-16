@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { buildCanonicalUrl } from "@/lib/seo";
 import { useState, useEffect } from "react";
 import { AuthUser } from "@/lib/auth-user";
 import { COUNTRIES, detectUserCountry, isCountryRestricted, type CountryInfo } from "@/lib/countries";
@@ -18,7 +19,9 @@ export const Route = createFileRoute("/signup")({
         name: "description",
         content: "Create your free bg.tools account. Get 10 daily Bronze Tokens for AI background removal and browser image and PDF tools.",
       },
+      { name: "robots", content: "noindex, follow" },
     ],
+    links: [{ rel: "canonical", href: buildCanonicalUrl("/signup") }],
   }),
   component: SignupPage,
 });

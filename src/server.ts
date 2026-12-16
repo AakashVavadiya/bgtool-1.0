@@ -267,9 +267,15 @@ export default {
       );
     }
 
-    // 0. Static SEO Endpoints: /sitemap.xml & /robots.txt
-    if (url.pathname === "/sitemap.xml") {
-      const sitemapPath = path.join(process.cwd(), "public", "sitemap.xml");
+    // 0. Static SEO Endpoints: /sitemap.xml (+ child sitemaps) & /robots.txt
+    if (
+      url.pathname === "/sitemap.xml" ||
+      url.pathname === "/sitemap-pages.xml" ||
+      url.pathname === "/sitemap-tools.xml" ||
+      url.pathname === "/sitemap-guides.xml"
+    ) {
+      const sitemapFile = url.pathname.slice(1);
+      const sitemapPath = path.join(process.cwd(), "public", sitemapFile);
       if (fs.existsSync(sitemapPath)) {
         const xml = fs.readFileSync(sitemapPath, "utf-8");
         return applySecurityHeaders(

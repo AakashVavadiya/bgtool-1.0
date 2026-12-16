@@ -13,7 +13,6 @@ const VALID_STATIC_ROUTES = new Set([
   "/pdf-tools",
   "/pricing",
   "/faq",
-  "/download",
   "/api",
   "/docs/api",
   "/models",
@@ -36,6 +35,7 @@ const FORBIDDEN_PATHS = new Set([
   "/forgot-password",
   "/reset-password",
   "/verify-email",
+  "/download",
   "/cart",
   "/404",
   "/500",
@@ -45,6 +45,12 @@ const FORBIDDEN_PATHS = new Set([
   "/use-cases/white-background",
   "/use-cases/profile-photos",
 ]);
+
+const EXPECTED_CHILD_SITEMAPS = [
+  "sitemap-pages.xml",
+  "sitemap-tools.xml",
+  "sitemap-guides.xml",
+];
 
 function loadToolSlugsFromCatalog(rootDir) {
   const catalogDir = path.join(rootDir, "src", "lib", "tools-catalog");
@@ -69,6 +75,151 @@ function isBlockedByRobots(pathname, groups) {
   return res.allowed ? null : res.matchedDisallowRule;
 }
 
+/**
+ * Reads all page URLs from either a <sitemapindex> (resolving child sitemaps in the same directory)
+ * or a single <urlset> sitemap.xml.
+ */
+export function readAllSitemapUrls(
+  sitemapPath = path.resolve(process.cwd(), "public", "sitemap.xml"),
+) {
+  if (!fs.existsSync(sitemapPath)) {
+    return { isIndex: false, childFiles: [], urls: [] };
+  }
+  const xml = fs.readFileSync(sitemapPath, "utf-8");
+  const isIndex = xml.includes("<sitemapindex");
+  if (!isIndex) {
+    const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim());
+    return { isIndex: false, childFiles: [path.basename(sitemapPath)], urls };
+  }
+
+  const baseDir = path.dirname(sitemapPath);
+  const childLocs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim());
+  const childFiles = [];
+  const urls = [];
+
+  for (const loc of childLocs) {
+    try {
+      const parsed = new URL(loc);
+      const fname = path.basename(parsed.pathname);
+      childFiles.push(fname);
+      const childPath = path.join(baseDir, fname);
+      if (fs.existsSync(childPath)) {
+        const childXml = fs.readFileSync(childPath, "utf-8");
+        for (const m of childXml.matchAll(/<loc>([^<]+)<\/loc>/g)) {
+          urls.push(m[1].trim());
+        }
+      }
+    } catch {
+      // handled by validateSitemap
+    }
+  }
+
+  return { isIndex: true, childFiles, urls };
+}
+
+function validateUrlsetXml(xml, label, { errors, seen, robotsGroups, validSlugs, counts }) {
+  if (!xml.trim().startsWith('<?xml version="1.0" encoding="UTF-8"?>')) {
+    errors.push(`[${label}] Missing or invalid XML declaration (expected <?xml version="1.0" encoding="UTF-8"?>).`);
+  }
+  if (!xml.includes('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">') || !xml.trim().endsWith("</urlset>")) {
+    errors.push(`[${label}] Missing or malformed <urlset> wrapper.`);
+  }
+
+  if (/<priority\b/i.test(xml)) {
+    errors.push(`[${label}] Sitemap must not contain <priority> tags.`);
+  }
+  if (/<changefreq\b/i.test(xml)) {
+    errors.push(`[${label}] Sitemap must not contain <changefreq> tags.`);
+  }
+
+  const openUrlCount = (xml.match(/<url>/g) || []).length;
+  const closeUrlCount = (xml.match(/<\/url>/g) || []).length;
+  if (openUrlCount === 0 || openUrlCount !== closeUrlCount) {
+    errors.push(`[${label}] Mismatched or empty <url> blocks (open=${openUrlCount}, close=${closeUrlCount}).`);
+  }
+
+  const urlBlocks = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)];
+  for (let idx = 0; idx < urlBlocks.length; idx++) {
+    const block = urlBlocks[idx][1];
+    const locMatch = block.match(/<loc>([^<]+)<\/loc>/);
+    if (!locMatch) {
+      errors.push(`[${label}] URL entry #${idx + 1} is missing <loc>.`);
+      continue;
+    }
+
+    const tags = [...block.matchAll(/<([a-zA-Z0-9:_-]+)>/g)].map((m) => m[1]);
+    for (const tag of tags) {
+      if (tag !== "loc" && tag !== "lastmod") {
+        errors.push(`[${label}] URL entry #${idx + 1} contains disallowed tag <${tag}>.`);
+      }
+    }
+
+    const rawUrl = locMatch[1].trim();
+    let parsed;
+    try {
+      parsed = new URL(rawUrl);
+    } catch {
+      errors.push(`[${label}] Invalid URL in <loc>: ${rawUrl}`);
+      continue;
+    }
+
+    if (parsed.protocol !== "https:") {
+      errors.push(`[${label}] Non-HTTPS URL in sitemap: ${rawUrl}`);
+    }
+    if (parsed.hostname !== ALLOWED_HOST) {
+      errors.push(`[${label}] Unexpected host "${parsed.hostname}" (expected ${ALLOWED_HOST}): ${rawUrl}`);
+    }
+    if (parsed.search || parsed.hash) {
+      errors.push(`[${label}] Sitemap URL must not contain query string or hash: ${rawUrl}`);
+    }
+    if (parsed.pathname.length > 1 && parsed.pathname.endsWith("/")) {
+      errors.push(`[${label}] Sitemap URL has trailing slash: ${rawUrl}`);
+    }
+
+    if (seen.has(rawUrl)) {
+      errors.push(`[${label}] Duplicate URL across sitemaps: ${rawUrl}`);
+    }
+    seen.add(rawUrl);
+
+    const lastmodMatch = block.match(/<lastmod>([^<]*)<\/lastmod>/);
+    if (lastmodMatch) {
+      const dateStr = lastmodMatch[1].trim();
+      if (!ISO_DATE_RE.test(dateStr) || Number.isNaN(Date.parse(dateStr))) {
+        errors.push(`[${label}] Invalid <lastmod> date "${dateStr}" for ${rawUrl}`);
+      }
+    }
+
+    const pathname = parsed.pathname;
+    if (FORBIDDEN_PATHS.has(pathname.toLowerCase())) {
+      errors.push(`[${label}] Forbidden/noindexed path found in sitemap: ${pathname}`);
+    }
+    const blockedRule = isBlockedByRobots(pathname, robotsGroups);
+    if (blockedRule) {
+      errors.push(`[${label}] Sitemap URL "${pathname}" is disallowed by robots.txt rule "${blockedRule}".`);
+    }
+
+    if (VALID_STATIC_ROUTES.has(pathname)) {
+      counts.coreCount++;
+    } else if (pathname.startsWith("/tools/")) {
+      const slug = pathname.slice("/tools/".length);
+      if (!validSlugs.has(slug)) {
+        errors.push(`[${label}] Tool URL "${pathname}" does not map to a real tool slug in registry.`);
+      } else {
+        counts.toolCount++;
+      }
+    } else if (pathname.startsWith("/news/")) {
+      const slug = pathname.slice("/news/".length);
+      if (!validSlugs.has(slug)) {
+        errors.push(`[${label}] Guide URL "${pathname}" does not map to a real guide slug in registry.`);
+      } else {
+        counts.guideCount++;
+      }
+    } else {
+      errors.push(`[${label}] Sitemap URL "${pathname}" does not map to a known public route.`);
+    }
+  }
+}
+
 export function validateSitemap(
   sitemapPath = path.resolve(process.cwd(), "public", "sitemap.xml"),
   robotsPath = path.resolve(process.cwd(), "public", "robots.txt"),
@@ -81,28 +232,6 @@ export function validateSitemap(
   }
 
   const xml = fs.readFileSync(sitemapPath, "utf-8");
-
-  // 1. Basic XML structure checks
-  if (!xml.trim().startsWith('<?xml version="1.0" encoding="UTF-8"?>')) {
-    errors.push('Missing or invalid XML declaration (expected <?xml version="1.0" encoding="UTF-8"?>).');
-  }
-  if (!xml.includes('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">') || !xml.trim().endsWith("</urlset>")) {
-    errors.push("Missing or malformed <urlset> wrapper.");
-  }
-
-  // Disallow <priority> and <changefreq> (Phase 2 requirement)
-  if (/<priority\b/i.test(xml)) {
-    errors.push("Sitemap must not contain <priority> tags.");
-  }
-  if (/<changefreq\b/i.test(xml)) {
-    errors.push("Sitemap must not contain <changefreq> tags.");
-  }
-
-  const openUrlCount = (xml.match(/<url>/g) || []).length;
-  const closeUrlCount = (xml.match(/<\/url>/g) || []).length;
-  if (openUrlCount === 0 || openUrlCount !== closeUrlCount) {
-    errors.push(`Mismatched or empty <url> blocks (open=${openUrlCount}, close=${closeUrlCount}).`);
-  }
 
   // Parse robots.txt rules
   let robotsGroups = [];
@@ -119,27 +248,36 @@ export function validateSitemap(
     errors.push("Could not load any tool slugs from src/lib/tools-catalog/*.ts.");
   }
 
-  // Parse each <url> block
-  const urlBlocks = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)];
   const seen = new Set();
-  let coreCount = 0;
-  let toolCount = 0;
-  let guideCount = 0;
+  const counts = { coreCount: 0, toolCount: 0, guideCount: 0 };
+  const childFiles = [];
 
-  for (let idx = 0; idx < urlBlocks.length; idx++) {
-    const block = urlBlocks[idx][1];
+  if (!xml.trim().startsWith('<?xml version="1.0" encoding="UTF-8"?>')) {
+    errors.push('[sitemap.xml] Missing or invalid XML declaration (expected <?xml version="1.0" encoding="UTF-8"?>).');
+  }
+  if (
+    !xml.includes('<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">') ||
+    !xml.trim().endsWith("</sitemapindex>")
+  ) {
+    errors.push("[sitemap.xml] Expected a valid <sitemapindex> root element referencing child sitemaps.");
+  }
+
+  const openCount = (xml.match(/<sitemap>/g) || []).length;
+  const closeCount = (xml.match(/<\/sitemap>/g) || []).length;
+  if (openCount === 0 || openCount !== closeCount) {
+    errors.push(`[sitemap.xml] Mismatched or empty <sitemap> blocks (open=${openCount}, close=${closeCount}).`);
+  }
+
+  const baseDir = path.dirname(sitemapPath);
+  const sitemapBlocks = [...xml.matchAll(/<sitemap>([\s\S]*?)<\/sitemap>/g)];
+  const seenChildFiles = new Set();
+
+  for (let idx = 0; idx < sitemapBlocks.length; idx++) {
+    const block = sitemapBlocks[idx][1];
     const locMatch = block.match(/<loc>([^<]+)<\/loc>/);
     if (!locMatch) {
-      errors.push(`URL entry #${idx + 1} is missing <loc>.`);
+      errors.push(`[sitemap.xml] <sitemap> entry #${idx + 1} missing <loc>.`);
       continue;
-    }
-
-    // Check only allowed tags (<loc> and optional <lastmod>) appear in <url>
-    const tags = [...block.matchAll(/<([a-zA-Z0-9:_-]+)>/g)].map((m) => m[1]);
-    for (const tag of tags) {
-      if (tag !== "loc" && tag !== "lastmod") {
-        errors.push(`URL entry #${idx + 1} contains disallowed tag <${tag}>.`);
-      }
     }
 
     const rawUrl = locMatch[1].trim();
@@ -147,66 +285,42 @@ export function validateSitemap(
     try {
       parsed = new URL(rawUrl);
     } catch {
-      errors.push(`Invalid URL in <loc>: ${rawUrl}`);
+      errors.push(`[sitemap.xml] Invalid child sitemap URL: ${rawUrl}`);
       continue;
     }
-
-    if (parsed.protocol !== "https:") {
-      errors.push(`Non-HTTPS URL in sitemap: ${rawUrl}`);
-    }
-    if (parsed.hostname !== ALLOWED_HOST) {
-      errors.push(`Unexpected host "${parsed.hostname}" (expected ${ALLOWED_HOST}): ${rawUrl}`);
-    }
-    if (parsed.search || parsed.hash) {
-      errors.push(`Sitemap URL must not contain query string or hash: ${rawUrl}`);
-    }
-    if (parsed.pathname.length > 1 && parsed.pathname.endsWith("/")) {
-      errors.push(`Sitemap URL has trailing slash: ${rawUrl}`);
+    if (parsed.protocol !== "https:" || parsed.hostname !== ALLOWED_HOST) {
+      errors.push(`[sitemap.xml] Child sitemap URL must be HTTPS on ${ALLOWED_HOST}: ${rawUrl}`);
     }
 
-    if (seen.has(rawUrl)) {
-      errors.push(`Duplicate URL in sitemap: ${rawUrl}`);
-    }
-    seen.add(rawUrl);
-
-    // Check lastmod if present
     const lastmodMatch = block.match(/<lastmod>([^<]*)<\/lastmod>/);
     if (lastmodMatch) {
       const dateStr = lastmodMatch[1].trim();
       if (!ISO_DATE_RE.test(dateStr) || Number.isNaN(Date.parse(dateStr))) {
-        errors.push(`Invalid <lastmod> date "${dateStr}" for ${rawUrl}`);
+        errors.push(`[sitemap.xml] Invalid <lastmod> date "${dateStr}" for child sitemap ${rawUrl}`);
       }
     }
 
-    // Check robots.txt disallow & forbidden paths
-    const pathname = parsed.pathname;
-    if (FORBIDDEN_PATHS.has(pathname.toLowerCase())) {
-      errors.push(`Forbidden/noindexed path found in sitemap: ${pathname}`);
+    const fname = path.basename(parsed.pathname);
+    if (seenChildFiles.has(fname)) {
+      errors.push(`[sitemap.xml] Duplicate child sitemap reference: ${fname}`);
+      continue;
     }
-    const blockedRule = isBlockedByRobots(pathname, robotsGroups);
-    if (blockedRule) {
-      errors.push(`Sitemap URL "${pathname}" is disallowed by robots.txt rule "${blockedRule}".`);
+    seenChildFiles.add(fname);
+    childFiles.push(fname);
+
+    const childPath = path.join(baseDir, fname);
+    if (!fs.existsSync(childPath)) {
+      errors.push(`[sitemap.xml] Referenced child sitemap file not found: ${childPath}`);
+      continue;
     }
 
-    // Check URL maps to a real route
-    if (VALID_STATIC_ROUTES.has(pathname)) {
-      coreCount++;
-    } else if (pathname.startsWith("/tools/")) {
-      const slug = pathname.slice("/tools/".length);
-      if (!validSlugs.has(slug)) {
-        errors.push(`Tool URL "${pathname}" does not map to a real tool slug in registry.`);
-      } else {
-        toolCount++;
-      }
-    } else if (pathname.startsWith("/news/")) {
-      const slug = pathname.slice("/news/".length);
-      if (!validSlugs.has(slug)) {
-        errors.push(`Guide URL "${pathname}" does not map to a real guide slug in registry.`);
-      } else {
-        guideCount++;
-      }
-    } else {
-      errors.push(`Sitemap URL "${pathname}" does not map to a known public route.`);
+    const childXml = fs.readFileSync(childPath, "utf-8");
+    validateUrlsetXml(childXml, fname, { errors, seen, robotsGroups, validSlugs, counts });
+  }
+
+  for (const expectedChild of EXPECTED_CHILD_SITEMAPS) {
+    if (!seenChildFiles.has(expectedChild)) {
+      errors.push(`[sitemap.xml] Missing expected child sitemap "${expectedChild}".`);
     }
   }
 
@@ -214,7 +328,8 @@ export function validateSitemap(
     ok: errors.length === 0,
     errors,
     count: seen.size,
-    breakdown: { coreCount, toolCount, guideCount },
+    childFiles,
+    breakdown: counts,
   };
 }
 
@@ -231,6 +346,6 @@ if (isDirectRun) {
     process.exit(1);
   }
   console.log(
-    `[sitemap validator] PASSED — ${result.count} unique valid HTTPS URLs (core: ${result.breakdown.coreCount}, tools: ${result.breakdown.toolCount}, guides: ${result.breakdown.guideCount}).`,
+    `[sitemap validator] PASSED — sitemap index (${result.childFiles.join(", ")}) with ${result.count} unique valid HTTPS URLs (core: ${result.breakdown.coreCount}, tools: ${result.breakdown.toolCount}, guides: ${result.breakdown.guideCount}).`,
   );
 }

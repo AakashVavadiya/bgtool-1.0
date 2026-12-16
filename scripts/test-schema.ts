@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { readAllSitemapUrls } from "./validate-sitemap.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -190,9 +191,8 @@ export async function runSchemaTest(): Promise<{
     };
   }
 
-  const xml = fs.readFileSync(sitemapPath, "utf-8");
-  const locs = Array.from(xml.matchAll(/<loc>(.*?)<\/loc>/g)).map((m) => m[1]!.trim());
-  const routes = locs.map((u) => new URL(u).pathname || "/");
+  const { urls: locs } = readAllSitemapUrls(sitemapPath);
+  const routes = locs.map((u: string) => new URL(u).pathname || "/");
 
   const mod = await import(pathToFileURL(serverPath).href);
   const srv = mod.default;
