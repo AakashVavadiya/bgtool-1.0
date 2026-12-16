@@ -499,6 +499,7 @@ export function PhotoEditorStudio() {
   const [isExporting, setIsExporting] = useState<boolean>(false);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(true);
   const [isNativeFullscreen, setIsNativeFullscreen] = useState<boolean>(false);
+  const [mobilePanelOpen, setMobilePanelOpen] = useState<boolean>(true);
 
   // Refs
   const studioRootRef = useRef<HTMLDivElement | null>(null);
@@ -1414,18 +1415,18 @@ export function PhotoEditorStudio() {
       ref={studioRootRef}
       className={
         isFullscreen
-          ? "fixed inset-0 z-[100] h-screen w-screen bg-card flex flex-col overflow-hidden"
+          ? "fixed inset-0 z-[100] h-[100dvh] w-screen bg-card flex flex-col overflow-hidden"
           : "w-full rounded-3xl border border-border bg-card shadow-xl overflow-hidden flex flex-col"
       }
     >
       {hiddenInputs}
 
-      {/* TOP STUDIO TOOLBAR */}
-      <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-border bg-secondary/40 px-3 py-2 sm:px-4">
+      {/* TOP STUDIO TOOLBAR (single compact row on mobile, full 3-group bar on desktop) */}
+      <div className="shrink-0 flex items-center justify-between gap-1.5 sm:gap-2 border-b border-border bg-secondary/40 px-2 py-1.5 sm:px-4 sm:py-2 overflow-x-auto scrollbar-none">
         {/* Left: Brand (in Fullscreen) + File + Undo/Redo + Quick Enhance */}
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
           {isFullscreen && (
-            <div className="hidden md:flex items-center gap-1.5 pr-2 mr-1 border-r border-border">
+            <div className="hidden lg:flex items-center gap-1.5 pr-2 mr-1 border-r border-border">
               <span className="font-display text-sm font-black tracking-tight text-foreground">
                 bg<span className="text-accent">.</span>
               </span>
@@ -1435,52 +1436,48 @@ export function PhotoEditorStudio() {
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold hover:border-accent/50 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg sm:rounded-xl border border-border bg-card px-2 py-1.5 sm:px-3 text-xs font-semibold hover:border-accent/50 cursor-pointer"
             title="Open another photo"
           >
             <Upload className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Open</span>
+            <span className="hidden md:inline">Open</span>
           </button>
-
-          <div className="h-5 w-px bg-border mx-0.5" />
 
           <button
             type="button"
             onClick={undo}
             disabled={historyIndex <= 0}
-            className="rounded-xl border border-border bg-card p-1.5 text-foreground disabled:opacity-35 hover:border-accent/50 cursor-pointer disabled:cursor-not-allowed"
+            className="rounded-lg sm:rounded-xl border border-border bg-card p-1.5 text-foreground disabled:opacity-35 hover:border-accent/50 cursor-pointer disabled:cursor-not-allowed"
             title="Undo (Ctrl+Z)"
             aria-label="Undo"
           >
-            <Undo2 className="h-4 w-4" />
+            <Undo2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
           </button>
           <button
             type="button"
             onClick={redo}
             disabled={historyIndex >= history.length - 1}
-            className="rounded-xl border border-border bg-card p-1.5 text-foreground disabled:opacity-35 hover:border-accent/50 cursor-pointer disabled:cursor-not-allowed"
+            className="rounded-lg sm:rounded-xl border border-border bg-card p-1.5 text-foreground disabled:opacity-35 hover:border-accent/50 cursor-pointer disabled:cursor-not-allowed"
             title="Redo (Ctrl+Shift+Z)"
             aria-label="Redo"
           >
-            <Redo2 className="h-4 w-4" />
+            <Redo2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
           </button>
-
-          <div className="h-5 w-px bg-border mx-0.5" />
 
           <button
             type="button"
             onClick={handleAutoEnhance}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-accent/15 border border-accent/30 text-accent px-3 py-1.5 text-xs font-bold hover:bg-accent/25 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-lg sm:rounded-xl bg-accent/15 border border-accent/30 text-accent px-2 py-1.5 sm:px-3 text-xs font-bold hover:bg-accent/25 transition-colors cursor-pointer"
             title="Auto-balance exposure, contrast & vibrance from histogram"
           >
             <Wand2 className="h-3.5 w-3.5" />
-            <span>Auto Enhance</span>
+            <span className="hidden sm:inline">Auto Enhance</span>
           </button>
 
           <button
             type="button"
             onClick={handleResetAll}
-            className="inline-flex items-center gap-1 rounded-xl border border-border bg-card px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground cursor-pointer"
+            className="hidden sm:inline-flex items-center gap-1 rounded-xl border border-border bg-card px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground cursor-pointer"
             title="Reset all adjustments, crops, strokes, and layers"
           >
             <RotateCcw className="h-3.5 w-3.5" />
@@ -1489,7 +1486,7 @@ export function PhotoEditorStudio() {
         </div>
 
         {/* Center: Zoom & Before/After Compare */}
-        <div className="flex items-center gap-1.5">
+        <div className="hidden md:flex items-center gap-1.5 shrink-0">
           <button
             type="button"
             onClick={() => setZoom((z) => Math.max(0.25, Number((z - 0.25).toFixed(2))))}
@@ -1548,12 +1545,25 @@ export function PhotoEditorStudio() {
           </button>
         </div>
 
-        {/* Right: Quick Export & Export Options */}
-        <div className="flex items-center gap-1.5">
+        {/* Right: Split (mobile) + Quick Export & Fullscreen */}
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => setCompareSplit((v) => !v)}
+            className={`md:hidden inline-flex items-center rounded-lg border p-1.5 text-xs font-semibold cursor-pointer ${
+              compareSplit
+                ? "border-accent bg-accent text-white"
+                : "border-border bg-card text-foreground"
+            }`}
+            title="Split Before / After"
+            aria-label="Split Before and After"
+          >
+            <SplitSquareHorizontal className="h-3.5 w-3.5" />
+          </button>
           <button
             type="button"
             onClick={handleCopyClipboard}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-2.5 py-1.5 text-xs font-semibold hover:border-accent/50 cursor-pointer"
+            className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-2.5 py-1.5 text-xs font-semibold hover:border-accent/50 cursor-pointer"
             title="Copy PNG to clipboard"
           >
             <Copy className="h-3.5 w-3.5" />
@@ -1562,7 +1572,7 @@ export function PhotoEditorStudio() {
           <button
             type="button"
             onClick={() => setShowExportPanel((v) => !v)}
-            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold cursor-pointer ${
+            className={`inline-flex items-center gap-1 rounded-lg sm:rounded-xl border px-2 py-1.5 sm:px-3 text-xs font-semibold cursor-pointer ${
               showExportPanel
                 ? "border-accent bg-accent/10 text-accent"
                 : "border-border bg-card hover:border-accent/50"
@@ -1574,18 +1584,16 @@ export function PhotoEditorStudio() {
             type="button"
             disabled={isExporting}
             onClick={handleDownload}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-foreground px-4 py-1.5 text-xs font-bold text-background shadow-md hover:opacity-90 transition-all cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1 sm:gap-1.5 rounded-lg sm:rounded-xl bg-foreground px-2.5 py-1.5 sm:px-4 text-xs font-bold text-background shadow-md hover:opacity-90 transition-all cursor-pointer disabled:opacity-50"
           >
             <Download className="h-3.5 w-3.5" />
-            <span>{isExporting ? "Exporting..." : "Export"}</span>
+            <span>{isExporting ? "..." : "Export"}</span>
           </button>
-
-          <div className="h-5 w-px bg-border mx-0.5" />
 
           <button
             type="button"
             onClick={toggleNativeFullscreen}
-            className="rounded-xl border border-border bg-card p-1.5 text-muted-foreground hover:text-foreground hover:border-accent/50 cursor-pointer"
+            className="hidden sm:inline-flex rounded-xl border border-border bg-card p-1.5 text-muted-foreground hover:text-foreground hover:border-accent/50 cursor-pointer"
             title={isNativeFullscreen ? "Exit browser fullscreen" : "True monitor fullscreen (hide browser bar)"}
             aria-label="Toggle browser fullscreen"
           >
@@ -1600,7 +1608,7 @@ export function PhotoEditorStudio() {
               }
               setIsFullscreen((v) => !v);
             }}
-            className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-semibold cursor-pointer ${
+            className={`inline-flex items-center gap-1 rounded-lg sm:rounded-xl border px-2 py-1.5 sm:px-2.5 text-xs font-semibold cursor-pointer ${
               isFullscreen
                 ? "border-border bg-card text-foreground hover:border-destructive/50 hover:text-destructive"
                 : "border-accent/40 bg-accent/10 text-accent hover:bg-accent/20"
@@ -1900,16 +1908,16 @@ export function PhotoEditorStudio() {
         </div>
       )}
 
-      {/* MAIN 3-COLUMN PHOTOSHOP WORKSPACE */}
+      {/* MAIN WORKSPACE: Responsive Mobile Flex Column -> Desktop 3-Column Photoshop Grid */}
       <div
         className={
           isFullscreen
-            ? "flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[60px_1fr_380px] overflow-hidden"
-            : "grid grid-cols-1 lg:grid-cols-[58px_1fr_360px] min-h-[680px]"
+            ? "flex-1 min-h-0 flex flex-col lg:grid lg:grid-cols-[60px_1fr_380px] overflow-hidden"
+            : "flex flex-col lg:grid lg:grid-cols-[58px_1fr_360px] lg:min-h-[680px]"
         }
       >
-        {/* LEFT PHOTOSHOP TOOL RAIL */}
-        <aside className="flex lg:flex-col items-center justify-start gap-1.5 border-b lg:border-b-0 lg:border-r border-border bg-secondary/30 p-2 overflow-x-auto lg:overflow-visible">
+        {/* LEFT PHOTOSHOP TOOL RAIL (compact horizontal strip on mobile) */}
+        <aside className="shrink-0 flex lg:flex-col items-center justify-start gap-1 lg:gap-1.5 border-b lg:border-b-0 lg:border-r border-border bg-secondary/30 px-2 py-1.5 lg:p-2 overflow-x-auto lg:overflow-visible scrollbar-none">
           {toolButtons.map((t) => {
             const Icon = t.icon;
             const isActive = activeTool === t.id;
@@ -1919,33 +1927,36 @@ export function PhotoEditorStudio() {
                 type="button"
                 onClick={() => {
                   setActiveTool(t.id);
-                  if (t.id === "text") toast.info("Click anywhere on the photo to place a new text layer");
-                  if (t.id === "shape") toast.info("Click anywhere on the photo to place a shape layer");
+                  if (t.id === "crop" || t.id === "brush" || t.id === "eraser" || t.id === "spot-blur") {
+                    setMobilePanelOpen(false);
+                  }
+                  if (t.id === "text") toast.info("Tap anywhere on the photo to place a text layer");
+                  if (t.id === "shape") toast.info("Tap anywhere on the photo to place a shape layer");
                 }}
                 title={`${t.label} (${t.keyHint})`}
                 aria-label={t.label}
-                className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-all cursor-pointer ${
+                className={`relative flex h-8 w-8 lg:h-10 lg:w-10 shrink-0 items-center justify-center rounded-lg lg:rounded-xl transition-all cursor-pointer ${
                   isActive
                     ? "bg-accent text-white shadow-md"
                     : "text-muted-foreground hover:bg-card hover:text-foreground"
                 }`}
               >
                 <Icon className="h-4 w-4" />
-                <span className="absolute bottom-0.5 right-1 text-[8px] font-mono opacity-65">
+                <span className="hidden lg:block absolute bottom-0.5 right-1 text-[8px] font-mono opacity-65">
                   {t.keyHint}
                 </span>
               </button>
             );
           })}
 
-          <div className="h-6 w-px lg:h-px lg:w-6 bg-border my-1 shrink-0" />
+          <div className="h-5 w-px lg:h-px lg:w-6 bg-border mx-0.5 lg:my-1 shrink-0" />
 
           <button
             type="button"
             onClick={() => overlayInputRef.current?.click()}
             title="Add Overlay Image / Logo Layer"
             aria-label="Add Overlay Image Layer"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-muted-foreground hover:bg-card hover:text-foreground transition-all cursor-pointer"
+            className="flex h-8 w-8 lg:h-10 lg:w-10 shrink-0 items-center justify-center rounded-lg lg:rounded-xl text-muted-foreground hover:bg-card hover:text-foreground transition-all cursor-pointer"
           >
             <ImagePlus className="h-4 w-4" />
           </button>
@@ -1953,8 +1964,8 @@ export function PhotoEditorStudio() {
 
         {/* CENTER INTERACTIVE CANVAS VIEWPORT */}
         <div
-          className={`relative flex items-center justify-center overflow-hidden bg-zinc-900/95 dark:bg-zinc-950 p-4 sm:p-6 select-none ${
-            isFullscreen ? "h-full min-h-0" : "min-h-[460px] lg:min-h-[680px]"
+          className={`relative flex-1 min-h-0 w-full flex items-center justify-center overflow-hidden bg-zinc-900/95 dark:bg-zinc-950 p-3 sm:p-5 select-none ${
+            isFullscreen ? "lg:h-full" : "min-h-[340px] lg:min-h-[680px]"
           }`}
           style={{
             backgroundImage:
@@ -1963,7 +1974,7 @@ export function PhotoEditorStudio() {
           }}
         >
           <div
-            className="relative inline-block shadow-2xl transition-transform duration-75"
+            className="relative inline-flex max-h-full max-w-full items-center justify-center shadow-2xl transition-transform duration-75"
             style={{
               transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
               transformOrigin: "center center",
@@ -1980,8 +1991,12 @@ export function PhotoEditorStudio() {
               onPointerDown={handleCanvasPointerDown}
               onPointerMove={handleCanvasPointerMove}
               onPointerUp={handleCanvasPointerUp}
-              className={`block max-w-full w-auto h-auto touch-none ${
-                isFullscreen ? "max-h-[calc(100vh-140px)]" : "max-h-[600px]"
+              className={`block max-w-full w-auto h-auto object-contain touch-none ${
+                isFullscreen
+                  ? mobilePanelOpen
+                    ? "max-h-[42dvh] lg:max-h-[calc(100dvh-132px)]"
+                    : "max-h-[calc(100dvh-160px)] lg:max-h-[calc(100dvh-132px)]"
+                  : "max-h-[55dvh] lg:max-h-[600px]"
               } ${
                 activeTool === "pan"
                   ? "cursor-grab active:cursor-grabbing"
@@ -2090,61 +2105,109 @@ export function PhotoEditorStudio() {
           </div>
 
           {/* Bottom-left live dimensions & active tool HUD */}
-          <div className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-2 rounded-full bg-black/70 backdrop-blur-md px-3 py-1 text-[10px] font-mono text-zinc-200 border border-white/10">
-            <span>{fullOutputDims.w} × {fullOutputDims.h} px</span>
+          <div className="pointer-events-none absolute bottom-2 left-2 sm:bottom-3 sm:left-3 flex items-center gap-1.5 sm:gap-2 rounded-full bg-black/70 backdrop-blur-md px-2.5 py-1 text-[10px] font-mono text-zinc-200 border border-white/10">
+            <span>{fullOutputDims.w}×{fullOutputDims.h}</span>
             <span className="text-zinc-500">|</span>
-            <span>{snapshot.layers.length} layer{snapshot.layers.length === 1 ? "" : "s"}</span>
+            <span>{snapshot.layers.length}L</span>
             {snapshot.activePreset !== "original" && (
               <>
                 <span className="text-zinc-500">|</span>
-                <span className="text-accent font-bold">
+                <span className="text-accent font-bold truncate max-w-[95px] sm:max-w-none">
                   {STUDIO_PRESETS.find((p) => p.id === snapshot.activePreset)?.name}
                 </span>
               </>
             )}
           </div>
+
+          {/* Mobile quick Before + Reset pills (bottom-right of canvas) */}
+          <div className="lg:hidden absolute bottom-2 right-2 flex items-center gap-1.5">
+            <button
+              type="button"
+              onTouchStart={() => setHoldingCompare(true)}
+              onTouchEnd={() => setHoldingCompare(false)}
+              onMouseDown={() => setHoldingCompare(true)}
+              onMouseUp={() => setHoldingCompare(false)}
+              onMouseLeave={() => setHoldingCompare(false)}
+              className="rounded-full bg-black/75 border border-white/15 px-2.5 py-1 text-[10px] font-bold text-white select-none cursor-pointer"
+            >
+              Hold Before
+            </button>
+            <button
+              type="button"
+              onClick={handleResetAll}
+              className="rounded-full bg-black/75 border border-white/15 p-1.5 text-zinc-200 cursor-pointer"
+              aria-label="Reset all edits"
+              title="Reset all"
+            >
+              <RotateCcw className="h-3 w-3" />
+            </button>
+          </div>
         </div>
 
-        {/* RIGHT PHOTOSHOP INSPECTOR PANEL */}
+        {/* RIGHT INSPECTOR (Desktop Side Panel / Mobile Collapsible Bottom Drawer) */}
         <aside
-          className={`flex flex-col border-t lg:border-t-0 lg:border-l border-border bg-card ${
-            isFullscreen ? "h-full min-h-0 overflow-hidden" : "max-h-[720px]"
+          className={`shrink-0 flex flex-col border-t lg:border-t-0 lg:border-l border-border bg-card transition-all ${
+            isFullscreen
+              ? `${mobilePanelOpen ? "h-[38dvh]" : "h-auto"} lg:h-full lg:min-h-0 overflow-hidden`
+              : `${mobilePanelOpen ? "max-h-[420px]" : "h-auto"} lg:max-h-[720px]`
           }`}
         >
-          {/* Inspector Tabs */}
-          <div className="grid grid-cols-4 border-b border-border bg-secondary/30 p-1 gap-1">
-            {(
-              [
-                { id: "adjust", label: "Adjust", icon: SunMedium },
-                { id: "presets", label: "Presets", icon: Sparkles },
-                { id: "effects", label: "Effects", icon: Palette },
-                { id: "layers", label: `Layers${snapshot.layers.length ? ` (${snapshot.layers.length})` : ""}`, icon: Layers },
-              ] as const
-            ).map((tab) => {
-              const Icon = tab.icon;
-              const active = rightTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setRightTab(tab.id)}
-                  className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-2 text-[10px] font-bold transition-all cursor-pointer ${
-                    active
-                      ? "bg-card text-foreground shadow-xs border border-border"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  <Icon className={`h-3.5 w-3.5 ${active ? "text-accent" : ""}`} />
-                  <span className="truncate max-w-full px-0.5">{tab.label}</span>
-                </button>
-              );
-            })}
+          {/* Inspector Tabs + Mobile Collapse Toggle */}
+          <div className="shrink-0 flex items-center border-b border-border bg-secondary/30 p-1 gap-1">
+            <div className="flex-1 grid grid-cols-4 gap-1">
+              {(
+                [
+                  { id: "adjust", label: "Adjust", icon: SunMedium },
+                  { id: "presets", label: "Presets", icon: Sparkles },
+                  { id: "effects", label: "Effects", icon: Palette },
+                  { id: "layers", label: `Layers${snapshot.layers.length ? ` (${snapshot.layers.length})` : ""}`, icon: Layers },
+                ] as const
+              ).map((tab) => {
+                const Icon = tab.icon;
+                const active = rightTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => {
+                      setRightTab(tab.id);
+                      setMobilePanelOpen(true);
+                    }}
+                    className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 lg:py-2 text-[10px] font-bold transition-all cursor-pointer ${
+                      active && mobilePanelOpen
+                        ? "bg-card text-foreground shadow-xs border border-border"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    <Icon className={`h-3.5 w-3.5 ${active ? "text-accent" : ""}`} />
+                    <span className="truncate max-w-full px-0.5">{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <button
+              type="button"
+              onClick={() => setMobilePanelOpen((v) => !v)}
+              className="lg:hidden shrink-0 flex flex-col items-center justify-center rounded-xl border border-border bg-card px-2.5 py-2 text-[10px] font-bold text-muted-foreground hover:text-foreground cursor-pointer"
+              aria-label={mobilePanelOpen ? "Collapse settings panel" : "Expand settings panel"}
+              title={mobilePanelOpen ? "Hide panel for full photo view" : "Show settings panel"}
+            >
+              <span>{mobilePanelOpen ? "▾" : "▴"}</span>
+            </button>
           </div>
 
-          {/* Scrollable Inspector Body */}
-          <div className="flex-1 overflow-y-auto p-3.5 space-y-4">
-            {/* Live Histogram at top of Adjust & Presets tabs */}
-            {(rightTab === "adjust" || rightTab === "presets") && <HistogramWidget data={histogram} />}
+          {/* Scrollable Inspector Body (collapsible on mobile, always open on desktop) */}
+          <div
+            className={`${
+              mobilePanelOpen ? "block" : "hidden lg:block"
+            } flex-1 min-h-0 overflow-y-auto p-3 lg:p-3.5 space-y-3.5`}
+          >
+            {/* Live Histogram (Desktop always visible; hidden on compact mobile drawer to save space) */}
+            {(rightTab === "adjust" || rightTab === "presets") && (
+              <div className="hidden lg:block">
+                <HistogramWidget data={histogram} />
+              </div>
+            )}
 
             {/* ==================== TAB 1: ADJUST ==================== */}
             {rightTab === "adjust" && (
