@@ -186,8 +186,11 @@ function resolveCanonicalRedirectPath(pathname: string): string {
     return "/chat";
   }
 
-  // 2. Strip trailing slashes on non-root public paths (e.g. /pricing/ -> /pricing)
-  const trimmed = decoded.length > 1 && !decoded.startsWith("/api/") ? decoded.replace(/\/+$/, "") : decoded;
+  // 2. Strip trailing slashes on non-root public paths (e.g. /pricing/ -> /pricing, // -> /)
+  const trimmed =
+    decoded.length > 1 && !decoded.startsWith("/api/")
+      ? decoded.replace(/\/+$/, "") || "/"
+      : decoded;
 
   // 2.5 Canonical single auth URL pattern: /auth -> /login (301)
   if (trimmed === "/auth") {

@@ -1,28 +1,40 @@
-# Twin Tool Pair Technical Audit (`pair-differences.md`)
+# Twin Tool Pair Technical Audit & Final Differentiation Plan (`pair-differences.md`)
 
-Audited on **2026-12-16** by reading the actual converter implementations, registries, and catalog configs in `src/lib/pdf-converters/*`, `src/lib/to-pdf-converters/*`, and `src/lib/tools-catalog/*`.
-
-> **Important Finding:** Across all 7 pairs, both slugs currently invoke the **exact same converter function**, run **in-browser**, produce the **exact same output format**, carry the **same options/limits**, and have the **same credit/token cost**. No technical engine differences were invented. All 7 pairs are flagged under **NEEDS OWNER CONFIRMATION**.
+Audited on **2026-12-16** by inspecting the actual converter implementations, registries, and catalog configs in `src/lib/pdf-converters/*`, `src/lib/to-pdf-converters/*`, and `src/lib/tools-catalog/*`.
+Updated with **Owner Confirmed Hybrid Decision (2026-12-16)**.
 
 ---
 
-## Pair-by-Pair Verified Code Facts
+## Ground Rules (Binding for Phases 2–4)
 
-| # | Pair | Engine Function Called | Processing Location | Output Format | Input `accept` / Options Difference in Code | Real Technical Difference? |
+1. **Never invent differences:** Never claim differences in conversion quality, layout fidelity, speed, or engine that do not exist in code.
+2. **Honest framing (no defensive headline):** Do NOT write *"both pages use the same converter"* as a headline. State what is factually true: e.g., *"Both tools produce a .docx file. This page is built for people working with `<format/workflow>`."*
+3. **Strict self-referencing canonicals:** Every live page has its own self-referencing HTTPS canonical (`https://bg.tools/tools/<slug>`). Never canonicalise a twin to its pair.
+4. **Twin intro similarity < 50%:** Enforced by `npm run seo:validate` in Phase 2+.
+5. **Protected files untouched:** Any input-filter differentiation is implemented strictly in route-level config or `src/lib/to-pdf-converters/types.ts` (never inside `InteractiveToolWorkspace.tsx` or `PdfToolWorkspace.tsx`).
+
+---
+
+## Pair-by-Pair Audit & Confirmed Approach
+
+| # | Pair | `canonicalGroup` | Verified Engine in Code | What Is Genuinely Different | Format / Intent Angle Only | Confirmed Status |
 |---|---|---|---|---|---|---|
-| 1 | `pdf-to-word` vs `pdf-to-docx` | Both call `convertPdfToDocx(buffer, safeBase, options)` (`src/lib/pdf-converters/index.ts:76-78`) | Browser (client JS) | `.docx` (OOXML) | Identical (`supportsLayoutMode: true`, same MIME/ext in `src/lib/pdf-converters/types.ts:45-66`). Only UI label differs (`Microsoft Word (DOCX)` vs `Word Document (DOCX)`). | **None in code** |
-| 2 | `pdf-to-excel` vs `pdf-to-xlsx` | Both call `convertPdfToXlsx(buffer, safeBase, options)` (`src/lib/pdf-converters/index.ts:80-82`) | Browser (client JS) | `.xlsx` (OOXML) | Identical (`supportsSheetMode: true`, same MIME/ext in `src/lib/pdf-converters/types.ts:67-88`). Only UI label differs (`Microsoft Excel (XLSX)` vs `Excel Workbook (XLSX)`). | **None in code** |
-| 3 | `pdf-to-powerpoint` vs `pdf-to-pptx` | Both call `convertPdfToPptx(buffer, safeBase, options)` (`src/lib/pdf-converters/index.ts:84-86`) | Browser (client JS) | `.pptx` (OOXML) | Identical (`supportsLayoutMode: true`, same MIME/ext in `src/lib/pdf-converters/types.ts:89-110`). Only UI label differs (`PowerPoint Deck (PPTX)` vs `PowerPoint Presentation (PPTX)`). | **None in code** |
-| 4 | `word-to-pdf` vs `docx-to-pdf` | Both call `convertDocxOrDocToPdf(primary.buffer, baseName, options)` (`src/lib/to-pdf-converters/index.ts:110-113`) | Browser (client JS) | `.pdf` | Both accept `.docx,.doc` (`src/lib/to-pdf-converters/types.ts:58-79`). Minor MIME-filter difference: `word-to-pdf` includes `application/msword` + OOXML MIME; `docx-to-pdf` lists OOXML MIME only (though `.doc` is still in `accept`). Same converter & limits (`multiFile: false`). | **Minor UI/MIME only (same engine)** |
-| 5 | `excel-to-pdf` vs `xlsx-to-pdf` | Both call `convertXlsxOrXlsToPdf(primary.buffer, baseName, options)` (`src/lib/to-pdf-converters/index.ts:115-118`) | Browser (client JS) | `.pdf` | Both accept `.xlsx,.xls,.csv` (`src/lib/to-pdf-converters/types.ts:91-112`). Minor MIME-filter difference: `excel-to-pdf` includes `application/vnd.ms-excel`; `xlsx-to-pdf` lists OOXML MIME only. Same converter & limits (`multiFile: false`). | **Minor UI/MIME only (same engine)** |
-| 6 | `powerpoint-to-pdf` vs `pptx-to-pdf` | Both call `convertPptxOrPptToPdf(primary.buffer, baseName, options)` (`src/lib/to-pdf-converters/index.ts:120-123`) | Browser (client JS) | `.pdf` | Both accept `.pptx,.ppt` (`src/lib/to-pdf-converters/types.ts:124-145`). Minor MIME-filter difference: `powerpoint-to-pdf` includes `application/vnd.ms-powerpoint`; `pptx-to-pdf` lists OOXML MIME only. Same converter & limits (`multiFile: false`). | **Minor UI/MIME only (same engine)** |
-| 7 | `pub-to-pdf` vs `publisher-to-pdf` | Both call `convertPubToPdf(primary.buffer, baseName, options)` (`src/lib/to-pdf-converters/index.ts:159-161`) | Browser (client JS) | `.pdf` | Identical (`accept: ".pub,application/x-mspublisher"`, `multiFile: false`, same `sourceBadge: "PUB"` in `src/lib/to-pdf-converters/types.ts:333-354`). Only button label differs (`Convert PUB to PDF` vs `Convert Publisher to PDF`). | **None in code** |
+| 1 | `word-to-pdf` vs `docx-to-pdf` | `word-to-pdf-family` | Both call `convertDocxOrDocToPdf` (`src/lib/to-pdf-converters/index.ts:110-113`), browser-side, `.pdf` output | **Input scope (real filter in `src/lib/to-pdf-converters/types.ts`):** `word-to-pdf` accepts `.doc` + `.docx` (plus legacy Word MIME `application/msword`); `docx-to-pdf` tightened in Phase 2 to accept **`.docx` only** (`application/vnd.openxmlformats-officedocument.wordprocessingml.document`). | Modern OOXML `.docx` vs mixed legacy `.doc`/`.docx` Word workflows; `"Which one should I use?"` two-way link block. | **DIFFERENTIATE (Hybrid: real input scope + copy)** |
+| 2 | `excel-to-pdf` vs `xlsx-to-pdf` | `excel-to-pdf-family` | Both call `convertXlsxOrXlsToPdf` (`src/lib/to-pdf-converters/index.ts:115-118`), browser-side, `.pdf` output | **Input scope (real filter in `src/lib/to-pdf-converters/types.ts`):** `excel-to-pdf` accepts `.xlsx`, `.xls`, and `.csv`; `xlsx-to-pdf` tightened in Phase 2 to accept **`.xlsx` only**. | Modern `.xlsx` workbooks vs mixed legacy `.xls`/`.csv`/`.xlsx` Excel files; `"Which one should I use?"` two-way link block. | **DIFFERENTIATE (Hybrid: real input scope + copy)** |
+| 3 | `powerpoint-to-pdf` vs `pptx-to-pdf` | `powerpoint-to-pdf-family` | Both call `convertPptxOrPptToPdf` (`src/lib/to-pdf-converters/index.ts:120-123`), browser-side, `.pdf` output | **Input scope (real filter in `src/lib/to-pdf-converters/types.ts`):** `powerpoint-to-pdf` accepts `.pptx` + `.ppt`; `pptx-to-pdf` tightened in Phase 2 to accept **`.pptx` only**. | Modern `.pptx` decks vs mixed legacy `.ppt`/`.pptx` PowerPoint decks; `"Which one should I use?"` two-way link block. | **DIFFERENTIATE (Hybrid: real input scope + copy)** |
+| 4 | `pdf-to-word` vs `pdf-to-docx` | `pdf-to-word-family` | Both call `convertPdfToDocx` (`src/lib/pdf-converters/index.ts:76-78`), browser-side, `.docx` output | **None in engine/output.** Both output `.docx` with identical options (`supportsLayoutMode: true`). | **Intent & audience only:** `pdf-to-word` = general Microsoft Word editing workflows (resumes, contracts, reports, school work); `pdf-to-docx` = `.docx` OOXML format focus (Google Docs, LibreOffice, Apple Pages, cross-suite compatibility & file-extension help). No false claims of better layout/accuracy/speed. | **DIFFERENTIATE (Intent angle; review at 8–12 weeks)** |
+| 5 | `pdf-to-excel` vs `pdf-to-xlsx` | `pdf-to-excel-family` | Both call `convertPdfToXlsx` (`src/lib/pdf-converters/index.ts:80-82`), browser-side, `.xlsx` output | **None in engine/output.** Both output `.xlsx` with identical options (`supportsSheetMode: true`). | **Intent & audience only:** `pdf-to-excel` = general Excel spreadsheet workflows (invoices, bank statements, financial tables); `pdf-to-xlsx` = `.xlsx` OOXML workbook format (Google Sheets, LibreOffice Calc, Numbers, workbook compatibility). | **DIFFERENTIATE (Intent angle; review at 8–12 weeks)** |
+| 6 | `pdf-to-powerpoint` vs `pdf-to-pptx` | `pdf-to-powerpoint-family` | Both call `convertPdfToPptx` (`src/lib/pdf-converters/index.ts:84-86`), browser-side, `.pptx` output | **None in engine/output.** Both output `.pptx` with identical options (`supportsLayoutMode: true`). | **Intent & audience only:** `pdf-to-powerpoint` = general PowerPoint slide-deck workflows (pitch decks, lecture handouts); `pdf-to-pptx` = `.pptx` OOXML format (Google Slides, Keynote, LibreOffice Impress, cross-platform slide compatibility). | **DIFFERENTIATE (Intent angle; review at 8–12 weeks)** |
+| 7 | `pub-to-pdf` vs `publisher-to-pdf` | `pub-to-pdf-family` | Both call `convertPubToPdf` (`src/lib/to-pdf-converters/index.ts:159-161`), browser-side, `.pdf` output | **None** (identical `.pub` input, identical `.pdf` output, identical `multiFile: false` limit). | Low-volume pair with no distinct technical or format scope. | **RECOMMEND MERGE (`301 /tools/publisher-to-pdf → /tools/pub-to-pdf`) — ON HOLD pending owner GSC check** |
+
+*(Legacy single-format tools `doc-to-pdf`, `xls-to-pdf`, and `ppt-to-pdf` remain separate, indexed pages with self-referencing canonicals as confirmed.)*
 
 ---
 
-## Implications for Phase 2–4 Differentiation (NEEDS OWNER CONFIRMATION)
+## 8–12 Week Search Console Review Checkpoints
 
-Per your Confirmation 2, **none** of these 7 pairs will be 301-merged; all 14 URLs stay live, indexed, self-canonicalized, and in `sitemap-tools.xml`. Because the underlying engines are identical today, please confirm how you want us to frame the **"Which one should I use?"** block on each twin pair in Phases 2–4:
-
-- **Option A (Honest Workflow/Format Framing — Recommended without code changes):** Explicitly state that both tools share the same browser conversion engine, while differentiating each page honestly by **user workflow & file-format focus** (e.g., `pdf-to-word` focuses on general Microsoft Word / Google Docs editing workflows & `.doc`/`.docx` compatibility; `pdf-to-docx` focuses on the OOXML `.docx` specification, layout fidelity modes, and cross-suite LibreOffice/Pages compatibility; `word-to-pdf` covers both legacy `.doc` and modern `.docx` Word files while `docx-to-pdf` focuses strictly on OOXML `.docx` files).
-- **Option B (Add Real Default Preset Differences in Code later):** e.g., give `pdf-to-word` default editable-text mode and `pdf-to-docx` default exact-layout mode, or restrict `docx-to-pdf`/`xlsx-to-pdf`/`pptx-to-pdf` strictly to OOXML inputs.
+Track the 3 PDF-to-Office `canonicalGroup` pairs (`pdf-to-word-family`, `pdf-to-excel-family`, `pdf-to-powerpoint-family`) in Google Search Console **8–12 weeks after Phase 4 goes live**:
+- Compare impressions, clicks, average position, and overlapping queries for each twin pair.
+- If Google consistently splits queries cleanly (e.g., `"pdf to word"` → `/tools/pdf-to-word` and `"pdf to docx"` → `/tools/pdf-to-docx`), keep both pages.
+- If one URL cannibalises or gets zero impressions while competing on identical queries, re-evaluate merging with a 1-hop 301 at that review.
+- Separately, for `publisher-to-pdf` → `pub-to-pdf`: **do not deploy the 301 redirect until the owner confirms after checking Search Console.** Both URLs stay HTTP `200` and in `sitemap-tools.xml` for now.

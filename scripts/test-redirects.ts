@@ -1,0 +1,285 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { readAllSitemapUrls } from "./validate-sitemap.mjs";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const ROOT = path.resolve(__dirname, "..");
+
+type ServerLike = {
+  fetch: (request: Request, env?: unknown, ctx?: unknown) => Promise<Response>;
+};
+
+const TWIN_PAIR_URLS = [
+  "/tools/pdf-to-word",
+  "/tools/pdf-to-docx",
+  "/tools/pdf-to-excel",
+  "/tools/pdf-to-xlsx",
+  "/tools/pdf-to-powerpoint",
+  "/tools/pdf-to-pptx",
+  "/tools/word-to-pdf",
+  "/tools/docx-to-pdf",
+  "/tools/excel-to-pdf",
+  "/tools/xlsx-to-pdf",
+  "/tools/powerpoint-to-pdf",
+  "/tools/pptx-to-pdf",
+  "/tools/pub-to-pdf",
+  "/tools/publisher-to-pdf",
+];
+
+async function followRedirects(
+  srv: ServerLike,
+  startUrl: string,
+  headers?: Record<string, string>,
+  maxHops = 5,
+): Promise<{ hops: Array<{ url: string; status: number; location: string | null }>; finalStatus: number; finalUrl: string }> {
+  const hops: Array<{ url: string; status: number; location: string | null }> = [];
+  let currentUrl = startUrl;
+  let currentHeaders = headers;
+
+  for (let i = 0; i <= maxHops; i++) {
+    const res = await srv.fetch(new Request(currentUrl, { headers: currentHeaders }), {}, {});
+    const loc = res.headers.get("location");
+    if (res.status >= 300 && res.status < 400 && loc) {
+      hops.push({ url: currentUrl, status: res.status, location: loc });
+      currentUrl = new URL(loc, currentUrl).toString();
+      // Subsequent hops simulate the browser requesting the canonical Location directly
+      currentHeaders = undefined;
+      continue;
+    }
+    return { hops, finalStatus: res.status, finalUrl: currentUrl };
+  }
+
+  return { hops, finalStatus: 0, finalUrl: currentUrl };
+}
+
+export async function runRedirectTest(): Promise<{
+  checkedRules: number;
+  sitemapRoutesChecked: number;
+  internalLinksChecked: number;
+  errors: string[];
+}> {
+  const serverPath = path.join(ROOT, "dist", "server", "server.js");
+  const sitemapPath = path.join(ROOT, "public", "sitemap.xml");
+  const errors: string[] = [];
+
+  if (!fs.existsSync(serverPath) || !fs.existsSync(sitemapPath)) {
+    return {
+      checkedRules: 0,
+      sitemapRoutesChecked: 0,
+      internalLinksChecked: 0,
+      errors: ["Build artifacts missing (dist/server/server.js or public/sitemap.xml). Run npm run build first."],
+    };
+  }
+
+  const mod = await import(pathToFileURL(serverPath).href);
+  const srv: ServerLike = mod.default;
+
+  // 1. Single-hop HTTP->HTTPS, www->apex, trailing-slash, and tracking-param normalization tests
+  const normalizationCases: Array<{
+    label: string;
+    url: string;
+    headers?: Record<string, string>;
+    expectedTarget: string;
+    expectedFinalStatus: number;
+  }> = [
+    {
+      label: "HTTP apex root -> HTTPS apex root",
+      url: "http://bg.tools/",
+      expectedTarget: "https://bg.tools/",
+      expectedFinalStatus: 200,
+    },
+    {
+      label: "HTTP www root -> HTTPS apex root (1 hop)",
+      url: "http://www.bg.tools/",
+      expectedTarget: "https://bg.tools/",
+      expectedFinalStatus: 200,
+    },
+    {
+      label: "HTTPS www root -> HTTPS apex root (1 hop)",
+      url: "https://www.bg.tools/",
+      expectedTarget: "https://bg.tools/",
+      expectedFinalStatus: 200,
+    },
+    {
+      label: "HTTP apex path -> HTTPS apex path (1 hop)",
+      url: "http://bg.tools/pricing",
+      expectedTarget: "https://bg.tools/pricing",
+      expectedFinalStatus: 200,
+    },
+    {
+      label: "HTTP www + trailing slash -> HTTPS apex no slash (1 hop)",
+      url: "http://www.bg.tools/pricing/",
+      expectedTarget: "https://bg.tools/pricing",
+      expectedFinalStatus: 200,
+    },
+    {
+      label: "HTTPS www + trailing slash on tool -> HTTPS apex no slash (1 hop)",
+      url: "https://www.bg.tools/tools/remove-background/",
+      expectedTarget: "https://bg.tools/tools/remove-background",
+      expectedFinalStatus: 200,
+    },
+    {
+      label: "HTTPS apex trailing slash on tool -> no slash (1 hop)",
+      url: "https://bg.tools/tools/remove-background/",
+      expectedTarget: "https://bg.tools/tools/remove-background",
+      expectedFinalStatus: 200,
+    },
+    {
+      label: "HTTPS apex multiple trailing slashes -> no slash (1 hop)",
+      url: "https://bg.tools/tools/remove-background///",
+      expectedTarget: "https://bg.tools/tools/remove-background",
+      expectedFinalStatus: 200,
+    },
+    {
+      label: "HTTPS apex trailing slash on guide -> no slash (1 hop)",
+      url: "https://bg.tools/news/remove-background/",
+      expectedTarget: "https://bg.tools/news/remove-background",
+      expectedFinalStatus: 200,
+    },
+    {
+      label: "HTTPS apex trailing slash on /faq/ -> /faq (1 hop)",
+      url: "https://bg.tools/faq/",
+      expectedTarget: "https://bg.tools/faq",
+      expectedFinalStatus: 200,
+    },
+    {
+      label: "HTTPS double root slash // -> / (1 hop)",
+      url: "https://bg.tools//",
+      expectedTarget: "https://bg.tools/",
+      expectedFinalStatus: 200,
+    },
+    {
+      label: "HTTP www + trailing slash + utm_source -> clean HTTPS apex (1 hop)",
+      url: "http://www.bg.tools/tools/remove-background/?utm_source=test",
+      expectedTarget: "https://bg.tools/tools/remove-background",
+      expectedFinalStatus: 200,
+    },
+    {
+      label: "Proxied X-Forwarded-Proto http + X-Forwarded-Host www -> HTTPS apex (1 hop)",
+      url: "http://127.0.0.1:3000/tools/merge-pdf/",
+      headers: {
+        "x-forwarded-proto": "http",
+        "x-forwarded-host": "www.bg.tools",
+      },
+      expectedTarget: "https://bg.tools/tools/merge-pdf",
+      expectedFinalStatus: 200,
+    },
+    {
+      label: "Unknown URL trailing slash -> 1 hop to 404",
+      url: "https://bg.tools/does-not-exist-redirect-test/",
+      expectedTarget: "https://bg.tools/does-not-exist-redirect-test",
+      expectedFinalStatus: 404,
+    },
+    {
+      label: "Legacy /auth/ -> /login (1 hop)",
+      url: "https://bg.tools/auth/",
+      expectedTarget: "https://bg.tools/login",
+      expectedFinalStatus: 200,
+    },
+    {
+      label: "Legacy /tools/remove-bg/ -> /tools/remove-background (1 hop)",
+      url: "https://bg.tools/tools/remove-bg/",
+      expectedTarget: "https://bg.tools/tools/remove-background",
+      expectedFinalStatus: 200,
+    },
+  ];
+
+  for (const tc of normalizationCases) {
+    const result = await followRedirects(srv, tc.url, tc.headers);
+    if (result.hops.length !== 1) {
+      errors.push(`[${tc.label}] expected exactly 1 redirect hop, got ${result.hops.length}: ${JSON.stringify(result.hops)}`);
+      continue;
+    }
+    if (result.hops[0]!.status !== 301) {
+      errors.push(`[${tc.label}] expected 301 status, got ${result.hops[0]!.status}`);
+    }
+    if (result.finalUrl !== tc.expectedTarget) {
+      errors.push(`[${tc.label}] expected target "${tc.expectedTarget}", got "${result.finalUrl}"`);
+    }
+    if (result.finalStatus !== tc.expectedFinalStatus) {
+      errors.push(`[${tc.label}] expected final status ${tc.expectedFinalStatus}, got ${result.finalStatus}`);
+    }
+  }
+
+  // 2. Confirm unknown URL without trailing slash returns direct 404 (0 hops)
+  const notFoundRes = await followRedirects(srv, "https://bg.tools/does-not-exist-redirect-test");
+  if (notFoundRes.hops.length !== 0 || notFoundRes.finalStatus !== 404) {
+    errors.push(`[404 check] expected direct 404 (0 hops), got ${notFoundRes.hops.length} hops, status ${notFoundRes.finalStatus}`);
+  }
+
+  // 3. Confirm ALL 14 twin-pair URLs + /image-tools + /pdf-tools return direct 200 (NO unintended redirects)
+  for (const p of [...TWIN_PAIR_URLS, "/image-tools", "/pdf-tools"]) {
+    const res = await followRedirects(srv, `https://bg.tools${p}`);
+    if (res.hops.length !== 0 || res.finalStatus !== 200) {
+      errors.push(`[no-redirect guard] ${p} expected direct 200 (0 hops), got ${res.hops.length} hops, final ${res.finalStatus}`);
+    }
+  }
+
+  // 4. Whole-site sitemap & internal-link redirect-chain crawl
+  const { urls } = readAllSitemapUrls(sitemapPath);
+  const internalTargets = new Set<string>();
+
+  for (const fullUrl of urls) {
+    const res = await srv.fetch(new Request(fullUrl), {}, {});
+    if (res.status !== 200) {
+      errors.push(`[sitemap direct 200] ${fullUrl} returned ${res.status} (location: ${res.headers.get("location") || "none"})`);
+      continue;
+    }
+    const html = await res.text();
+    const noScripts = html.replace(/<script\b[\s\S]*?<\/script>/gi, "");
+    for (const m of noScripts.matchAll(/<a\b[^>]*\bhref=["']([^"']+)["']/gi)) {
+      const href = m[1]!;
+      if (!href.startsWith("/") || href.startsWith("//")) continue;
+      if (href.startsWith("/api/v1/")) continue;
+      const cleanPath = href.split("#")[0]!;
+      if (!cleanPath) continue;
+      if (/\.(png|jpg|jpeg|webp|avif|svg|ico|xml|txt|json|pdf|zip)$/i.test(cleanPath)) continue;
+      internalTargets.add(cleanPath);
+    }
+  }
+
+  for (const target of internalTargets) {
+    const res = await followRedirects(srv, `https://bg.tools${target}`);
+    if (res.hops.length > 0) {
+      errors.push(
+        `[internal-link redirect] href="${target}" triggered ${res.hops.length} redirect hop(s) -> ${res.finalUrl} (${res.finalStatus})`,
+      );
+    } else if (res.finalStatus !== 200) {
+      errors.push(`[internal-link status] href="${target}" returned HTTP ${res.finalStatus}`);
+    }
+  }
+
+  return {
+    checkedRules: normalizationCases.length + 1 + TWIN_PAIR_URLS.length + 2,
+    sitemapRoutesChecked: urls.length,
+    internalLinksChecked: internalTargets.size,
+    errors,
+  };
+}
+
+const isDirectRun =
+  process.argv[1] &&
+  path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
+
+if (isDirectRun) {
+  runRedirectTest()
+    .then(({ checkedRules, sitemapRoutesChecked, internalLinksChecked, errors }) => {
+      if (errors.length > 0) {
+        console.error(`[redirect test] FAILED with ${errors.length} error(s):`);
+        for (const err of errors.slice(0, 30)) {
+          console.error(`  - ${err}`);
+        }
+        process.exit(1);
+      }
+      console.log(
+        `[redirect test] PASSED — ${checkedRules} redirect/guard rules verified (all 1-hop 301), ${sitemapRoutesChecked} sitemap URLs direct 200, ${internalLinksChecked} unique internal link targets crawled with 0 chains and 0 broken links.`,
+      );
+      process.exit(0);
+    })
+    .catch((err) => {
+      console.error(err);
+      process.exit(1);
+    });
+}

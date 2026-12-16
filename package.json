@@ -17,6 +17,7 @@
     "test:guards": "node scripts/test-production-guards.mjs",
     "test:schema": "npx tsx scripts/test-schema.ts",
     "test:alt": "npx tsx scripts/test-images-alt.ts",
+    "test:redirects": "npx tsx scripts/test-redirects.ts",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",

@@ -5,6 +5,7 @@ import { validateRobotsTxt } from "./test-robots.mjs";
 import { validateSitemap, readAllSitemapUrls } from "./validate-sitemap.mjs";
 import { runSchemaTest } from "./test-schema";
 import { runMetadataTest } from "./test-metadata";
+import { runRedirectTest } from "./test-redirects";
 import { tools, LEGACY_TOOL_SLUG_ALIASES } from "../src/lib/tools";
 import { getNewsArticles } from "../src/lib/news";
 import { execFileSync } from "node:child_process";
@@ -155,6 +156,16 @@ async function main() {
     errors.push(...schemaRes.errors.map((e) => `[schema] ${e}`));
   } else {
     console.log(`[seo:check] JSON-LD OK (${schemaRes.pagesChecked} pages, ${schemaRes.blocksChecked} blocks)`);
+  }
+
+  // 6.5 Redirect & redirect-chain check across whole site
+  const redirectRes = await runRedirectTest();
+  if (redirectRes.errors.length > 0) {
+    errors.push(...redirectRes.errors.map((e) => `[redirects] ${e}`));
+  } else {
+    console.log(
+      `[seo:check] redirects OK (${redirectRes.checkedRules} rules, ${redirectRes.sitemapRoutesChecked} sitemap 200s, ${redirectRes.internalLinksChecked} internal links, 0 chains)`,
+    );
   }
 
   // 7-10. Single-pass SSR HTML audit across ALL built indexable routes:
