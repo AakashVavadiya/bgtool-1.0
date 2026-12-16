@@ -44,6 +44,8 @@ const FORBIDDEN_PATHS = new Set([
   "/use-cases/product-photos",
   "/use-cases/white-background",
   "/use-cases/profile-photos",
+  "/tools/publisher-to-pdf",
+  "/news/publisher-to-pdf",
 ]);
 
 const EXPECTED_CHILD_SITEMAPS = [

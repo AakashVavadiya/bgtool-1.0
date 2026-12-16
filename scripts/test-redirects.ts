@@ -25,7 +25,6 @@ const TWIN_PAIR_URLS = [
   "/tools/powerpoint-to-pdf",
   "/tools/pptx-to-pdf",
   "/tools/pub-to-pdf",
-  "/tools/publisher-to-pdf",
 ];
 
 async function followRedirects(
@@ -182,6 +181,30 @@ export async function runRedirectTest(): Promise<{
       label: "Legacy /tools/remove-bg/ -> /tools/remove-background (1 hop)",
       url: "https://bg.tools/tools/remove-bg/",
       expectedTarget: "https://bg.tools/tools/remove-background",
+      expectedFinalStatus: 200,
+    },
+    {
+      label: "Merged /tools/publisher-to-pdf -> /tools/pub-to-pdf (1 hop)",
+      url: "https://bg.tools/tools/publisher-to-pdf",
+      expectedTarget: "https://bg.tools/tools/pub-to-pdf",
+      expectedFinalStatus: 200,
+    },
+    {
+      label: "Merged /tools/publisher-to-pdf/ -> /tools/pub-to-pdf (1 hop)",
+      url: "https://bg.tools/tools/publisher-to-pdf/",
+      expectedTarget: "https://bg.tools/tools/pub-to-pdf",
+      expectedFinalStatus: 200,
+    },
+    {
+      label: "Merged www /tools/publisher-to-pdf -> https apex /tools/pub-to-pdf (1 hop)",
+      url: "https://www.bg.tools/tools/publisher-to-pdf",
+      expectedTarget: "https://bg.tools/tools/pub-to-pdf",
+      expectedFinalStatus: 200,
+    },
+    {
+      label: "Merged /news/publisher-to-pdf -> /news/pub-to-pdf (1 hop)",
+      url: "https://bg.tools/news/publisher-to-pdf",
+      expectedTarget: "https://bg.tools/news/pub-to-pdf",
       expectedFinalStatus: 200,
     },
   ];

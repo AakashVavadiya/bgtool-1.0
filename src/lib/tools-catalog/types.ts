@@ -37,6 +37,7 @@ export type Tool = {
     keywords: string[];
     article: {
       intro: string;
+      howToHeading?: string | undefined;
       howTo: string[];
       benefits: { heading: string; body: string }[];
       faqs: { q: string; a: string }[];

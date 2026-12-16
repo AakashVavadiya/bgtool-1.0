@@ -61,6 +61,7 @@ export const LEGACY_TOOL_SLUG_ALIASES: Record<string, string> = {
   "pdf-converter": "pdf-to-word",
   "pdf-to-images": "pdf-to-jpg",
   "webpage-to-pdf": "webp-to-pdf",
+  "publisher-to-pdf": "pub-to-pdf",
 };
 
 export const resolveCanonicalToolSlug = (slug: string): string =>

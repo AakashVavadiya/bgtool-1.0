@@ -814,67 +814,6 @@ export const pdfLayoutTools: Tool[] = [
   },
 
   {
-    slug: "publisher-to-pdf",
-    name: "Publisher to PDF",
-    category: "PDF Tools",
-    icon: FileType2,
-    blurb:
-      "Convert Microsoft Publisher (.pub) files into universally viewable, print-ready PDF documents.",
-    accepts: "Microsoft Publisher (.pub)",
-    outputs: "PDF Document",
-    seo: {
-      title: "Convert Publisher to PDF Online Free — .PUB to PDF Converter",
-      description:
-        "Convert Microsoft Publisher (.pub) files to PDF online without having Microsoft Office installed. Retains layouts, fonts, flyers, and brochures.",
-      keywords: [
-        "publisher to pdf",
-        "convert pub to pdf",
-        "microsoft publisher to pdf free",
-        "open pub file as pdf",
-        "pub file converter",
-      ],
-      article: {
-        intro:
-          "Microsoft Publisher files can only be opened by select Windows systems. Convert .pub files to universally accessible PDFs readable on any device.",
-        howTo: [
-          "Upload your Microsoft Publisher (.pub) document.",
-          "Wait while the layout and vector elements are processed.",
-          "Preview the generated document pages.",
-          "Download the finished, print-ready PDF.",
-        ],
-        benefits: [
-          {
-            heading: "No MS Office Required",
-            body: "Convert .pub files on Mac, Linux, iOS, Android, or Windows.",
-          },
-          {
-            heading: "Accurate Layout Rendering",
-            body: "Retains complex multi-column brochures, flyers, and newsletters.",
-          },
-          {
-            heading: "CMYK & RGB Support",
-            body: "Maintains print color fidelity for professional printing presses.",
-          },
-          {
-            heading: "Instant Access",
-            body: "Eliminates proprietary software lock-in.",
-          },
-        ],
-        faqs: [
-          {
-            q: "Can I open old Publisher files?",
-            a: "Yes, supports Publisher 2000, 2003, 2007, 2010, 2013, 2016, and 2019 versions.",
-          },
-          {
-            q: "Can I print the resulting PDF?",
-            a: "Yes, the output is formatted at standard print dimensions with sharp vector graphics.",
-          },
-        ],
-      },
-    },
-  },
-
-  {
     slug: "jpg-to-pdf",
     name: "JPG to PDF",
     category: "PDF Tools",

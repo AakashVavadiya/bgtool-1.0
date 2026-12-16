@@ -148,6 +148,7 @@ const LEGACY_SLUG_REDIRECTS: Record<string, string> = {
   "face-blur": "blur-face",
   "convert-image": "convert-to-jpg",
   "batch-png": "convert-from-jpg",
+  "publisher-to-pdf": "pub-to-pdf",
 };
 
 const TRACKING_QUERY_PARAMS = new Set([

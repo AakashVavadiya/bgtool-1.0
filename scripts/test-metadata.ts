@@ -23,7 +23,7 @@ const CORE_INDEXABLE_PATHS = [
   "/terms",
 ];
 
-// All 7 differentiated twin tool pairs (14 URLs) — must each have 200 + self-referencing canonical
+// All 6 remaining differentiated twin tool pairs (12 URLs) + merged pub-to-pdf — must each have 200 + self-referencing canonical
 const TWIN_PAIR_PATHS = [
   "/tools/pdf-to-word",
   "/tools/pdf-to-docx",
@@ -38,7 +38,6 @@ const TWIN_PAIR_PATHS = [
   "/tools/powerpoint-to-pdf",
   "/tools/pptx-to-pdf",
   "/tools/pub-to-pdf",
-  "/tools/publisher-to-pdf",
 ];
 
 const NOINDEX_EXPECTED_PATHS = [

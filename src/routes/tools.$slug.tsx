@@ -534,7 +534,7 @@ function ToolPage() {
                       Easy {seo.article.howTo.length}-Step Guide
                     </p>
                     <h2 className="font-display text-2xl font-semibold md:text-4xl">
-                      How to Use {tool.name}
+                      {seo.article.howToHeading || `How to Use ${tool.name}`}
                     </h2>
                   </div>
                   <p className="text-xs text-muted-foreground font-medium">
