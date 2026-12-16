@@ -37,6 +37,8 @@ import {
   Palette,
   SunMedium,
   Maximize2,
+  Minimize2,
+  Maximize,
   CheckCircle2,
 } from "lucide-react";
 import {
@@ -495,8 +497,11 @@ export function PhotoEditorStudio() {
   const [exportQuality, setExportQuality] = useState<number>(92);
   const [exportScale, setExportScale] = useState<number>(1);
   const [isExporting, setIsExporting] = useState<boolean>(false);
+  const [isFullscreen, setIsFullscreen] = useState<boolean>(true);
+  const [isNativeFullscreen, setIsNativeFullscreen] = useState<boolean>(false);
 
   // Refs
+  const studioRootRef = useRef<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const overlayInputRef = useRef<HTMLInputElement | null>(null);
   const displayCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -584,6 +589,7 @@ export function PhotoEditorStudio() {
       setPan({ x: 0, y: 0 });
       setSelectedLayerId(null);
       setActiveTool("select");
+      setIsFullscreen(true);
       toast.success(`Loaded ${file.name} (${img.naturalWidth}×${img.naturalHeight} px)`);
     };
     img.onerror = () => {
@@ -670,6 +676,7 @@ export function PhotoEditorStudio() {
       setZoom(1);
       setPan({ x: 0, y: 0 });
       setSelectedLayerId(null);
+      setIsFullscreen(true);
       toast.success("Loaded studio sample scene (1280×854)");
     };
     img.src = c.toDataURL("image/png");
@@ -693,6 +700,40 @@ export function PhotoEditorStudio() {
     window.addEventListener("paste", handlePaste);
     return () => window.removeEventListener("paste", handlePaste);
   }, [loadImageFile]);
+
+  // Lock page scroll while full-screen studio overlay is active
+  useEffect(() => {
+    if (!sourceImage || !isFullscreen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [sourceImage, isFullscreen]);
+
+  // Sync native browser fullscreen state
+  useEffect(() => {
+    const onFsChange = () => {
+      setIsNativeFullscreen(Boolean(document.fullscreenElement));
+    };
+    document.addEventListener("fullscreenchange", onFsChange);
+    return () => document.removeEventListener("fullscreenchange", onFsChange);
+  }, []);
+
+  const toggleNativeFullscreen = useCallback(async () => {
+    try {
+      if (!document.fullscreenElement) {
+        setIsFullscreen(true);
+        if (studioRootRef.current?.requestFullscreen) {
+          await studioRootRef.current.requestFullscreen();
+        }
+      } else if (document.exitFullscreen) {
+        await document.exitFullscreen();
+      }
+    } catch {
+      setIsFullscreen((v) => !v);
+    }
+  }, []);
 
   // Keyboard shortcuts (Photoshop style)
   useEffect(() => {
@@ -727,6 +768,17 @@ export function PhotoEditorStudio() {
       }
 
       const lower = e.key.toLowerCase();
+      if (e.key === "Escape" && isFullscreen) {
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+        setIsFullscreen(false);
+        return;
+      }
+      if (lower === "f") {
+        setIsFullscreen((v) => !v);
+        return;
+      }
       if (lower === "v") setActiveTool("select");
       else if (lower === "h") setActiveTool("pan");
       else if (lower === "c") setActiveTool("crop");
@@ -1446,16 +1498,31 @@ export function PhotoEditorStudio() {
   }
 
   /* ------------------------------------------------------------------------ */
-  /*  Active Photoshop-Grade Studio Layout                                    */
+  /*  Active Photoshop-Grade Studio Layout (Full-Screen or Embedded)          */
   /* ------------------------------------------------------------------------ */
   return (
-    <div className="w-full rounded-3xl border border-border bg-card shadow-xl overflow-hidden flex flex-col">
+    <div
+      ref={studioRootRef}
+      className={
+        isFullscreen
+          ? "fixed inset-0 z-[100] h-screen w-screen bg-card flex flex-col overflow-hidden"
+          : "w-full rounded-3xl border border-border bg-card shadow-xl overflow-hidden flex flex-col"
+      }
+    >
       {hiddenInputs}
 
       {/* TOP STUDIO TOOLBAR */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-secondary/40 px-3 py-2.5 sm:px-4">
-        {/* Left: File + Undo/Redo + Quick Enhance */}
+      <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-border bg-secondary/40 px-3 py-2 sm:px-4">
+        {/* Left: Brand (in Fullscreen) + File + Undo/Redo + Quick Enhance */}
         <div className="flex flex-wrap items-center gap-1.5">
+          {isFullscreen && (
+            <div className="hidden md:flex items-center gap-1.5 pr-2 mr-1 border-r border-border">
+              <span className="font-display text-sm font-black tracking-tight text-foreground">
+                bg<span className="text-accent">.</span>
+              </span>
+              <span className="text-[11px] font-bold text-muted-foreground">Photo Studio</span>
+            </div>
+          )}
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
@@ -1602,6 +1669,46 @@ export function PhotoEditorStudio() {
           >
             <Download className="h-3.5 w-3.5" />
             <span>{isExporting ? "Exporting..." : "Export"}</span>
+          </button>
+
+          <div className="h-5 w-px bg-border mx-0.5" />
+
+          <button
+            type="button"
+            onClick={toggleNativeFullscreen}
+            className="rounded-xl border border-border bg-card p-1.5 text-muted-foreground hover:text-foreground hover:border-accent/50 cursor-pointer"
+            title={isNativeFullscreen ? "Exit browser fullscreen" : "True monitor fullscreen (hide browser bar)"}
+            aria-label="Toggle browser fullscreen"
+          >
+            <Maximize className="h-3.5 w-3.5" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              if (isFullscreen && document.fullscreenElement && document.exitFullscreen) {
+                document.exitFullscreen().catch(() => {});
+              }
+              setIsFullscreen((v) => !v);
+            }}
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-semibold cursor-pointer ${
+              isFullscreen
+                ? "border-border bg-card text-foreground hover:border-destructive/50 hover:text-destructive"
+                : "border-accent/40 bg-accent/10 text-accent hover:bg-accent/20"
+            }`}
+            title={isFullscreen ? "Exit Full-Screen Studio (Esc)" : "Expand Full-Screen Studio (F)"}
+          >
+            {isFullscreen ? (
+              <>
+                <Minimize2 className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Exit</span>
+              </>
+            ) : (
+              <>
+                <Maximize2 className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Full Screen</span>
+              </>
+            )}
           </button>
         </div>
       </div>
@@ -1885,7 +1992,13 @@ export function PhotoEditorStudio() {
       )}
 
       {/* MAIN 3-COLUMN PHOTOSHOP WORKSPACE */}
-      <div className="grid grid-cols-1 lg:grid-cols-[58px_1fr_340px] min-h-[620px]">
+      <div
+        className={
+          isFullscreen
+            ? "flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[60px_1fr_380px] overflow-hidden"
+            : "grid grid-cols-1 lg:grid-cols-[58px_1fr_360px] min-h-[680px]"
+        }
+      >
         {/* LEFT PHOTOSHOP TOOL RAIL */}
         <aside className="flex lg:flex-col items-center justify-start gap-1.5 border-b lg:border-b-0 lg:border-r border-border bg-secondary/30 p-2 overflow-x-auto lg:overflow-visible">
           {toolButtons.map((t) => {
@@ -1931,7 +2044,9 @@ export function PhotoEditorStudio() {
 
         {/* CENTER INTERACTIVE CANVAS VIEWPORT */}
         <div
-          className="relative flex items-center justify-center overflow-hidden bg-zinc-900/95 dark:bg-zinc-950 min-h-[460px] lg:min-h-[620px] p-4 sm:p-6 select-none"
+          className={`relative flex items-center justify-center overflow-hidden bg-zinc-900/95 dark:bg-zinc-950 p-4 sm:p-6 select-none ${
+            isFullscreen ? "h-full min-h-0" : "min-h-[460px] lg:min-h-[680px]"
+          }`}
           style={{
             backgroundImage:
               "radial-gradient(circle at 1px 1px, rgba(255,255,255,0.06) 1px, transparent 0)",
@@ -1956,7 +2071,9 @@ export function PhotoEditorStudio() {
               onPointerDown={handleCanvasPointerDown}
               onPointerMove={handleCanvasPointerMove}
               onPointerUp={handleCanvasPointerUp}
-              className={`block max-h-[560px] max-w-full w-auto h-auto touch-none ${
+              className={`block max-w-full w-auto h-auto touch-none ${
+                isFullscreen ? "max-h-[calc(100vh-140px)]" : "max-h-[600px]"
+              } ${
                 activeTool === "pan"
                   ? "cursor-grab active:cursor-grabbing"
                   : activeTool === "brush" || activeTool === "eraser" || activeTool === "spot-blur" || activeTool === "eyedropper"
@@ -2080,7 +2197,11 @@ export function PhotoEditorStudio() {
         </div>
 
         {/* RIGHT PHOTOSHOP INSPECTOR PANEL */}
-        <aside className="flex flex-col border-t lg:border-t-0 lg:border-l border-border bg-card max-h-[680px]">
+        <aside
+          className={`flex flex-col border-t lg:border-t-0 lg:border-l border-border bg-card ${
+            isFullscreen ? "h-full min-h-0 overflow-hidden" : "max-h-[720px]"
+          }`}
+        >
           {/* Inspector Tabs */}
           <div className="grid grid-cols-4 border-b border-border bg-secondary/30 p-1 gap-1">
             {(
@@ -2162,7 +2283,7 @@ export function PhotoEditorStudio() {
                 />
 
                 {/* DETAIL & OPTICS */}
-                <details className="group rounded-2xl border border-border bg-secondary/20 p-3">
+                <details open className="group rounded-2xl border border-border bg-secondary/20 p-3">
                   <summary className="cursor-pointer list-none flex items-center justify-between text-xs font-bold uppercase tracking-wider text-foreground">
                     <span>Detail, Optics &amp; Grain</span>
                     <span className="text-muted-foreground group-open:rotate-180 transition-transform">▾</span>
@@ -2177,7 +2298,7 @@ export function PhotoEditorStudio() {
                 </details>
 
                 {/* SPLIT TONING */}
-                <details className="group rounded-2xl border border-border bg-secondary/20 p-3">
+                <details open className="group rounded-2xl border border-border bg-secondary/20 p-3">
                   <summary className="cursor-pointer list-none flex items-center justify-between text-xs font-bold uppercase tracking-wider text-foreground">
                     <span>Color Grading / Split Tone</span>
                     <span className="text-muted-foreground group-open:rotate-180 transition-transform">▾</span>
@@ -2203,6 +2324,64 @@ export function PhotoEditorStudio() {
                       />
                     </div>
                     <ProSlider label="Highlights Strength" value={snapshot.adjustments.highlightTintAmount} min={0} max={100} unit="%" onChange={(v) => patchAdjustments({ highlightTintAmount: v })} onCommit={commitCurrentSnapshot} />
+                  </div>
+                </details>
+
+                {/* TRANSFORM & ORIENTATION */}
+                <details open className="group rounded-2xl border border-border bg-secondary/20 p-3">
+                  <summary className="cursor-pointer list-none flex items-center justify-between text-xs font-bold uppercase tracking-wider text-foreground">
+                    <span>Transform &amp; Orientation</span>
+                    <span className="text-muted-foreground group-open:rotate-180 transition-transform">▾</span>
+                  </summary>
+                  <div className="mt-3 space-y-3">
+                    <div className="grid grid-cols-4 gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => patchTransform({ rotate90: (snapshot.transform.rotate90 + 270) % 360 })}
+                        className="flex flex-col items-center justify-center gap-1 rounded-xl border border-border bg-card py-2 text-[10px] font-semibold hover:border-accent/60 cursor-pointer"
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" />
+                        <span>-90°</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => patchTransform({ rotate90: (snapshot.transform.rotate90 + 90) % 360 })}
+                        className="flex flex-col items-center justify-center gap-1 rounded-xl border border-border bg-card py-2 text-[10px] font-semibold hover:border-accent/60 cursor-pointer"
+                      >
+                        <RotateCw className="h-3.5 w-3.5" />
+                        <span>+90°</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => patchTransform({ flipH: !snapshot.transform.flipH })}
+                        className={`flex flex-col items-center justify-center gap-1 rounded-xl border py-2 text-[10px] font-semibold cursor-pointer ${
+                          snapshot.transform.flipH ? "border-accent bg-accent/10 text-accent" : "border-border bg-card hover:border-accent/60"
+                        }`}
+                      >
+                        <FlipHorizontal2 className="h-3.5 w-3.5" />
+                        <span>Flip H</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => patchTransform({ flipV: !snapshot.transform.flipV })}
+                        className={`flex flex-col items-center justify-center gap-1 rounded-xl border py-2 text-[10px] font-semibold cursor-pointer ${
+                          snapshot.transform.flipV ? "border-accent bg-accent/10 text-accent" : "border-border bg-card hover:border-accent/60"
+                        }`}
+                      >
+                        <FlipVertical2 className="h-3.5 w-3.5" />
+                        <span>Flip V</span>
+                      </button>
+                    </div>
+                    <ProSlider
+                      label="Straighten Angle"
+                      value={snapshot.transform.straighten}
+                      min={-45}
+                      max={45}
+                      step={0.5}
+                      unit="°"
+                      onChange={(v) => patchTransform({ straighten: v }, false)}
+                      onCommit={commitCurrentSnapshot}
+                    />
                   </div>
                 </details>
               </div>
