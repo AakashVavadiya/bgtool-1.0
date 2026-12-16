@@ -69,40 +69,83 @@ function getGitLastMod(relativeFile?: string): string | null {
   return result;
 }
 
-function getRobotsDisallows(): string[] {
+function getRobotsWildcardRules(): { allow: string[]; disallow: string[] } {
   const robotsPath = path.resolve(process.cwd(), "public", "robots.txt");
-  if (!fs.existsSync(robotsPath)) return [];
-  const rules: string[] = [];
+  if (!fs.existsSync(robotsPath)) return { allow: [], disallow: [] };
+
+  let currentAgents: string[] = [];
+  let seenRule = false;
+  let wildcardAllow: string[] = [];
+  let wildcardDisallow: string[] = [];
+
   for (const raw of fs.readFileSync(robotsPath, "utf-8").split(/\r?\n/)) {
     const line = raw.replace(/#.*$/, "").trim();
-    if (/^disallow\s*:/i.test(line)) {
-      const val = line.replace(/^disallow\s*:/i, "").trim();
-      if (val) rules.push(val);
+    if (!line) continue;
+    const colon = line.indexOf(":");
+    if (colon === -1) continue;
+    const key = line.slice(0, colon).trim().toLowerCase();
+    const val = line.slice(colon + 1).trim();
+
+    if (key === "user-agent") {
+      if (seenRule) {
+        currentAgents = [];
+        seenRule = false;
+      }
+      currentAgents.push(val);
+    } else if (key === "disallow" || key === "allow") {
+      seenRule = true;
+      if (currentAgents.includes("*") && val) {
+        if (key === "disallow") wildcardDisallow.push(val);
+        else wildcardAllow.push(val);
+      }
     }
   }
-  return rules;
+
+  return { allow: wildcardAllow, disallow: wildcardDisallow };
 }
 
-function isDisallowedByRobots(routePath: string, disallows: string[]): boolean {
-  for (const rule of disallows) {
-    if (rule.endsWith("?")) {
-      if (routePath.includes("?")) return true;
-      continue;
-    }
-    if (routePath === rule || routePath.startsWith(rule)) {
-      return true;
-    }
+function matchPatternLength(targetPath: string, pattern: string): number {
+  if (!pattern) return -1;
+  const anchoredEnd = pattern.endsWith("$");
+  const core = anchoredEnd ? pattern.slice(0, -1) : pattern;
+  const escaped = core
+    .replace(/[.+?^${}()|[\]\\]/g, "\\$&")
+    .replace(/\*/g, ".*");
+  const re = new RegExp(`^${escaped}${anchoredEnd ? "$" : ""}`);
+  return re.test(targetPath) ? pattern.length : -1;
+}
+
+function isDisallowedByRobots(
+  routePath: string,
+  rules: { allow: string[]; disallow: string[] },
+): boolean {
+  let bestAllow = -1;
+  let bestDisallow = -1;
+
+  for (const p of rules.allow) {
+    const len = matchPatternLength(routePath, p);
+    if (len > bestAllow) bestAllow = len;
   }
-  return false;
+  for (const p of rules.disallow) {
+    const len = matchPatternLength(routePath, p);
+    if (len > bestDisallow) bestDisallow = len;
+  }
+
+  if (bestDisallow === -1) return false;
+  // RFC 9309: longest match wins; on tie, Allow wins
+  return bestDisallow > bestAllow;
 }
 
-function isSafePublicRoute(routePath: string, robotsDisallows: string[]): boolean {
+function isSafePublicRoute(
+  routePath: string,
+  robotsRules: { allow: string[]; disallow: string[] },
+): boolean {
   const normalized = routePath.toLowerCase();
   if (EXCLUDED_EXACT.has(normalized)) return false;
   for (const prefix of EXCLUDED_PREFIXES) {
     if (normalized.startsWith(prefix)) return false;
   }
-  if (isDisallowedByRobots(routePath, robotsDisallows)) return false;
+  if (isDisallowedByRobots(routePath, robotsRules)) return false;
   return true;
 }
 
@@ -119,26 +162,50 @@ if (!fs.existsSync(publicDir)) {
   fs.mkdirSync(publicDir, { recursive: true });
 }
 
-const robotsTxt = `User-agent: *
-Disallow: /admin
+const robotsTxt = `# Maintained in scripts/generate_sitemap.ts (written to public/robots.txt on build and served by src/server.ts).
+# Private and utility paths. Exact match plus subpaths, so future pages like /author or /chat-tips are not blocked by accident.
+# Blocked groups: all crawlers, and explicitly the AI search/answer bots (they need the same rules repeated, because a bot with its own group ignores the * group).
+
+User-agent: *
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: PerplexityBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+Disallow: /admin$
+Disallow: /admin/
+Disallow: /account$
+Disallow: /account/
+Disallow: /auth$
+Disallow: /auth/
+Disallow: /chat$
+Disallow: /chat/
+Disallow: /login$
+Disallow: /signup$
+Disallow: /forgot-password$
+Disallow: /reset-password$
+Disallow: /verify-email$
 Disallow: /api/v1/
-Disallow: /account
-Disallow: /auth
-Disallow: /chat
-Disallow: /login
-Disallow: /signup
-Disallow: /forgot-password
-Disallow: /reset-password
-Disallow: /verify-email
-Disallow: /search?
+Disallow: /search
+Allow: /
+
+# AI TRAINING crawlers: blocked sitewide (matches our "no AI training" privacy stance)
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Google-Extended
+User-agent: CCBot
+User-agent: Applebot-Extended
+User-agent: Bytespider
+User-agent: Meta-ExternalAgent
+Disallow: /
 
 Sitemap: ${BASE_URL}/sitemap.xml
 `;
 
 fs.writeFileSync(path.join(publicDir, "robots.txt"), robotsTxt, "utf-8");
-console.log("Updated public/robots.txt with unified User-agent: * crawl rules.");
+console.log("Updated public/robots.txt with hardened crawl rules.");
 
-const robotsDisallows = getRobotsDisallows();
+const robotsRules = getRobotsWildcardRules();
 
 // 2. Canonical Public Indexable Core Routes (excludes /search, /auth, /admin, account, etc.)
 const staticRoutes: Array<{ path: string; file: string; updatedAt?: string }> = [
@@ -173,7 +240,7 @@ const seenUrls = new Set<string>();
 let includedCount = 0;
 
 function addEntry(routePath: string, lastmod: string | null) {
-  if (!isSafePublicRoute(routePath, robotsDisallows)) {
+  if (!isSafePublicRoute(routePath, robotsRules)) {
     console.warn(`[Sitemap] Skipped excluded/disallowed route: ${routePath}`);
     return;
   }

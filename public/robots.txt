@@ -1,14 +1,38 @@
+# Maintained in scripts/generate_sitemap.ts (written to public/robots.txt on build and served by src/server.ts).
+# Private and utility paths. Exact match plus subpaths, so future pages like /author or /chat-tips are not blocked by accident.
+# Blocked groups: all crawlers, and explicitly the AI search/answer bots (they need the same rules repeated, because a bot with its own group ignores the * group).
+
 User-agent: *
-Disallow: /admin
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: PerplexityBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+Disallow: /admin$
+Disallow: /admin/
+Disallow: /account$
+Disallow: /account/
+Disallow: /auth$
+Disallow: /auth/
+Disallow: /chat$
+Disallow: /chat/
+Disallow: /login$
+Disallow: /signup$
+Disallow: /forgot-password$
+Disallow: /reset-password$
+Disallow: /verify-email$
 Disallow: /api/v1/
-Disallow: /account
-Disallow: /auth
-Disallow: /chat
-Disallow: /login
-Disallow: /signup
-Disallow: /forgot-password
-Disallow: /reset-password
-Disallow: /verify-email
-Disallow: /search?
+Disallow: /search
+Allow: /
+
+# AI TRAINING crawlers: blocked sitewide (matches our "no AI training" privacy stance)
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Google-Extended
+User-agent: CCBot
+User-agent: Applebot-Extended
+User-agent: Bytespider
+User-agent: Meta-ExternalAgent
+Disallow: /
 
 Sitemap: https://bg.tools/sitemap.xml

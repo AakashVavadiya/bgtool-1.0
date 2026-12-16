@@ -3,20 +3,60 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const REQUIRED_DISALLOWS = [
-  "/admin",
+  "/admin$",
+  "/admin/",
+  "/account$",
+  "/account/",
+  "/auth$",
+  "/auth/",
+  "/chat$",
+  "/chat/",
+  "/login$",
+  "/signup$",
+  "/forgot-password$",
+  "/reset-password$",
+  "/verify-email$",
   "/api/v1/",
-  "/account",
-  "/auth",
-  "/chat",
-  "/login",
-  "/signup",
-  "/forgot-password",
-  "/reset-password",
-  "/verify-email",
-  "/search?",
+  "/search",
 ];
 
 const EXPECTED_SITEMAP = "https://bg.tools/sitemap.xml";
+
+export function matchRobotsPattern(targetPath, pattern) {
+  if (!pattern) return -1;
+  const anchoredEnd = pattern.endsWith("$");
+  const core = anchoredEnd ? pattern.slice(0, -1) : pattern;
+  const escaped = core
+    .replace(/[.+?^${}()|[\]\\]/g, "\\$&")
+    .replace(/\*/g, ".*");
+  const re = new RegExp(`^${escaped}${anchoredEnd ? "$" : ""}`);
+  return re.test(targetPath) ? pattern.length : -1;
+}
+
+/**
+ * Evaluates a URL path (+ optional query string) against a parsed robots.txt group
+ * following RFC 9309 longest-match precedence (Allow wins ties).
+ */
+export function evaluateRobotsGroup(targetPath, group) {
+  let bestAllow = -1;
+  let bestDisallow = -1;
+  let matchedDisallowRule = null;
+
+  for (const rule of group.allow || []) {
+    const len = matchRobotsPattern(targetPath, rule);
+    if (len > bestAllow) bestAllow = len;
+  }
+  for (const rule of group.disallow || []) {
+    const len = matchRobotsPattern(targetPath, rule);
+    if (len > bestDisallow) {
+      bestDisallow = len;
+      matchedDisallowRule = rule;
+    }
+  }
+
+  const allowed = bestDisallow === -1 || bestAllow >= bestDisallow;
+  return { allowed, matchedDisallowRule: allowed ? null : matchedDisallowRule };
+}
 
 export function parseRobotsTxt(content) {
   const groups = [];
@@ -81,8 +121,13 @@ export function validateRobotsTxt(robotsPath = path.resolve(process.cwd(), "publ
     errors.push(`Expected exactly 1 wildcard (User-agent: *) group, found ${wildcardGroups.length}.`);
   }
 
-  // Fail if any named user-agent group exists that lacks the required Disallow rules
+  // Fail if any named user-agent group exists that neither blocks sitewide (Disallow: /)
+  // nor repeats every required Disallow rule from User-agent: *
   for (const group of groups) {
+    const isSitewideBlock =
+      group.disallow.includes("/") && (!group.allow || group.allow.length === 0);
+    if (isSitewideBlock) continue;
+
     const namedAgents = group.userAgents.filter((ua) => ua !== "*");
     for (const agent of namedAgents) {
       const missing = REQUIRED_DISALLOWS.filter((rule) => !group.disallow.includes(rule));

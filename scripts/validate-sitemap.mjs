@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { parseRobotsTxt } from "./test-robots.mjs";
+import { parseRobotsTxt, evaluateRobotsGroup } from "./test-robots.mjs";
 
 const ALLOWED_HOST = "bg.tools";
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -63,19 +63,10 @@ function loadToolSlugsFromCatalog(rootDir) {
 }
 
 function isBlockedByRobots(pathname, groups) {
-  for (const group of groups) {
-    for (const rule of group.disallow) {
-      if (!rule) continue;
-      if (rule.endsWith("?")) {
-        if (pathname.includes("?")) return rule;
-        continue;
-      }
-      if (pathname === rule || pathname.startsWith(rule)) {
-        return rule;
-      }
-    }
-  }
-  return null;
+  const wildcardGroup = groups.find((g) => g.userAgents.includes("*"));
+  if (!wildcardGroup) return null;
+  const res = evaluateRobotsGroup(pathname, wildcardGroup);
+  return res.allowed ? null : res.matchedDisallowRule;
 }
 
 export function validateSitemap(
