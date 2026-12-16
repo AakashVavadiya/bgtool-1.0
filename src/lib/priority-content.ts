@@ -24,7 +24,7 @@ export const PRIORITY_CONTENT: Record<string, PriorityToolContent> = {
     limitsSummary:
       "Up to 30 MB per file, maximum 6000×6000 px (36 MP), processed 1 image at a time. Full original resolution is preserved on free and paid plans.",
     intro:
-      "Remove Background isolates people, products, pets, and objects from their backdrop using ONNX neural segmentation (RMBG-1.4 / IS-Net) with sub-pixel edge defringing, then exports a transparent PNG at your original uploaded resolution.",
+      "Remove Background isolates people, products, pets, and objects from their backdrop using neural segmentation with sub-pixel edge defringing, then exports a transparent PNG at your original uploaded resolution.",
     howTo: [
       "Select or drag a PNG, JPG, or WebP photo (up to 30 MB and 6000×6000 px) into the upload zone.",
       "Wait for the segmentation engine to detect the foreground subject and refine semi-transparent edges.",
@@ -60,7 +60,7 @@ export const PRIORITY_CONTENT: Record<string, PriorityToolContent> = {
       },
       {
         q: "How does it handle hair, fur, and complex edges?",
-        a: "The RMBG-1.4 segmentation mask is upscaled to your original image size with smoothstep anti-aliasing and foreground color defringing to preserve fine strands.",
+        a: "The segmentation mask is upscaled to your original image size with smoothstep anti-aliasing and foreground color defringing to preserve fine strands.",
       },
       {
         q: "Are my uploaded photos saved on bg.tools servers?",

@@ -496,24 +496,6 @@ function ToolPage() {
           )}
         </section>
 
-        {/* Short link to /models (5-engine showcase lives exclusively on /models) */}
-        {isBgRemover ? (
-          <section className="border-b border-border px-5 py-8 md:px-10">
-            <div className="mx-auto max-w-4xl flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl border border-border bg-card/60 px-6 py-4 text-sm">
-              <p className="text-muted-foreground">
-                Powered by our ONNX segmentation pipeline (RMBG-1.4 / IS-Net) with sub-pixel edge defringing.
-              </p>
-              <Link
-                to="/models"
-                className="inline-flex items-center gap-1.5 font-bold text-accent hover:underline shrink-0"
-              >
-                <span>Explore all models</span>
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
-          </section>
-        ) : null}
-
         {/* SEO ARTICLE */}
         {seo ? (
           <article className="relative overflow-hidden border-b border-border px-5 py-20 md:px-10 md:py-28">
