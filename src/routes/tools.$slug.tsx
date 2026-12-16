@@ -313,8 +313,8 @@ function ToolPage() {
         <GuestLoginDialog toolName={tool.name} />
 
         {/* TOOL HEADER: VISIBLE BREADCRUMBS + H1 ABOVE UPLOAD ZONE (H1 BEFORE ANY H2) */}
-        <section className="relative overflow-hidden border-b border-border px-4 pt-6 pb-5 md:px-8 md:pt-8 md:pb-6">
-          <div className="relative z-10 mx-auto max-w-5xl">
+        <section className="relative overflow-hidden border-b border-border px-4 pt-6 pb-5 sm:px-6 lg:px-8 md:pt-8 md:pb-6">
+          <div className="relative z-10 w-full">
             <nav
               aria-label="Breadcrumb"
               className="mb-4 inline-flex flex-wrap items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground"
@@ -335,8 +335,8 @@ function ToolPage() {
               ))}
             </nav>
 
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="flex items-start gap-4">
+            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 w-full">
+              <div className="flex items-start gap-4 text-left">
                 <span className="tool-icon relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl">
                   <Icon className="relative z-10 h-6 w-6" strokeWidth={1.75} aria-hidden />
                 </span>
@@ -351,7 +351,7 @@ function ToolPage() {
                 </div>
               </div>
 
-              <div className="flex flex-wrap gap-2 text-xs font-medium shrink-0">
+              <div className="flex flex-wrap items-center md:justify-end gap-2 text-xs font-medium shrink-0 md:ml-auto">
                 <span className="rounded-full border border-border bg-card/70 px-3 py-1.5">
                   <span className="text-muted-foreground">Accepts: </span>
                   <span className="font-semibold text-foreground">{tool.accepts}</span>
