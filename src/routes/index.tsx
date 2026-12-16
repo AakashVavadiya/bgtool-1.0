@@ -130,8 +130,8 @@ const stats = [
   {
     icon: Layers,
     tag: "Creative Suite",
-    n: `${tools.length}`,
-    unit: "tools",
+    n: "120+",
+    unit: "Tools",
     t: "Image & PDF Tools",
     d: "AI background removal, format converters, image editing, and browser-side PDF utilities.",
     badge: "One workspace for every workflow",
