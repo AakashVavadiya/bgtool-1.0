@@ -5,6 +5,12 @@ import girlBeforeAvif from "@/assets/girl-before.avif";
 import girlAfter from "@/assets/girl-after.png";
 import girlAfterWebp from "@/assets/girl-after.webp";
 import girlAfterAvif from "@/assets/girl-after.avif";
+import {
+  SITE_FACTS,
+  getProcessingLocation,
+  getProcessingLocationLabel,
+} from "@/config/siteFacts";
+import { getToolSeo } from "@/seo/toolSeo";
 import type { Tool } from "@/lib/tools";
 import { Zap, ShieldCheck, ArrowUpRight, CheckCircle2, Crop, Scaling, Minimize2, RotateCw, FlipHorizontal, FlipVertical, FileSignature, EyeOff } from "lucide-react";
 import {
@@ -281,6 +287,10 @@ function detectToolVisualMode(tool: Tool): ToolVisualMode {
 export function ToolVisualShowcase({ tool }: { tool: Tool }) {
   const mode = detectToolVisualMode(tool);
   const Icon = tool.icon;
+  const toolSeo = getToolSeo(tool.slug);
+  const processingLoc = getProcessingLocation(tool.slug);
+  const displayAccepts = toolSeo?.specs.inputFormats || tool.accepts;
+  const displayOutputs = toolSeo?.specs.outputFormat || tool.outputs;
 
   // Interactive states for different tool showcases
   const [cropPreset, setCropPreset] = useState<"1:1" | "16:9" | "4:5" | "free">("1:1");
@@ -494,7 +504,7 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
           </h2>
 
           <p className="text-muted-foreground leading-relaxed text-base sm:text-lg">
-            {tool.seo.article.intro}
+            {toolSeo?.intro || tool.seo.article.intro}
           </p>
 
           {/* Tool-Specific Technical Specification Table */}
@@ -504,7 +514,7 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
                 Supported Input
               </span>
               <span className="font-mono text-xs sm:text-sm font-extrabold text-foreground">
-                {tool.accepts}
+                {displayAccepts}
               </span>
             </div>
             <div className="space-y-0.5 border-l border-border pl-3">
@@ -512,15 +522,17 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
                 Export Output
               </span>
               <span className="font-mono text-xs sm:text-sm font-extrabold text-accent">
-                {tool.outputs}
+                {displayOutputs}
               </span>
             </div>
             <div className="col-span-2 sm:col-span-1 space-y-0.5 border-t sm:border-t-0 sm:border-l border-border pt-2 sm:pt-0 sm:pl-3">
               <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
-                Quality &amp; Reliability
+                Processing &amp; Limit
               </span>
               <span className="text-xs sm:text-sm font-extrabold text-emerald-600 dark:text-emerald-400">
-                100% Lossless Pipeline
+                {processingLoc === "server"
+                  ? `Temp RAM · Up to ${SITE_FACTS.maxFileSizeLabel}`
+                  : `In-Browser · Up to ${SITE_FACTS.maxFileSizeLabel}`}
               </span>
             </div>
           </div>
@@ -608,7 +620,7 @@ export function ToolVisualShowcase({ tool }: { tool: Tool }) {
                 </span>
               </div>
               <span className="shrink-0 whitespace-nowrap rounded-full bg-accent/15 border border-accent/30 px-2.5 py-0.5 text-[10px] font-mono font-bold text-accent">
-                {tool.accepts} → {tool.outputs}
+                {displayAccepts} → {displayOutputs}
               </span>
             </div>
 

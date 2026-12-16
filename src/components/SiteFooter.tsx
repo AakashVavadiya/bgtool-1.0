@@ -165,7 +165,7 @@ export function SiteFooter() {
               {AdminStore.isToolEnabled("compress-image") && (
                 <li>
                   <Link to="/tools/$slug" params={{ slug: "compress-image" }} className="hover:text-accent transition-colors">
-                    Convert PNG, JPG, WebP
+                    Compress JPG, PNG &amp; WebP
                   </Link>
                 </li>
               )}

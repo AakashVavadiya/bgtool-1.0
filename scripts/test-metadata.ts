@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { tools } from "../src/lib/tools";
 import { getNewsArticles } from "../src/lib/news";
+import { getToolSeo } from "../src/seo/toolSeo";
 import { METADATA_RULES, SITE_URL } from "../src/lib/seo";
 
 const CORE_INDEXABLE_PATHS = [
@@ -12,7 +13,6 @@ const CORE_INDEXABLE_PATHS = [
   "/pdf-tools",
   "/pricing",
   "/faq",
-  "/download",
   "/api",
   "/docs/api",
   "/models",
@@ -63,6 +63,11 @@ const NOINDEX_EXPECTED_PATHS: Array<{
     path: "/signup",
     expectedRobots: "noindex, follow",
     expectedCanonical: `${SITE_URL}/signup`,
+  },
+  {
+    path: "/download",
+    expectedRobots: "noindex, follow",
+    expectedCanonical: `${SITE_URL}/download`,
   },
   {
     path: "/search",
@@ -132,11 +137,12 @@ export async function runMetadataTest(options: { skipSsr?: boolean } = {}) {
     }
   }
 
-  // 1. Check all 123 tool registry entries
+  // 1. Check all live tool registry entries (driven by src/seo/toolSeo.ts)
   for (const tool of tools) {
     const route = `/tools/${tool.slug}`;
-    const title = tool.metaTitle || "";
-    const desc = tool.metaDescription || "";
+    const seoEntry = getToolSeo(tool.slug);
+    const title = seoEntry?.title || tool.metaTitle || "";
+    const desc = seoEntry?.metaDescription || tool.metaDescription || "";
     checkTextField(route, "title", title, METADATA_RULES.minTitle, METADATA_RULES.maxTitle, errors);
     checkTextField(route, "description", desc, METADATA_RULES.minDescription, METADATA_RULES.maxDescription, errors);
     registerUnique(route, title, desc);

@@ -9,6 +9,7 @@ import { REALTIME_EVENT_NAME } from "@/lib/telemetry";
 import { Search, X, ArrowRight, CheckCircle2, BookOpen, TrendingUp } from "lucide-react";
 
 import { buildPageMeta, buildBreadcrumbsSchema, SITE_URL } from "@/lib/seo";
+import { SITE_FACTS } from "@/config/siteFacts";
 
 interface ToolsSearchParams {
   cat?: string | undefined;
@@ -28,9 +29,9 @@ export const Route = createFileRoute("/tools/")({
     const collectionSchema = {
       "@context": "https://schema.org",
       "@type": "CollectionPage",
-      name: "All 123 Online Image, AI & PDF Tools",
+      name: `All ${SITE_FACTS.toolCount} Online Image, AI & PDF Tools`,
       url: `${SITE_URL}/tools`,
-      description: "Complete directory of 123 online image, AI, document, and PDF tools on bg.tools.",
+      description: `Complete directory of ${SITE_FACTS.toolCount} online image, AI, document, and PDF tools on bg.tools.`,
       mainEntity: {
         "@type": "ItemList",
         numberOfItems: tools.length,
@@ -50,9 +51,8 @@ export const Route = createFileRoute("/tools/")({
     ]);
 
     const seo = buildPageMeta({
-      title: "All 123 Free Online Image, AI & PDF Tools | bg.tools",
-      description:
-        "Browse 123 online image editing, AI background removal, format conversion, and PDF tools on bg.tools. Try free as a guest or with daily credits.",
+      title: `All ${SITE_FACTS.toolCount} Free Online Image, AI & PDF Tools | bg.tools`,
+      description: `Browse ${SITE_FACTS.toolCount} online image editing, AI background removal, format conversion, and PDF tools on bg.tools. Try free as a guest or with daily credits.`,
       path: "/tools",
       jsonLd: [collectionSchema, breadcrumbsSchema],
     });
@@ -251,7 +251,7 @@ export function ToolsDirectoryPage() {
         <section className="relative border-b border-border bg-gradient-to-b from-secondary/40 via-card/50 to-background px-4 sm:px-6 md:px-10 lg:px-12 xl:px-16 2xl:px-20 py-12 md:py-20 w-full">
           <div className="w-full">
             <h1 className="font-display text-4xl font-extrabold tracking-tight sm:text-5xl md:text-6xl lg:text-7xl">
-              130+ Tools<span className="text-accent">.</span> One Workspace.
+              {SITE_FACTS.toolCountLabel} Tools<span className="text-accent">.</span> One Workspace.
             </h1>
 
             <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base md:text-lg">

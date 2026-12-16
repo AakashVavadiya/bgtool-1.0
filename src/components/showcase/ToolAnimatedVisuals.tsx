@@ -932,7 +932,7 @@ export function getRichUseCasesForTool(tool: Tool): RichUseCaseCard[] {
           badge: "Bookmarks & Vectors Preserved",
           title: "Print, Email & Portal Ready",
           desc: "Retains crisp vector typography, hyperlinks, and original page dimensions so your merged PDF opens cleanly everywhere.",
-          metric: "100% Lossless",
+          metric: "Original Resolution",
           scene: "devices",
         },
         {
@@ -1044,7 +1044,7 @@ export function getRichUseCasesForTool(tool: Tool): RichUseCaseCard[] {
       return [
         {
           badge: `${srcBadge} → ${dstBadge}`,
-          title: `Studio-Grade ${tool.name}`,
+          title: `${tool.name} Workflow`,
           desc: `Transform ${tool.accepts} into clean ${tool.outputs} with calibrated accuracy and zero unwanted quality loss.`,
           metric: "High-Fidelity",
           scene: "pipeline",

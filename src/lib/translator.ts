@@ -1072,7 +1072,7 @@ export interface HeroPhrase {
 
 export const LOCALIZED_HERO_PHRASES: Record<string, HeroPhrase[]> = {
   en: [
-    { line1: "remove any background", line2: "in one Click." },
+    { line1: "AI Background Remover", line2: "in one Click." },
     { line1: "Convert any File", line2: "in one Click." },
     { line1: "Analyze any File", line2: "in one Click." },
     { line1: "Compress any Image", line2: "in one Click." },
@@ -1207,7 +1207,7 @@ export const LOCALIZED_HERO_PHRASES: Record<string, HeroPhrase[]> = {
 };
 
 const DEFAULT_FALLBACK_PHRASES: HeroPhrase[] = [
-  { line1: "remove any background", line2: "in one Click." },
+  { line1: "AI Background Remover", line2: "in one Click." },
   { line1: "Convert any File", line2: "in one Click." },
   { line1: "Analyze any File", line2: "in one Click." },
   { line1: "Compress any Image", line2: "in one Click." },

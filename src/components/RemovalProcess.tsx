@@ -25,7 +25,7 @@ const steps = [
   { label: "Detecting subject", detail: "Semantic segmentation pass" },
   { label: "Refining edges", detail: "Strand-level alpha matting" },
   { label: "Rebuilding alpha", detail: "Sub-pixel transparency map" },
-  { label: "Exporting PNG", detail: "Up to 4K, lossless transparency" },
+  { label: "Exporting PNG", detail: "Original resolution up to 6000px · Transparent PNG" },
 ];
 
 const checkerStyle = {
@@ -688,7 +688,7 @@ export function RemovalProcess() {
 
           <p className="mt-4 inline-flex items-center justify-center gap-1.5 text-xs font-bold text-muted-foreground">
             <ShieldCheck className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
-            <span>Enterprise-grade security &amp; privacy · Safe File Processing</span>
+            <span>Encrypted HTTPS · Processed in temporary RAM &amp; discarded</span>
           </p>
         </div>
       ) : (

@@ -1,6 +1,11 @@
 import { useState, useEffect } from "react";
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { getTool, tools, LEGACY_TOOL_SLUG_ALIASES } from "@/lib/tools";
+import { getToolSeo } from "@/seo/toolSeo";
+import {
+  getProcessingLocationLabel,
+  getProcessingPrivacyNote,
+} from "@/config/siteFacts";
 import { RemovalProcess } from "@/components/RemovalProcess";
 import { DeferredToolWorkspace } from "@/components/DeferredToolWorkspace";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -132,24 +137,27 @@ export const Route = createFileRoute("/tools/$slug")({
       };
     }
     const tool = getTool(loaderData.slug);
-    const seo = tool?.seo;
+    const toolSeo = getToolSeo(loaderData.slug);
 
-    const title = tool?.metaTitle || `${loaderData.name} Online Free | bg.tools`;
+    const title = toolSeo?.title || tool?.metaTitle || `${loaderData.name} Online Free | bg.tools`;
     const description =
+      toolSeo?.metaDescription ||
       tool?.metaDescription ||
       loaderData.blurb ||
       `Use ${loaderData.name} online on bg.tools to process your files quickly with clean controls and instant download.`;
 
     const toolUrl = buildCanonicalUrl(`/tools/${loaderData.slug}`);
     const applicationCategory =
-      tool?.category === "PDF Tools" || tool?.category === "Creative & Utilities"
-        ? "UtilitiesApplication"
-        : "MultimediaApplication";
+      tool?.category === "PDF Tools"
+        ? "BusinessApplication"
+        : tool?.category === "Creative & Utilities"
+          ? "UtilitiesApplication"
+          : "MultimediaApplication";
 
     const toolSchema = {
       "@context": "https://schema.org",
       "@type": "WebApplication",
-      name: loaderData.name,
+      name: toolSeo?.h1 || loaderData.name,
       url: toolUrl,
       operatingSystem: "Any (web browser)",
       applicationCategory,
@@ -161,10 +169,8 @@ export const Route = createFileRoute("/tools/$slug")({
       getToolBreadcrumbs(loaderData.slug, loaderData.name),
     );
 
-    const faqSchema =
-      seo?.article?.faqs && seo.article.faqs.length > 0
-        ? buildFaqSchema(seo.article.faqs)
-        : null;
+    const faqItems = toolSeo?.faq || tool?.seo?.article?.faqs || [];
+    const faqSchema = faqItems.length > 0 ? buildFaqSchema(faqItems) : null;
 
     const allSchemas = [
       toolSchema,
@@ -176,7 +182,7 @@ export const Route = createFileRoute("/tools/$slug")({
       title,
       description,
       path: `/tools/${loaderData.slug}`,
-      ogImage: tool?.ogImage,
+      ogImage: toolSeo?.ogImage || tool?.ogImage,
       jsonLd: allSchemas,
     });
 
@@ -269,11 +275,20 @@ function ToolPage() {
 
   const Icon = tool.icon;
   const isBgRemover = tool.slug === "remove-background";
+  const toolSeo = getToolSeo(tool.slug);
   const enabledTools = tools.filter((t) => !disabledSlugs.has(t.slug));
+  const enabledBySlug = new Map(enabledTools.map((t) => [t.slug, t]));
+  const seededRelated = (toolSeo?.relatedSlugs || [])
+    .map((s) => enabledBySlug.get(s))
+    .filter((t): t is NonNullable<typeof t> => Boolean(t));
   const sameCat = enabledTools.filter((t) => t.category === tool.category && t.slug !== tool.slug);
   const otherCat = enabledTools.filter((t) => t.category !== tool.category && t.slug !== tool.slug);
-  const related = [...sameCat, ...otherCat].slice(0, 4);
+  const related = (seededRelated.length >= 4 ? seededRelated : [...seededRelated, ...sameCat, ...otherCat])
+    .filter((t, idx, arr) => arr.findIndex((x) => x.slug === t.slug) === idx)
+    .slice(0, 6);
   const seo = tool.seo;
+  const displayAccepts = toolSeo?.specs.inputFormats || tool.accepts;
+  const displayOutputs = toolSeo?.specs.outputFormat || tool.outputs;
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col justify-between">
@@ -342,7 +357,7 @@ function ToolPage() {
                 </span>
                 <div>
                   <h1 className="font-display text-2xl sm:text-3xl md:text-4xl font-semibold leading-tight">
-                    {tool.name}
+                    {toolSeo?.h1 || tool.name}
                     <span className="text-accent">.</span>
                   </h1>
                   <p className="mt-1 max-w-2xl text-sm text-muted-foreground md:text-base font-medium">
@@ -354,11 +369,11 @@ function ToolPage() {
               <div className="flex flex-wrap items-center md:justify-end gap-2 text-xs font-medium shrink-0 md:ml-auto">
                 <span className="rounded-full border border-border bg-card/70 px-3 py-1.5">
                   <span className="text-muted-foreground">Accepts: </span>
-                  <span className="font-semibold text-foreground">{tool.accepts}</span>
+                  <span className="font-semibold text-foreground">{displayAccepts}</span>
                 </span>
                 <span className="rounded-full border border-border bg-card/70 px-3 py-1.5">
                   <span className="text-muted-foreground">Returns: </span>
-                  <span className="font-semibold text-foreground">{tool.outputs}</span>
+                  <span className="font-semibold text-foreground">{displayOutputs}</span>
                 </span>
                 {currentUser && (
                   <span className="rounded-full border border-border bg-card/70 px-3 py-1.5">
@@ -482,9 +497,9 @@ function ToolPage() {
           )}
         </section>
 
-        {/* SEO ARTICLE */}
-        {seo ? (
-          <article className="relative overflow-hidden border-b border-border px-5 py-20 md:px-10 md:py-28">
+        {/* SEO ARTICLE (Driven by src/seo/toolSeo.ts + SITE_FACTS) */}
+        {toolSeo ? (
+          <article className="relative overflow-hidden border-b border-border px-5 py-16 md:px-10 md:py-22">
             {/* Ambient light decorative Mandalas */}
             <div className="absolute -top-36 -right-36 w-[480px] h-[480px] pointer-events-none opacity-20 dark:opacity-10 text-accent select-none" aria-hidden="true">
               <MandalaDecor spin size={480} />
@@ -493,155 +508,210 @@ function ToolPage() {
               <MandalaDecor spin size={420} />
             </div>
 
-            <div className="relative z-10">
-              {/* Visual Showcase & About This Tool (Inspired by remove.bg/g/individuals) */}
-              <ToolVisualShowcase tool={tool} />
+            <div className="relative z-10 space-y-16">
+              {/* 1. Unique Intro Copy (Primary Keyword in First 100 Words) */}
+              <div className="max-w-4xl">
+                <p className="text-base sm:text-lg leading-relaxed text-foreground/90 font-medium">
+                  {toolSeo.intro}
+                </p>
 
-              {/* How To */}
-              <div className="mb-18">
+                {/* Honest "Which one should I use?" block on differentiated twin pairs */}
+                {toolSeo.whichOneNote && toolSeo.twinSlug && (
+                  <div className="mt-6 rounded-2xl border border-border bg-card/70 p-5 sm:p-6">
+                    <h2 className="font-display text-base sm:text-lg font-bold text-foreground">
+                      Which one should I use?
+                    </h2>
+                    <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">
+                      {toolSeo.whichOneNote.summary}{" "}
+                      {toolSeo.whichOneNote.twinReason}{" "}
+                      <Link
+                        to="/tools/$slug"
+                        params={{ slug: toolSeo.twinSlug }}
+                        className="font-semibold text-accent underline underline-offset-4 hover:opacity-80"
+                      >
+                        Open {toolSeo.whichOneNote.twinAnchor} →
+                      </Link>
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {/* 2. How To Steps (Unique Step Titles) */}
+              <div>
                 <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between mb-8 gap-3">
                   <div>
                     <p className="font-display text-xs uppercase tracking-[0.3em] text-accent font-semibold mb-2">
-                      Easy {seo.article.howTo.length}-Step Guide
+                      {toolSeo.steps.length}-Step Workflow
                     </p>
                     <h2 className="font-display text-2xl font-semibold md:text-4xl">
-                      {seo.article.howToHeading || `How to Use ${tool.name}`}
+                      {seo?.article?.howToHeading || `How to Use ${toolSeo.h1}`}
                     </h2>
                   </div>
                   <p className="text-xs text-muted-foreground font-medium">
-                    Follow these simple steps to get clean, professional results in seconds.
+                    Follow these steps to process your files cleanly in your browser.
                   </p>
                 </div>
 
                 <ol className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
-                  {(() => {
-                    const usedTitles = new Set<string>();
-                    return seo.article.howTo.map((step, i) => {
-                      const stepMeta = getStepMeta(step, i, seo.article.howTo.length, usedTitles);
-                      const StepIcon = stepMeta.Icon;
-                      return (
+                  {toolSeo.steps.map((step, i) => {
+                    const stepMeta = getStepMeta(step.text, i, toolSeo.steps.length, new Set());
+                    const StepIcon = stepMeta.Icon;
+                    return (
                       <li
-                        key={i}
-                        className="group relative overflow-hidden rounded-2xl border border-border/80 bg-gradient-to-b from-card/90 to-card/50 p-6 flex flex-col justify-between transition-all duration-300 hover:border-accent/40 hover:shadow-xl hover:shadow-accent/5 hover:-translate-y-1.5 backdrop-blur-xs"
+                        key={step.title}
+                        className="group relative overflow-hidden rounded-2xl border border-border/80 bg-gradient-to-b from-card/90 to-card/50 p-6 flex flex-col justify-between transition-all duration-300 hover:border-accent/40 hover:shadow-xl hover:shadow-accent/5 hover:-translate-y-1 backdrop-blur-xs"
                       >
-                        {/* Light corner mandala for decoration */}
                         <MandalaCorner
                           position="top-right"
                           size={140}
                           className="opacity-20 dark:opacity-15 group-hover:opacity-40 transition-opacity duration-300"
                         />
-
-                        {/* Top: Step pill + Icon */}
                         <div className="relative z-10">
                           <div className="flex items-center justify-between mb-5">
                             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent/15 border border-accent/30 text-accent font-display font-bold text-xs uppercase tracking-wider">
                               Step 0{i + 1}
                             </span>
-                            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-card border border-border/80 text-accent shadow-xs group-hover:border-accent/50 group-hover:scale-105 transition-all">
+                            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-card border border-border/80 text-accent shadow-xs">
                               <StepIcon className="h-5 w-5" strokeWidth={1.8} />
                             </div>
                           </div>
-
-                          <h3 className="font-display font-semibold text-lg text-foreground mb-2 group-hover:text-accent transition-colors">
-                            {stepMeta.title}
+                          <h3 className="font-display font-semibold text-lg text-foreground mb-2">
+                            {step.title}
                           </h3>
                           <p className="text-muted-foreground text-sm leading-relaxed">
-                            {step}
+                            {step.text}
                           </p>
                         </div>
-
-                        {/* Bottom: Step progress tracker */}
                         <div className="relative z-10 mt-6 pt-4 border-t border-border/60 flex items-center justify-between text-xs text-muted-foreground">
                           <span className="font-mono text-[11px] font-medium text-accent/90">
-                            0{i + 1} / 0{seo.article.howTo.length}
+                            0{i + 1} / 0{toolSeo.steps.length}
                           </span>
                           <div className="h-1.5 w-16 rounded-full bg-muted overflow-hidden">
                             <div
-                              className="h-full bg-accent rounded-full transition-all duration-500"
-                              style={{ width: `${((i + 1) / seo.article.howTo.length) * 100}%` }}
+                              className="h-full bg-accent rounded-full"
+                              style={{ width: `${((i + 1) / toolSeo.steps.length) * 100}%` }}
                             />
                           </div>
                         </div>
                       </li>
-                      );
-                    });
-                  })()}
+                    );
+                  })}
                 </ol>
               </div>
 
-              {/* Benefits */}
-              <div className="mb-18">
+              {/* 3. Why Use bg.tools (3 Real Tool-Specific Points) */}
+              <div>
                 <div className="mb-8">
                   <p className="font-display text-xs uppercase tracking-[0.3em] text-accent font-semibold mb-2">
-                    Key Advantages
+                    Verified Capabilities
                   </p>
                   <h2 className="font-display text-2xl font-semibold md:text-4xl">
-                    Why Use Our {tool.name} Tool?
+                    Why Use bg.tools for {tool.name}
                   </h2>
                 </div>
-                <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
-                  {seo.article.benefits.map((b, i) => (
+                <div className="grid gap-6 md:grid-cols-3">
+                  {toolSeo.whyUse.map((point, i) => (
                     <div
                       key={i}
-                      className="group relative overflow-hidden rounded-2xl border border-border/80 bg-card/60 p-6 flex flex-col gap-4 transition-all duration-300 hover:border-accent/40 hover:shadow-lg hover:-translate-y-1"
+                      className="rounded-2xl border border-border/80 bg-card/60 p-6 flex items-start gap-4"
                     >
-                      {/* Subtle corner mandala decoration */}
-                      <MandalaCorner
-                        position="bottom-right"
-                        size={110}
-                        className="opacity-15 dark:opacity-10 group-hover:opacity-30 transition-opacity duration-300"
-                      />
-                      <div className="relative z-10 flex h-10 w-10 items-center justify-center rounded-xl bg-accent/15 border border-accent/30 text-accent flex-shrink-0">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent/15 border border-accent/30 text-accent shrink-0">
                         <CheckCircle2 className="h-5 w-5" strokeWidth={2} />
                       </div>
-                      <div className="relative z-10">
-                        <h3 className="font-display font-semibold text-base mb-2 group-hover:text-accent transition-colors">
-                          {b.heading}
-                        </h3>
-                        <p className="text-sm text-muted-foreground leading-relaxed">{b.body}</p>
-                      </div>
+                      <p className="text-sm text-muted-foreground leading-relaxed">{point}</p>
                     </div>
                   ))}
                 </div>
               </div>
 
-              {/* FAQs */}
-              <div className="mb-6">
+              {/* 4. Common Uses (Secondary Keywords as H3s) */}
+              <div>
+                <div className="mb-8">
+                  <p className="font-display text-xs uppercase tracking-[0.3em] text-accent font-semibold mb-2">
+                    Practical Workflows
+                  </p>
+                  <h2 className="font-display text-2xl font-semibold md:text-4xl">
+                    Common Uses for {tool.name}
+                  </h2>
+                </div>
+                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                  {toolSeo.useCases.map((uc) => (
+                    <div
+                      key={uc.title}
+                      className="rounded-2xl border border-border/80 bg-card/60 p-6 space-y-2"
+                    >
+                      <h3 className="font-display text-base font-semibold text-foreground">
+                        {uc.title}
+                      </h3>
+                      <p className="text-sm text-muted-foreground leading-relaxed">{uc.text}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* 5. Technical Specifications Table (Backed by SITE_FACTS) */}
+              <div>
+                <div className="mb-6">
+                  <p className="font-display text-xs uppercase tracking-[0.3em] text-accent font-semibold mb-2">
+                    Specifications &amp; Privacy
+                  </p>
+                  <h2 className="font-display text-2xl font-semibold md:text-4xl">
+                    {tool.name} Technical Specs
+                  </h2>
+                </div>
+                <div className="overflow-x-auto rounded-2xl border border-border bg-card/70">
+                  <table className="w-full text-left text-sm">
+                    <tbody className="divide-y divide-border">
+                      <tr>
+                        <th className="px-5 py-3.5 font-semibold text-foreground w-56">Accepted formats</th>
+                        <td className="px-5 py-3.5 text-muted-foreground font-mono text-xs sm:text-sm">{toolSeo.specs.inputFormats}</td>
+                      </tr>
+                      <tr>
+                        <th className="px-5 py-3.5 font-semibold text-foreground">Output format</th>
+                        <td className="px-5 py-3.5 text-muted-foreground font-mono text-xs sm:text-sm">{toolSeo.specs.outputFormat}</td>
+                      </tr>
+                      <tr>
+                        <th className="px-5 py-3.5 font-semibold text-foreground">Max file size</th>
+                        <td className="px-5 py-3.5 text-muted-foreground">{toolSeo.specs.maxFileSize} per file</td>
+                      </tr>
+                      <tr>
+                        <th className="px-5 py-3.5 font-semibold text-foreground">Processing location</th>
+                        <td className="px-5 py-3.5 text-muted-foreground">
+                          <span className="font-semibold text-foreground">
+                            {getProcessingLocationLabel(toolSeo.specs.processingLocation)}
+                          </span>
+                          {" — "}
+                          {getProcessingPrivacyNote(toolSeo.specs.processingLocation)}
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* 6. FAQs (SSR-visible <details>/<summary> matching FAQPage JSON-LD) */}
+              <div>
                 <h2 className="font-display text-2xl font-semibold md:text-4xl mb-8">
                   Frequently Asked Questions
                 </h2>
-                <div className="grid gap-5 lg:grid-cols-2">
-                  {seo.article.faqs.map((faq, i) => (
-                    <div
-                      key={i}
+                <div className="grid gap-4 lg:grid-cols-2">
+                  {toolSeo.faq.map((faq) => (
+                    <details
+                      key={faq.q}
+                      open
                       className="rounded-2xl border border-border bg-card/40 p-6"
                     >
-                      <h3 className="font-display font-semibold text-base mb-2">{faq.q}</h3>
-                      <p className="text-sm text-muted-foreground leading-relaxed">{faq.a}</p>
-                    </div>
+                      <summary className="font-display font-semibold text-base text-foreground cursor-pointer list-none">
+                        {faq.q}
+                      </summary>
+                      <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{faq.a}</p>
+                    </details>
                   ))}
                 </div>
               </div>
 
-              {/* Keywords / Tags */}
-              <div className="mt-10 pt-8 border-t border-border">
-                <p className="text-xs font-semibold uppercase tracking-[0.25em] text-muted-foreground mb-5">
-                  Related Keywords
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {seo.keywords.map((kw) => (
-                    <span
-                      key={kw}
-                      className="rounded-full border border-border bg-card/50 px-4 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground hover:border-accent/40 transition-colors cursor-default"
-                    >
-                      {kw}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              {/* Guide Link Callout */}
-              <div className="mt-10 rounded-2xl border border-accent/30 bg-accent/5 p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 shadow-xs">
+              {/* 7. Guide Link Callout */}
+              <div className="rounded-2xl border border-accent/30 bg-accent/5 p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 shadow-xs">
                 <div className="space-y-1.5">
                   <div className="inline-flex items-center gap-1.5 text-xs font-bold text-accent uppercase tracking-wider">
                     <BookOpen className="h-4 w-4" />
@@ -656,12 +726,17 @@ function ToolPage() {
                 </div>
                 <Link
                   to="/news/$slug"
-                  params={{ slug: tool.slug }}
+                  params={{ slug: toolSeo.guideSlug }}
                   className="inline-flex items-center gap-2 rounded-xl bg-foreground px-5 py-2.5 text-xs font-bold text-background transition-all hover:bg-foreground/90 shrink-0 shadow-md group"
                 >
-                  <span>Read the full guide</span>
+                  <span>{tool.name} guide</span>
                   <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                 </Link>
+              </div>
+
+              {/* 8. Interactive Visual Preview (Positioned Below Main Content) */}
+              <div className="pt-6 border-t border-border">
+                <ToolVisualShowcase tool={tool} />
               </div>
             </div>
           </article>

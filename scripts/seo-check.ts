@@ -6,6 +6,7 @@ import { validateSitemap, readAllSitemapUrls } from "./validate-sitemap.mjs";
 import { runSchemaTest } from "./test-schema";
 import { runMetadataTest } from "./test-metadata";
 import { runRedirectTest } from "./test-redirects";
+import { validateToolSeo } from "./seo-validate";
 import { tools, LEGACY_TOOL_SLUG_ALIASES } from "../src/lib/tools";
 import { getNewsArticles } from "../src/lib/news";
 import { execFileSync } from "node:child_process";
@@ -124,6 +125,16 @@ async function main() {
   } else {
     console.log(
       `[seo:check] metadata OK (${metaRes.uniqueCount} unique pages validated${isPrebuild ? ", registry prebuild mode" : ", including SSR core tags"})`,
+    );
+  }
+
+  // 4.5 Tool SEO registry validation (titles, meta, primary KW, FAQs, similarity <60% / <50% twins, OG images)
+  const toolSeoRes = validateToolSeo();
+  if (toolSeoRes.errors.length > 0) {
+    errors.push(...toolSeoRes.errors.map((e) => `[seo:validate] ${e}`));
+  } else {
+    console.log(
+      `[seo:check] toolSeo OK (${toolSeoRes.count} tools, max global sim ${(toolSeoRes.maxGlobalSim * 100).toFixed(1)}%, max twin sim ${(toolSeoRes.maxTwinSim * 100).toFixed(1)}%)`,
     );
   }
 

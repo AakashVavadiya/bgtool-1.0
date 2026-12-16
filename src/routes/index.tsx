@@ -16,6 +16,7 @@ import {
   buildPageMeta,
   SITE_URL,
 } from "@/lib/seo";
+import { SITE_FACTS } from "@/config/siteFacts";
 import {
   FREE_ACCOUNT_DAILY_BRONZE_TOKENS,
   GUEST_DAILY_USES,
@@ -299,7 +300,7 @@ function TypewriterHeroTitle() {
             }}
           />
         )}
-      </span>
+      </span>{" "}
       <span className="block mt-1 sm:mt-2 min-h-[1.1em] max-w-full">
         <span className="inline-title-text break-words">{currentLine2 || "\u00A0"}</span>
         {showCursorOnLine2 && (
@@ -383,8 +384,8 @@ function Index() {
           </Link>
         </div>
 
-        <p className="mt-6 max-w-md text-center text-xs sm:text-sm text-muted-foreground px-4">
-          Free online background remover for people who care about edges.
+        <p className="mt-6 max-w-lg text-center text-xs sm:text-sm text-muted-foreground px-4">
+          Free online AI background remover and {SITE_FACTS.toolCountLabel} browser image &amp; PDF tools — original resolution up to {SITE_FACTS.maxResolutionPx}px, no watermark.
         </p>
       </section>
 
