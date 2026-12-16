@@ -27,6 +27,11 @@ const PdfToolWorkspace = lazy(() =>
     default: m.PdfToolWorkspace,
   })),
 );
+const PhotoEditorStudio = lazy(() =>
+  import("@/components/PhotoEditorStudio").then((m) => ({
+    default: m.PhotoEditorStudio,
+  })),
+);
 
 function getStepMeta(step: string, i: number, total: number, usedTitles: Set<string>) {
   const lower = step.toLowerCase();
@@ -153,7 +158,7 @@ export const Route = createFileRoute("/tools/$slug")({
 
     const toolUrl = buildCanonicalUrl(`/tools/${loaderData.slug}`);
     const applicationCategory =
-      tool?.category === "PDF Tools" || tool?.category === "Utilities"
+      tool?.category === "PDF Tools" || tool?.category === "Creative & Utilities"
         ? "UtilitiesApplication"
         : "MultimediaApplication";
 
@@ -471,6 +476,16 @@ function ToolPage() {
               )}
               {isBgRemover ? (
                 <RemovalProcess key="removal-process" />
+              ) : tool.slug === "photo-editor" ? (
+                <Suspense
+                  fallback={
+                    <div className="min-h-[480px] rounded-3xl border border-border bg-card/50 flex items-center justify-center text-sm text-muted-foreground">
+                      Loading Pro Photo Editor Studio...
+                    </div>
+                  }
+                >
+                  <PhotoEditorStudio key="photo-editor-studio" />
+                </Suspense>
               ) : tool.category === "PDF Tools" || tool.slug === "image-to-pdf" ? (
                 <Suspense
                   fallback={

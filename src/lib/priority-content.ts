@@ -383,54 +383,59 @@ export const PRIORITY_CONTENT: Record<string, PriorityToolContent> = {
     accepts: "PNG, JPG, WebP",
     outputs: "Edited PNG, JPG, or WebP",
     processingMode: "browser",
-    limitsSummary: "Runs 100% in your browser via HTML5 Canvas with real-time filter and adjustment previews.",
+    limitsSummary:
+      "Runs 100% in your browser via HTML5 Canvas with real-time RGB Tone Curves, Layers, Blend Modes, Brush/Spot-Blur, 16 Film Presets, and full-resolution export.",
     intro:
-      "Photo Editor gives you fast, browser-based controls for brightness, contrast, saturation, filter presets, and orientation adjustments without installing heavy desktop software.",
+      "Photo Editor is a full browser-based creative studio with RGB Tone Curves, Exposure/Highlights/Shadows/Whites/Blacks, Temperature & Split Toning, 16 Film & Studio Presets, Multi-Layer Text/Shape/Image overlays with 11 Blend Modes, Brush/Eraser/Spot-Blur tools, Crop & Straighten, Duotone, Chromatic Aberration, and a live RGB Histogram.",
     howTo: [
-      "Open a PNG, JPG, or WebP image in the editor workspace.",
-      "Adjust brightness, contrast, saturation, or pick a tonal preset while watching the live canvas preview.",
-      "Compare against the original image to make sure highlights and skin tones remain natural.",
-      "Export and download the edited image in your chosen format.",
+      "Open, drag-and-drop, or Ctrl+V paste a PNG, JPG, or WebP photo into the Photo Editor Studio.",
+      "Grade light and color with Exposure, Highlights/Shadows, Temperature, Vibrance, RGB Tone Curves, Split Toning, or 16 Film Presets with strength control.",
+      "Use the left tool rail to crop & straighten, paint with brush/eraser, apply localized spot privacy blur, sample colors with Eyedropper, or stack Text, Shape, and Image layers with Blend Modes.",
+      "Compare before and after using the split wipe slider and live RGB Histogram, then export at full resolution as PNG, JPEG, or WebP.",
     ],
     benefits: [
       {
-        heading: "Real-Time Canvas Sliders",
-        body: "Fine-tune brightness, contrast, and saturation immediately with instant visual feedback.",
+        heading: "Pro Light, Color & RGB Tone Curves",
+        body: "Fine-tune Exposure, Highlights, Shadows, Whites, Blacks, Temperature, Tint, Vibrance, Clarity, Unsharp Mask Sharpening, Split Toning, and draggable 5-point RGB/R/G/B Curves.",
       },
       {
-        heading: "Browser-Side Privacy",
-        body: "Edits run directly in your browser tab without uploading source photos to a server.",
+        heading: "Layers, Blend Modes & Creative Tools",
+        body: "Stack Text, Shapes, Arrows, and Logo/Image overlays with 11 Photoshop blend modes (Multiply, Screen, Overlay, Soft Light, etc.), plus Freehand Brush, Eraser, Spot Privacy Blur, and Eyedropper.",
       },
       {
-        heading: "Non-Destructive Reset",
-        body: "Your original file is untouched on disk—reset sliders or try different presets at any time.",
+        heading: "16 Studio & Film LUT Looks + Optical FX",
+        body: "Apply Portra 400, Teal & Orange, Moody Noir, Dramatic HDR, Duotone Gradient Maps, Chromatic Aberration, Vignette, Film Grain, and Matte Fade with adjustable intensity.",
       },
       {
-        heading: "Clean Watermark-Free Export",
-        body: "Download edited files ready for web galleries, social posts, and presentations.",
+        heading: "100% Browser Private & Undo History",
+        body: "All pixel pipelines run locally in your browser with 30-step Undo/Redo (Ctrl+Z), live RGB Histogram, split Before/After wipe, and watermark-free full-resolution export.",
       },
     ],
     faqs: [
       {
-        q: "Does Photo Editor modify my original file?",
-        a: "No. It edits a copy in browser memory and downloads a new file when you export.",
+        q: "Does Photo Editor support layers, blend modes, and tone curves?",
+        a: "Yes. You can add draggable Text, Shape, Arrow, and Image overlay layers with 11 blend modes (Multiply, Screen, Overlay, Soft Light, etc.), reorder or toggle visibility, and adjust draggable 5-point RGB/R/G/B Tone Curves.",
       },
       {
         q: "Are my photos uploaded to a server during editing?",
-        a: "No. All slider adjustments and filters execute locally in your browser.",
+        a: "No. All pixel adjustments, curves, brush strokes, layers, and exports run locally inside your browser tab.",
+      },
+      {
+        q: "Can I undo mistakes or compare against my original photo?",
+        a: "Yes. Press Ctrl+Z / Ctrl+Shift+Z (or use the toolbar Undo/Redo buttons) for up to 30 history steps, and toggle the Split Before/After slider or hold Before at any time.",
       },
     ],
     commonProblems: [
       {
-        problem: "Highlights clip to pure white after raising brightness and contrast",
-        fix: "Increase brightness in small increments (5%–15%) and check bright areas before exporting.",
+        problem: "Highlights clip to pure white after raising exposure or contrast",
+        fix: "Watch the right edge of the live RGB Histogram and pull Highlights or Whites down slightly to recover detail.",
       },
       {
-        problem: "Oversaturated skin tones after applying a vivid preset",
-        fix: "Dial back the saturation slider slightly to keep portrait tones natural.",
+        problem: "Oversaturated skin tones after applying a bold film preset",
+        fix: "Lower the Preset Strength slider or use Vibrance instead of Saturation to protect natural skin tones.",
       },
     ],
-    guideDateModified: "2026-12-15",
+    guideDateModified: "2026-12-16",
   },
 
   "crop-image": {

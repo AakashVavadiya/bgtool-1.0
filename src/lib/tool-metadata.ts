@@ -21,7 +21,7 @@ export const PRIORITY_TOOL_SLUGS = [
 export interface ToolMetaEntry {
   metaTitle: string;
   metaDescription: string;
-  ogImage?: string;
+  ogImage?: string | undefined;
 }
 
 /**

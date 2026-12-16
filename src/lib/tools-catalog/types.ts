@@ -27,10 +27,10 @@ export type Tool = {
   blurb: string;
   accepts: string;
   outputs: string;
-  metaTitle?: string;
-  metaDescription?: string;
-  ogImage?: string;
-  updatedAt?: string;
+  metaTitle?: string | undefined;
+  metaDescription?: string | undefined;
+  ogImage?: string | undefined;
+  updatedAt?: string | undefined;
   seo: {
     title: string;
     description: string;
