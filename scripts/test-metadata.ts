@@ -12,6 +12,7 @@ const CORE_INDEXABLE_PATHS = [
   "/pdf-tools",
   "/pricing",
   "/faq",
+  "/download",
   "/api",
   "/docs/api",
   "/models",
@@ -40,11 +41,33 @@ const TWIN_PAIR_PATHS = [
   "/tools/pub-to-pdf",
 ];
 
-const NOINDEX_EXPECTED_PATHS = [
-  { path: "/login", expectedRobots: "noindex, follow", requireCanonical: true },
-  { path: "/signup", expectedRobots: "noindex, follow", requireCanonical: true },
-  { path: "/download", expectedRobots: "noindex, follow", requireCanonical: true },
-  { path: "/search", expectedRobots: "noindex, follow", requireCanonical: false },
+const NOINDEX_EXPECTED_PATHS: Array<{
+  path: string;
+  expectedRobots: string;
+  expectedCanonical?: string;
+  expectedXRobotsTag?: string;
+}> = [
+  {
+    path: "/login",
+    expectedRobots: "noindex, follow",
+    expectedCanonical: `${SITE_URL}/login`,
+    expectedXRobotsTag: "noindex, follow",
+  },
+  {
+    path: "/login?redirect=%2Faccount",
+    expectedRobots: "noindex, follow",
+    expectedCanonical: `${SITE_URL}/login`,
+    expectedXRobotsTag: "noindex, follow",
+  },
+  {
+    path: "/signup",
+    expectedRobots: "noindex, follow",
+    expectedCanonical: `${SITE_URL}/signup`,
+  },
+  {
+    path: "/search",
+    expectedRobots: "noindex, follow",
+  },
 ];
 
 const TEMPLATE_TOKEN_RE = /\{\{|\}\}|\$\{|\[EDIT:|TODO\b|\$slug\b/i;
@@ -204,24 +227,31 @@ export async function runMetadataTest(options: { skipSsr?: boolean } = {}) {
       }
     }
 
-    // 4. Verify noindex directives & self-canonicals on utility/auth/coming-soon pages
+    // 4. Verify noindex directives, X-Robots-Tag headers & self-canonicals on utility/auth pages
     for (const check of NOINDEX_EXPECTED_PATHS) {
       const res = await server.fetch(new Request(`${SITE_URL}${check.path}`), {}, {});
       if (res.status !== 200) {
         errors.push(`[SSR noindex ${check.path}] expected 200, got ${res.status}`);
         continue;
       }
+      if (check.expectedXRobotsTag) {
+        const xRobots = (res.headers.get("x-robots-tag") || "").toLowerCase();
+        if (xRobots !== check.expectedXRobotsTag.toLowerCase()) {
+          errors.push(
+            `[SSR noindex ${check.path}] X-Robots-Tag "${xRobots || "(missing)"}" !== expected "${check.expectedXRobotsTag}"`,
+          );
+        }
+      }
       const html = await res.text();
       const robotsMeta = (extractMeta(html, "name", "robots") || "").toLowerCase();
       if (!robotsMeta.includes("noindex")) {
         errors.push(`[SSR noindex ${check.path}] missing noindex in robots meta (got "${robotsMeta}")`);
       }
-      if (check.requireCanonical) {
+      if (check.expectedCanonical) {
         const canonMatch = html.match(/<link[^>]*rel=["']canonical["'][^>]*href=["']([^"']+)["'][^>]*>/i);
         const canonical = canonMatch ? canonMatch[1]! : "";
-        const expectedCanonical = `${SITE_URL}${check.path}`;
-        if (canonical !== expectedCanonical) {
-          errors.push(`[SSR noindex ${check.path}] canonical "${canonical}" !== expected "${expectedCanonical}"`);
+        if (canonical !== check.expectedCanonical) {
+          errors.push(`[SSR noindex ${check.path}] canonical "${canonical}" !== expected "${check.expectedCanonical}"`);
         }
       }
     }

@@ -23,7 +23,6 @@ const EXCLUDED_EXACT = new Set([
   "/forgot-password",
   "/reset-password",
   "/verify-email",
-  "/download",
   "/cart",
   "/404",
   "/500",
@@ -181,7 +180,6 @@ Disallow: /auth$
 Disallow: /auth/
 Disallow: /chat$
 Disallow: /chat/
-Disallow: /login$
 Disallow: /signup$
 Disallow: /forgot-password$
 Disallow: /reset-password$
@@ -216,6 +214,7 @@ const staticRoutes: Array<{ path: string; file: string; updatedAt?: string }> = 
   { path: "/pdf-tools", file: "src/routes/pdf-tools.tsx" },
   { path: "/pricing", file: "src/routes/pricing.tsx" },
   { path: "/faq", file: "src/routes/faq.tsx" },
+  { path: "/download", file: "src/routes/download.tsx" },
   { path: "/api", file: "src/routes/api.index.tsx" },
   { path: "/docs/api", file: "src/routes/docs.api.tsx" },
   { path: "/models", file: "src/routes/models.tsx" },

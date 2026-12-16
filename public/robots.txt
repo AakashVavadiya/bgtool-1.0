@@ -16,7 +16,6 @@ Disallow: /auth$
 Disallow: /auth/
 Disallow: /chat$
 Disallow: /chat/
-Disallow: /login$
 Disallow: /signup$
 Disallow: /forgot-password$
 Disallow: /reset-password$

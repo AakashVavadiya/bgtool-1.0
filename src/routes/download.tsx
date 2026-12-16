@@ -6,7 +6,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { toast } from "sonner";
 import { Monitor, Smartphone, Apple, Chrome, Zap, FolderDown, Cloud, Bell, ArrowRight, ChevronDown, Laptop, Check, Clock, ShieldCheck, MousePointerClick, Copy, Layers, Wrench, FileText, Image as ImageIcon, Globe, Sparkles } from "lucide-react";
 
-import { buildPageMeta, buildBreadcrumbsSchema, SITE_URL } from "@/lib/seo";
+import { buildPageMeta, buildBreadcrumbsSchema, buildFaqSchema, SITE_URL } from "@/lib/seo";
 import { buildPricingOffersJsonLd } from "@/lib/pricing-config";
 
 export const Route = createFileRoute("/download")({
@@ -14,25 +14,27 @@ export const Route = createFileRoute("/download")({
     const softwareSchema = {
       "@context": "https://schema.org",
       "@type": "SoftwareApplication",
-      name: "bg.tools - AI Background Remover Apps & Extensions",
+      name: "bg.tools — Desktop Apps, Mobile Apps & Chrome Extension",
       url: `${SITE_URL}/download`,
       operatingSystem: "Windows, macOS, Linux, Android, iOS, ChromeOS",
       applicationCategory: "MultimediaApplication",
       offers: buildPricingOffersJsonLd(),
     };
 
+    const faqSchema = buildFaqSchema(FAQS);
+
     return buildPageMeta({
-      title: "Download BG. Suite Desktop Apps & Extension | bg.tools",
+      title: "Download bg.tools Desktop, Mobile & Chrome Apps | bg.tools",
       description:
-        "Explore BG. Suite desktop apps for Windows, macOS, and Linux plus upcoming mobile apps and the Chrome extension for fast bg.tools workflows.",
+        "Explore bg.tools apps for Windows, macOS, Linux, Android, iOS, and Chrome. See planned workflows, platform specs, and use every web tool now.",
       path: "/download",
-      robots: "noindex, follow",
       jsonLd: [
         buildBreadcrumbsSchema([
           { name: "Home", path: "/" },
           { name: "Download", path: "/download" },
         ]),
         softwareSchema,
+        ...(faqSchema ? [faqSchema] : []),
       ],
     });
   },
@@ -92,27 +94,27 @@ const SYSTEM_REQS: Record<CorePlatform, SystemReq> = {
 const FAQS = [
   {
     q: "How will the bg.tools Chrome Extension work on any webpage?",
-    a: "Once installed from the Chrome Web Store, you can simply right-click on any image on the web (e-commerce, social media, blogs) and select 'Remove Background with bg.tools'. Our cloud AI processes it in seconds and lets you copy or download a clean transparent PNG directly without leaving your tab. It also works seamlessly in Microsoft Edge, Brave, and Opera.",
+    a: "Once released on the Chrome Web Store, you will be able to right-click any web image and choose Remove Background with bg.tools, or paste a screenshot via Ctrl+V to export a transparent PNG without leaving your tab. It targets Manifest V3 for Google Chrome, Microsoft Edge, Brave, and Opera.",
   },
   {
     q: "Are the bg.tools apps and extension online or offline?",
-    a: "All bg.tools apps and the Chrome Extension connect to our online processing servers for AI tasks, while standard image and PDF utilities run locally on your device.",
+    a: "AI background removal and server-assisted tasks connect to bg.tools workers over HTTPS and discard images from temporary memory after processing, while standard image and PDF utilities run locally on your device.",
   },
   {
-    q: "When will the Desktop, Mobile apps, and Chrome Extension launch?",
-    a: "Our Desktop (Windows, macOS, Linux), Mobile (Android, iOS) apps, and Chrome Extension are in active development and coming very soon! Sign up below to be notified the minute the public beta and store releases go live.",
+    q: "Can I use bg.tools today while the native desktop and mobile apps are in development?",
+    a: "Yes. All 122 image, AI, and PDF tools run directly in any modern desktop or mobile browser at bg.tools with no software installation required. Guests receive 5 free uses per day, and signed-in accounts receive 10 daily Bronze Tokens.",
   },
   {
-    q: "Will my cloud account tokens sync across Web, Desktop, Mobile, and Extension?",
-    a: "Yes! Everything connects directly to your bg.tools account. Your free daily tokens, purchase packs, subscription limits, and processing history sync automatically across every device and browser.",
+    q: "Will my bg.tools account tokens sync across Web, Desktop, Mobile, and Extension?",
+    a: "Yes. Your bg.tools account balance—including daily Bronze Tokens, monthly Silver Token plans, and permanent Gold Token packs—will sync across every supported app and browser extension.",
   },
   {
-    q: "Can I process batch images in the desktop app?",
-    a: "Yes! The online desktop app lets you drag and drop entire folders of images. The images are queued and processed simultaneously via our multi-threaded cloud pipeline for maximum speed.",
+    q: "Which operating systems and browsers are planned for bg.tools apps?",
+    a: "Planned releases cover Windows 10 and 11 (64-bit), macOS 12+ (Apple Silicon and Intel), Linux (Ubuntu, Debian, Fedora, Arch), Android 9+, iOS 16+ / iPadOS, and Chromium browsers (Chrome, Edge, Brave, Opera, Vivaldi).",
   },
   {
-    q: "Will there be a free tier on the apps and extension?",
-    a: "Yes! All native apps and the Chrome extension will include your free 10 daily tokens just like the web version, so you can edit and remove backgrounds daily at zero cost.",
+    q: "Will the desktop apps and Chrome extension include the free tier?",
+    a: "Yes. Signed-in accounts will have access to the same 10 free daily Bronze Tokens across the web app, desktop suite, mobile apps, and browser extension.",
   },
 ];
 
@@ -258,10 +260,6 @@ export function DownloadPage() {
   const [hoveredDownloadTab, setHoveredDownloadTab] = useState<DownloadTab | null>(null);
   const [detectedPlatform, setDetectedPlatform] = useState<CorePlatform>("windows");
   const [activeReqTab, setActiveReqTab] = useState<CorePlatform>("windows");
-  const [emailNotify, setEmailNotify] = useState("");
-  const [selectedNotifyOs, setSelectedNotifyOs] = useState<Platform>("windows");
-  const [subscribed, setSubscribed] = useState(false);
-  const [openFaq, setOpenFaq] = useState<number | null>(null);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -269,49 +267,30 @@ export function DownloadPage() {
       if (/iphone|ipad|ipod/.test(ua)) {
         setDetectedPlatform("ios");
         setActiveReqTab("ios");
-        setSelectedNotifyOs("ios");
       } else if (/android/.test(ua)) {
         setDetectedPlatform("android");
         setActiveReqTab("android");
-        setSelectedNotifyOs("android");
       } else if (/macintosh|mac os x/.test(ua)) {
         setDetectedPlatform("mac");
         setActiveReqTab("mac");
-        setSelectedNotifyOs("mac");
       } else if (/linux/.test(ua)) {
         setDetectedPlatform("linux");
         setActiveReqTab("linux");
-        setSelectedNotifyOs("linux");
       } else {
         setDetectedPlatform("windows");
         setActiveReqTab("windows");
-        setSelectedNotifyOs("windows");
       }
     }
   }, []);
 
-  const handleNotifyAction = (platform: Platform, name: string) => {
-    setSelectedNotifyOs(platform);
-    const element = document.getElementById("notify-form");
+  const handleNotifyAction = (_platform: Platform, name: string) => {
+    const element = document.getElementById("release-status");
     if (element) {
       element.scrollIntoView({ behavior: "smooth" });
     }
-    toast.info(`${name} is Coming Soon!`, {
-      description: "Enter your email below to receive instant early-access when it launches.",
+    toast.info(`${name} is currently in active development`, {
+      description: "You can use all 122 bg.tools utilities directly in your browser today.",
     });
-  };
-
-  const handleNotifySubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!emailNotify.trim() || !emailNotify.includes("@")) {
-      toast.error("Please enter a valid email address.");
-      return;
-    }
-    setSubscribed(true);
-    toast.success(`You're on the priority launch waitlist!`, {
-      description: `We'll email ${emailNotify} the instant our ${selectedNotifyOs.toUpperCase()} release goes live.`,
-    });
-    setEmailNotify("");
   };
 
   return (
@@ -331,26 +310,44 @@ export function DownloadPage() {
           </div>
 
           {/* Hero Section */}
-          <section className="text-center w-full max-w-4xl mx-auto mb-16 sm:mb-20">
+          <section className="text-center w-full max-w-4xl mx-auto mb-14 sm:mb-16">
             <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-4 py-1.5 text-xs font-bold text-amber-600 dark:text-amber-400 mb-6 shadow-xs animate-in fade-in duration-500">
-              <Clock className="h-3.5 w-3.5 animate-pulse" />
-              <span>Coming Soon • Desktop, Android, iOS & Chrome Extension</span>
+              <Clock className="h-3.5 w-3.5" />
+              <span>Desktop, Android, iOS &amp; Chrome Extension — In Development</span>
             </div>
 
             <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.1] text-foreground">
-              Cut backgrounds at lightspeed.{" "}
+              bg.tools Apps &amp;{" "}
               <span className="text-accent underline decoration-accent/40 decoration-wavy underline-offset-8">
-                Everywhere.
+                Browser Extension.
               </span>
             </h1>
 
             <p className="mt-5 text-base sm:text-lg text-muted-foreground font-medium leading-relaxed max-w-3xl mx-auto">
-              Our official apps for Windows, macOS, Linux, Android, iOS, and the Chrome Extension are in active development. Powered by online cloud AI with instant real-time account sync and heavy batch processing.
+              Native desktop apps for Windows, macOS, and Linux, mobile apps for Android and iOS, and a Manifest V3 Chrome Extension are in active development. Every app connects to your bg.tools token balance while all 122 image and PDF tools work in your browser today.
             </p>
 
+            {/* Primary Immediate-Use CTAs */}
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+              <Link
+                to="/tools/$slug"
+                params={{ slug: "remove-background" }}
+                className="inline-flex items-center gap-2 rounded-full bg-foreground px-6 py-3 text-xs sm:text-sm font-bold text-background hover:opacity-90 transition-opacity shadow-sm"
+              >
+                <span>Open Background Remover in Browser</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                to="/tools"
+                className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-5 py-3 text-xs sm:text-sm font-bold text-foreground hover:border-accent transition-colors"
+              >
+                <span>Browse All Web Tools</span>
+              </Link>
+            </div>
+
             {/* Smart Detection Banner */}
-            <div className="mt-8 inline-flex items-center gap-2.5 rounded-2xl border border-border/80 bg-card/80 backdrop-blur-md px-4 py-2 text-xs font-semibold text-foreground shadow-sm">
-              <span className="flex h-2 w-2 rounded-full bg-amber-500 animate-ping" />
+            <div className="mt-7 inline-flex items-center gap-2.5 rounded-2xl border border-border/80 bg-card/80 backdrop-blur-md px-4 py-2 text-xs font-semibold text-foreground shadow-sm">
+              <span className="flex h-2 w-2 rounded-full bg-amber-500" />
               <span>Detected Device:</span>
               <span className="font-bold uppercase tracking-wider text-accent bg-accent/10 px-2 py-0.5 rounded-md border border-accent/20">
                 {detectedPlatform === "windows"
@@ -366,6 +363,48 @@ export function DownloadPage() {
               <span className="rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30 px-2 py-0.5 text-[10px] font-extrabold uppercase">
                 In Development
               </span>
+            </div>
+          </section>
+
+          {/* SSR-Visible Platform Overview (Always Crawlable Without Tab Clicks) */}
+          <section className="mb-12 sm:mb-14 w-full" aria-label="Planned bg.tools platforms overview">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="rounded-2xl border border-border/80 bg-card/70 p-6">
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-accent mb-2">
+                  <Monitor className="h-4 w-4" />
+                  <span>Desktop Apps</span>
+                </div>
+                <h2 className="font-display text-lg font-bold text-foreground">
+                  Windows, macOS &amp; Linux
+                </h2>
+                <p className="mt-2 text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                  Drag-and-drop folders for background removal, image resizing, and local PDF editing without opening a browser tab. Supports Windows 10/11 (.exe), macOS 12+ (Apple Silicon &amp; Intel .dmg), and Linux (AppImage &amp; .deb).
+                </p>
+              </div>
+              <div className="rounded-2xl border border-border/80 bg-card/70 p-6">
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-accent mb-2">
+                  <Smartphone className="h-4 w-4" />
+                  <span>Mobile Apps</span>
+                </div>
+                <h2 className="font-display text-lg font-bold text-foreground">
+                  Android &amp; iOS (iPhone / iPad)
+                </h2>
+                <p className="mt-2 text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                  Cut out photos directly from your camera roll, compress JPGs to target KB sizes, and sign or merge PDFs via native Android 9+ and iOS 16+ Share Sheet integrations.
+                </p>
+              </div>
+              <div className="rounded-2xl border border-border/80 bg-card/70 p-6">
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-accent mb-2">
+                  <Chrome className="h-4 w-4" />
+                  <span>Browser Extension</span>
+                </div>
+                <h2 className="font-display text-lg font-bold text-foreground">
+                  Chrome, Edge, Brave &amp; Opera
+                </h2>
+                <p className="mt-2 text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                  Manifest V3 extension for right-click background removal on any webpage, Ctrl+V screenshot paste, and instant WebP/AVIF to JPG or PNG downloads synced to your bg.tools credits.
+                </p>
+              </div>
             </div>
           </section>
 
@@ -1466,90 +1505,77 @@ export function DownloadPage() {
               </div>
             </div>
 
-            {/* 6. Early Access / Launch Notification Form */}
-            <div id="notify-form" className="rounded-3xl border border-amber-500/40 bg-gradient-to-r from-amber-500/10 via-card/80 to-accent/5 p-8 sm:p-12 shadow-lg w-full">
-              <div className="max-w-2xl mx-auto text-center">
+            {/* 6. Current Release Status & Live Web Workspace */}
+            <div id="release-status" className="rounded-3xl border border-amber-500/40 bg-gradient-to-r from-amber-500/10 via-card/80 to-accent/5 p-8 sm:p-12 shadow-lg w-full">
+              <div className="max-w-3xl mx-auto text-center">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/20 px-3.5 py-1 text-xs font-bold text-amber-700 dark:text-amber-400 border border-amber-500/30 mb-3">
                   <Clock className="h-3.5 w-3.5" />
-                  <span>Launch Waitlist</span>
+                  <span>Release Status</span>
                 </span>
-                <h3 className="font-display text-2xl sm:text-3xl font-black text-foreground">
-                  Get notified when apps & extensions go live
-                </h3>
-                <p className="mt-2 text-xs sm:text-sm text-muted-foreground font-medium">
-                  Be the first to get access when our Desktop apps, Mobile apps, or Chrome Extension launch. Free daily tokens included on launch day!
+                <h2 className="font-display text-2xl sm:text-3xl font-black text-foreground">
+                  Use every bg.tools workflow in your browser today
+                </h2>
+                <p className="mt-2 text-xs sm:text-sm text-muted-foreground font-medium leading-relaxed">
+                  Native installers for Windows, macOS, Linux, Android, iOS, and the Chrome Web Store extension are in active development. You do not need to wait for an installer—all 122 AI image, photo editing, and PDF tools run directly in Chrome, Edge, Safari, and Firefox right now.
                 </p>
 
-                {subscribed ? (
-                  <div className="mt-6 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 p-4 text-emerald-700 dark:text-emerald-400 font-bold text-xs flex items-center justify-center gap-2">
-                    <Check className="h-4 w-4" />
-                    <span>You're on the priority waitlist! We will alert you the moment the release is ready.</span>
-                  </div>
-                ) : (
-                  <form onSubmit={handleNotifySubmit} className="mt-6 flex flex-col sm:flex-row gap-3">
-                    <CustomPlatformSelect
-                      value={selectedNotifyOs}
-                      onChange={(val) => setSelectedNotifyOs(val)}
-                    />
-                    <input
-                      type="email"
-                      value={emailNotify}
-                      onChange={(e) => setEmailNotify(e.target.value)}
-                      placeholder="Enter your email address..."
-                      className="flex-1 rounded-2xl border border-border bg-background px-4 py-3 text-xs text-foreground placeholder:text-muted-foreground focus:border-accent focus:outline-none transition-colors"
-                      required
-                    />
-                    <button
-                      type="submit"
-                      className="rounded-2xl bg-accent px-6 py-3 text-xs font-extrabold text-white hover:opacity-90 active:scale-98 transition-all cursor-pointer shadow-md flex items-center justify-center gap-2"
-                    >
-                      <span>Join Waitlist</span>
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </button>
-                  </form>
-                )}
+                <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                  <Link
+                    to="/tools/$slug"
+                    params={{ slug: "remove-background" }}
+                    className="rounded-2xl bg-accent px-6 py-3 text-xs font-extrabold text-white hover:opacity-90 transition-opacity shadow-md inline-flex items-center gap-2"
+                  >
+                    <span>Open Background Remover</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                  <Link
+                    to="/image-tools"
+                    className="rounded-2xl border border-border bg-background px-5 py-3 text-xs font-bold text-foreground hover:border-accent transition-colors"
+                  >
+                    Image Tools
+                  </Link>
+                  <Link
+                    to="/pdf-tools"
+                    className="rounded-2xl border border-border bg-background px-5 py-3 text-xs font-bold text-foreground hover:border-accent transition-colors"
+                  >
+                    PDF Tools
+                  </Link>
+                  <Link
+                    to="/contact"
+                    className="rounded-2xl border border-border bg-background px-5 py-3 text-xs font-bold text-foreground hover:border-accent transition-colors"
+                  >
+                    Contact Us for Release Inquiries
+                  </Link>
+                </div>
               </div>
             </div>
 
-            {/* 7. Download FAQs */}
+            {/* 7. Download FAQs (SSR-visible <details>/<summary>) */}
             <div className="rounded-3xl border border-border/80 bg-card/60 p-6 sm:p-10 backdrop-blur-md w-full">
               <div className="text-center max-w-xl mx-auto mb-8">
-                <h3 className="font-display text-2xl font-bold text-foreground">
+                <h2 className="font-display text-2xl font-bold text-foreground">
                   Frequently Asked Questions
-                </h3>
+                </h2>
                 <p className="text-xs text-muted-foreground font-medium mt-1">
-                  Everything you need to know about upcoming bg.tools apps and extensions.
+                  Everything you need to know about bg.tools desktop apps, mobile apps, and the browser extension.
                 </p>
               </div>
 
               <div className="max-w-4xl mx-auto space-y-3">
-                {FAQS.map((faq, idx) => {
-                  const isOpen = openFaq === idx;
-                  return (
-                    <div
-                      key={faq.q}
-                      className="rounded-2xl border border-border/70 bg-background/50 overflow-hidden transition-colors"
-                    >
-                      <button
-                        type="button"
-                        onClick={() => setOpenFaq(isOpen ? null : idx)}
-                        className="w-full flex items-center justify-between p-4 sm:p-5 text-left text-xs sm:text-sm font-bold text-foreground hover:text-accent transition-colors cursor-pointer"
-                      >
-                        <span>{faq.q}</span>
-                        <ChevronDown
-                          className={`h-4 w-4 text-muted-foreground shrink-0 transition-transform duration-200 ${
-                            isOpen ? "rotate-180 text-accent" : ""
-                          }`}
-                        />
-                      </button>
-                      {isOpen && (
-                        <div className="px-4 sm:px-5 pb-5 text-xs text-muted-foreground font-medium leading-relaxed border-t border-border/40 pt-3">
-                          {faq.a}
-                        </div>
-                      )}
+                {FAQS.map((faq) => (
+                  <details
+                    key={faq.q}
+                    className="group rounded-2xl border border-border/70 bg-background/50 overflow-hidden transition-colors"
+                  >
+                    <summary className="w-full list-none flex items-center justify-between p-4 sm:p-5 text-left text-xs sm:text-sm font-bold text-foreground hover:text-accent transition-colors cursor-pointer">
+                      <span>{faq.q}</span>
+                      <ChevronDown className="h-4 w-4 text-muted-foreground shrink-0 transition-transform duration-200 group-open:rotate-180 group-open:text-accent" />
+                    </summary>
+                    <div className="px-4 sm:px-5 pb-5 text-xs text-muted-foreground font-medium leading-relaxed border-t border-border/40 pt-3">
+                      {faq.a}
                     </div>
-                  );
-                })}
+                  </details>
+                ))}
               </div>
             </div>
           </section>

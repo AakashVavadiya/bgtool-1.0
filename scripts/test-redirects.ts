@@ -207,6 +207,30 @@ export async function runRedirectTest(): Promise<{
       expectedTarget: "https://bg.tools/news/pub-to-pdf",
       expectedFinalStatus: 200,
     },
+    {
+      label: "HTTP www path + query preserved -> HTTPS apex (1 hop)",
+      url: "http://www.bg.tools/pricing?plan=pro",
+      expectedTarget: "https://bg.tools/pricing?plan=pro",
+      expectedFinalStatus: 200,
+    },
+    {
+      label: "HTTPS www tool path + query preserved -> HTTPS apex (1 hop)",
+      url: "https://www.bg.tools/tools/remove-background?mode=hd",
+      expectedTarget: "https://bg.tools/tools/remove-background?mode=hd",
+      expectedFinalStatus: 200,
+    },
+    {
+      label: "HTTPS www /login?redirect=... preserved -> HTTPS apex (1 hop)",
+      url: "https://www.bg.tools/login?redirect=%2Faccount",
+      expectedTarget: "https://bg.tools/login?redirect=%2Faccount",
+      expectedFinalStatus: 200,
+    },
+    {
+      label: "Alias /tools/create-electronic-invoice -> /tools/create-invoice (1 hop)",
+      url: "https://bg.tools/tools/create-electronic-invoice",
+      expectedTarget: "https://bg.tools/tools/create-invoice",
+      expectedFinalStatus: 200,
+    },
   ];
 
   for (const tc of normalizationCases) {

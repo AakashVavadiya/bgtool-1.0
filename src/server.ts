@@ -149,6 +149,7 @@ const LEGACY_SLUG_REDIRECTS: Record<string, string> = {
   "convert-image": "convert-to-jpg",
   "batch-png": "convert-from-jpg",
   "publisher-to-pdf": "pub-to-pdf",
+  "create-electronic-invoice": "create-invoice",
 };
 
 const TRACKING_QUERY_PARAMS = new Set([
@@ -1696,6 +1697,9 @@ export default {
 
         if (secured.status === 200) {
           if (isPrivateOrNoindexPath) {
+            if (canonicalPath === "/login") {
+              headers.set("X-Robots-Tag", "noindex, follow");
+            }
             if (!headers.has("Cache-Control")) {
               headers.set("Cache-Control", "no-store");
             }
