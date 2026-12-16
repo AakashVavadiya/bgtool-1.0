@@ -8,7 +8,6 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { Faq } from "@/components/Faq";
 import { ScrollBeforeAfter } from "@/components/ScrollBeforeAfter";
-import { ProductHuntBadge } from "@/components/ProductHuntBadge";
 import { AdminStore, type UiEditSettings } from "@/admin/lib/admin-store";
 import { REALTIME_EVENT_NAME } from "@/lib/telemetry";
 import { tools } from "@/lib/tools";
@@ -382,11 +381,6 @@ function Index() {
           >
             See pricing
           </Link>
-        </div>
-
-        {/* Product Hunt Social Proof Badge */}
-        <div className="mt-8 sm:mt-10">
-          <ProductHuntBadge variant="hero" />
         </div>
 
         <p className="mt-6 max-w-md text-center text-xs sm:text-sm text-muted-foreground px-4">
