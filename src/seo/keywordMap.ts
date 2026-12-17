@@ -418,11 +418,11 @@ export const TOOL_KEYWORD_MAP: Record<string, ToolKeywordSeed> = {
     title: "Excel to Image Converter Online Free (PNG) | bg.tools",
     h1: "Excel to Image Converter",
     metaDescription:
-      "Convert Excel to image (PNG) directly in your browser. Turn XLSX and CSV spreadsheets into crisp, shareable table pictures for slides and reports.",
+      "Convert Excel to image (PNG or JPG) directly in your browser. Turn .xlsx spreadsheets into crisp, shareable table pictures for slides and reports.",
     introOverride:
-      "Share clean spreadsheet snapshots in chats, reports, and slide decks without exposing raw formulas using this excel to image converter. Load an XLSX or CSV sheet in your browser and export a crisp PNG picture of your table layout.",
-    inputFormats: "XLSX, CSV",
-    outputFormat: "PNG image",
+      "Share clean spreadsheet snapshots in chats, reports, and slide decks without exposing raw formulas using this excel to image converter. Load an XLSX workbook in your browser and export crisp PNG or JPG pictures of your table layout.",
+    inputFormats: "XLSX",
+    outputFormat: "PNG or JPG image",
     relatedSlugs: ["excel-to-pdf", "image-to-excel", "pdf-to-excel", "word-to-image", "powerpoint-to-image"],
   },
   "word-to-image": {
@@ -668,11 +668,11 @@ export const TOOL_KEYWORD_MAP: Record<string, ToolKeywordSeed> = {
     h1: "Strong Random Password Generator",
     howToHeading: "How to Generate a Strong Password Online",
     metaDescription:
-      "Create high-entropy credentials locally with our free password generator. Set length, symbols, numbers, and case rules using browser crypto APIs.",
+      "Generate random keys locally with our free password generator using browser Web Crypto APIs, and optionally lock a PDF with print or copy controls.",
     introOverride:
-      "Generate unpredictable, high-entropy credentials for accounts and PDF encryption using this browser-side password generator. Customize length and character sets using your browser's Web Crypto API so generated passwords never travel across any network.",
-    inputFormats: "Length & character options",
-    outputFormat: "Random password string",
+      "Create unpredictable credentials locally using this browser-side password generator powered by window.crypto.getRandomValues. Generate a strong random key in one click inside your tab, inspect or copy it, and optionally encrypt a PDF with printing and copying controls.",
+    inputFormats: "One-click Web Crypto key & optional PDF",
+    outputFormat: "Random password key / encrypted PDF",
     relatedSlugs: ["protect-pdf", "unlock-pdf", "redact-pdf", "remove-pdf-metadata", "sign-pdf"],
   },
 
