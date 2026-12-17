@@ -41,7 +41,11 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
   console.error(consumeLastCapturedError() ?? new Error(`h3 swallowed SSR error: ${body}`));
   return new Response(renderErrorPage(), {
     status: 500,
-    headers: { "content-type": "text/html; charset=utf-8" },
+    headers: {
+      "content-type": "text/html; charset=utf-8",
+      "cache-control": "no-store",
+      "x-robots-tag": "noindex, nofollow",
+    },
   });
 }
 
@@ -175,49 +179,64 @@ const DEPLOY_B_DEFERRED_SLUGS = new Set([
   "create-electronic-invoice",
 ]);
 
-function resolveCanonicalRedirectPath(pathname: string, disablePage301s = false): string {
-  let decoded = pathname;
+/**
+ * Final HTTP header safeguard: strips CR/LF/control chars and percent-encodes any character
+ * above U+007F so Fetch `new Response` / `Headers` never throws a ByteString (>255) TypeError.
+ */
+function sanitizeAsciiHeaderUrl(value: string): string {
+  const noCtl = value.replace(/[\r\n\u0000-\u001F\u007F]/g, "");
+  return /[^\x00-\x7F]/.test(noCtl) ? encodeURI(noCtl) : noCtl;
+}
+
+/**
+ * Resolves canonical redirect path while keeping raw percent-encoding intact.
+ * `decodedTrimmed` is ONLY used to match fixed ASCII rules (template placeholders, /auth,
+ * hub redirects, and legacy ASCII slugs); unmatched paths return `rawTrimmed` so non-Latin-1
+ * characters (e.g. %E2%80%9D) stay percent-encoded and never leak into Location/Link headers.
+ */
+function resolveCanonicalRedirectPath(rawPathname: string, disablePage301s = false): string {
+  // 1. Strip trailing slashes directly on the raw percent-encoded path (non-root, non-/api/)
+  const rawTrimmed =
+    rawPathname.length > 1 && !rawPathname.startsWith("/api/")
+      ? rawPathname.replace(/\/+$/, "") || "/"
+      : rawPathname;
+
+  let decodedTrimmed = rawTrimmed;
   try {
-    decoded = decodeURIComponent(pathname);
+    decodedTrimmed = decodeURIComponent(rawTrimmed);
   } catch {
-    // keep raw pathname if malformed URI encoding
+    // keep raw percent-encoded pathname if malformed URI encoding
   }
 
-  // 1. Handle literal TanStack Router template paths crawled by bots (e.g. /tools/$slug, /news/$slug)
-  if (/^\/tools\/\$[^/]*\/?$/i.test(decoded)) {
+  // 2. Handle literal TanStack Router template paths crawled by bots (e.g. /tools/$slug, /news/$slug)
+  if (/^\/tools\/\$[^/]*\/?$/i.test(decodedTrimmed)) {
     return "/tools";
   }
-  if (/^\/news\/\$[^/]*\/?$/i.test(decoded)) {
+  if (/^\/news\/\$[^/]*\/?$/i.test(decodedTrimmed)) {
     return "/news";
   }
-  if (/^\/chat\/\$[^/]*\/?$/i.test(decoded)) {
+  if (/^\/chat\/\$[^/]*\/?$/i.test(decodedTrimmed)) {
     return "/chat";
   }
 
-  // 2. Strip trailing slashes on non-root public paths (e.g. /pricing/ -> /pricing, // -> /)
-  const trimmed =
-    decoded.length > 1 && !decoded.startsWith("/api/")
-      ? decoded.replace(/\/+$/, "") || "/"
-      : decoded;
-
   // 2.5 Canonical single auth URL pattern: /auth -> /login (301)
-  if (trimmed === "/auth") {
+  if (decodedTrimmed === "/auth") {
     return "/login";
   }
 
   // 2.6 Phase 5(a) Category hub consolidation: /image-tools -> /tools/image, /pdf-tools -> /tools/pdf (1-hop 301)
   // Skipped during Deploy A when DISABLE_PAGE_301S=true; activated in Deploy B (3-7 days later).
   if (!disablePage301s) {
-    if (trimmed === "/image-tools") {
+    if (decodedTrimmed === "/image-tools") {
       return "/tools/image";
     }
-    if (trimmed === "/pdf-tools") {
+    if (decodedTrimmed === "/pdf-tools") {
       return "/tools/pdf";
     }
   }
 
   // 3. Handle legacy tool & news slugs (e.g. /tools/image-to-text -> /tools/image-to-text-ocr)
-  const toolMatch = trimmed.match(/^\/tools\/([^/]+)$/);
+  const toolMatch = decodedTrimmed.match(/^\/tools\/([^/]+)$/);
   if (toolMatch?.[1]) {
     const slug = toolMatch[1];
     if (!(disablePage301s && DEPLOY_B_DEFERRED_SLUGS.has(slug))) {
@@ -226,7 +245,7 @@ function resolveCanonicalRedirectPath(pathname: string, disablePage301s = false)
     }
   }
 
-  const newsMatch = trimmed.match(/^\/news\/([^/]+)$/);
+  const newsMatch = decodedTrimmed.match(/^\/news\/([^/]+)$/);
   if (newsMatch?.[1]) {
     const slug = newsMatch[1];
     if (!(disablePage301s && DEPLOY_B_DEFERRED_SLUGS.has(slug))) {
@@ -235,7 +254,7 @@ function resolveCanonicalRedirectPath(pathname: string, disablePage301s = false)
     }
   }
 
-  return trimmed;
+  return rawTrimmed;
 }
 
 export default {
@@ -281,8 +300,17 @@ export default {
     }
 
     if (canonicalPath !== url.pathname || isWwwHost || isHttpOnProd || hasTrackingParams) {
-      const targetOrigin = isProdDomain ? "https://bg.tools" : url.origin;
-      const redirectUrl = `${targetOrigin}${canonicalPath}${cleanSearch}`;
+      // Build redirectUrl from the raw percent-encoded request.url, replacing only host/protocol
+      // and applying normalized canonicalPath / cleanSearch.
+      const targetUrl = new URL(request.url);
+      if (isProdDomain) {
+        targetUrl.protocol = "https:";
+        targetUrl.hostname = "bg.tools";
+        targetUrl.port = "";
+      }
+      targetUrl.pathname = canonicalPath;
+      targetUrl.search = cleanSearch;
+      const redirectUrl = sanitizeAsciiHeaderUrl(targetUrl.toString());
       const redirectHeaders: Record<string, string> = {
         Location: redirectUrl,
         "Cache-Control": "public, max-age=86400",
@@ -1731,7 +1759,7 @@ export default {
               headers.set("Cache-Control", "no-store");
             }
           } else {
-            headers.set("Link", `<https://bg.tools${canonicalPath}>; rel="canonical"`);
+            headers.set("Link", `<${sanitizeAsciiHeaderUrl(`https://bg.tools${canonicalPath}`)}>; rel="canonical"`);
             if (!headers.has("Cache-Control")) {
               headers.set("Cache-Control", "public, max-age=300, stale-while-revalidate=60");
             }
@@ -1748,7 +1776,11 @@ export default {
       console.error(error);
       const errRes = new Response(renderErrorPage(), {
         status: 500,
-        headers: { "content-type": "text/html; charset=utf-8" },
+        headers: {
+          "content-type": "text/html; charset=utf-8",
+          "cache-control": "no-store",
+          "x-robots-tag": "noindex, nofollow",
+        },
       });
       return applySecurityHeaders(errRes);
     }

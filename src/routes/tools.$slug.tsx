@@ -113,7 +113,12 @@ function getToolBreadcrumbs(tool: Tool) {
 
 export const Route = createFileRoute("/tools/$slug")({
   loader: ({ params }) => {
-    const rawSlug = decodeURIComponent(params.slug || "").trim();
+    let rawSlug = (params.slug || "").trim();
+    try {
+      rawSlug = decodeURIComponent(rawSlug).trim();
+    } catch {
+      // Malformed percent-encoding falls through cleanly to 404
+    }
     if (!rawSlug || rawSlug === "$slug" || rawSlug.startsWith("$")) {
       throw redirect({ to: "/tools", statusCode: 301 });
     }

@@ -9,7 +9,12 @@ import { ArrowRight, Clock, CalendarDays, Sparkles, CheckCircle2 } from "lucide-
 
 export const Route = createFileRoute("/news/$slug")({
   loader: ({ params }) => {
-    const rawSlug = decodeURIComponent(params.slug || "").trim();
+    let rawSlug = (params.slug || "").trim();
+    try {
+      rawSlug = decodeURIComponent(rawSlug).trim();
+    } catch {
+      // Malformed percent-encoding falls through cleanly to 404
+    }
     if (!rawSlug || rawSlug === "$slug" || rawSlug.startsWith("$")) {
       throw redirect({ to: "/news", statusCode: 301 });
     }

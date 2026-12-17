@@ -243,6 +243,24 @@ export async function runRedirectTest(): Promise<{
       expectedTarget: "https://bg.tools/tools/pdf",
       expectedFinalStatus: 200,
     },
+    {
+      label: "Non-Latin-1 www + trailing slash /%E2%80%9Dtest/ -> 1-hop 301 ASCII Location -> 404",
+      url: "https://www.bg.tools/%E2%80%9Dtest/",
+      expectedTarget: "https://bg.tools/%E2%80%9Dtest",
+      expectedFinalStatus: 404,
+    },
+    {
+      label: "Non-Latin-1 apex trailing slash /tools/merge-pdf/%E2%80%9D/ -> 1-hop 301 ASCII Location -> 404",
+      url: "https://bg.tools/tools/merge-pdf/%E2%80%9D/",
+      expectedTarget: "https://bg.tools/tools/merge-pdf/%E2%80%9D",
+      expectedFinalStatus: 404,
+    },
+    {
+      label: "Non-Latin-1 www query /login?redirect=%2F%E2%80%9Dtest -> 1-hop 301 ASCII Location -> 200",
+      url: "https://www.bg.tools/login?redirect=%2F%E2%80%9Dtest",
+      expectedTarget: "https://bg.tools/login?redirect=%2F%E2%80%9Dtest",
+      expectedFinalStatus: 200,
+    },
   ];
 
   for (const tc of normalizationCases) {
@@ -254,6 +272,10 @@ export async function runRedirectTest(): Promise<{
     if (result.hops[0]!.status !== 301) {
       errors.push(`[${tc.label}] expected 301 status, got ${result.hops[0]!.status}`);
     }
+    const rawLoc = result.hops[0]!.location || "";
+    if (/[^\x00-\x7F]/.test(rawLoc)) {
+      errors.push(`[${tc.label}] Location header contains non-ASCII character(s): "${rawLoc}"`);
+    }
     if (result.finalUrl !== tc.expectedTarget) {
       errors.push(`[${tc.label}] expected target "${tc.expectedTarget}", got "${result.finalUrl}"`);
     }
@@ -262,10 +284,16 @@ export async function runRedirectTest(): Promise<{
     }
   }
 
-  // 2. Confirm unknown URL without trailing slash returns direct 404 (0 hops)
-  const notFoundRes = await followRedirects(srv, "https://bg.tools/does-not-exist-redirect-test");
-  if (notFoundRes.hops.length !== 0 || notFoundRes.finalStatus !== 404) {
-    errors.push(`[404 check] expected direct 404 (0 hops), got ${notFoundRes.hops.length} hops, status ${notFoundRes.finalStatus}`);
+  // 2. Confirm unknown URLs (including non-Latin-1 percent-encoded curly quotes) return direct 404 (0 hops, never 500)
+  for (const notFoundUrl of [
+    "https://bg.tools/does-not-exist-redirect-test",
+    "https://bg.tools/%E2%80%9Dtest",
+    "https://bg.tools/tools/merge-pdf/%E2%80%9D",
+  ]) {
+    const notFoundRes = await followRedirects(srv, notFoundUrl);
+    if (notFoundRes.hops.length !== 0 || notFoundRes.finalStatus !== 404) {
+      errors.push(`[404 check] ${notFoundUrl} expected direct 404 (0 hops), got ${notFoundRes.hops.length} hops, status ${notFoundRes.finalStatus}`);
+    }
   }
 
   // 3. Confirm ALL 12 twin-pair URLs + merged pub-to-pdf + all 5 new category hubs return direct 200 (NO unintended redirects)
