@@ -78,6 +78,11 @@ const NOINDEX_EXPECTED_PATHS: Array<{
     path: "/search",
     expectedRobots: "noindex, follow",
   },
+  {
+    path: "/use-cases/profile-photos",
+    expectedRobots: "noindex, follow",
+    expectedCanonical: `${SITE_URL}/use-cases/profile-photos`,
+  },
 ];
 
 const TEMPLATE_TOKEN_RE = /\{\{|\}\}|\$\{|\[EDIT:|TODO\b|\$slug\b/i;

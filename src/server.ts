@@ -173,12 +173,6 @@ const TRACKING_QUERY_PARAMS = new Set([
   "mc_eid",
 ]);
 
-// Page-to-page 301 slugs deferred between Deploy A and Deploy B via DISABLE_PAGE_301S=true
-const DEPLOY_B_DEFERRED_SLUGS = new Set([
-  "publisher-to-pdf",
-  "create-electronic-invoice",
-]);
-
 /**
  * Final HTTP header safeguard: strips CR/LF/control chars and percent-encodes any character
  * above U+007F so Fetch `new Response` / `Headers` never throws a ByteString (>255) TypeError.
@@ -224,7 +218,7 @@ function resolveCanonicalRedirectPath(rawPathname: string, disablePage301s = fal
     return "/login";
   }
 
-  // 2.6 Phase 5(a) Category hub consolidation: /image-tools -> /tools/image, /pdf-tools -> /tools/pdf (1-hop 301)
+  // 2.6 Deploy B gated page-to-page 301s: hub consolidation & legacy /use-cases/* drafts
   // Skipped during Deploy A when DISABLE_PAGE_301S=true; activated in Deploy B (3-7 days later).
   if (!disablePage301s) {
     if (decodedTrimmed === "/image-tools") {
@@ -233,25 +227,28 @@ function resolveCanonicalRedirectPath(rawPathname: string, disablePage301s = fal
     if (decodedTrimmed === "/pdf-tools") {
       return "/tools/pdf";
     }
+    if (decodedTrimmed === "/use-cases/white-background") {
+      return "/remove-background/white-background";
+    }
+    if (decodedTrimmed === "/use-cases/product-photos") {
+      return "/remove-background/product-photos";
+    }
   }
 
-  // 3. Handle legacy tool & news slugs (e.g. /tools/image-to-text -> /tools/image-to-text-ocr)
+  // 3. Handle legacy tool & news slugs (always active 1-hop 301s — these legacy slugs are not in tools[]
+  // so gating them would serve 404s instead of preserving equity).
   const toolMatch = decodedTrimmed.match(/^\/tools\/([^/]+)$/);
   if (toolMatch?.[1]) {
     const slug = toolMatch[1];
-    if (!(disablePage301s && DEPLOY_B_DEFERRED_SLUGS.has(slug))) {
-      const mapped = LEGACY_SLUG_REDIRECTS[slug];
-      if (mapped) return `/tools/${mapped}`;
-    }
+    const mapped = LEGACY_SLUG_REDIRECTS[slug];
+    if (mapped) return `/tools/${mapped}`;
   }
 
   const newsMatch = decodedTrimmed.match(/^\/news\/([^/]+)$/);
   if (newsMatch?.[1]) {
     const slug = newsMatch[1];
-    if (!(disablePage301s && DEPLOY_B_DEFERRED_SLUGS.has(slug))) {
-      const mapped = LEGACY_SLUG_REDIRECTS[slug];
-      if (mapped) return `/news/${mapped}`;
-    }
+    const mapped = LEGACY_SLUG_REDIRECTS[slug];
+    if (mapped) return `/news/${mapped}`;
   }
 
   return rawTrimmed;

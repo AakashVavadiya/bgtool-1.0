@@ -244,6 +244,18 @@ export async function runRedirectTest(): Promise<{
       expectedFinalStatus: 200,
     },
     {
+      label: "Legacy /use-cases/white-background -> /remove-background/white-background (1 hop)",
+      url: "https://bg.tools/use-cases/white-background",
+      expectedTarget: "https://bg.tools/remove-background/white-background",
+      expectedFinalStatus: 200,
+    },
+    {
+      label: "Legacy /use-cases/product-photos -> /remove-background/product-photos (1 hop)",
+      url: "https://bg.tools/use-cases/product-photos",
+      expectedTarget: "https://bg.tools/remove-background/product-photos",
+      expectedFinalStatus: 200,
+    },
+    {
       label: "Non-Latin-1 www + trailing slash /%E2%80%9Dtest/ -> 1-hop 301 ASCII Location -> 404",
       url: "https://www.bg.tools/%E2%80%9Dtest/",
       expectedTarget: "https://bg.tools/%E2%80%9Dtest",
@@ -282,6 +294,44 @@ export async function runRedirectTest(): Promise<{
     if (result.finalStatus !== tc.expectedFinalStatus) {
       errors.push(`[${tc.label}] expected final status ${tc.expectedFinalStatus}, got ${result.finalStatus}`);
     }
+  }
+
+  // ============================================================================
+  // 1.5 Deploy A vs Deploy B Gating Test (DISABLE_PAGE_301S=true vs false)
+  // Proves EXACTLY which redirects are gated until Deploy B and which are always ON.
+  // ============================================================================
+  const prevDisableFlag = process.env["DISABLE_PAGE_301S"];
+  try {
+    process.env["DISABLE_PAGE_301S"] = "true";
+
+    // Must stay 200 under Deploy A (gated until Deploy B)
+    for (const gatedPath of [
+      "/image-tools",
+      "/pdf-tools",
+      "/use-cases/white-background",
+      "/use-cases/product-photos",
+    ]) {
+      const r = await followRedirects(srv, `https://bg.tools${gatedPath}`);
+      if (r.hops.length !== 0 || r.finalStatus !== 200) {
+        errors.push(`[Deploy A gate] ${gatedPath} expected 200 (0 hops) when DISABLE_PAGE_301S=true, got ${r.hops.length} hops, final ${r.finalStatus}`);
+      }
+    }
+
+    // Must ALWAYS 301 in 1 hop even under Deploy A (never gated)
+    for (const alwaysOn of [
+      { from: "https://www.bg.tools/", to: "https://bg.tools/" },
+      { from: "https://bg.tools/auth", to: "https://bg.tools/login" },
+      { from: "https://bg.tools/tools/publisher-to-pdf", to: "https://bg.tools/tools/pub-to-pdf" },
+      { from: "https://bg.tools/tools/create-electronic-invoice", to: "https://bg.tools/tools/pdf-invoice-to-einvoice" },
+    ]) {
+      const r = await followRedirects(srv, alwaysOn.from);
+      if (r.hops.length !== 1 || r.hops[0]!.status !== 301 || r.finalUrl !== alwaysOn.to) {
+        errors.push(`[Deploy A always-on] ${alwaysOn.from} expected 1-hop 301 -> ${alwaysOn.to}, got ${r.hops.length} hops -> ${r.finalUrl}`);
+      }
+    }
+  } finally {
+    if (prevDisableFlag === undefined) delete process.env["DISABLE_PAGE_301S"];
+    else process.env["DISABLE_PAGE_301S"] = prevDisableFlag;
   }
 
   // 2. Confirm unknown URLs (including non-Latin-1 percent-encoded curly quotes) return direct 404 (0 hops, never 500)

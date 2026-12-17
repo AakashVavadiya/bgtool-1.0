@@ -12,7 +12,7 @@ export const Route = createFileRoute("/use-cases/profile-photos")({
       description:
         "Guide to cleaning up headshot backgrounds for LinkedIn, resumes, and team pages while keeping natural hair, glasses, and framing.",
       path: "/use-cases/profile-photos",
-      robots: "noindex, nofollow",
+      robots: "noindex, follow",
     }),
   component: ProfilePhotosUseCasePage,
 });

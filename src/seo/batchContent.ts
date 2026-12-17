@@ -4682,7 +4682,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   // ============================================================================
 
   "image-to-word": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert an Image to Word (.DOCX) Online",
     intro:
       `Turn photographed printed letters, textbook pages, or scanned tables into editable paragraphs using this browser-side image to word converter. Upload a PNG, JPG, or WebP picture (up to ${SITE_FACTS.maxFileSizeLabel}), run client-side OCR with your chosen language and contrast preset—or embed the original image—and export a clean .docx file locally without sending private scans to remote servers.`,
@@ -4752,7 +4752,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "pdf-to-image": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert a PDF to Image Files Online",
     intro:
       `Render slide decks, receipts, or single-page flyers into crisp shareable pictures with this multi-format pdf to image workspace. Load any PDF up to ${SITE_FACTS.maxFileSizeLabel} directly in your browser (including password-protected PDFs when you know the password), choose PNG or JPG output, pick DPI scale and backdrop color, and save one page or all pages with zero server uploads.`,
@@ -4822,7 +4822,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "pdf-to-png": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert PDF Pages to Lossless PNG Images",
     intro:
       `Keep razor-sharp typography, CAD schematics, and UI wireframes free of JPEG ringing artifacts by converting pdf to png locally in your browser. Load a PDF up to ${SITE_FACTS.maxFileSizeLabel}, choose 72, 150, 200, or 300 DPI resolution, optionally enable a transparent background, and download a crisp PNG or multi-page ZIP archive with zero uploads.`,
@@ -4892,7 +4892,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "pdf-to-text": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Extract Plain Text (.TXT) From a PDF Online",
     intro:
       `Strip away heavy page styling and pull raw selectable copy out of manuals, transcripts, and research papers with this browser-side pdf to text extractor. Drop any text-based PDF up to ${SITE_FACTS.maxFileSizeLabel}, optionally include page-break headers to track page numbers, and download clean UTF-8 .txt locally without uploading confidential files.`,
@@ -4962,7 +4962,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "pdf-to-html": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert a PDF to HTML5 Webpages Online",
     intro:
       `Publish policy manuals, product datasheets, and newsletters directly to the web without forcing visitors to download bulky attachments using this browser-side pdf to html converter. Load a PDF up to ${SITE_FACTS.maxFileSizeLabel}, choose Editable semantic HTML5 (headings, lists, tables, clean CSS) or Exact-Visual layout mode, and save a self-contained .html file locally.`,
@@ -5032,7 +5032,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "pdf-to-markdown": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert a PDF to Markdown (.MD) Online",
     intro:
       `Move technical specs, whitepapers, and SOPs cleanly into Obsidian, Notion, GitHub wikis, or LLM prompt pipelines with this browser-side pdf to markdown converter. Upload a PDF up to ${SITE_FACTS.maxFileSizeLabel}, optionally include YAML frontmatter and page dividers, and export structured GitHub-Flavored Markdown (.md) with headings, bullet lists, and pipe tables locally.`,
@@ -5102,7 +5102,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "pdf-to-epub": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert a PDF to an EPUB 3.0 E-Book Online",
     intro:
       `Read long manuscripts, academic articles, and essays comfortably on small e-ink screens without constant zooming using this browser-side pdf to epub converter. Drop any PDF up to ${SITE_FACTS.maxFileSizeLabel}, choose Editable reflowable text or Exact-Visual layout mode, and generate a standard EPUB 3.0 (.epub) e-book with table-of-contents navigation locally.`,
@@ -5172,7 +5172,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "pdf-to-svg": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert a PDF to Scalable SVG Online",
     intro:
       `Bring print diagrams, vector logos, and architectural sheets into Figma, Illustrator, or responsive web pages with this local pdf to svg converter. Load a PDF up to ${SITE_FACTS.maxFileSizeLabel}, switch between Hybrid-Exact fidelity or Pure-Vector-Text SVG output plus 72–300 DPI settings, and export clean .svg files straight from your browser.`,
@@ -5242,7 +5242,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "text-to-pdf": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert Plain Text (.TXT / .TEX) to PDF Online",
     intro:
       `Package server logs, plain-text notes, LaTeX source files, or structured data dumps into cleanly paginated documents using this local text to pdf converter. Upload .txt, .tex, .latex, .log, .csv, .json, or .xml files (up to ${SITE_FACTS.maxFileSizeLabel}), set page layout and typography locally in your browser, and download a clean PDF with zero watermarks.`,
@@ -5312,7 +5312,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "markdown-to-pdf": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert Markdown (.MD) to PDF Online",
     intro:
       `Turn GitHub READMEs, architecture specs, and Obsidian notes into polished, shareable documents with this local markdown to pdf converter. Upload any .md, .markdown, or .txt file (up to ${SITE_FACTS.maxFileSizeLabel}), render GitHub-Flavored Markdown headings, tables, fenced code blocks, lists, and blockquotes right in your tab, and save a crisp PDF with zero uploads.`,
@@ -5382,7 +5382,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "epub-to-pdf": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert an EPUB E-Book to PDF Online",
     intro:
       `Turn DRM-free digital books into printable, fixed-page documents for highlighting, desktop review, or physical binding with this local epub to pdf converter. Drop any .epub file up to ${SITE_FACTS.maxFileSizeLabel} into your browser to extract chapters in spine reading order with cover metadata and clean pagination—completely on your device.`,
@@ -5452,7 +5452,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "rotate-pdf-pages": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Rotate PDF Pages Permanently Online",
     intro:
       `Fix upside-down scanner batches, sideways landscape tables, or mixed-orientation contracts permanently when you rotate pdf pages locally in your browser. Load any PDF up to ${SITE_FACTS.maxFileSizeLabel}, spin individual thumbnails or rotate All, Odd, Even, or Current pages by 90°, 180°, or 270°, and save a lossless PDF whose upright orientation sticks in every viewer.`,
@@ -5522,7 +5522,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "rearrange-pdf-pages": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Rearrange PDF Pages Online",
     intro:
       `Put out-of-order scans, appendix sheets, and presentation slides back into the exact sequence you need when you rearrange pdf pages visually in your browser. Load a PDF up to ${SITE_FACTS.maxFileSizeLabel}, drag page thumbnails into place—and duplicate, rotate, delete, or insert blank separator pages as needed—then save a clean PDF locally while keeping document metadata intact.`,
@@ -5592,7 +5592,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "remove-pdf-pages": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Delete Pages From a PDF Online",
     intro:
       `Strip out accidental blank scans, outdated cover letters, or confidential internal pages cleanly when you delete pages from pdf files locally in your browser. Open any PDF up to ${SITE_FACTS.maxFileSizeLabel}, click the unwanted thumbnails to mark them for removal (leaving at least one page), and save a trimmed lossless PDF with zero server uploads.`,
@@ -5662,7 +5662,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "extract-pdf-pages": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Extract Pages From a PDF Online",
     intro:
       `Pull a single signed signature page, one tax schedule, or a hand-picked chapter out of a bulky binder when you extract pages from pdf files locally in your browser. Load any PDF up to ${SITE_FACTS.maxFileSizeLabel}, pick individual thumbnails or custom page ranges, and export them either as one combined standalone PDF or as separate 1-page PDF files with zero uploads.`,
@@ -5732,7 +5732,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "protect-pdf": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Password Protect a PDF Online",
     intro:
       `Add an open password and basic print/copy permissions before emailing salary slips, tax filings, or client drafts when you password protect pdf files locally in your browser. Upload a PDF up to ${SITE_FACTS.maxFileSizeLabel}, set a user password (plus optional owner password and Allow Printing / Allow Copying toggles), and apply ISO 32000-1 128-bit RC4 PDF encryption right inside your tab—neither your file nor your password is ever sent to a server.`,
@@ -5802,10 +5802,10 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "unlock-pdf": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Unlock a Password-Protected PDF Online",
     intro:
-      `Remove repetitive password prompts from bank statements, utility bills, or contracts you are authorized to access when you unlock pdf files locally in your browser. Load your PDF up to ${SITE_FACTS.maxFileSizeLabel}, enter the known document password to decrypt RC4-40, RC4-128, AES-128, or AES-256 protection inside your tab, and download a clean unencrypted PDF without uploading your file or password.`,
+      `Remove repetitive password prompts from bank statements, utility bills, or contracts you own or are authorized to edit when you unlock pdf files locally in your browser. Load your PDF up to ${SITE_FACTS.maxFileSizeLabel}, enter the known open password to decrypt RC4-40, RC4-128, AES-128, or AES-256 protection inside your tab (or rebuild permission-restricted files you own without an open password), and download a clean unencrypted PDF without uploading your file or password.`,
     steps: [
       {
         title: "Select Your Protected PDF Locally",
@@ -5850,7 +5850,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
     faq: [
       {
         q: "Can Unlock PDF open a file if I don't know the password?",
-        a: "No. For user-password-protected PDFs, you must enter the valid password. This tool decrypts authorized files locally and does not attempt password cracking or brute-forcing.",
+        a: "No. For user-password-protected PDFs, you must enter the valid open password—this tool never attempts password cracking or brute-forcing. If a PDF you own or are authorized to edit has only viewer/owner permission restrictions (no open password), the browser tool can rebuild an unrestricted copy directly.",
       },
       {
         q: "Where are my PDF and password processed?",
@@ -5872,7 +5872,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "compare-pdfs": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Compare Two PDF Files Side by Side Online",
     intro:
       `Catch subtle contract edits, revised invoice totals, or shifted page layouts before signing when you compare pdf files directly inside your browser. Load two PDF versions (up to ${SITE_FACTS.maxFileSizeLabel} each), run combined Text + Visual diffing with word-level LCS highlights, visual difference heatmaps (Low/Medium/High sensitivity), and ignore-case/whitespace/punctuation filters, then export a structured PDF comparison report, CSV, or TXT log locally.`,
@@ -5942,7 +5942,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "add-watermark-pdf": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Add a Watermark to a PDF Online",
     intro:
       `Mark draft contracts, confidential board packs, or branded handouts clearly before distribution when you add watermark to pdf files locally in your browser. Upload a PDF up to ${SITE_FACTS.maxFileSizeLabel}, switch between custom Text stamps (6 standard PDF fonts) or PNG/JPG/WebP/SVG Logo overlays, tune opacity, angle, tiled mosaic spacing, and All/Odd/Even/Custom page ranges, and download cleanly with zero server uploads.`,
@@ -6007,6 +6007,1340 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
       {
         q: "Is Add Watermark to PDF free and free of bg.tools branding?",
         a: `Yes. Only your configured text or logo appears on the exported PDF, with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens on a free account.`,
+      },
+    ],
+  },
+
+  // ============================================================================
+  // BATCH 7 (19 PDF EDITING, FORMS, LAYOUT & OPTIMIZATION TOOLS — DRAFT)
+  // ============================================================================
+
+  "create-pdf": {
+    status: "draft",
+    howToHeading: "How to Create a PDF Online From Scratch",
+    intro:
+      `Draft clean letters, notices, and illustrated handouts straight inside your browser without opening a heavy word processor when you create pdf online on bg.tools. Type formatted headings and body text, drop in supporting PNG or JPG images (up to ${SITE_FACTS.maxFileSizeLabel}), set A4 or Letter dimensions locally, and export a ready-to-share PDF with zero server uploads or watermarks.`,
+    steps: [
+      {
+        title: "Start a Fresh Blank Document Locally",
+        text: "Open the workspace to begin with a blank A4 or US Letter canvas directly inside your browser tab—no desktop software install required.",
+      },
+      {
+        title: "Add Headings, Paragraphs & Images",
+        text: "Type your copy, insert section headings, and drop in PNG or JPG pictures, logos, or diagrams to illustrate your document.",
+      },
+      {
+        title: "Adjust Page Layout, Margins & Visual Order",
+        text: "Arrange content blocks across one or more pages and inspect spacing in the live preview before exporting.",
+      },
+      {
+        title: "Download Your Finished PDF",
+        text: "Build and save the vector PDF locally on your device with zero bg.tools watermarks.",
+      },
+    ],
+    whyUse: [
+      "Zero-install PDF authoring: compose structured text-and-image documents directly in Chrome, Safari, Edge, or Firefox.",
+      "Clean vector typography & sharp image embedding: builds standard PDFs via pdf-lib so recipients see identical spacing on every screen.",
+      `100% browser-side privacy up to ${SITE_FACTS.maxFileSizeLabel}: personal letters and drafts stay on your device, with ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Draft Quick Official Letters & Rental Notices",
+        text: "Write a clean formatted notice, export straight to A4 or Letter PDF, and email it without hunting for Word or Docs.",
+      },
+      {
+        title: "Build Simple Illustrated One-Pagers & Flyers",
+        text: "Pair concise copy with product photos or event graphics to share lightweight single-page PDFs.",
+      },
+      {
+        title: "Assemble Printable Checklists & Classroom Handouts",
+        text: "Create crisp worksheets and step lists formatted for immediate printing.",
+      },
+      {
+        title: "Need Interactive Form Fields Instead?",
+        text: "Switch to Create Fillable PDF Form whenever recipients need clickable checkboxes and typed input boxes.",
+      },
+    ],
+    faq: [
+      {
+        q: "Can I combine both text and images when creating a PDF?",
+        a: "Yes. You can write headings and body paragraphs alongside embedded PNG or JPG images inside the same PDF document.",
+      },
+      {
+        q: "Are my drafted documents uploaded to bg.tools servers?",
+        a: "No. Authoring and PDF assembly run strictly locally inside your browser tab on your device.",
+      },
+      {
+        q: "What if I want to build an invoice with automatic tax totals?",
+        a: "Use our dedicated Free Invoice Generator (/tools/create-invoice) for itemized A4 PDF invoices with tax calculations.",
+      },
+      {
+        q: "Will my created PDF open properly in Adobe Acrobat and mobile viewers?",
+        a: "Yes. The output is a standards-compliant PDF built with pdf-lib that opens cleanly on Windows, macOS, iOS, Android, and web browsers.",
+      },
+      {
+        q: "Is Create PDF free and watermark-free?",
+        a: `Yes. Guests get ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free accounts get ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens with zero watermarks.`,
+      },
+    ],
+  },
+
+  "create-fillable-pdf": {
+    status: "draft",
+    howToHeading: "How to Create a Fillable PDF Form Online",
+    intro:
+      `Turn static applications, intake sheets, or blank pages into interactive AcroForm documents recipients can type straight into when you create fillable pdf form layouts locally on bg.tools. Start from a blank canvas or upload an existing PDF (up to ${SITE_FACTS.maxFileSizeLabel}), place real text inputs, checkboxes, radio options, and dropdowns inside your browser, and download a fillable PDF with zero server uploads.`,
+    steps: [
+      {
+        title: "Choose a Blank Page or Upload an Existing PDF",
+        text: `Start from scratch or load an existing flat PDF form (up to ${SITE_FACTS.maxFileSizeLabel}) directly inside your browser tab.`,
+      },
+      {
+        title: "Place Interactive AcroForm Inputs on the Page",
+        text: "Add single-line or multi-line text fields, checkboxes, dropdown lists, and date or signature prompts wherever respondents need to type.",
+      },
+      {
+        title: "Label Fields & Preview Interactive Behavior",
+        text: "Set clear field labels, default values, and alignment so tabbing through the form feels natural in standard PDF viewers.",
+      },
+      {
+        title: "Download Your Interactive Fillable PDF",
+        text: "Save the finished AcroForm PDF locally ready for Adobe Acrobat, Chrome, Edge, macOS Preview, or our Fill PDF workspace.",
+      },
+    ],
+    whyUse: [
+      "Real standard PDF AcroForm fields via pdf-lib: recipients can click, type, and tick checkboxes directly in modern browsers and desktop PDF readers.",
+      "Works on blank pages or existing flat PDFs: modernize scanned or Word-exported forms without rebuilding the whole layout from scratch.",
+      `100% browser-side privacy up to ${SITE_FACTS.maxFileSizeLabel}: HR intake sheets and client questionnaires never leave your computer, with ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Build Client Onboarding & Project Brief Questionnaires",
+        text: "Send agencies and freelancers clean fillable intake forms clients can complete digitally without printing or scanning.",
+      },
+      {
+        title: "Upgrade Flat HR, Lease & Consent PDFs Into Typed Forms",
+        text: "Upload an old non-interactive PDF and overlay native AcroForm text inputs and checkboxes directly over the blank lines.",
+      },
+      {
+        title: "Create Standardized Clinic, School & Event Registration Sheets",
+        text: "Combine dropdown selectors, checkboxes, and structured text boxes so handwritten errors disappear.",
+      },
+      {
+        title: "Start Faster With a Prebuilt Job Application Form",
+        text: "Hiring candidates? Open our companion Job Application PDF Template preloaded with candidate and work-history fields.",
+      },
+    ],
+    faq: [
+      {
+        q: "Can I add fillable fields to an existing PDF, or only create from scratch?",
+        a: `Both are supported. You can start from a blank layout or upload an existing PDF up to ${SITE_FACTS.maxFileSizeLabel} and place interactive AcroForm fields right on top of its pages.`,
+      },
+      {
+        q: "Which interactive field types can I add to a fillable PDF?",
+        a: "You can place standard AcroForm text inputs, multi-line fields, checkboxes, dropdown menus, and structured section labels directly in your browser.",
+      },
+      {
+        q: "Will recipients be able to type into the form in Chrome, Preview, and Acrobat?",
+        a: "Yes. Fields are created as standard PDF AcroForm widgets recognized by Adobe Acrobat, Chrome, Edge, Firefox, and macOS Preview.",
+      },
+      {
+        q: "Are my form templates uploaded to a server?",
+        a: "No. Form layout and AcroForm generation execute strictly inside your browser tab.",
+      },
+      {
+        q: "Is Create Fillable PDF Form free and watermark-free?",
+        a: `Yes. Guests receive ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free signed-in accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens with zero watermarks.`,
+      },
+    ],
+  },
+
+  "pdf-job-application": {
+    status: "draft",
+    howToHeading: "How to Build a Job Application PDF Template Online",
+    intro:
+      `Equip small-business hiring teams, retail managers, and HR coordinators with a clean, fillable job application pdf template built right inside your browser. Customize pre-structured candidate contact fields, employment history blocks, education entries, availability checkboxes, and applicant consent lines locally, then export a printable and digitally fillable PDF with zero uploads.`,
+    steps: [
+      {
+        title: "Open the Pre-Structured Job Application Builder",
+        text: "Start with a ready-made hiring layout covering applicant details, position sought, work history, education, references, and declaration.",
+      },
+      {
+        title: "Customize Fields, Sections & Company Header",
+        text: "Edit field prompts, add or remove job-specific questions, and tailor checkbox options to match your role and hiring workflow.",
+      },
+      {
+        title: "Review Print & Interactive Fillable Layout",
+        text: "Inspect every interactive AcroForm text box and checkbox on screen so candidates can either type digitally or print and fill by hand.",
+      },
+      {
+        title: "Download Your Fillable Job Application PDF",
+        text: "Save the finished PDF template directly to your device with zero bg.tools branding or watermarks.",
+      },
+    ],
+    whyUse: [
+      "Preloaded hiring structure saves setup time: starts with organized candidate info, work history, education, and consent sections instead of an empty page.",
+      "Dual digital & printable AcroForm output: applicants can type straight into the PDF in any browser or print crisp A4/Letter copies for walk-in interviews.",
+      `100% browser-side privacy: company details and custom hiring questions stay strictly on your device, with ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Standardize Walk-In & Local Retail Hiring Forms",
+        text: "Print crisp, uniform job application sheets for cafes, clinics, salons, and retail storefronts without clunky spreadsheet layouts.",
+      },
+      {
+        title: "Collect Digital Candidate Applications by Email",
+        text: "Email a fillable PDF application candidates can complete on their laptop and return cleanly typed.",
+      },
+      {
+        title: "Tailor Role-Specific Screening Questions",
+        text: "Add custom shift availability checkboxes, license fields, or portfolio URL inputs before exporting your template.",
+      },
+      {
+        title: "Build General Custom Forms Too",
+        text: "Need a non-hiring form like a client intake or consent waiver? Open our general Create Fillable PDF Form builder.",
+      },
+    ],
+    faq: [
+      {
+        q: "Can candidates type directly into the downloaded job application PDF?",
+        a: "Yes. The template exports with real interactive AcroForm fields so applicants can type answers and check boxes in Chrome, Acrobat, or macOS Preview—or print it to fill by hand.",
+      },
+      {
+        q: "Can I edit the questions and section labels before downloading?",
+        a: "Yes. Because it runs on our fillable PDF form builder, you can customize candidate prompts, work-history blocks, and consent wording to match your role.",
+      },
+      {
+        q: "Does this template guarantee compliance with local employment laws?",
+        a: "No. It provides a clean general-purpose structure; always review the questions against your local labor and privacy regulations before using it with applicants.",
+      },
+      {
+        q: "Is any company or candidate data sent to bg.tools servers?",
+        a: "No. Everything is assembled locally inside your browser tab on your device.",
+      },
+      {
+        q: "Is the Job Application PDF Template Maker free and watermark-free?",
+        a: `Yes. Guests get ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free accounts get ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens with zero watermarks.`,
+      },
+    ],
+  },
+
+  "annotate-pdf": {
+    status: "draft",
+    howToHeading: "How to Annotate a PDF Online With Highlights & Notes",
+    intro:
+      `Mark up research papers, review design proofs, and leave clear revision feedback when you annotate pdf documents locally inside your browser. Load any PDF up to ${SITE_FACTS.maxFileSizeLabel}, use vector tools including Highlight, Underline, Strikethrough, Squiggly, Sticky Note popups, Free Text, Lines, Arrows, Rectangles, Ellipses, Callouts, Freehand Ink, Stamps, and Image overlays, and download your marked-up PDF with zero server uploads.`,
+    steps: [
+      {
+        title: "Upload Your PDF for Markup",
+        text: `Drop a PDF up to ${SITE_FACTS.maxFileSizeLabel} into your browser tab. Every page stays strictly on your device throughout review.`,
+      },
+      {
+        title: "Highlight, Comment & Draw With Vector Tools",
+        text: "Pick Highlight, Underline, Strikethrough, Squiggly, Sticky Notes (native PDF /Annot popups), Free Text, Arrows, Shapes, Callouts, Freehand Ink, Stamps, or Images.",
+      },
+      {
+        title: "Refine Colors, Placement & Undo Mistakes With Eraser",
+        text: "Switch to Select or Eraser anytime to reposition callouts, tweak stroke colors, or remove unwanted marks across any page.",
+      },
+      {
+        title: "Export Your Annotated PDF Locally",
+        text: "Save the marked-up PDF straight to your device with crisp vector annotations and zero bg.tools watermarks.",
+      },
+    ],
+    whyUse: [
+      "Full 14-tool vector annotation kit: covers Highlight, Underline, Strikethrough, Squiggly, native PDF Sticky Note popups, Free Text, Line, Arrow, Rectangle, Ellipse, Callout, Freehand Ink, Stamp, and Image.",
+      "Crisp pdf-lib vector output: annotations write cleanly onto the PDF without rasterizing your underlying text or blurring fine print.",
+      `100% browser-side privacy up to ${SITE_FACTS.maxFileSizeLabel}: legal reviews, academic manuscripts, and client proofs never leave your machine, with ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Highlight & Take Sticky-Note Margin Notes on Research Papers",
+        text: "Mark key citations in color and attach clickable PDF sticky-note comments while studying multi-page journals.",
+      },
+      {
+        title: "Leave Visual Callouts & Arrows on Architectural or UI Proofs",
+        text: "Circle layout tweaks with Rectangles, Ellipses, and Callout boxes so designers see exact change requests immediately.",
+      },
+      {
+        title: "Proofread Contracts With Strikethrough & Squiggly Marks",
+        text: "Flag clauses to cut or clarify during team review before sending redlines back to counsel.",
+      },
+      {
+        title: "Lock Annotations Before Final Distribution",
+        text: "Want recipients unable to move or delete your markup? Run the exported file through Flatten PDF afterward.",
+      },
+    ],
+    faq: [
+      {
+        q: "Which markup tools are included in Annotate PDF?",
+        a: "The studio includes Highlight, Underline, Strikethrough, Squiggly, Sticky Note (PDF /Annot popup), Free Text, Line, Arrow, Rectangle, Ellipse, Callout, Freehand Ink, Stamp, Image, Select, and Eraser.",
+      },
+      {
+        q: "Do annotations blur or flatten the text inside my PDF?",
+        a: "No. Annotations are written as crisp vector elements and standard PDF note popups via pdf-lib, keeping the underlying document text sharp and selectable.",
+      },
+      {
+        q: "Are my confidential drafts uploaded to bg.tools servers?",
+        a: "No. Rendering pages and saving annotated PDFs execute strictly locally inside your browser tab.",
+      },
+      {
+        q: "How is Annotate PDF different from Edit PDF?",
+        a: "Annotate PDF focuses on review markup (highlights, sticky notes, arrows, callouts, freehand ink), while Edit PDF is geared toward modifying document text blocks and page layout.",
+      },
+      {
+        q: "Is Annotate PDF free and watermark-free?",
+        a: `Yes. Guests receive ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens with zero watermarks.`,
+      },
+    ],
+  },
+
+  "fill-pdf": {
+    status: "draft",
+    howToHeading: "How to Fill a PDF Form Online",
+    intro:
+      `Complete tax schedules, rental agreements, or government applications without printing a single sheet when you fill pdf form online directly inside your browser. Load any PDF up to ${SITE_FACTS.maxFileSizeLabel}—whether it has interactive AcroForm fields or flat printable lines—type into detected fields, check boxes, place freehand/typed overlays, and save an editable or flattened PDF locally with zero uploads.`,
+    steps: [
+      {
+        title: "Open Your PDF Form Locally",
+        text: `Upload an interactive AcroForm PDF or flat form PDF (up to ${SITE_FACTS.maxFileSizeLabel}) into your browser tab. Personal form entries stay strictly on your device.`,
+      },
+      {
+        title: "Type Into Detected AcroForm or Smart Flat Fields",
+        text: "The form studio auto-detects interactive AcroForm inputs and smart flat form regions so you can click straight into text boxes, checkboxes, and date lines.",
+      },
+      {
+        title: "Add Extra Text, Checkmarks or Signatures Where Needed",
+        text: "Use overlay tools to drop extra text labels, checkmarks, or initials onto blank lines that weren't originally tagged as form fields.",
+      },
+      {
+        title: "Save Your Completed PDF (Editable or Flattened)",
+        text: "Export the filled PDF directly from your browser—optionally flattening fields so entries cannot shift in other viewers—with zero watermarks.",
+      },
+    ],
+    whyUse: [
+      "Handles BOTH interactive AcroForm PDFs and flat non-fillable PDFs: auto-detects native fields and smart flat lines in one local studio.",
+      "Optional field flattening on export: lock typed entries and checkmarks directly into the page so recipient viewers never display blank fields.",
+      `100% browser-side privacy up to ${SITE_FACTS.maxFileSizeLabel}: tax IDs, bank details, and medical intake forms stay strictly on your device, with ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Fill Out Tax, Visa & Insurance PDFs Without a Printer",
+        text: "Complete multi-page government or HR forms digitally with legible typed text and crisp checkmarks.",
+      },
+      {
+        title: "Type Onto Scanned or Flat Non-Interactive Applications",
+        text: "Use smart flat-field detection and text overlays to fill out older PDFs that lack clickable AcroForm boxes.",
+      },
+      {
+        title: "Flatten Completed Forms Before Emailing Portals",
+        text: "Lock your filled values into static page content so mobile viewers and agency portals always render your answers accurately.",
+      },
+      {
+        title: "Add a Handwritten Signature Right After Filling",
+        text: "Need to sign at the bottom too? Open Sign PDF right after saving your filled form.",
+      },
+    ],
+    faq: [
+      {
+        q: "Can Fill PDF work on flat PDFs that don't have clickable form fields?",
+        a: "Yes. In addition to detecting native interactive AcroForm fields, the studio includes smart flat-field detection and overlay text/checkmark tools so you can type cleanly onto flat PDF forms.",
+      },
+      {
+        q: "Are sensitive details I type into a PDF form sent to bg.tools servers?",
+        a: "No. Field detection, typing, and PDF export run strictly locally inside your browser tab—your personal details never leave your device.",
+      },
+      {
+        q: "Should I flatten my filled PDF before emailing it?",
+        a: "Flattening is helpful when submitting final forms to portals or email recipients because it locks your typed values into the page so they won't accidentally clear or edit in another viewer.",
+      },
+      {
+        q: "What is the maximum PDF file size supported?",
+        a: `You can fill PDF forms up to ${SITE_FACTS.maxFileSizeLabel} locally in your browser.`,
+      },
+      {
+        q: "Is Fill PDF Form Online free and watermark-free?",
+        a: `Yes. Guests get ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free signed-in accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens with zero watermarks.`,
+      },
+    ],
+  },
+
+  "add-page-numbers-pdf": {
+    status: "draft",
+    howToHeading: "How to Add Page Numbers to a PDF Online",
+    intro:
+      `Keep multi-page briefs, thesis chapters, and merged client decks organized when you add page numbers to pdf documents locally in your browser. Load a PDF up to ${SITE_FACTS.maxFileSizeLabel}, customize header or footer placement, numbering style, starting number, skip-first-page cover handling, format templates like "Page {n} of {total}", font, size (7–48 pt), hex color, and opacity, then download cleanly with zero server uploads.`,
+    steps: [
+      {
+        title: "Upload Your PDF Document Locally",
+        text: `Select a PDF up to ${SITE_FACTS.maxFileSizeLabel} directly inside your browser tab. Page numbering runs 100% locally via pdf-lib.`,
+      },
+      {
+        title: "Choose Placement, Format Template & Starting Number",
+        text: "Position numbers in the header, middle, or footer; pick a template such as Page {n} of {total}, set a custom starting number, and optionally skip page 1 (cover page).",
+      },
+      {
+        title: "Style Font Family, Size, Color & Opacity",
+        text: "Choose from 6 standard PDF fonts (Helvetica, Times, Courier regular or bold), font size (7–48 pt), hex color, and opacity.",
+      },
+      {
+        title: "Download Your Numbered PDF",
+        text: "Export the cleanly numbered vector PDF straight to your device with zero bg.tools watermarks.",
+      },
+    ],
+    whyUse: [
+      "Flexible templates & cover-page control: supports custom tokens like Page {n} of {total}, custom starting numbers, numbering styles, and Skip First Page for clean covers.",
+      "Crisp vector typography via pdf-lib: embeds clean vector text in 6 standard PDF fonts (7–48 pt) without rasterizing pages or increasing file bloat.",
+      `100% browser-side privacy up to ${SITE_FACTS.maxFileSizeLabel}: court bundles and internal handbooks stay on your device, with ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Number Merged Client Packets & Legal Exhibits",
+        text: "After combining separate documents with Merge PDF, stamp consistent Page 1 of N footers across the entire binder.",
+      },
+      {
+        title: "Skip the Title Page on Academic Theses & Reports",
+        text: "Enable Skip First Page so your cover sheet stays clean while body numbering begins on page 2.",
+      },
+      {
+        title: "Continue Page Numbering Across Split Book Volumes",
+        text: "Set a custom starting page number (for example starting at page 51) for Volume 2 of a multi-file manual.",
+      },
+      {
+        title: "Pair With Bookmarks for Easy Navigation",
+        text: "Add clickable chapter outlines right afterward using our companion Add Bookmarks to PDF tool.",
+      },
+    ],
+    faq: [
+      {
+        q: "Can I skip numbering the cover page (page 1)?",
+        a: "Yes. Enable the Skip First Page option so your cover page remains clean while numbering starts cleanly on the following page.",
+      },
+      {
+        q: "What page-number formats and fonts are supported?",
+        a: "You can customize templates using {n} and {total} (such as Page {n} of {total}), choose numbering styles and starting numbers, and pick from Helvetica, Times-Roman, or Courier (regular or bold) from 7 to 48 pt.",
+      },
+      {
+        q: "Does adding page numbers lower the quality of text or images?",
+        a: "No. Numbers are drawn as native vector text via pdf-lib, leaving existing text searchability and embedded image quality completely untouched.",
+      },
+      {
+        q: "Are my PDFs uploaded to a server?",
+        a: "No. Everything runs locally inside your browser tab on your device.",
+      },
+      {
+        q: "Is Add Page Numbers to PDF free and watermark-free?",
+        a: `Yes. Guests receive ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens with zero watermarks.`,
+      },
+    ],
+  },
+
+  "crop-pdf": {
+    status: "draft",
+    howToHeading: "How to Crop PDF Pages Online",
+    intro:
+      `Trim oversized white scanner borders, awkward print headers, or unwanted page footers cleanly when you crop pdf pages directly in your browser. Open a PDF up to ${SITE_FACTS.maxFileSizeLabel}, drag the visual crop box to exact margins across a single page or every page in the document, and export a cleanly framed vector PDF locally with zero uploads.`,
+    steps: [
+      {
+        title: "Load Your PDF Into the Visual Crop Canvas",
+        text: `Upload a PDF up to ${SITE_FACTS.maxFileSizeLabel} directly in your browser tab to preview page framing locally.`,
+      },
+      {
+        title: "Drag Crop Margins to Trim Borders or Headers",
+        text: "Adjust top, bottom, left, and right crop bounds interactively around the exact content area you want to keep.",
+      },
+      {
+        title: "Apply Crop to Current Page or All Pages",
+        text: "Choose whether to crop just the active page or apply uniform margin trimming across the entire multi-page PDF.",
+      },
+      {
+        title: "Download Your Cropped PDF",
+        text: "Export the freshly framed PDF locally with crisp vector text preserved and zero watermarks.",
+      },
+    ],
+    whyUse: [
+      "Interactive visual margin preview: see exactly what gets trimmed around tables, headers, and scan edges before saving.",
+      "Lossless PDF crop-box adjustment via pdf-lib: reframes pages cleanly without re-compressing embedded photos or breaking selectable text.",
+      `100% browser-side privacy up to ${SITE_FACTS.maxFileSizeLabel}: shipping labels, receipts, and e-books crop locally on your device, with ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Crop Shipping Labels & Boarding Passes for Thermal Printers",
+        text: "Trim a full A4 courier PDF down tightly around the 4×6 shipping label before printing.",
+      },
+      {
+        title: "Remove Wide Margins From Academic PDFs for Tablet Reading",
+        text: "Eliminate wasted white space across every page so journal text appears larger on iPads and e-readers.",
+      },
+      {
+        title: "Clean Up Black Scanner Edges & Punch-Hole Borders",
+        text: "Trim uneven dark borders left around scanned book pages or binder sheets in one batch pass.",
+      },
+      {
+        title: "Need to Redact Sensitive Text Permanently Instead?",
+        text: "Cropping hides outside margins visually—to permanently destroy confidential text inside a page, use our Redact PDF tool.",
+      },
+    ],
+    faq: [
+      {
+        q: "Can I crop all pages of a PDF at once or just one page?",
+        a: "Both are supported. You can trim a single page individually or apply the exact same crop margins across every page in the document.",
+      },
+      {
+        q: "Does cropping a PDF reduce text sharpness or break searchability?",
+        a: "No. Cropping updates the PDF page crop geometry via pdf-lib without rasterizing text or re-encoding images.",
+      },
+      {
+        q: "Should I use Crop PDF to remove confidential information near the edge of a page?",
+        a: "No—standard PDF cropping changes the visible page box, which may still leave clipped objects in the underlying PDF stream. For permanent removal of sensitive data, use our Redact PDF tool.",
+      },
+      {
+        q: "Are my PDFs uploaded to bg.tools servers?",
+        a: "No. Previewing and cropping execute strictly locally inside your browser tab.",
+      },
+      {
+        q: "Is Crop PDF free and watermark-free?",
+        a: `Yes. Guests get ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free accounts get ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens with zero watermarks.`,
+      },
+    ],
+  },
+
+  "bookmark-pdf": {
+    status: "draft",
+    howToHeading: "How to Add Bookmarks & Outline Navigation to a PDF Online",
+    intro:
+      `Make lengthy manuals, e-books, and legal binders effortless to navigate when you add bookmarks to pdf files locally in your browser. Load any PDF up to ${SITE_FACTS.maxFileSizeLabel}, inspect existing outlines or auto-detect chapter headings automatically, build nested clickable table-of-contents bookmarks right in your tab, and export a cleanly indexed PDF with zero server uploads.`,
+    steps: [
+      {
+        title: "Upload Your Multi-Page PDF Locally",
+        text: `Open a PDF up to ${SITE_FACTS.maxFileSizeLabel} in your browser. Any existing PDF outline bookmarks are extracted automatically for editing.`,
+      },
+      {
+        title: "Auto-Detect Headings or Add Custom Bookmarks",
+        text: "Run automatic heading detection to draft chapter entries from document typography, or add, rename, and nest custom bookmark items pointing to exact pages.",
+      },
+      {
+        title: "Organize Hierarchy & Verify Target Pages",
+        text: "Arrange top-level chapters and sub-sections cleanly and click entries in the preview to verify every jump destination.",
+      },
+      {
+        title: "Download Your Bookmarked PDF",
+        text: "Export the PDF with standard clickable PDF /Outlines embedded natively for Acrobat, Chrome, macOS Preview, and e-readers.",
+      },
+    ],
+    whyUse: [
+      "Existing outline reader + automatic heading detection: reads current PDF bookmarks and can scan headings to jump-start large manuals quickly.",
+      "Standard native PDF /Outlines structure: builds real sidebar navigation recognized by Adobe Acrobat, Chrome, Edge, Firefox, and macOS Preview.",
+      `100% browser-side privacy up to ${SITE_FACTS.maxFileSizeLabel}: proprietary handbooks and legal binders stay on your device, with ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Build Clickable Chapter Sidebars for E-Books & Course Packs",
+        text: "Help readers jump directly between chapters and appendices instead of scrolling through 200 pages.",
+      },
+      {
+        title: "Index Merged Court Exhibits & Audit Binders",
+        text: "Create named bookmarks for Exhibit A, Exhibit B, and financial schedules right after merging files.",
+      },
+      {
+        title: "Fix Missing or Broken Outlines in Exported Word/Canva PDFs",
+        text: "Add clean hierarchical navigation to design-tool PDFs that exported without sidebar bookmarks.",
+      },
+      {
+        title: "Set the Sidebar to Open Automatically on Load",
+        text: "Pair with Set PDF Viewer Preferences to make the bookmarks panel open immediately when recipients view the PDF.",
+      },
+    ],
+    faq: [
+      {
+        q: "Can Add Bookmarks to PDF detect headings automatically?",
+        a: "Yes. The studio includes an automatic heading scanner (autoDetectPdfHeadings) that analyzes document typography to suggest chapter bookmarks, which you can then edit, nest, or reorder.",
+      },
+      {
+        q: "Does it preserve existing bookmarks when I upload a PDF?",
+        a: "Yes. Existing PDF outline entries are extracted when you load the file so you can add new sections or rename existing ones without starting over.",
+      },
+      {
+        q: "Will the bookmarks work in Chrome, Acrobat, and macOS Preview?",
+        a: "Yes. Bookmarks are written as standard PDF outline dictionaries compatible with desktop and browser PDF viewers.",
+      },
+      {
+        q: "Are my PDFs uploaded to a server?",
+        a: "No. Outline extraction, heading detection, and PDF saving run strictly locally inside your browser tab.",
+      },
+      {
+        q: "Is Add Bookmarks to PDF free and watermark-free?",
+        a: `Yes. Guests receive ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens with zero watermarks.`,
+      },
+    ],
+  },
+
+  "web-optimize-pdf": {
+    status: "draft",
+    howToHeading: "How to Linearize & Web-Optimize a PDF Online",
+    intro:
+      `Speed up browser loading for website brochures, documentation downloads, and large catalogs when you linearize pdf and optimize web structure locally on bg.tools. Load a PDF up to ${SITE_FACTS.maxFileSizeLabel} for a pre-flight web-readiness audit, choose Balanced, Fast Streaming, High Quality, Lossless-Only, or Custom presets, downsample embedded raster photos while keeping vector text sharp, strip XMP/PieceInfo/comment/JS bloat, enable PDF 1.5+ compressed Object Streams, and download cleanly in your browser.`,
+    steps: [
+      {
+        title: "Run the Local Pre-Flight Web Audit",
+        text: `Drop a PDF up to ${SITE_FACTS.maxFileSizeLabel} into your browser to inspect embedded image bloat, XMP metadata, Adobe PieceInfo, thumbnails, comments, and scripts.`,
+      },
+      {
+        title: "Choose a Web Optimization Preset or Custom Settings",
+        text: "Pick Balanced, Fast Streaming, High Quality, Lossless-Only, or Custom—setting target embedded image DPI (72–300 DPI), JPEG quality (50–95), or grayscale.",
+      },
+      {
+        title: "Select Bloat Stripping & Initial Web Viewer Layout",
+        text: "Toggle compressed Object Streams, purge orphaned objects, strip XMP/PieceInfo/thumbnails/comments/JavaScript (while preserving clickable links), and choose initial page layout.",
+      },
+      {
+        title: "Download Your Web-Optimized PDF",
+        text: "Export the lean, vector-sharp PDF straight from your browser ready for CDN or website hosting with zero watermarks.",
+      },
+    ],
+    whyUse: [
+      "Vector-preserving optimization: downsamples heavy embedded raster photos in place while keeping every vector letter, font, and clickable URL hyperlink razor sharp.",
+      "Pre-flight audit + granular bloat removal: strips incremental edit history, orphaned objects, Adobe PieceInfo, thumbnails, XMP bloat, and embedded JavaScript via compressed PDF 1.5+ Object Streams.",
+      `100% browser-side processing up to ${SITE_FACTS.maxFileSizeLabel}: unreleased marketing catalogs stay on your machine, with ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Optimize Website Product Catalogs & Whitepapers for Fast Downloads",
+        text: "Cut dead edit history, Adobe app bloat, and oversized 300 DPI photos down to crisp 150 DPI web-ready PDFs.",
+      },
+      {
+        title: "Strip Embedded JavaScript & Review Comments Before Public Hosting",
+        text: "Clean stray review popups and PDF scripts while keeping table-of-contents links and external URLs intact.",
+      },
+      {
+        title: "Use Lossless-Only Mode for Pure Structural Cleanup",
+        text: "Purge orphaned objects and apply compressed Object Streams without touching image pixels at all.",
+      },
+      {
+        title: "Configure Initial Browser Page Layout & Sidebar Panel",
+        text: "Set continuous scrolling (OneColumn) or TwoColumnLeft and default sidebar visibility for web readers.",
+      },
+    ],
+    faq: [
+      {
+        q: "Does Web Optimize PDF keep vector text and clickable hyperlinks intact?",
+        a: "Yes. Embedded raster images are optimized in place while vector typography, fonts, paths, and clickable /Link URLs remain sharp and functional.",
+      },
+      {
+        q: "Which optimization presets are available?",
+        a: "You can pick Balanced (150 DPI, quality 80), Fast Streaming, High Quality, Lossless-Only (structural cleanup without re-encoding images), or Custom controls (72–300 DPI, quality 50–95, optional grayscale).",
+      },
+      {
+        q: "How much smaller will my PDF become?",
+        a: "Savings depend on the file—PDFs with uncompressed images, Adobe PieceInfo, or heavy edit history shrink dramatically, while already-minimal text PDFs change only slightly.",
+      },
+      {
+        q: "Are my PDFs uploaded to a server during optimization?",
+        a: "No. Pre-flight auditing, image optimization, and PDF rebuilding run strictly inside your browser tab.",
+      },
+      {
+        q: "Is Web Optimize PDF free and watermark-free?",
+        a: `Yes. Guests get ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free accounts get ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens with zero watermarks.`,
+      },
+    ],
+  },
+
+  "repair-pdf": {
+    status: "draft",
+    howToHeading: "How to Repair a Damaged or Corrupted PDF Online",
+    intro:
+      `Recover unreadable downloads, truncated email attachments, or broken cross-reference tables when you repair pdf files locally inside your browser. Load a damaged PDF up to ${SITE_FACTS.maxFileSizeLabel} for a pre-scan health diagnostic (header offset, %%EOF, XRef/startxref, strict parse check), then run Auto, Structural-Only, or Deep-Visual recovery across up to four progressive recovery stages without uploading private files.`,
+    steps: [
+      {
+        title: "Upload Your Damaged PDF for Health Diagnostics",
+        text: `Select a broken PDF (up to ${SITE_FACTS.maxFileSizeLabel}) in your browser to inspect header offsets, missing %%EOF markers, XRef tables, object counts, and strict parse errors.`,
+      },
+      {
+        title: "Pick Auto, Structural-Only, or Deep-Visual Mode",
+        text: "Keep Auto mode to run progressive stages automatically (binary XRef rebuild → pdf-lib structural rebuild → pdfjs-dist Deep Visual Recovery → forensic asset salvage), or force a specific mode.",
+      },
+      {
+        title: "Choose Recovery Options (Skip Corrupt Pages, DPI)",
+        text: "Configure XRef rebuilding, skipping unrecoverable pages, flattening broken forms, metadata preservation, and 150–300 DPI for deep visual fallback.",
+      },
+      {
+        title: "Review Repair Report & Download Fixed PDF",
+        text: "Check which strategy succeeded and how many pages were recovered, then save the repaired PDF locally with zero watermarks.",
+      },
+    ],
+    whyUse: [
+      "4-stage progressive browser recovery: runs binary header/XRef repair, lossless pdf-lib per-page rebuild, forgiving pdfjs-dist Deep Visual Recovery, and raw JPEG/PNG/text stream salvage.",
+      "Transparent pre-scan & repair summary: shows the exact structural faults detected (missing %%EOF, bad startxref, trailing garbage) and which pages were recovered or skipped.",
+      `100% client-side recovery up to ${SITE_FACTS.maxFileSizeLabel}: damaged financial or legal files never leave your computer, with ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Fix 'Failed to Load PDF Document' Browser Errors",
+        text: "Rebuild truncated trailers, missing %%EOF markers, and corrupted XRef byte offsets caused by interrupted downloads.",
+      },
+      {
+        title: "Recover Readable Pages When One Corrupt Page Crashes Acrobat",
+        text: "Enable Skip Corrupt Pages so intact pages are copied cleanly into a fresh healthy PDF.",
+      },
+      {
+        title: "Salvage Visual Content From Files With Broken Font Tables",
+        text: "Use Deep-Visual mode (150–300 DPI) when strict PDF parsers reject malformed content streams or font dictionaries.",
+      },
+      {
+        title: "Extract Remaining Embedded Scans From Severely Truncated Files",
+        text: "Even on heavily corrupted binary files, Stage 4 forensic salvage attempts to recover intact embedded JPEG/PNG images and text.",
+      },
+    ],
+    faq: [
+      {
+        q: "Can Repair PDF fix every corrupted PDF file?",
+        a: "No tool can guarantee 100% recovery if the underlying file bytes were overwritten or zeroed out. Our 4-stage engine tries binary XRef repair, lossless structural rebuild, forgiving visual recovery, and raw asset salvage to recover as much intact content as exists.",
+      },
+      {
+        q: "Does Repair PDF preserve selectable text?",
+        a: "Yes whenever Stage 1 or Stage 2 structural rebuild succeeds. If a file has severely broken fonts or streams and falls back to Deep Visual Recovery, recovered pages are rendered as crisp 150–300 DPI images.",
+      },
+      {
+        q: "Are my corrupted private PDFs uploaded to a server?",
+        a: "No. Diagnostics and all four repair stages execute strictly inside your browser tab on your device.",
+      },
+      {
+        q: "Can it repair a password-encrypted PDF without the password?",
+        a: "No. Encrypted PDFs require decryption with the valid password first (see Unlock PDF).",
+      },
+      {
+        q: "Is Repair PDF free and watermark-free?",
+        a: `Yes. Guests receive ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens with zero watermarks.`,
+      },
+    ],
+  },
+
+  "redact-pdf": {
+    status: "draft",
+    howToHeading: "How to Redact Sensitive Info From a PDF Online",
+    intro:
+      `Permanently black out account numbers, phone numbers, email addresses, and private names before sharing contracts or ID scans when you redact pdf pages locally in your browser. Load a PDF up to ${SITE_FACTS.maxFileSizeLabel}, draw manual redaction boxes, search exact keywords, or run 1-click PII pattern detection (Emails, Phones, ID numbers, Credit Cards, Currency), then burn solid blocks permanently into rasterized pages (150–300 DPI) and strip metadata with zero server uploads.`,
+    steps: [
+      {
+        title: "Open Your Confidential PDF Locally",
+        text: `Upload a PDF up to ${SITE_FACTS.maxFileSizeLabel} directly inside your browser tab—sensitive personal data never travels over the network.`,
+      },
+      {
+        title: "Mark Manual Boxes, Search Terms, or Auto-Detect PII",
+        text: "Draw solid redaction boxes over regions, search exact words to mark across pages, or scan for Emails, Phones, ID numbers, Credit Cards, and Currency strings.",
+      },
+      {
+        title: "Configure Permanent Burn-In, Label & Metadata Sanitization",
+        text: "Keep Permanent Burn-In enabled (150, 200, or 300 DPI), pick fill color and optional overlay label (e.g. REDACTED), and leave Sanitize Metadata checked to strip hidden XMP/Info/comments.",
+      },
+      {
+        title: "Download Your Permanently Redacted PDF",
+        text: "Save the sanitized PDF locally after verifying that redacted areas cannot be selected or copied underneath.",
+      },
+    ],
+    whyUse: [
+      "True permanent burn-in redaction (default on): rasterizes redacted pages at 150–300 DPI with solid opaque blocks so underlying text and images cannot be highlighted or copied from beneath the box.",
+      "Search & Redact + 5 built-in PII detectors + metadata sanitization: locate Emails, Phones, ID numbers, Credit Cards, and Currency fast, and strip Author/Title/XMP/PieceInfo/comments in the same pass.",
+      `100% browser-side privacy up to ${SITE_FACTS.maxFileSizeLabel}: unredacted private records never touch remote servers, with ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Black Out Account & Card Numbers on Bank Statements",
+        text: "Use 1-click PII detection plus manual boxes to permanently obscure account digits before submitting proof of address.",
+      },
+      {
+        title: "Sanitize Client Names & Pricing Before Sharing Case Studies",
+        text: "Search exact company names across every page and burn solid black blocks with optional REDACTED labels.",
+      },
+      {
+        title: "Prepare Legal Exhibits & HR Files With Metadata Stripped",
+        text: "Combine permanent page burn-in (or Flatten All Pages) with full XMP, Author, and review-comment sanitization.",
+      },
+      {
+        title: "Strip Metadata Alone When Page Content Needs No Blackouts",
+        text: "Only want to clean hidden document properties? Open our dedicated Remove PDF Metadata tool.",
+      },
+    ],
+    faq: [
+      {
+        q: "Does Redact PDF actually destroy the text underneath the black box?",
+        a: "Yes when Permanent Burn-In is enabled (on by default). Redacted pages are rendered at 150–300 DPI with solid opaque blocks burned into the pixels so the original hidden text and images underneath are removed from those pages.",
+      },
+      {
+        q: "Can I rely on automatic PII detection alone without reviewing the document?",
+        a: "No. Automated pattern matching (Emails, Phones, ID numbers, Credit Cards, Currency) speeds up discovery, but you should always visually inspect every page and draw manual boxes for any missed items before sharing.",
+      },
+      {
+        q: "Does Redact PDF also remove hidden metadata and comments?",
+        a: "Yes. With Sanitize Metadata enabled (default on), it strips standard Author/Title/Creator info, XMP XML metadata, PieceInfo, embedded thumbnails, comments, and outlines.",
+      },
+      {
+        q: "Are my unredacted confidential files uploaded to bg.tools servers?",
+        a: "No. PII scanning, canvas burn-in, and PDF export run strictly locally inside your browser tab.",
+      },
+      {
+        q: "Is Redact PDF free and watermark-free?",
+        a: `Yes. Guests get ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free accounts get ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens with zero watermarks.`,
+      },
+    ],
+  },
+
+  "remove-pdf-metadata": {
+    status: "draft",
+    howToHeading: "How to Remove Hidden Metadata From a PDF Online",
+    intro:
+      `Inspect and scrub hidden author names, software producer tags, creation timestamps, XMP XML blocks, review comments, and embedded scripts when you remove pdf metadata locally in your browser. Load a PDF up to ${SITE_FACTS.maxFileSizeLabel}, review every detected hidden property in the live audit, check the exact categories to clear, and download a sanitized PDF with zero server uploads.`,
+    steps: [
+      {
+        title: "Inspect Hidden PDF Metadata Locally",
+        text: `Upload a PDF up to ${SITE_FACTS.maxFileSizeLabel} in your browser to reveal Title, Author, Creator, Producer, dates, custom properties, XMP XML size, PieceInfo, thumbnails, comments, and JavaScript.`,
+      },
+      {
+        title: "Choose Which Metadata Categories to Strip",
+        text: "Keep all 8 privacy toggles enabled—Standard Info, Custom Properties, XMP Metadata, Adobe PieceInfo, Thumbnails, Comments, JavaScript, and Language—or clear specific items selectively.",
+      },
+      {
+        title: "Scrub Document Dictionaries Cleanly in Browser Memory",
+        text: "Your browser strips the selected dictionaries and rebuilds a clean vector PDF without altering visible page content.",
+      },
+      {
+        title: "Download Your Cleaned PDF",
+        text: "Save the metadata-scrubbed PDF straight to your device with zero watermarks.",
+      },
+    ],
+    whyUse: [
+      "Full pre-scrub privacy audit: shows exact byte sizes and values for Standard Info, Custom Properties, XMP XML, Adobe PieceInfo, embedded Thumbnails, Comments, and JavaScript before you delete them.",
+      "8 granular removal switches: scrub everything in one click or keep specific properties while removing private author/producer trails.",
+      `100% browser-side execution up to ${SITE_FACTS.maxFileSizeLabel}: anonymous submissions and public reports clean locally, with ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Prepare Anonymous Peer-Review Manuscripts & Bid Proposals",
+        text: "Clear Author, Creator, XMP XML, and custom properties so reviewer identities or internal usernames aren't exposed.",
+      },
+      {
+        title: "Clean Public Website Brochures Before Publishing",
+        text: "Remove Adobe PieceInfo app bloat, old review comments, and internal edit timestamps from customer-facing PDFs.",
+      },
+      {
+        title: "Strip Embedded JavaScript & Hidden Thumbnails From Incoming Files",
+        text: "Sanitize PDFs cleanly before archiving or redistributing them inside your organization.",
+      },
+      {
+        title: "Edit Metadata Instead of Deleting Everything",
+        text: "Want to set a clean public Title, Author, and Keywords instead? Use Edit PDF Metadata (/tools/change-pdf-document-info).",
+      },
+    ],
+    faq: [
+      {
+        q: "What hidden data does Remove PDF Metadata inspect and delete?",
+        a: "It detects and can strip Standard Info (Title, Author, Subject, Keywords, Creator, Producer, Dates), Custom Properties, XMP XML metadata, Adobe PieceInfo, embedded page Thumbnails, review Comments, JavaScript actions, and Language tags.",
+      },
+      {
+        q: "Does stripping metadata change the visible pages or text quality?",
+        a: "No. Visible page content, fonts, and images stay completely untouched—only the selected metadata and hidden dictionaries are cleared.",
+      },
+      {
+        q: "Are my PDFs uploaded to a server during metadata removal?",
+        a: "No. Inspection and metadata scrubbing run strictly inside your browser tab on your device.",
+      },
+      {
+        q: "Does this also redact sensitive text printed visibly on the page?",
+        a: "No. To permanently black out visible text or numbers on a PDF page, use our companion Redact PDF tool.",
+      },
+      {
+        q: "Is Remove PDF Metadata free and watermark-free?",
+        a: `Yes. Guests receive ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens with zero watermarks.`,
+      },
+    ],
+  },
+
+  "xml-einvoice-to-pdf": {
+    status: "draft",
+    howToHeading: "How to Convert an XML E-Invoice to a Readable PDF Online",
+    intro:
+      `Turn raw machine-readable invoice files into a clean, printable A4 layout you can actually read and verify with this local xml e-invoice to pdf viewer and converter. Drop an XML or JSON e-invoice (up to ${SITE_FACTS.maxFileSizeLabel})—supporting UBL 2.1, Peppol, CII, Factur-X, ZUGFeRD XML, and Indian IRP GST E-Invoice JSON—inspect seller, buyer, line items, and tax totals in your browser, and export a formatted A4 PDF with zero server uploads.`,
+    steps: [
+      {
+        title: "Upload Your XML or JSON E-Invoice File",
+        text: `Drop a UBL 2.1, Peppol, CII, XRechnung, Factur-X / ZUGFeRD XML, or GST JSON e-invoice (up to ${SITE_FACTS.maxFileSizeLabel}) into your browser tab.`,
+      },
+      {
+        title: "Inspect Parsed Seller, Buyer & Line-Item Fields",
+        text: "Your browser parses invoice numbers, issue/due dates, seller and buyer details, HSN/SAC codes, quantities, unit rates, and tax percentages locally.",
+      },
+      {
+        title: "Verify Totals & Layout Before Exporting",
+        text: "Review the structured invoice breakdown and amount-in-words preview to catch billing discrepancies quickly.",
+      },
+      {
+        title: "Download Your Formatted A4 PDF Invoice",
+        text: "Save a clean, human-readable A4 PDF invoice directly to your device for accounting approval, archiving, or printing with zero watermarks.",
+      },
+    ],
+    whyUse: [
+      "Multi-schema e-invoice parser built in: reads UBL 2.1, Peppol, CII / Factur-X / ZUGFeRD / XRechnung XML as well as Indian IRP GST JSON e-invoices in one workspace.",
+      "Instant human-readable A4 PDF rendering: turns raw nested XML tags into a clean itemized invoice layout with seller/buyer blocks and tax summaries.",
+      `100% browser-side privacy up to ${SITE_FACTS.maxFileSizeLabel}: supplier pricing, GSTINs, and tax records never leave your machine, with ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Read Incoming XRechnung, UBL & Peppol Supplier XML Invoices",
+        text: "Open European B2B/B2G XML invoices as clean A4 PDFs so finance teams can verify line items without reading raw XML code.",
+      },
+      {
+        title: "Render Indian IRP GST E-Invoice JSON Payloads Into Printable PDFs",
+        text: "Convert raw GST e-invoice JSON files (DocDtls, SellerDtls, BuyerDtls, ItemList) into formatted tax invoices locally.",
+      },
+      {
+        title: "Print Visual Copies for Management Sign-Off & Bookkeeping",
+        text: "Export clean A4 PDF copies alongside the original XML/JSON file for physical binders and audit trails.",
+      },
+      {
+        title: "Need to Go the Other Direction (PDF → XML E-Invoice)?",
+        text: "Use our companion PDF Invoice to E-Invoice tool to build ZUGFeRD/Factur-X, XRechnung 3.0, UBL 2.1, or Peppol BIS 3.0 outputs.",
+      },
+    ],
+    faq: [
+      {
+        q: "Which e-invoice file formats does XML E-Invoice to PDF accept?",
+        a: "It parses standard UBL 2.1, Peppol, CII, XRechnung, Factur-X, and ZUGFeRD XML files as well as Indian IRP GST E-Invoice JSON files locally in your browser.",
+      },
+      {
+        q: "Does this tool validate legal tax compliance or register invoices with a government portal?",
+        a: "No. It is a client-side viewer and PDF renderer that displays your XML/JSON invoice data in a readable A4 PDF—always verify statutory compliance with your accounting software or tax portal.",
+      },
+      {
+        q: "Are my supplier XML or GST JSON invoices uploaded to bg.tools servers?",
+        a: "No. Parsing and A4 PDF rendering execute strictly inside your browser tab on your device.",
+      },
+      {
+        q: "Should I still archive the original XML/JSON file after exporting the PDF?",
+        a: "Yes. Many tax jurisdictions treat the structured XML/JSON as the legal original while the PDF serves as a human-readable visual copy.",
+      },
+      {
+        q: "Is XML E-Invoice to PDF free and watermark-free?",
+        a: `Yes. Guests get ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free accounts get ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens with zero watermarks.`,
+      },
+    ],
+  },
+
+  "pdf-overlay": {
+    status: "draft",
+    howToHeading: "How to Overlay Two PDF Files Online",
+    intro:
+      `Stamp crisp vector company letterheads, background stationery, or approval templates onto every page of a report when you overlay pdf files directly in your browser. Load your base PDF and one or more PDF or image overlay layers (up to ${SITE_FACTS.maxFileSizeLabel}), choose Over or Under placement, Fit/Fill/Original scaling, alignment, and page-mapping rules, and export a crisp combined vector PDF with zero server uploads.`,
+    steps: [
+      {
+        title: "Upload Your Base PDF & Overlay Layer(s)",
+        text: `Select your main target PDF plus a PDF letterhead or PNG/JPG overlay layer (up to ${SITE_FACTS.maxFileSizeLabel}) directly inside your browser tab.`,
+      },
+      {
+        title: "Choose Over (Stamp) or Under (Stationery Background)",
+        text: "Place the overlay Underneath the base PDF for letterheads and backgrounds, or Over the base PDF for approval stamps and borders.",
+      },
+      {
+        title: "Configure Scaling, Alignment & Page Mapping",
+        text: "Pick Fit, Fill, or Original scaling, align position (or set custom coordinates), and map single or multi-page overlays across target pages.",
+      },
+      {
+        title: "Download Your Combined Vector PDF",
+        text: "Save the cleanly merged vector PDF locally with crisp text preserved and zero watermarks.",
+      },
+    ],
+    whyUse: [
+      "Supports Over and Under layering with PDF or image layers: stamp logos/borders on top or slide vector company stationery cleanly underneath existing text.",
+      "Precise placement & multi-page mapping: control Fit/Fill/Original sizing, alignment, and explicit page-to-page overlay rules via pdf-lib.",
+      `100% browser-side privacy up to ${SITE_FACTS.maxFileSizeLabel}: corporate letterheads and executive letters stay on your device, with ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Apply Vector Company Letterhead Underneath Plain Reports",
+        text: "Use Under mode to slide branded header/footer stationery behind plain exported quotes, letters, or proposals.",
+      },
+      {
+        title: "Stamp Full-Page Form Grids or Print Bleed Guides Over Drafts",
+        text: "Use Over mode to superimpose reference grids, die-cut lines, or official approval templates onto every sheet.",
+      },
+      {
+        title: "Apply Different Page 1 and Continuation Stationery Automatically",
+        text: "Map cover letterhead to page 1 and lighter continuation stationery to pages 2+ in one local pass.",
+      },
+      {
+        title: "Need Simple Text or Logo Stamps Instead?",
+        text: "For quick diagonal DRAFT text or tiled watermarks, use our companion Add Watermark to PDF tool.",
+      },
+    ],
+    faq: [
+      {
+        q: "Can I place the overlay PDF behind (under) my main document text?",
+        a: "Yes. Switch between Under mode (ideal for letterheads and stationery backgrounds) and Over mode (ideal for stamps, templates, and borders).",
+      },
+      {
+        q: "Does PDF Overlay support both PDF and image overlays?",
+        a: "Yes. The multi-layer engine accepts both vector PDF overlays and raster image layers with Fit, Fill, or Original sizing and custom alignment.",
+      },
+      {
+        q: "Does overlaying two PDFs blur vector text?",
+        a: "No. PDF pages are embedded natively via pdf-lib so vector fonts, lines, and selectable text remain crisp.",
+      },
+      {
+        q: "Are my company letterheads or reports uploaded to a server?",
+        a: "No. Layer compositing and PDF export run strictly inside your browser tab.",
+      },
+      {
+        q: "Is Overlay PDF free and watermark-free?",
+        a: `Yes. Guests receive ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens with zero watermarks.`,
+      },
+    ],
+  },
+
+  "pages-per-sheet": {
+    status: "draft",
+    howToHeading: "How to Arrange Multiple Pages per Sheet (N-Up) in a PDF",
+    intro:
+      `Cut paper use and turn bulky slide decks into compact handouts by setting up multiple pages per sheet pdf layouts directly in your browser. Load any PDF up to ${SITE_FACTS.maxFileSizeLabel}, choose 2-up, 4-up, 6-up, 8-up, 9-up, or 16-up grids, pick A4, Letter, Legal, A3, Tabloid, or Original sheet size, set Portrait/Landscape orientation and LTR/RTL/TTB reading order, and download a vector N-up PDF locally.`,
+    steps: [
+      {
+        title: "Upload Your Source PDF Locally",
+        text: `Drop a multi-page PDF (up to ${SITE_FACTS.maxFileSizeLabel}) such as lecture slides, study notes, or booklets into your browser tab.`,
+      },
+      {
+        title: "Pick Grid Density (2, 4, 6, 8, 9, or 16 Pages per Sheet)",
+        text: "Select how many source pages fit onto each output sheet—from spacious 2-up handouts to dense 16-up proof contact sheets.",
+      },
+      {
+        title: "Set Sheet Size, Orientation & Reading Flow Order",
+        text: "Choose A4, Letter, Legal, A3, Tabloid, or Original paper size; Auto, Portrait, or Landscape orientation; and Left-to-Right, Right-to-Left, or Top-to-Bottom flow.",
+      },
+      {
+        title: "Download Your N-Up Imposed PDF",
+        text: "Export the compact vector PDF locally ready for duplex printing with zero watermarks.",
+      },
+    ],
+    whyUse: [
+      "Six N-up grid layouts (2, 4, 6, 8, 9, and 16 pages/sheet) across 6 standard sheet sizes (A4, Letter, Legal, A3, Tabloid, Original).",
+      "Full reading-flow control (LTR, RTL, TTB) & vector pdf-lib imposition: keeps scaled-down slide text razor sharp rather than blurry.",
+      `100% browser-side privacy up to ${SITE_FACTS.maxFileSizeLabel}: class decks and meeting packets stay on your device, with ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Print 4-Up or 6-Up Lecture Slides to Save Paper",
+        text: "Turn a 60-slide university presentation into a crisp 10-page landscape handout for exam review.",
+      },
+      {
+        title: "Create 9-Up or 16-Up Visual Proof Contact Sheets",
+        text: "Inspect thumbnail grids of catalog pages or storyboards on a single A3 or Tabloid proof sheet.",
+      },
+      {
+        title: "Set Up Right-to-Left (RTL) Multi-Page Handouts",
+        text: "Switch flow order to RTL when imposing Arabic, Hebrew, or manga layouts cleanly onto shared sheets.",
+      },
+      {
+        title: "Need to Split 2-Up Scans Back Into Single Pages?",
+        text: "Go the opposite direction with our companion Split PDF Pages in Half tool.",
+      },
+    ],
+    faq: [
+      {
+        q: "Which N-up grid options and paper sizes are supported?",
+        a: "You can arrange 2, 4, 6, 8, 9, or 16 pages per sheet on A4, Letter, Legal, A3, Tabloid, or Original sheet sizes in Auto, Portrait, or Landscape orientation.",
+      },
+      {
+        q: "Can I control the reading order of pages on each sheet?",
+        a: "Yes. Choose Left-to-Right (LTR), Right-to-Left (RTL), or Top-to-Bottom (TTB) flow order.",
+      },
+      {
+        q: "Does arranging multiple pages per sheet blur the text?",
+        a: "No. Source pages are embedded as crisp scaled PDF form XObjects via pdf-lib, preserving vector typography at any zoom level.",
+      },
+      {
+        q: "Are my PDFs uploaded to a server?",
+        a: "No. N-up grid calculation and PDF imposition run strictly inside your browser tab.",
+      },
+      {
+        q: "Is Multiple Pages per Sheet PDF free and watermark-free?",
+        a: `Yes. Guests get ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free accounts get ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens with zero watermarks.`,
+      },
+    ],
+  },
+
+  "halve-pdf-pages": {
+    status: "draft",
+    howToHeading: "How to Split PDF Pages in Half Online",
+    intro:
+      `Turn wide two-page scanned book spreads or double-sheet brochures into readable single pages when you split pdf pages in half locally inside your browser. Load a PDF up to ${SITE_FACTS.maxFileSizeLabel}, pick Vertical (left/right book spreads) or Horizontal (top/bottom halves) slicing, Normal or Reverse reading order (for RTL books), and target page scope, then download cleanly with zero server uploads.`,
+    steps: [
+      {
+        title: "Upload Your Two-Page Spread PDF Locally",
+        text: `Select a PDF up to ${SITE_FACTS.maxFileSizeLabel} containing scanned two-page book spreads or stacked double-page sheets.`,
+      },
+      {
+        title: "Choose Vertical or Horizontal Cut Direction",
+        text: "Pick Vertical split to separate left and right facing book pages, or Horizontal split to slice stacked top and bottom halves.",
+      },
+      {
+        title: "Set Reading Order & Optional Page Filtering",
+        text: "Keep Normal order (left then right / top then bottom) or switch to Reverse order for right-to-left books, and skip single cover pages if needed.",
+      },
+      {
+        title: "Download Your Single-Page PDF",
+        text: "Export the freshly sliced PDF directly from your browser with crisp vector fidelity and zero watermarks.",
+      },
+    ],
+    whyUse: [
+      "Vertical & Horizontal slicing plus Normal/Reverse page order: handles both Western LTR book scans, RTL manga/books, and top/bottom duplex sheets.",
+      "Lossless pdf-lib page splitting: preserves sharp text and original scan resolution without re-compressing pages.",
+      `100% browser-side privacy up to ${SITE_FACTS.maxFileSizeLabel}: scanned books and personal notebooks slice locally, with ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Convert Scanned Two-Page Book Spreads Into Individual Pages",
+        text: "Slice flatbed book scans down the center gutter so every page reads comfortably on phones, tablets, and e-readers.",
+      },
+      {
+        title: "Split Right-to-Left (RTL) Book & Manga Spreads in Proper Order",
+        text: "Enable Reverse order with Vertical split so the right-hand page appears before the left-hand page.",
+      },
+      {
+        title: "Separate Stacked Half-Sheet Receipts or Two-Up Flyers",
+        text: "Use Horizontal split to cut top and bottom halves into separate individual PDF pages.",
+      },
+      {
+        title: "Keep Single Cover Pages Untouched While Splitting Interior Spreads",
+        text: "Apply page filtering so single-width covers aren't cut in half alongside interior spreads.",
+      },
+    ],
+    faq: [
+      {
+        q: "Can I split pages vertically (left/right) and horizontally (top/bottom)?",
+        a: "Yes. Switch between Vertical slicing for facing two-page book spreads and Horizontal slicing for stacked top-and-bottom halves.",
+      },
+      {
+        q: "Does it support right-to-left (RTL) book reading order?",
+        a: "Yes. Select Reverse order so right-hand pages precede left-hand pages in the exported single-page PDF.",
+      },
+      {
+        q: "Will splitting pages in half reduce scan quality or break selectable text?",
+        a: "No. Pages are sliced cleanly at the PDF layout level via pdf-lib without rasterizing or re-compressing your document.",
+      },
+      {
+        q: "Are my scanned PDFs uploaded to a server?",
+        a: "No. Page slicing runs strictly locally inside your browser tab on your device.",
+      },
+      {
+        q: "Is Split PDF Pages in Half free and watermark-free?",
+        a: `Yes. Guests receive ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens with zero watermarks.`,
+      },
+    ],
+  },
+
+  "rasterize-pdf": {
+    status: "draft",
+    howToHeading: "How to Rasterize a PDF Into an Image-Based PDF Online",
+    intro:
+      `Lock complex custom fonts, overlapping transparencies, and print artwork permanently into fixed page bitmaps when you rasterize pdf documents locally in your browser. Load a PDF up to ${SITE_FACTS.maxFileSizeLabel}, choose 72, 100, 150, 200, or 300 DPI resolution, Color, Grayscale, or Black-and-White mode, and JPEG or PNG image encoding, then save a clean image-based PDF with zero server uploads.`,
+    steps: [
+      {
+        title: "Upload Your Vector or Font-Heavy PDF",
+        text: `Drop a PDF up to ${SITE_FACTS.maxFileSizeLabel} into your browser tab. Every page renders locally using client-side pdfjs-dist.`,
+      },
+      {
+        title: "Select DPI Resolution (72 to 300 DPI)",
+        text: "Choose 72–100 DPI for compact web proofs, 150–200 DPI for crisp screen reading, or 300 DPI for print-shop artwork.",
+      },
+      {
+        title: "Pick Color Mode & Image Container (JPEG or PNG)",
+        text: "Switch between Full Color, Grayscale, or Black & White, and select compact JPEG or lossless PNG page encoding.",
+      },
+      {
+        title: "Download Your Rasterized Image-Based PDF",
+        text: "Save the flattened image-based PDF straight to your device—rendering identically on every printer and viewer with zero watermarks.",
+      },
+    ],
+    whyUse: [
+      "Full control over raster output: 5 DPI presets (72, 100, 150, 200, 300 DPI), 3 color modes (Color, Grayscale, B&W), and JPEG or PNG page embedding.",
+      "Eliminates missing-font & print-driver glitches: turns fragile vector layers and transparencies into fixed pixels that print identically anywhere.",
+      `100% browser-side processing up to ${SITE_FACTS.maxFileSizeLabel}: client proofs and legal drafts never leave your machine, with ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Fix Garbled Fonts & Transparency Bugs at Print Shops",
+        text: "Rasterize complex Illustrator or Canva PDFs at 300 DPI so office printers never substitute missing fonts.",
+      },
+      {
+        title: "Convert Color PDFs to Crisp Grayscale or Black & White",
+        text: "Switch to Grayscale or B&W mode to prepare high-contrast monochrome copies for laser printing.",
+      },
+      {
+        title: "Discourage Casual Copy-Paste of Text From Proof Drafts",
+        text: "Replace selectable text layers with rendered page images before sharing non-final quotes or drafts (note: OCR can still read images).",
+      },
+      {
+        title: "Keep Text Selectable While Locking Forms Instead?",
+        text: "Use Flatten PDF in Vector mode if you want to lock form fields while keeping your PDF text crisp and searchable.",
+      },
+    ],
+    faq: [
+      {
+        q: "Which DPI, color, and format options does Rasterize PDF support?",
+        a: "You can choose 72, 100, 150, 200, or 300 DPI, Color, Grayscale, or Black & White mode, and JPEG or PNG image embedding per page.",
+      },
+      {
+        q: "Will text remain selectable or searchable after rasterizing a PDF?",
+        a: "No. Rasterizing intentionally converts each PDF page into a flat bitmap image, removing selectable text layers so appearance stays locked.",
+      },
+      {
+        q: "Does rasterizing make a PDF larger or smaller?",
+        a: "Results depend on the file and chosen DPI/format: 300 DPI PNG creates larger files than vector text, while 100–150 DPI JPEG often shrinks complex vector-heavy maps or CAD sheets.",
+      },
+      {
+        q: "Are my PDFs uploaded to bg.tools servers?",
+        a: "No. Page rasterization and PDF rebuilding execute strictly inside your browser tab.",
+      },
+      {
+        q: "Is Rasterize PDF free and watermark-free?",
+        a: `Yes. Guests get ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free accounts get ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens with zero watermarks.`,
+      },
+    ],
+  },
+
+  "flatten-pdf": {
+    status: "draft",
+    howToHeading: "How to Flatten PDF Form Fields & Annotations Online",
+    intro:
+      `Lock completed form answers, visual signatures, and review comments permanently into your document when you flatten pdf files locally in your browser. Upload a PDF up to ${SITE_FACTS.maxFileSizeLabel} to inspect detected interactive fields and annotations first, choose Vector flattening (keeps text sharp and selectable) or Visual flattening (150, 200, or 300 DPI), and export a locked PDF with zero server uploads.`,
+    steps: [
+      {
+        title: "Audit Interactive Layers in Your PDF Locally",
+        text: `Upload a PDF up to ${SITE_FACTS.maxFileSizeLabel} in your browser to scan AcroForm fields, checkboxes, signatures, and annotations before flattening.`,
+      },
+      {
+        title: "Choose Vector Flatten or Visual Flatten Mode",
+        text: "Pick Vector mode to bake form fields and annotations into static vector content (keeping text selectable), or Visual mode (150, 200, or 300 DPI) for total pixel-level locking.",
+      },
+      {
+        title: "Confirm Flattening Options in Browser Memory",
+        text: "Review the audit count of detected interactive elements and run flattening directly inside your tab.",
+      },
+      {
+        title: "Download Your Flattened PDF",
+        text: "Save the locked PDF locally so filled answers and stamps display identically across Chrome, Preview, Acrobat, and mobile portals.",
+      },
+    ],
+    whyUse: [
+      "Pre-flatten interactive audit + dual modes: inspects exact interactive form fields and annotations, then lets you choose Vector mode (searchable text kept) or Visual mode (150/200/300 DPI).",
+      "Fixes blank-form bugs in mobile viewers & portals: baking form appearances directly into the page guarantees filled data never vanishes on Apple Preview or government uploaders.",
+      `100% browser-side privacy up to ${SITE_FACTS.maxFileSizeLabel}: signed forms and tax filings never leave your device, with ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Lock Filled Tax, Visa & Insurance Forms Before Submission",
+        text: "Bake interactive AcroForm values into static page content so agencies can't accidentally overwrite or view blank fields.",
+      },
+      {
+        title: "Freeze Review Comments, Highlights & Stamps on Approved Drafts",
+        text: "Turn editable annotation layers into permanent marks before archiving final sign-off copies.",
+      },
+      {
+        title: "Keep Vector Text Sharp With Vector Flatten Mode",
+        text: "Unlike pure rasterization, Vector mode locks interactive widgets while keeping body paragraphs crisp and searchable.",
+      },
+      {
+        title: "Use Visual Mode (300 DPI) for Print-Ready Final Copies",
+        text: "Switch to Visual flattening when sending layered design proofs to commercial printers.",
+      },
+    ],
+    faq: [
+      {
+        q: "What is the difference between Vector and Visual flattening in Flatten PDF?",
+        a: "Vector mode merges interactive AcroForm fields and annotations into static PDF objects while keeping text crisp and searchable. Visual mode renders pages at 150, 200, or 300 DPI into fixed visual layers.",
+      },
+      {
+        q: "Why do filled PDF forms sometimes appear blank when emailed?",
+        a: "Some lightweight mobile viewers and upload portals ignore unflattened AcroForm field values. Flattening burns the filled text directly onto the page so every viewer displays it reliably.",
+      },
+      {
+        q: "Can a flattened PDF form be un-flattened back into editable fields later?",
+        a: "No—flattening permanently removes the interactive form widgets, so always keep a backup copy of your original editable PDF if you might edit it again.",
+      },
+      {
+        q: "Are my filled forms uploaded to bg.tools servers?",
+        a: "No. Layer inspection and flattening run strictly locally inside your browser tab.",
+      },
+      {
+        q: "Is Flatten PDF free and watermark-free?",
+        a: `Yes. Guests receive ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens with zero watermarks.`,
+      },
+    ],
+  },
+
+  "view-as-pdf": {
+    status: "draft",
+    howToHeading: "How to Open & View Any Document as a PDF Online",
+    intro:
+      `Inspect PDFs, Office files, images, plain text, or source code cleanly inside one unified reader when you view as pdf directly in your browser. Drop any supported file up to ${SITE_FACTS.maxFileSizeLabel}—non-PDF documents auto-convert locally into an interactive paginated PDF preview with smooth zoom controls and one-click PDF download, with zero server uploads.`,
+    steps: [
+      {
+        title: "Drop a PDF or Any Supported File Into the Viewer",
+        text: `Upload a PDF, Word/Excel/PowerPoint document, image, Markdown, text, or code file (up to ${SITE_FACTS.maxFileSizeLabel}) directly inside your browser tab.`,
+      },
+      {
+        title: "Auto-Convert Non-PDF Files Locally Into Paginated Pages",
+        text: "If you drop a non-PDF file, your browser automatically renders it locally into a clean paginated PDF view without sending data to a server.",
+      },
+      {
+        title: "Zoom, Scroll & Inspect Every Page Cleanly",
+        text: "Navigate pages smoothly, zoom in on tables and small print, and verify page breaks right inside the reader.",
+      },
+      {
+        title: "Download the Viewed Document as a Standard PDF",
+        text: "Save the generated or opened PDF directly to your device anytime with zero watermarks.",
+      },
+    ],
+    whyUse: [
+      "Universal browser document previewer: inspect PDFs, Office files, images, plain text, and code without installing Microsoft Office or desktop readers.",
+      "Automatic local PDF conversion + download: non-PDF files convert in browser memory so you can preview pages and save a portable PDF in one click.",
+      `100% browser-side privacy up to ${SITE_FACTS.maxFileSizeLabel}: private attachments open strictly on your device, with ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Open Office Attachments on Devices Without Microsoft Office",
+        text: "Preview .docx, .xlsx, .pptx, or OpenDocument files as clean paginated pages straight in Chrome or Safari.",
+      },
+      {
+        title: "Preview Code, Logs & Markdown in Paginated Print Layout",
+        text: "Check how plain-text logs, JSON payloads, or Markdown notes break across A4 pages before sharing.",
+      },
+      {
+        title: "Inspect Incoming PDFs Safely Inside Your Browser",
+        text: "Scroll through multi-page PDF attachments cleanly with smooth zoom controls without cluttering your Downloads folder.",
+      },
+      {
+        title: "Jump Straight Into Editing or Annotation If Needed",
+        text: "Spot a typo or need to sign? Move the PDF right into Edit PDF, Annotate PDF, or Sign PDF.",
+      },
+    ],
+    faq: [
+      {
+        q: "Which file types can I open with View as PDF?",
+        a: `You can view standard PDFs as well as Office documents, images, plain text, Markdown, and code files up to ${SITE_FACTS.maxFileSizeLabel}—non-PDF files are auto-converted locally into a viewable PDF.`,
+      },
+      {
+        q: "Can I download the previewed file as a PDF?",
+        a: "Yes. After inspecting the paginated preview, click Download anytime to save a clean, watermark-free PDF to your device.",
+      },
+      {
+        q: "Are my files uploaded to bg.tools servers to generate the preview?",
+        a: "No. Conversion and interactive page rendering execute strictly locally inside your browser tab.",
+      },
+      {
+        q: "Does View as PDF work on mobile phones and tablets?",
+        a: "Yes. It runs directly inside modern desktop and mobile web browsers with zero software installation.",
+      },
+      {
+        q: "Is View as PDF free and watermark-free?",
+        a: `Yes. Guests get ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free accounts get ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens with zero watermarks.`,
       },
     ],
   },

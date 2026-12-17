@@ -42,8 +42,8 @@ Record the active `script path` / `exec cwd` / `args` shown by `pm2 describe bgt
 
 ## 3. Two-Step VPS Deployment (`/var/www/bgtool`)
 
-### Deploy A (Now — Everything Except Page-to-Page 301s)
-Deploys all content batches, 5 category hubs (`/tools/ai`, `/tools/image`, `/tools/pdf`, `/tools/convert`, `/tools/developer`), 4-level breadcrumbs, footer links, 6 `/remove-background/*` use-case pages, hardened `robots.txt` (with `/login` crawlable), `sitemap.xml` (`269` URLs including `/download`), `/login` `noindex` + `X-Robots-Tag`, and `www` → apex 301s, while keeping page-to-page 301s (`publisher-to-pdf`, `create-electronic-invoice`, `/image-tools`, `/pdf-tools`) disabled via `DISABLE_PAGE_301S=true`:
+### Deploy A (Now — Everything Except Gated Hub & Legacy Use-Case 301s)
+Deploys all content batches, 5 category hubs (`/tools/ai`, `/tools/image`, `/tools/pdf`, `/tools/convert`, `/tools/developer`), 4-level breadcrumbs, footer links, 6 `/remove-background/*` use-case pages, hardened `robots.txt` (with `/login` crawlable), `sitemap.xml` (`269` URLs including `/download`), `/login` `noindex` + `X-Robots-Tag`, and always-on 301s (`www` → apex, `http` → `https`, trailing-slash, `/auth` → `/login`, `/tools/publisher-to-pdf` → `/tools/pub-to-pdf`, `/tools/create-electronic-invoice` → `/tools/pdf-invoice-to-einvoice`), while keeping `/image-tools`, `/pdf-tools`, `/use-cases/white-background`, and `/use-cases/product-photos` gated at `HTTP 200` via `DISABLE_PAGE_301S=true`:
 
 ```bash
 cd /var/www/bgtool
@@ -59,7 +59,7 @@ npm ci
 npm run build
 npm run seo:check
 
-# Start Deploy A with page-to-page 301s deferred (www->apex, http->https, trailing-slash, /auth->/login remain active)
+# Start Deploy A with /image-tools, /pdf-tools, and legacy /use-cases/* 301s gated at 200
 DISABLE_PAGE_301S=true pm2 restart bgtool-web --update-env
 
 # Confirm process health
@@ -91,14 +91,14 @@ for p in /tools/ai /tools/image /tools/pdf /tools/convert /tools/developer; do
 done
 ```
 
-### Deploy B (3 to 7 Days After Deploy A — Activate Page-to-Page 301s)
-Once Google has crawled the 5 new hubs as `200` in the sitemap, activate the hub 301s (`/image-tools` → `/tools/image`, `/pdf-tools` → `/tools/pdf`) in Node — **Deploy B needs NO nginx change**:
+### Deploy B (3 to 7 Days After Deploy A — Activate Gated 301s Only)
+Once Google has crawled the 5 new hubs as `200` in the sitemap, activate ONLY the gated 301s (`/image-tools` → `/tools/image`, `/pdf-tools` → `/tools/pdf`, `/use-cases/white-background` → `/remove-background/white-background`, `/use-cases/product-photos` → `/remove-background/product-photos`) in Node — **Deploy B needs NO nginx change**:
 
 ```bash
 cd /var/www/bgtool
 DISABLE_PAGE_301S=false pm2 restart bgtool-web --update-env
 ```
-*(Note: `/tools/publisher-to-pdf` → `/tools/pub-to-pdf` and `/tools/create-electronic-invoice` → `/tools/pdf-invoice-to-einvoice` are already active 1-hop 301s via `LEGACY_TOOL_SLUG_ALIASES` in `src/routes/tools.$slug.tsx` because those legacy slugs no longer exist in `tools[]`; gating them would serve 404s instead of 200s.)*
+*(Always-on 301s — `/tools/publisher-to-pdf` → `/tools/pub-to-pdf`, `/tools/create-electronic-invoice` → `/tools/pdf-invoice-to-einvoice`, `/auth` → `/login`, `www` → apex, `http` → `https`, trailing-slash — are active in both Deploy A and Deploy B and are verified by `scripts/test-redirects.ts`.)*
 
 *(Phase 5(b) `/news` → `/guides` is prepared separately on local branch `phase-5b-news-to-guides` — do NOT merge or deploy until at least 2 weeks after Deploy B.)*
 
