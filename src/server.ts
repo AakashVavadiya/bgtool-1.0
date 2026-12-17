@@ -233,6 +233,9 @@ function resolveCanonicalRedirectPath(rawPathname: string, disablePage301s = fal
     if (decodedTrimmed === "/use-cases/product-photos") {
       return "/remove-background/product-photos";
     }
+    if (decodedTrimmed === "/use-cases/profile-photos") {
+      return "/remove-background/profile-photos";
+    }
   }
 
   // 3. Handle legacy tool & news slugs (always active 1-hop 301s — these legacy slugs are not in tools[]

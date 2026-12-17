@@ -58,6 +58,7 @@ import { Route as RemoveBackgroundHairRouteImport } from './routes/remove-backgr
 import { Route as RemoveBackgroundLogoRouteImport } from './routes/remove-background.logo'
 import { Route as RemoveBackgroundPassportPhotoRouteImport } from './routes/remove-background.passport-photo'
 import { Route as RemoveBackgroundProductPhotosRouteImport } from './routes/remove-background.product-photos'
+import { Route as RemoveBackgroundProfilePhotosRouteImport } from './routes/remove-background.profile-photos'
 import { Route as RemoveBackgroundSignatureRouteImport } from './routes/remove-background.signature'
 import { Route as RemoveBackgroundWhiteBackgroundRouteImport } from './routes/remove-background.white-background'
 import { Route as ToolsIndexRouteImport } from './routes/tools.index'
@@ -318,6 +319,12 @@ const RemoveBackgroundProductPhotosRoute =
     path: '/remove-background/product-photos',
     getParentRoute: () => rootRouteImport,
   } as any)
+const RemoveBackgroundProfilePhotosRoute =
+  RemoveBackgroundProfilePhotosRouteImport.update({
+    id: '/remove-background/profile-photos',
+    path: '/remove-background/profile-photos',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const RemoveBackgroundSignatureRoute =
   RemoveBackgroundSignatureRouteImport.update({
     id: '/remove-background/signature',
@@ -428,6 +435,7 @@ export interface FileRoutesByFullPath {
   '/remove-background/logo': typeof RemoveBackgroundLogoRoute
   '/remove-background/passport-photo': typeof RemoveBackgroundPassportPhotoRoute
   '/remove-background/product-photos': typeof RemoveBackgroundProductPhotosRoute
+  '/remove-background/profile-photos': typeof RemoveBackgroundProfilePhotosRoute
   '/remove-background/signature': typeof RemoveBackgroundSignatureRoute
   '/remove-background/white-background': typeof RemoveBackgroundWhiteBackgroundRoute
   '/tools/$slug': typeof ToolsSlugRoute
@@ -490,6 +498,7 @@ export interface FileRoutesByTo {
   '/remove-background/logo': typeof RemoveBackgroundLogoRoute
   '/remove-background/passport-photo': typeof RemoveBackgroundPassportPhotoRoute
   '/remove-background/product-photos': typeof RemoveBackgroundProductPhotosRoute
+  '/remove-background/profile-photos': typeof RemoveBackgroundProfilePhotosRoute
   '/remove-background/signature': typeof RemoveBackgroundSignatureRoute
   '/remove-background/white-background': typeof RemoveBackgroundWhiteBackgroundRoute
   '/tools/$slug': typeof ToolsSlugRoute
@@ -554,6 +563,7 @@ export interface FileRoutesById {
   '/remove-background/logo': typeof RemoveBackgroundLogoRoute
   '/remove-background/passport-photo': typeof RemoveBackgroundPassportPhotoRoute
   '/remove-background/product-photos': typeof RemoveBackgroundProductPhotosRoute
+  '/remove-background/profile-photos': typeof RemoveBackgroundProfilePhotosRoute
   '/remove-background/signature': typeof RemoveBackgroundSignatureRoute
   '/remove-background/white-background': typeof RemoveBackgroundWhiteBackgroundRoute
   '/tools/$slug': typeof ToolsSlugRoute
@@ -619,6 +629,7 @@ export interface FileRouteTypes {
     | '/remove-background/logo'
     | '/remove-background/passport-photo'
     | '/remove-background/product-photos'
+    | '/remove-background/profile-photos'
     | '/remove-background/signature'
     | '/remove-background/white-background'
     | '/tools/$slug'
@@ -681,6 +692,7 @@ export interface FileRouteTypes {
     | '/remove-background/logo'
     | '/remove-background/passport-photo'
     | '/remove-background/product-photos'
+    | '/remove-background/profile-photos'
     | '/remove-background/signature'
     | '/remove-background/white-background'
     | '/tools/$slug'
@@ -744,6 +756,7 @@ export interface FileRouteTypes {
     | '/remove-background/logo'
     | '/remove-background/passport-photo'
     | '/remove-background/product-photos'
+    | '/remove-background/profile-photos'
     | '/remove-background/signature'
     | '/remove-background/white-background'
     | '/tools/$slug'
@@ -806,6 +819,7 @@ export interface RootRouteChildren {
   RemoveBackgroundLogoRoute: typeof RemoveBackgroundLogoRoute
   RemoveBackgroundPassportPhotoRoute: typeof RemoveBackgroundPassportPhotoRoute
   RemoveBackgroundProductPhotosRoute: typeof RemoveBackgroundProductPhotosRoute
+  RemoveBackgroundProfilePhotosRoute: typeof RemoveBackgroundProfilePhotosRoute
   RemoveBackgroundSignatureRoute: typeof RemoveBackgroundSignatureRoute
   RemoveBackgroundWhiteBackgroundRoute: typeof RemoveBackgroundWhiteBackgroundRoute
   ToolsSlugRoute: typeof ToolsSlugRoute
@@ -1167,6 +1181,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RemoveBackgroundProductPhotosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/remove-background/profile-photos': {
+      id: '/remove-background/profile-photos'
+      path: '/remove-background/profile-photos'
+      fullPath: '/remove-background/profile-photos'
+      preLoaderRoute: typeof RemoveBackgroundProfilePhotosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/remove-background/signature': {
       id: '/remove-background/signature'
       path: '/remove-background/signature'
@@ -1322,6 +1343,7 @@ const rootRouteChildren: RootRouteChildren = {
   RemoveBackgroundLogoRoute: RemoveBackgroundLogoRoute,
   RemoveBackgroundPassportPhotoRoute: RemoveBackgroundPassportPhotoRoute,
   RemoveBackgroundProductPhotosRoute: RemoveBackgroundProductPhotosRoute,
+  RemoveBackgroundProfilePhotosRoute: RemoveBackgroundProfilePhotosRoute,
   RemoveBackgroundSignatureRoute: RemoveBackgroundSignatureRoute,
   RemoveBackgroundWhiteBackgroundRoute: RemoveBackgroundWhiteBackgroundRoute,
   ToolsSlugRoute: ToolsSlugRoute,

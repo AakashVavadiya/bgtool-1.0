@@ -43,7 +43,7 @@ Record the active `script path` / `exec cwd` / `args` shown by `pm2 describe bgt
 ## 3. Two-Step VPS Deployment (`/var/www/bgtool`)
 
 ### Deploy A (Now — Everything Except Gated Hub & Legacy Use-Case 301s)
-Deploys all content batches, 5 category hubs (`/tools/ai`, `/tools/image`, `/tools/pdf`, `/tools/convert`, `/tools/developer`), 4-level breadcrumbs, footer links, 6 `/remove-background/*` use-case pages, hardened `robots.txt` (with `/login` crawlable), `sitemap.xml` (`269` URLs including `/download`), `/login` `noindex` + `X-Robots-Tag`, and always-on 301s (`www` → apex, `http` → `https`, trailing-slash, `/auth` → `/login`, `/tools/publisher-to-pdf` → `/tools/pub-to-pdf`, `/tools/create-electronic-invoice` → `/tools/pdf-invoice-to-einvoice`), while keeping `/image-tools`, `/pdf-tools`, `/use-cases/white-background`, and `/use-cases/product-photos` gated at `HTTP 200` via `DISABLE_PAGE_301S=true`:
+Deploys all content batches, 5 category hubs (`/tools/ai`, `/tools/image`, `/tools/pdf`, `/tools/convert`, `/tools/developer`), 4-level breadcrumbs, footer links, 6 `/remove-background/*` use-case pages, hardened `robots.txt` (with `/login` crawlable), `sitemap.xml` (`269` URLs including `/download`), `/login` `noindex` + `X-Robots-Tag`, and always-on 301s (`www` → apex, `http` → `https`, trailing-slash, `/auth` → `/login`, `/tools/publisher-to-pdf` → `/tools/pub-to-pdf`, `/tools/create-electronic-invoice` → `/tools/pdf-invoice-to-einvoice`), while keeping `/image-tools`, `/pdf-tools`, `/use-cases/white-background`, `/use-cases/product-photos`, and `/use-cases/profile-photos` gated at `HTTP 200` via `DISABLE_PAGE_301S=true`:
 
 ```bash
 cd /var/www/bgtool
@@ -92,7 +92,7 @@ done
 ```
 
 ### Deploy B (3 to 7 Days After Deploy A — Activate Gated 301s Only)
-Once Google has crawled the 5 new hubs as `200` in the sitemap, activate ONLY the gated 301s (`/image-tools` → `/tools/image`, `/pdf-tools` → `/tools/pdf`, `/use-cases/white-background` → `/remove-background/white-background`, `/use-cases/product-photos` → `/remove-background/product-photos`) in Node — **Deploy B needs NO nginx change**:
+Once Google has crawled the 5 new hubs as `200` in the sitemap, activate ONLY the gated 301s (`/image-tools` → `/tools/image`, `/pdf-tools` → `/tools/pdf`, `/use-cases/white-background` → `/remove-background/white-background`, `/use-cases/product-photos` → `/remove-background/product-photos`, `/use-cases/profile-photos` → `/remove-background/profile-photos`) in Node — **Deploy B needs NO nginx change**:
 
 ```bash
 cd /var/www/bgtool

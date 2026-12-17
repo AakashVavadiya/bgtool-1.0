@@ -218,6 +218,7 @@ const staticRoutes: Array<{ path: string; file: string; updatedAt?: string }> = 
   { path: "/remove-background/white-background", file: "src/routes/remove-background.white-background.tsx" },
   { path: "/remove-background/product-photos", file: "src/routes/remove-background.product-photos.tsx" },
   { path: "/remove-background/passport-photo", file: "src/routes/remove-background.passport-photo.tsx" },
+  { path: "/remove-background/profile-photos", file: "src/routes/remove-background.profile-photos.tsx" },
   { path: "/remove-background/logo", file: "src/routes/remove-background.logo.tsx" },
   { path: "/remove-background/signature", file: "src/routes/remove-background.signature.tsx" },
   { path: "/remove-background/hair", file: "src/routes/remove-background.hair.tsx" },

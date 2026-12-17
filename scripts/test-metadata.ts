@@ -17,6 +17,7 @@ const CORE_INDEXABLE_PATHS = [
   "/remove-background/white-background",
   "/remove-background/product-photos",
   "/remove-background/passport-photo",
+  "/remove-background/profile-photos",
   "/remove-background/logo",
   "/remove-background/signature",
   "/remove-background/hair",
@@ -77,11 +78,6 @@ const NOINDEX_EXPECTED_PATHS: Array<{
   {
     path: "/search",
     expectedRobots: "noindex, follow",
-  },
-  {
-    path: "/use-cases/profile-photos",
-    expectedRobots: "noindex, follow",
-    expectedCanonical: `${SITE_URL}/use-cases/profile-photos`,
   },
 ];
 

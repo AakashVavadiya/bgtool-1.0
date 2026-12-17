@@ -34,6 +34,7 @@ const KNOWN_APP_ROUTES = new Set([
   "/remove-background/white-background",
   "/remove-background/product-photos",
   "/remove-background/passport-photo",
+  "/remove-background/profile-photos",
   "/remove-background/logo",
   "/remove-background/signature",
   "/remove-background/hair",

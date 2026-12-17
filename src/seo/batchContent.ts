@@ -6016,7 +6016,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   // ============================================================================
 
   "create-pdf": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Create a PDF Online From Scratch",
     intro:
       `Draft clean letters, notices, and illustrated handouts straight inside your browser without opening a heavy word processor when you create pdf online on bg.tools. Type formatted headings and body text, drop in supporting PNG or JPG images (up to ${SITE_FACTS.maxFileSizeLabel}), set A4 or Letter dimensions locally, and export a ready-to-share PDF with zero server uploads or watermarks.`,
@@ -6086,7 +6086,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "create-fillable-pdf": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Create a Fillable PDF Form Online",
     intro:
       `Turn static applications, intake sheets, or blank pages into interactive AcroForm documents recipients can type straight into when you create fillable pdf form layouts locally on bg.tools. Start from a blank canvas or upload an existing PDF (up to ${SITE_FACTS.maxFileSizeLabel}), place real text inputs, checkboxes, radio options, and dropdowns inside your browser, and download a fillable PDF with zero server uploads.`,
@@ -6156,7 +6156,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "pdf-job-application": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Build a Job Application PDF Template Online",
     intro:
       `Equip small-business hiring teams, retail managers, and HR coordinators with a clean, fillable job application pdf template built right inside your browser. Customize pre-structured candidate contact fields, employment history blocks, education entries, availability checkboxes, and applicant consent lines locally, then export a printable and digitally fillable PDF with zero uploads.`,
@@ -6226,7 +6226,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "annotate-pdf": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Annotate a PDF Online With Highlights & Notes",
     intro:
       `Mark up research papers, review design proofs, and leave clear revision feedback when you annotate pdf documents locally inside your browser. Load any PDF up to ${SITE_FACTS.maxFileSizeLabel}, use vector tools including Highlight, Underline, Strikethrough, Squiggly, Sticky Note popups, Free Text, Lines, Arrows, Rectangles, Ellipses, Callouts, Freehand Ink, Stamps, and Image overlays, and download your marked-up PDF with zero server uploads.`,
@@ -6296,7 +6296,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "fill-pdf": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Fill a PDF Form Online",
     intro:
       `Complete tax schedules, rental agreements, or government applications without printing a single sheet when you fill pdf form online directly inside your browser. Load any PDF up to ${SITE_FACTS.maxFileSizeLabel}—whether it has interactive AcroForm fields or flat printable lines—type into detected fields, check boxes, place freehand/typed overlays, and save an editable or flattened PDF locally with zero uploads.`,
@@ -6366,7 +6366,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "add-page-numbers-pdf": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Add Page Numbers to a PDF Online",
     intro:
       `Keep multi-page briefs, thesis chapters, and merged client decks organized when you add page numbers to pdf documents locally in your browser. Load a PDF up to ${SITE_FACTS.maxFileSizeLabel}, customize header or footer placement, numbering style, starting number, skip-first-page cover handling, format templates like "Page {n} of {total}", font, size (7–48 pt), hex color, and opacity, then download cleanly with zero server uploads.`,
@@ -6436,7 +6436,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "crop-pdf": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Crop PDF Pages Online",
     intro:
       `Trim oversized white scanner borders, awkward print headers, or unwanted page footers cleanly when you crop pdf pages directly in your browser. Open a PDF up to ${SITE_FACTS.maxFileSizeLabel}, drag the visual crop box to exact margins across a single page or every page in the document, and export a cleanly framed vector PDF locally with zero uploads.`,
@@ -6506,7 +6506,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "bookmark-pdf": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Add Bookmarks & Outline Navigation to a PDF Online",
     intro:
       `Make lengthy manuals, e-books, and legal binders effortless to navigate when you add bookmarks to pdf files locally in your browser. Load any PDF up to ${SITE_FACTS.maxFileSizeLabel}, inspect existing outlines or auto-detect chapter headings automatically, build nested clickable table-of-contents bookmarks right in your tab, and export a cleanly indexed PDF with zero server uploads.`,
@@ -6576,7 +6576,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "web-optimize-pdf": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Linearize & Web-Optimize a PDF Online",
     intro:
       `Speed up browser loading for website brochures, documentation downloads, and large catalogs when you linearize pdf and optimize web structure locally on bg.tools. Load a PDF up to ${SITE_FACTS.maxFileSizeLabel} for a pre-flight web-readiness audit, choose Balanced, Fast Streaming, High Quality, Lossless-Only, or Custom presets, downsample embedded raster photos while keeping vector text sharp, strip XMP/PieceInfo/comment/JS bloat, enable PDF 1.5+ compressed Object Streams, and download cleanly in your browser.`,
@@ -6646,7 +6646,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "repair-pdf": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Repair a Damaged or Corrupted PDF Online",
     intro:
       `Recover unreadable downloads, truncated email attachments, or broken cross-reference tables when you repair pdf files locally inside your browser. Load a damaged PDF up to ${SITE_FACTS.maxFileSizeLabel} for a pre-scan health diagnostic (header offset, %%EOF, XRef/startxref, strict parse check), then run Auto, Structural-Only, or Deep-Visual recovery across up to four progressive recovery stages without uploading private files.`,
@@ -6716,7 +6716,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "redact-pdf": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Redact Sensitive Info From a PDF Online",
     intro:
       `Permanently black out account numbers, phone numbers, email addresses, and private names before sharing contracts or ID scans when you redact pdf pages locally in your browser. Load a PDF up to ${SITE_FACTS.maxFileSizeLabel}, draw manual redaction boxes, search exact keywords, or run 1-click PII pattern detection (Emails, Phones, ID numbers, Credit Cards, Currency), then burn solid blocks permanently into rasterized pages (150–300 DPI) and strip metadata with zero server uploads.`,
@@ -6786,7 +6786,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "remove-pdf-metadata": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Remove Hidden Metadata From a PDF Online",
     intro:
       `Inspect and scrub hidden author names, software producer tags, creation timestamps, XMP XML blocks, review comments, and embedded scripts when you remove pdf metadata locally in your browser. Load a PDF up to ${SITE_FACTS.maxFileSizeLabel}, review every detected hidden property in the live audit, check the exact categories to clear, and download a sanitized PDF with zero server uploads.`,
@@ -6856,7 +6856,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "xml-einvoice-to-pdf": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert an XML E-Invoice to a Readable PDF Online",
     intro:
       `Turn raw machine-readable invoice files into a clean, printable A4 layout you can actually read and verify with this local xml e-invoice to pdf viewer and converter. Drop an XML or JSON e-invoice (up to ${SITE_FACTS.maxFileSizeLabel})—supporting UBL 2.1, Peppol, CII, Factur-X, ZUGFeRD XML, and Indian IRP GST E-Invoice JSON—inspect seller, buyer, line items, and tax totals in your browser, and export a formatted A4 PDF with zero server uploads.`,
@@ -6926,7 +6926,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "pdf-overlay": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Overlay Two PDF Files Online",
     intro:
       `Stamp crisp vector company letterheads, background stationery, or approval templates onto every page of a report when you overlay pdf files directly in your browser. Load your base PDF and one or more PDF or image overlay layers (up to ${SITE_FACTS.maxFileSizeLabel}), choose Over or Under placement, Fit/Fill/Original scaling, alignment, and page-mapping rules, and export a crisp combined vector PDF with zero server uploads.`,
@@ -6996,7 +6996,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "pages-per-sheet": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Arrange Multiple Pages per Sheet (N-Up) in a PDF",
     intro:
       `Cut paper use and turn bulky slide decks into compact handouts by setting up multiple pages per sheet pdf layouts directly in your browser. Load any PDF up to ${SITE_FACTS.maxFileSizeLabel}, choose 2-up, 4-up, 6-up, 8-up, 9-up, or 16-up grids, pick A4, Letter, Legal, A3, Tabloid, or Original sheet size, set Portrait/Landscape orientation and LTR/RTL/TTB reading order, and download a vector N-up PDF locally.`,
@@ -7066,7 +7066,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "halve-pdf-pages": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Split PDF Pages in Half Online",
     intro:
       `Turn wide two-page scanned book spreads or double-sheet brochures into readable single pages when you split pdf pages in half locally inside your browser. Load a PDF up to ${SITE_FACTS.maxFileSizeLabel}, pick Vertical (left/right book spreads) or Horizontal (top/bottom halves) slicing, Normal or Reverse reading order (for RTL books), and target page scope, then download cleanly with zero server uploads.`,
@@ -7136,7 +7136,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "rasterize-pdf": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Rasterize a PDF Into an Image-Based PDF Online",
     intro:
       `Lock complex custom fonts, overlapping transparencies, and print artwork permanently into fixed page bitmaps when you rasterize pdf documents locally in your browser. Load a PDF up to ${SITE_FACTS.maxFileSizeLabel}, choose 72, 100, 150, 200, or 300 DPI resolution, Color, Grayscale, or Black-and-White mode, and JPEG or PNG image encoding, then save a clean image-based PDF with zero server uploads.`,
@@ -7206,7 +7206,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "flatten-pdf": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Flatten PDF Form Fields & Annotations Online",
     intro:
       `Lock completed form answers, visual signatures, and review comments permanently into your document when you flatten pdf files locally in your browser. Upload a PDF up to ${SITE_FACTS.maxFileSizeLabel} to inspect detected interactive fields and annotations first, choose Vector flattening (keeps text sharp and selectable) or Visual flattening (150, 200, or 300 DPI), and export a locked PDF with zero server uploads.`,
@@ -7276,7 +7276,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "view-as-pdf": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Open & View Any Document as a PDF Online",
     intro:
       `Inspect PDFs, Office files, images, plain text, or source code cleanly inside one unified reader when you view as pdf directly in your browser. Drop any supported file up to ${SITE_FACTS.maxFileSizeLabel}—non-PDF documents auto-convert locally into an interactive paginated PDF preview with smooth zoom controls and one-click PDF download, with zero server uploads.`,
@@ -7341,6 +7341,1055 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
       {
         q: "Is View as PDF free and watermark-free?",
         a: `Yes. Guests get ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free accounts get ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens with zero watermarks.`,
+      },
+    ],
+  },
+
+  // ============================================================================
+  // BATCH 8 (FINAL 18 FORMAT CONVERTERS — DRAFT PENDING OWNER REVIEW)
+  // Concise, non-padded copy; zero reused sentences across OpenDocument pages.
+  // ============================================================================
+
+  "convert-to-pdf": {
+    status: "draft",
+    howToHeading: "How to Convert Any File to PDF Online",
+    intro:
+      `When you have a mix of office attachments, plain notes, e-books, and photos to bundle as portable documents, use this universal convert to pdf hub right in your browser. It auto-detects 25+ extensions—including DOCX, DOC, XLSX, XLS, PPTX, PPT, ODT, ODG, ODS, ODP, RTF, EPUB, Markdown, TXT, TEX, PUB, PNG, JPG, WebP, SVG, TIFF, and HEIC (up to ${SITE_FACTS.maxFileSizeLabel})—and exports clean PDFs locally.`,
+    steps: [
+      {
+        title: "Drop One or More Supported Files",
+        text: `Select any Office, OpenDocument, text, e-book, or image file (up to ${SITE_FACTS.maxFileSizeLabel}) inside your browser tab.`,
+      },
+      {
+        title: "Auto-Detect Format & Pick Page Setup",
+        text: "The hub identifies each file type automatically so you can choose A4, Letter, or Fit sizing, orientation, and margins.",
+      },
+      {
+        title: "Download Your Portable PDF",
+        text: "Save the generated PDF directly to your device with zero server uploads and zero watermarks.",
+      },
+    ],
+    whyUse: [
+      "25+ formats in one upload box: skips hunting for separate converters when handling mixed attachments.",
+      "Links straight to dedicated format pipelines: jump directly to Word, Excel, PowerPoint, HEIC, or Markdown converters anytime.",
+      `Browser-side processing up to ${SITE_FACTS.maxFileSizeLabel}: ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Standardize Mixed Client Submissions Into Uniform PDFs",
+        text: "Turn incoming Word resumes, PNG scans, and LibreOffice files into consistent PDF packets in one tab.",
+      },
+      {
+        title: "Convert Unfamiliar Extensions Without Installing Extra Apps",
+        text: "Handle .rtf, .odt, .epub, .pub, or .heic attachments locally without buying desktop suites.",
+      },
+      {
+        title: "Combine Multiple Images & Documents Before Merging",
+        text: "Convert each source file cleanly to PDF, then assemble them in Merge PDF.",
+      },
+    ],
+    faq: [
+      {
+        q: "Which file formats does Universal Convert to PDF detect?",
+        a: "It auto-detects .docx, .doc, .xlsx, .xls, .pptx, .ppt, .odt, .odg, .ods, .odp, .rtf, .epub, .md, .txt, .tex, .pub, .png, .jpg, .jpeg, .webp, .svg, .tif, .tiff, .heic, and .heif files locally.",
+      },
+      {
+        q: "Can I upload multiple images at once?",
+        a: "Yes. Multi-file selection is supported so multiple photos combine into one multi-page PDF.",
+      },
+      {
+        q: "Are my files uploaded to a server during conversion?",
+        a: "No. Format detection and PDF creation execute strictly inside your browser tab.",
+      },
+      {
+        q: "Is Convert to PDF free and watermark-free?",
+        a: `Yes. Guests receive ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens with zero watermarks.`,
+      },
+    ],
+  },
+
+  "png-to-pdf": {
+    status: "draft",
+    howToHeading: "How to Convert PNG Images to PDF Online",
+    intro:
+      `Keep sharp UI captures, transparent diagrams, and lossless design exports free of JPEG muddiness with this dedicated png to pdf packer. Select one or multiple .png files (up to ${SITE_FACTS.maxFileSizeLabel}), arrange page order, pick A4, Letter, or Fit page bounds, and build a crisp PDF inside your browser without uploading screenshots.`,
+    steps: [
+      {
+        title: "Select One or Multiple .PNG Files",
+        text: `Drop single or batch .png screenshots and diagrams (up to ${SITE_FACTS.maxFileSizeLabel}) into your browser tab.`,
+      },
+      {
+        title: "Arrange Page Order & Fit Settings",
+        text: "Reorder PNG pages and pick A4, US Letter, or exact image-fit sizing with Portrait or Landscape orientation.",
+      },
+      {
+        title: "Download Your Crisp PNG-Based PDF",
+        text: "Export the multi-page PDF locally with sharp UI text and zero watermarks.",
+      },
+    ],
+    whyUse: [
+      "Lossless PNG embedding: keeps small interface fonts, line drawings, and CAD screenshots crisp.",
+      "Multi-PNG batch packing: combine dozens of numbered screenshots into one tidy review deck.",
+      `Runs strictly in your browser up to ${SITE_FACTS.maxFileSizeLabel}: ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Bundle App Screenshots for QA Bug Reports",
+        text: "Pack sequential PNG error captures into one clean PDF ticket attachment.",
+      },
+      {
+        title: "Package Design Mockups & Wireframes for Client Review",
+        text: "Combine Figma or Photoshop PNG exports into a single multi-page presentation PDF.",
+      },
+      {
+        title: "Submit Lossless Chart Exports to Academic Journals",
+        text: "Preserve crisp axis labels from Matplotlib or R PNG plots inside A4 pages.",
+      },
+    ],
+    faq: [
+      {
+        q: "Can I combine multiple PNG files into one PDF?",
+        a: "Yes. Multi-file upload lets you drop several .png images and pack them into one ordered multi-page PDF.",
+      },
+      {
+        q: "How are transparent areas in PNG files handled?",
+        a: "Transparent PNG regions sit cleanly over the white PDF page background so graphics print predictably.",
+      },
+      {
+        q: "Are my PNG screenshots uploaded to a server?",
+        a: "No. Decoding and PDF packaging execute strictly inside your browser tab.",
+      },
+      {
+        q: "Is PNG to PDF free and watermark-free?",
+        a: `Yes. Guests get ${SITE_FACTS.guestFreeUsesPerDay} free uses/day, and free accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens with zero watermarks.`,
+      },
+    ],
+  },
+
+  "webp-to-pdf": {
+    status: "draft",
+    howToHeading: "How to Convert WebP Images to PDF Online",
+    intro:
+      `Many portals and office printers still reject modern .webp downloads saved from web browsers. This local webp to pdf converter decodes one or multiple .webp images at native pixel resolution (up to ${SITE_FACTS.maxFileSizeLabel}) inside your tab and wraps them into a standard PDF anyone can print or archive.`,
+    steps: [
+      {
+        title: "Upload One or More .WEBP Files",
+        text: `Select single or batch .webp images (up to ${SITE_FACTS.maxFileSizeLabel}) saved from Chrome, Edge, or e-commerce pages.`,
+      },
+      {
+        title: "Choose Page Size & Orientation",
+        text: "Pick A4, Letter, or Fit-to-Image sizing plus margins so web graphics print cleanly without cropping.",
+      },
+      {
+        title: "Export Your Printable PDF",
+        text: "Download the finished PDF directly from your browser with zero watermarks.",
+      },
+    ],
+    whyUse: [
+      "Native-resolution browser WebP decoding: eliminates the awkward extra step of converting WebP to JPG before making a PDF.",
+      "Multi-file WebP support: stack multiple web product images or receipts into one PDF file.",
+      `100% client-side privacy up to ${SITE_FACTS.maxFileSizeLabel}: ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Print Online Receipts & Order Confirmations Saved as WebP",
+        text: "Turn stubborn .webp browser images into universal A4 PDFs accepted by expense systems.",
+      },
+      {
+        title: "Assemble Inspiration Moodboards From Web Downloads",
+        text: "Combine multiple .webp reference images into one shareable design PDF.",
+      },
+      {
+        title: "Submit Web Graphics to Portals That Only Accept PDF",
+        text: "Wrap modern .webp assets cleanly without losing visual clarity.",
+      },
+    ],
+    faq: [
+      {
+        q: "Can I combine several .webp images into a single PDF?",
+        a: "Yes. Select multiple .webp files at once to pack them into a single multi-page PDF locally.",
+      },
+      {
+        q: "Does WebP to PDF downscale my images?",
+        a: "Images decode at full native resolution inside your browser before fitting cleanly to your chosen page size.",
+      },
+      {
+        q: "Are my WebP files uploaded to bg.tools servers?",
+        a: "No. Decoding and PDF generation happen strictly inside your browser tab.",
+      },
+      {
+        q: "Is WebP to PDF free and watermark-free?",
+        a: `Yes. Guests get ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens.`,
+      },
+    ],
+  },
+
+  "heic-to-pdf": {
+    status: "draft",
+    howToHeading: "How to Convert iPhone HEIC Photos to PDF Online",
+    intro:
+      `Share Apple iPhone and iPad camera-roll shots cleanly with Windows PCs, HR portals, and print shops using this browser-side heic to pdf converter. Pick up to 10 .heic or .heif photos per selection (up to ${SITE_FACTS.maxFileSizeLabel} each), set A4, Letter, or Fit page layout, and bundle them into one universal PDF without uploading personal photos.`,
+    steps: [
+      {
+        title: "Select Your .HEIC or .HEIF Photos",
+        text: `Choose one or up to 10 Apple .heic/.heif photos per selection (up to ${SITE_FACTS.maxFileSizeLabel} each) directly in your browser.`,
+      },
+      {
+        title: "Set Page Sizing, Orientation & Order",
+        text: "Arrange photo sequence and select A4, Letter, or Fit-to-Photo pages for clean viewing on non-Apple devices.",
+      },
+      {
+        title: "Download Your Universal PDF",
+        text: "Save the finished PDF locally—opening reliably on Windows, Android, macOS, and every office printer.",
+      },
+    ],
+    whyUse: [
+      "Built for Apple HEIC/HEIF camera files: bypasses Windows 'HEVC extension required' errors completely in your browser.",
+      "Multi-photo batching (up to 10 files per selection): combine multi-page iPhone document snaps into one PDF.",
+      `Private browser execution up to ${SITE_FACTS.maxFileSizeLabel}: ID photos and receipts never leave your device, with ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Submit iPhone Photos of Paper Forms to Windows HR Portals",
+        text: "Convert multi-page camera snaps of signed paperwork from .heic into one universally accepted PDF.",
+      },
+      {
+        title: "Send Real Estate or Inspection Photo Logs by Email",
+        text: "Bundle up to 10 site photos per selection into a single tidy PDF report.",
+      },
+      {
+        title: "Archive Family Recipes & Travel Receipts for Printing",
+        text: "Turn .heif phone captures into A4 pages ready for any home or shop printer.",
+      },
+    ],
+    faq: [
+      {
+        q: "How many HEIC photos can I convert in one selection?",
+        a: `You can pick up to 10 .heic or .heif files per selection (up to ${SITE_FACTS.maxFileSizeLabel} per file) and combine them into one PDF.`,
+      },
+      {
+        q: "Does HEIC to PDF work on Windows and Android browsers?",
+        a: "Yes. Decoding runs inside your web browser without needing Apple Photos or paid Windows HEIC codecs.",
+      },
+      {
+        q: "Are my personal iPhone photos uploaded to a server?",
+        a: "No. HEIC decoding and PDF assembly execute strictly inside your browser tab.",
+      },
+      {
+        q: "Is HEIC to PDF free and watermark-free?",
+        a: `Yes. Guests receive ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free accounts get ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens with zero watermarks.`,
+      },
+    ],
+  },
+
+  "svg-to-pdf": {
+    status: "draft",
+    howToHeading: "How to Convert SVG Vector Graphics to PDF Online",
+    intro:
+      `Prepare Figma icons, web charts, and vector logos for print proofs or slide handoffs with this browser-side svg to pdf converter. Drop one or multiple .svg files (up to ${SITE_FACTS.maxFileSizeLabel}), choose Fit-to-Artwork or standard A4/Letter framing, and export sharp print-ready PDF pages locally with zero server uploads.`,
+    steps: [
+      {
+        title: "Select One or More .SVG Files",
+        text: `Upload single or multiple .svg vector graphics (up to ${SITE_FACTS.maxFileSizeLabel}) directly into your browser tab.`,
+      },
+      {
+        title: "Choose Page Dimensions & Margins",
+        text: "Fit pages tightly to each SVG canvas or center artwork cleanly onto A4 or US Letter sheets.",
+      },
+      {
+        title: "Download Your Print-Ready PDF",
+        text: "Save the high-resolution PDF locally with zero watermarks.",
+      },
+    ],
+    whyUse: [
+      "Crisp high-resolution SVG rendering: keeps brand marks, technical plots, and geometric icons sharp on print sheets.",
+      "Multi-SVG batch support: assemble an icon set or multi-diagram proof pack into a single PDF.",
+      `100% browser-side execution up to ${SITE_FACTS.maxFileSizeLabel}: unpublished brand artwork stays on your device, with ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Send Vector Logos to Print Vendors Who Require PDF Proofs",
+        text: "Convert website .svg brand marks cleanly into printable PDF sheets for signage or stationery.",
+      },
+      {
+        title: "Export D3, Mermaid & Dashboard SVG Charts Into Reports",
+        text: "Wrap browser-generated SVG graphs into A4 PDF pages you can merge into executive decks.",
+      },
+      {
+        title: "Package Multiple SVG Floor Plans or Patterns Together",
+        text: "Combine several numbered .svg drawings into one multi-page PDF handout.",
+      },
+    ],
+    faq: [
+      {
+        q: "Can I convert multiple SVG files into one PDF?",
+        a: "Yes. Multi-file upload lets you select several .svg graphics and export them as consecutive pages in one PDF.",
+      },
+      {
+        q: "What if my SVG references external web fonts or remote images?",
+        a: "Self-contained SVGs with inline paths and styles convert most reliably; external web URLs blocked by CORS may not load inside local browser rendering.",
+      },
+      {
+        q: "Are my SVG design files uploaded to bg.tools servers?",
+        a: "No. Rendering and PDF generation run strictly inside your browser tab.",
+      },
+      {
+        q: "Is SVG to PDF free and watermark-free?",
+        a: `Yes. Guests get ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens.`,
+      },
+    ],
+  },
+
+  "tiff-to-pdf": {
+    status: "draft",
+    howToHeading: "How to Convert Single & Multi-Page TIFF Files to PDF",
+    intro:
+      `Turn bulky fax archives, medical film scans, and multi-page flatbed captures into compact, easy-to-email documents with this local tiff to pdf converter. Drop one or more .tif or .tiff files (up to ${SITE_FACTS.maxFileSizeLabel})—supporting single and multi-page Baseline TIFF (Uncompressed, PackBits, and LZW)—and export a standard PDF right inside your browser.`,
+    steps: [
+      {
+        title: "Upload Single or Multi-Page .TIF / .TIFF Scans",
+        text: `Select one or multiple .tif/.tiff files (up to ${SITE_FACTS.maxFileSizeLabel}) locally inside your browser tab.`,
+      },
+      {
+        title: "Configure Page Sizing & Orientation",
+        text: "Match original scan proportions or normalize sheets cleanly onto A4 or US Letter pages.",
+      },
+      {
+        title: "Download Your Portable PDF",
+        text: "Save the converted multi-page PDF locally with zero watermarks.",
+      },
+    ],
+    whyUse: [
+      "Decodes single and multi-page Baseline TIFF natively: supports Uncompressed, PackBits, and LZW TIFF streams directly in browser JavaScript.",
+      "Multi-file batching: combine separate scanned .tif sheets into one sequential PDF.",
+      `100% client-side privacy up to ${SITE_FACTS.maxFileSizeLabel}: sensitive fax and archival scans stay on your computer, with ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Convert Multi-Page Office Fax & Legal Discovery TIFFs",
+        text: "Turn multi-IFD .tiff stacks into universally viewable PDFs for desktop and mobile review.",
+      },
+      {
+        title: "Share High-Resolution Scanner Captures by Email",
+        text: "Wrap bulky .tif scans into standard PDF pages colleagues can open without specialized image viewers.",
+      },
+      {
+        title: "Archive Print-Shop Proofs Into Portable PDF Binders",
+        text: "Combine multiple .tiff proof plates into a single review packet.",
+      },
+    ],
+    faq: [
+      {
+        q: "Does TIFF to PDF handle multi-page TIFF files?",
+        a: "Yes. The browser decoder unpacks every page in multi-page Baseline TIFF containers (Uncompressed, PackBits, and LZW) into separate PDF pages.",
+      },
+      {
+        q: "Can I upload multiple separate .tif files into one PDF?",
+        a: "Yes. Multi-file upload combines all selected TIFF images into a single ordered PDF.",
+      },
+      {
+        q: "Are my archival TIFF scans uploaded to a server?",
+        a: "No. Decoding and PDF generation execute strictly inside your browser tab.",
+      },
+      {
+        q: "Is TIFF to PDF free and watermark-free?",
+        a: `Yes. Guests receive ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free accounts get ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens.`,
+      },
+    ],
+  },
+
+  "doc-to-pdf": {
+    status: "draft",
+    howToHeading: "How to Convert Legacy Word 97–2003 (.DOC) Files to PDF",
+    intro:
+      `Rescue older Word 97–2003 binary attachments when modern viewers stumble with this legacy doc to pdf converter. Built to read OLE2 binary .doc text streams directly inside your browser (up to ${SITE_FACTS.maxFileSizeLabel}; also accepts .docx and .rtf), it typesets archived letters and reports into clean, paginated PDF pages without uploading files.`,
+    steps: [
+      {
+        title: "Select Your Legacy .DOC File",
+        text: `Upload a Word 97–2003 .doc file (up to ${SITE_FACTS.maxFileSizeLabel}; .docx and .rtf are also accepted) into your browser tab.`,
+      },
+      {
+        title: "Set Page Size, Font & Margins",
+        text: "Choose A4 or US Letter sizing, Portrait or Landscape layout, and readable typography for extracted legacy text.",
+      },
+      {
+        title: "Download Your Clean PDF",
+        text: "Export the paginated PDF locally—opening reliably on phones, tablets, and modern desktops with zero watermarks.",
+      },
+    ],
+    whyUse: [
+      "Reads legacy OLE2 binary .doc streams in-browser: opens decades-old Word 97–2003 archives without installing old Microsoft Office releases.",
+      "Distinct from modern DOCX-only workflows: use DOCX to PDF for strict OOXML .docx files, or DOC to PDF for older .doc archives.",
+      `100% browser-side privacy up to ${SITE_FACTS.maxFileSizeLabel}: historic contracts and records stay on your device, with ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Archive Legacy 1997–2003 Word Contracts & Policy Docs",
+        text: "Convert old .doc files stored on backup drives into durable, universally readable PDF copies.",
+      },
+      {
+        title: "Read Old .DOC Email Attachments on Chromebooks & Phones",
+        text: "Turn legacy binary Word attachments into crisp PDFs without desktop software.",
+      },
+      {
+        title: "Modernize Template Letters Before Archiving",
+        text: "Typeset extracted legacy paragraphs onto uniform A4 or Letter pages.",
+      },
+    ],
+    faq: [
+      {
+        q: "How is DOC to PDF different from DOCX to PDF and Word to PDF?",
+        a: "DOC to PDF targets legacy Word 97–2003 binary (.doc) OLE2 files (while also accepting .docx/.rtf). DOCX to PDF accepts modern .docx files exclusively, and Word to PDF is the general Word entry point.",
+      },
+      {
+        q: "Will complex Word 97 macros or intricate embedded drawings survive?",
+        a: "The browser parser extracts OLE2 binary text streams and typesets a clean paginated PDF; macros and deeply nested legacy WordArt are not executed.",
+      },
+      {
+        q: "Are my legacy .doc files uploaded to a server?",
+        a: "No. OLE2 parsing and PDF creation run strictly inside your browser tab.",
+      },
+      {
+        q: "Is DOC to PDF free and watermark-free?",
+        a: `Yes. Guests get ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens.`,
+      },
+    ],
+  },
+
+  "ppt-to-pdf": {
+    status: "draft",
+    howToHeading: "How to Convert Legacy PowerPoint 97–2003 (.PPT) to PDF",
+    intro:
+      `Open and preserve classic PowerPoint 97–2003 slide decks without hunting for legacy Office software using this browser-side ppt to pdf converter. Drop a binary OLE2 .ppt deck (up to ${SITE_FACTS.maxFileSizeLabel}; .pptx also accepted) to extract slide text and layout locally into a clean, shareable PDF presentation.`,
+    steps: [
+      {
+        title: "Upload Your Legacy .PPT Presentation",
+        text: `Select a PowerPoint 97–2003 .ppt deck (up to ${SITE_FACTS.maxFileSizeLabel}; .pptx also accepted) directly inside your browser.`,
+      },
+      {
+        title: "Configure Slide Orientation & Margins",
+        text: "Pick Landscape widescreen or Portrait handout layout and verify page setup locally.",
+      },
+      {
+        title: "Download Your Portable PDF Deck",
+        text: "Save the converted slide PDF straight to your device with zero watermarks.",
+      },
+    ],
+    whyUse: [
+      "Parses legacy OLE2 .ppt binary streams locally: extracts older lecture decks and conference talks without legacy PowerPoint installed.",
+      "Clear companion to modern PPTX to PDF: dedicated to classic .ppt files while PPTX to PDF handles modern OOXML .pptx decks strictly.",
+      `100% browser-side privacy up to ${SITE_FACTS.maxFileSizeLabel}: archived training decks stay on your computer, with ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Archive Older University Lecture .PPT Decks",
+        text: "Convert legacy course slides into clean PDF handouts readable on tablets and laptops.",
+      },
+      {
+        title: "Inspect Historic Pitch Decks From Backup Folders",
+        text: "Turn old binary .ppt presentations into universal PDFs without desktop Office.",
+      },
+      {
+        title: "Print Compact Handouts After Converting",
+        text: "Run the resulting PDF through Multiple Pages per Sheet (4-up or 6-up) to save paper.",
+      },
+    ],
+    faq: [
+      {
+        q: "What is the difference between PPT to PDF and PPTX to PDF?",
+        a: "PPT to PDF is built for legacy PowerPoint 97–2003 binary (.ppt) OLE2 files (also accepting .pptx), whereas PPTX to PDF accepts modern OOXML .pptx files exclusively.",
+      },
+      {
+        q: "Are animations or slide transitions included in the PDF?",
+        a: "No. PDF is a static slide format, so slide content renders as clean fixed pages without animations.",
+      },
+      {
+        q: "Are my presentations uploaded to bg.tools servers?",
+        a: "No. OLE2 extraction and PDF export run strictly inside your browser tab.",
+      },
+      {
+        q: "Is PPT to PDF free and watermark-free?",
+        a: `Yes. Guests receive ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free accounts get ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens.`,
+      },
+    ],
+  },
+
+  "xls-to-pdf": {
+    status: "draft",
+    howToHeading: "How to Convert Legacy Excel 97–2003 (.XLS) to PDF",
+    intro:
+      `Turn older BIFF8 Excel 97–2003 workbooks into fixed, printable tables with this browser-side xls to pdf converter. Upload a legacy .xls file (up to ${SITE_FACTS.maxFileSizeLabel}; .xlsx and .csv also accepted), parse binary worksheets locally inside your tab, and export structured Portrait or Landscape PDF tables with zero server uploads.`,
+    steps: [
+      {
+        title: "Select Your Legacy .XLS Workbook",
+        text: `Upload an Excel 97–2003 .xls binary workbook (up to ${SITE_FACTS.maxFileSizeLabel}; .xlsx and .csv also accepted) in your browser.`,
+      },
+      {
+        title: "Pick Landscape or Portrait Table Layout",
+        text: "Choose Landscape for wide financial ledgers or Portrait for compact lists, along with A4 or Letter sheet sizing.",
+      },
+      {
+        title: "Download Your Printable PDF Tables",
+        text: "Save the structured PDF locally with zero watermarks.",
+      },
+    ],
+    whyUse: [
+      "Decodes legacy BIFF8 .xls binary workbooks locally: converts older accounting exports and ERP sheets without legacy Excel installed.",
+      "Distinct from modern XLSX-only workflows: built for classic .xls archives while XLSX to PDF accepts modern .xlsx files strictly.",
+      `100% browser-side privacy up to ${SITE_FACTS.maxFileSizeLabel}: historic ledgers stay on your machine, with ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Convert Legacy ERP & Banking .XLS Exports for Auditing",
+        text: "Turn older software reports exported in Excel 97–2003 .xls format into fixed PDF tables.",
+      },
+      {
+        title: "Archive Historical Tax & Inventory Ledgers",
+        text: "Preserve multi-sheet .xls records as portable Landscape PDFs.",
+      },
+      {
+        title: "Share Read-Only Spreadsheet Snapshots on Mobile",
+        text: "Prevent accidental formula edits when emailing legacy tables to stakeholders.",
+      },
+    ],
+    faq: [
+      {
+        q: "How is XLS to PDF different from XLSX to PDF and Excel to PDF?",
+        a: "XLS to PDF targets legacy BIFF8 Excel 97–2003 (.xls) binary files (also accepting .xlsx/.csv), whereas XLSX to PDF accepts modern .xlsx workbooks exclusively.",
+      },
+      {
+        q: "Should I pick Landscape orientation for wide .xls sheets?",
+        a: "Yes. Switching to Landscape gives multi-column ledgers more horizontal space on A4 or Letter pages.",
+      },
+      {
+        q: "Are my financial spreadsheets uploaded to a server?",
+        a: "No. BIFF8 parsing and PDF table rendering execute strictly inside your browser tab.",
+      },
+      {
+        q: "Is XLS to PDF free and watermark-free?",
+        a: `Yes. Guests get ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free accounts get ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens.`,
+      },
+    ],
+  },
+
+  "odt-to-pdf": {
+    status: "draft",
+    howToHeading: "How to Convert ODT (LibreOffice Writer) to PDF Online",
+    intro:
+      `Share LibreOffice Writer and Apache OpenOffice prose documents reliably with Microsoft Office or mobile readers using this concise odt to pdf converter. Load any .odt file up to ${SITE_FACTS.maxFileSizeLabel} to render headings, paragraphs, tables, and inline images cleanly to PDF inside your browser.`,
+    steps: [
+      {
+        title: "Upload Your .ODT Writer File",
+        text: `Drop an OpenDocument Text (.odt) file up to ${SITE_FACTS.maxFileSizeLabel} into your browser tab.`,
+      },
+      {
+        title: "Set Page Dimensions & Margins",
+        text: "Pick A4 or US Letter paper and Portrait or Landscape layout for clean pagination.",
+      },
+      {
+        title: "Download Your Standard PDF",
+        text: "Export the finished PDF locally with zero watermarks.",
+      },
+    ],
+    whyUse: [
+      "Direct OASIS .odt container parsing: reads Writer headings, paragraphs, tables, and embedded images without LibreOffice installed.",
+      "Eliminates font-shift surprises when emailing open-source prose documents to Windows or macOS users.",
+      `Private browser conversion up to ${SITE_FACTS.maxFileSizeLabel}: ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Submit LibreOffice Writer Resumes & Academic Essays",
+        text: "Lock your .odt CV or thesis formatting into a universal PDF before uploading to job or university portals.",
+      },
+      {
+        title: "Share Public-Sector OpenDocument Forms Broadly",
+        text: "Convert government or Linux desktop .odt drafts into PDFs readable on any smartphone.",
+      },
+      {
+        title: "Convert Back From PDF to ODT Anytime",
+        text: "Need an editable Writer copy later? Use our companion PDF to ODT tool.",
+      },
+    ],
+    faq: [
+      {
+        q: "Does ODT to PDF preserve headings, tables, and embedded images?",
+        a: "Yes. The browser parser reads OASIS .odt content XML and embedded media to build a paginated PDF with headings, tables, and images.",
+      },
+      {
+        q: "Do I need LibreOffice or OpenOffice installed?",
+        a: "No. Everything runs inside your browser tab on Windows, macOS, Linux, or mobile.",
+      },
+      {
+        q: "Are my .odt documents uploaded to a server?",
+        a: "No. Parsing and PDF generation stay strictly on your device.",
+      },
+      {
+        q: "Is ODT to PDF free and watermark-free?",
+        a: `Yes. Guests get ${SITE_FACTS.guestFreeUsesPerDay} free uses/day, and free accounts get ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens.`,
+      },
+    ],
+  },
+
+  "odg-to-pdf": {
+    status: "draft",
+    howToHeading: "How to Convert ODG (LibreOffice Draw) Drawings to PDF",
+    intro:
+      `Turn OpenDocument Graphics flowcharts, organizational charts, and technical sketches into printable sheets with this focused odg to pdf converter. Drop any .odg drawing up to ${SITE_FACTS.maxFileSizeLabel} to render shapes, diagrams, text frames, and embedded graphics into a portable PDF locally.`,
+    steps: [
+      {
+        title: "Load Your .ODG Drawing File",
+        text: `Select an OpenDocument Graphics (.odg) file up to ${SITE_FACTS.maxFileSizeLabel} directly in your browser.`,
+      },
+      {
+        title: "Pick Fit, A4, or Letter Sheet Orientation",
+        text: "Match wide diagram proportions in Landscape or fit vertical posters cleanly in Portrait.",
+      },
+      {
+        title: "Save Your Portable Diagram PDF",
+        text: "Download the exported PDF locally with zero watermarks.",
+      },
+    ],
+    whyUse: [
+      "Dedicated OpenDocument Graphics (.odg) parser: handles shapes, connectors, text frames, and diagram images from LibreOffice Draw.",
+      "Makes Linux and OpenOffice diagrams viewable on devices that cannot open .odg files natively.",
+      `Runs locally in your browser up to ${SITE_FACTS.maxFileSizeLabel}: ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Share Network Diagrams & Flowcharts With Non-LibreOffice Teams",
+        text: "Export .odg system diagrams to PDF so reviewers on macOS or Windows can inspect every label immediately.",
+      },
+      {
+        title: "Print Posters, Floor Plans & Org Charts Cleanly",
+        text: "Turn LibreOffice Draw layouts into fixed PDF sheets ready for office plotters.",
+      },
+      {
+        title: "Embed Diagrams Inside Larger PDF Proposals",
+        text: "Convert your .odg graphic to PDF, then append it using Merge PDF.",
+      },
+    ],
+    faq: [
+      {
+        q: "What kinds of content does ODG to PDF convert?",
+        a: "It renders OpenDocument Graphics (.odg) shapes, diagrams, text frames, and embedded images into cleanly framed PDF pages.",
+      },
+      {
+        q: "Can I convert .odg drawings on Windows or mobile without LibreOffice?",
+        a: "Yes. Parsing and PDF rendering execute directly in your web browser.",
+      },
+      {
+        q: "Are my diagrams uploaded to bg.tools servers?",
+        a: "No. Conversion stays strictly inside your browser tab.",
+      },
+      {
+        q: "Is ODG to PDF free and watermark-free?",
+        a: `Yes. Guests receive ${SITE_FACTS.guestFreeUsesPerDay} free uses/day, and free accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens.`,
+      },
+    ],
+  },
+
+  "ods-to-pdf": {
+    status: "draft",
+    howToHeading: "How to Convert ODS (LibreOffice Calc) Spreadsheets to PDF",
+    intro:
+      `Export OpenDocument Calc budgets, timetables, and inventory logs as locked printable tables with this concise ods to pdf converter. Upload any .ods workbook up to ${SITE_FACTS.maxFileSizeLabel} to align columns, headers, and worksheet data into crisp Landscape or Portrait PDF pages inside your browser.`,
+    steps: [
+      {
+        title: "Select Your .ODS Spreadsheet",
+        text: `Upload an OpenDocument Spreadsheet (.ods) workbook up to ${SITE_FACTS.maxFileSizeLabel} in your browser tab.`,
+      },
+      {
+        title: "Choose Landscape or Portrait Grid Framing",
+        text: "Use Landscape for wide multi-column sheets or Portrait for narrower lists on A4 or Letter paper.",
+      },
+      {
+        title: "Download Your Printable PDF Tables",
+        text: "Save the locked spreadsheet PDF locally with zero watermarks.",
+      },
+    ],
+    whyUse: [
+      "Direct OASIS .ods worksheet parser: preserves aligned columns, row headers, and cell values cleanly without Calc installed.",
+      "Locks financial figures against accidental edits before sharing with clients or accountants.",
+      `Browser-only execution up to ${SITE_FACTS.maxFileSizeLabel}: ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Distribute Monthly Budgets & Expense Tables From LibreOffice Calc",
+        text: "Turn editable .ods sheets into clean read-only PDF tables anyone can open on a phone.",
+      },
+      {
+        title: "Print Shift Schedules & Class Timetables Without Column Cutoff",
+        text: "Lay out wide Calc grids cleanly in Landscape A4 or Letter PDF format.",
+      },
+      {
+        title: "Extract PDF Tables Back Into Calc Later",
+        text: "Need to go from PDF to .ods instead? Open our companion PDF to ODS converter.",
+      },
+    ],
+    faq: [
+      {
+        q: "Does ODS to PDF keep columns and headers aligned across worksheets?",
+        a: "Yes. The browser parser reads OpenDocument Calc sheets and lays out aligned columns and headers cleanly on A4 or Letter PDF pages.",
+      },
+      {
+        q: "Are my spreadsheets sent to a server?",
+        a: "No. Worksheet parsing and PDF building execute strictly inside your browser tab.",
+      },
+      {
+        q: "Should I pick Landscape orientation for wide .ods tables?",
+        a: "Yes—Landscape gives wide multi-column budgets and rosters noticeably more breathing room.",
+      },
+      {
+        q: "Is ODS to PDF free and watermark-free?",
+        a: `Yes. Guests get ${SITE_FACTS.guestFreeUsesPerDay} free uses/day, and free accounts get ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens.`,
+      },
+    ],
+  },
+
+  "odp-to-pdf": {
+    status: "draft",
+    howToHeading: "How to Convert ODP (LibreOffice Impress) Slides to PDF",
+    intro:
+      `Freeze OpenDocument Impress slide decks into fixed presentation pages before stepping onto a projector laptop with this lean odp to pdf converter. Drop any .odp file up to ${SITE_FACTS.maxFileSizeLabel} to package slides and embedded graphics into a portable PDF locally—preventing missing-font layout drift.`,
+    steps: [
+      {
+        title: "Upload Your .ODP Slide Deck",
+        text: `Select an OpenDocument Presentation (.odp) file up to ${SITE_FACTS.maxFileSizeLabel} inside your browser tab.`,
+      },
+      {
+        title: "Verify Slide Layout & Page Orientation",
+        text: "Keep widescreen Landscape slide framing for screen presenting or handout printing.",
+      },
+      {
+        title: "Download Your Fixed-Layout PDF Deck",
+        text: "Save the presentation PDF locally with zero watermarks.",
+      },
+    ],
+    whyUse: [
+      "Parses OASIS .odp slides and graphics natively: turns LibreOffice Impress talks into universal decks without installing Impress.",
+      "Prevents broken bullet wrapping when presenting on conference Windows or macOS machines.",
+      `100% browser-side privacy up to ${SITE_FACTS.maxFileSizeLabel}: ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Bring a Reliable PDF Backup to Talks & Conferences",
+        text: "Convert your .odp deck ahead of time so it displays identically on any venue computer.",
+      },
+      {
+        title: "Share Workshop Slides as Downloadable Handouts",
+        text: "Distribute fixed PDF slides attendees can read on phones without an OpenDocument viewer.",
+      },
+      {
+        title: "Convert PDF Slide Decks Back Into Impress Slides",
+        text: "Need an editable .odp file from a PDF? Use our companion PDF to ODP tool.",
+      },
+    ],
+    faq: [
+      {
+        q: "Does ODP to PDF preserve slide text and embedded graphics?",
+        a: "Yes. The browser engine reads OASIS .odp slide XML and embedded images to generate clean fixed-page presentation PDFs.",
+      },
+      {
+        q: "Are slide transitions or animations kept in the PDF?",
+        a: "No. Each slide exports as a crisp static page suitable for sharing, archiving, and reliable presenting.",
+      },
+      {
+        q: "Are my slide decks uploaded to bg.tools servers?",
+        a: "No. Unpacking and PDF export run strictly inside your browser tab.",
+      },
+      {
+        q: "Is ODP to PDF free and watermark-free?",
+        a: `Yes. Guests receive ${SITE_FACTS.guestFreeUsesPerDay} free uses/day, and free accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens.`,
+      },
+    ],
+  },
+
+  "rtf-to-pdf": {
+    status: "draft",
+    howToHeading: "How to Convert RTF (Rich Text Format) to PDF Online",
+    intro:
+      `Turn macOS TextEdit notes, Windows WordPad letters, and legal court exports saved as Rich Text Format into clean paginated documents with this focused rtf to pdf converter. Upload any .rtf file up to ${SITE_FACTS.maxFileSizeLabel} to parse headings, bold/italic styles, tables, and Unicode locally into a standard PDF.`,
+    steps: [
+      {
+        title: "Select Your .RTF Document",
+        text: `Upload a Rich Text Format (.rtf) file up to ${SITE_FACTS.maxFileSizeLabel} inside your browser tab.`,
+      },
+      {
+        title: "Pick Paper Size & Margins",
+        text: "Select A4 or US Letter sizing and margins suited to formal letters or transcripts.",
+      },
+      {
+        title: "Download Your Paginated PDF",
+        text: "Save the clean PDF locally with zero watermarks.",
+      },
+    ],
+    whyUse: [
+      "Parses RTF formatting & Unicode locally: preserves headings, bold/italic runs, and structured tables straight from .rtf control words.",
+      "Opens WordPad, TextEdit, and Scrivener .rtf exports reliably on any phone or desktop.",
+      `100% browser-side privacy up to ${SITE_FACTS.maxFileSizeLabel}: legal letters and personal notes never leave your device, with ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Lock macOS TextEdit & Windows WordPad Letters Before Emailing",
+        text: "Convert simple .rtf correspondence into fixed-layout PDFs that won't reflow in webmail.",
+      },
+      {
+        title: "Archive Court Transcripts & Legal Dictation Exports",
+        text: "Turn raw .rtf transcripts into clean printable A4 or Letter PDF copies.",
+      },
+      {
+        title: "Convert PDF Back Into Editable RTF",
+        text: "Need a lightweight .rtf copy from a PDF? Open our companion PDF to RTF tool.",
+      },
+    ],
+    faq: [
+      {
+        q: "Does RTF to PDF keep bold, italic, headings, tables, and Unicode?",
+        a: "Yes. The browser RTF parser preserves headings, bold/italic emphasis, tables, and Unicode text when building the paginated PDF.",
+      },
+      {
+        q: "Are my .rtf letters uploaded to a server?",
+        a: "No. Parsing and PDF generation execute strictly inside your browser tab.",
+      },
+      {
+        q: "What file size limit applies to RTF to PDF?",
+        a: `You can convert .rtf documents up to ${SITE_FACTS.maxFileSizeLabel} directly in your browser.`,
+      },
+      {
+        q: "Is RTF to PDF free and watermark-free?",
+        a: `Yes. Guests get ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens.`,
+      },
+    ],
+  },
+
+  "pub-to-pdf": {
+    status: "draft",
+    howToHeading: "How to Convert PUB (Microsoft Publisher to PDF) Online",
+    intro:
+      `Open and archive legacy Microsoft Publisher flyers, church bulletins, and newsletters without needing Microsoft Publisher installed using this local pub to pdf converter. Drop any .pub file up to ${SITE_FACTS.maxFileSizeLabel} to extract OLE2 text frames and embedded images directly inside your browser and save a readable PDF.`,
+    steps: [
+      {
+        title: "Upload Your Microsoft Publisher (.PUB) File",
+        text: `Select a .pub file (up to ${SITE_FACTS.maxFileSizeLabel}) directly in your browser tab—no Microsoft Publisher license required.`,
+      },
+      {
+        title: "Extract OLE2 Text Frames & Embedded Images",
+        text: "Your browser unpacks Publisher OLE2 streams locally and organizes extracted copy and artwork onto clean PDF pages.",
+      },
+      {
+        title: "Download Your Converted PDF",
+        text: "Save the portable PDF locally so anyone on macOS, Linux, Windows, or mobile can read and print it with zero watermarks.",
+      },
+    ],
+    whyUse: [
+      "No Microsoft Publisher required: converts .pub brochures, newsletters, and flyers right inside Chrome, Safari, Edge, or Firefox.",
+      "Extracts both OLE2 text frames and embedded images locally: rescues archived Publisher content as Microsoft phases out desktop Publisher.",
+      `100% browser-side privacy up to ${SITE_FACTS.maxFileSizeLabel}: community newsletters and company brochures stay on your computer, with ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Migrate Legacy Microsoft Publisher to PDF Before Desktop Retirement",
+        text: "Archive old .pub newsletters, certificates, and event flyers into standard PDFs before losing access to Microsoft Publisher.",
+      },
+      {
+        title: "Open .PUB Attachments on macOS, Chromebooks & Phones",
+        text: "Read Publisher files sent by Windows colleagues without installing virtual machines.",
+      },
+      {
+        title: "Recover Copy & Images From Older Marketing Brochures",
+        text: "Turn inaccessible .pub layouts into readable PDF reference copies you can review or print.",
+      },
+    ],
+    faq: [
+      {
+        q: "Can I convert Microsoft Publisher to PDF on a Mac or without Publisher installed?",
+        a: "Yes. Our PUB to PDF (Publisher to PDF) converter parses .pub OLE2 streams directly inside your web browser on macOS, Windows, Linux, and mobile.",
+      },
+      {
+        q: "Does PUB to PDF replicate exact desktop Publisher complex multi-column positioning?",
+        a: "It extracts OLE2 text frames and embedded images into a clean readable PDF. Complex desktop-publishing overlapping layers may reflow compared to native Microsoft Publisher print output.",
+      },
+      {
+        q: "Are my .pub files uploaded to bg.tools servers?",
+        a: "No. OLE2 extraction and PDF creation run strictly inside your browser tab.",
+      },
+      {
+        q: "Is PUB to PDF free and watermark-free?",
+        a: `Yes. Guests receive ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens with zero watermarks.`,
+      },
+    ],
+  },
+
+  "convert-pdf-to": {
+    status: "draft",
+    howToHeading: "How to Convert a PDF to Any Format Online",
+    intro:
+      `Start from one PDF upload and export into 15+ document, spreadsheet, presentation, image, web, and archival targets using this all-in-one convert pdf to any format hub. Drop a PDF up to ${SITE_FACTS.maxFileSizeLabel} into your browser, pick DOCX, XLSX, PPTX, JPG, PNG, SVG, TIFF, HTML, TXT, Markdown, EPUB, ODT, ODS, ODP, RTF, or PDF/A, and download locally with zero server uploads.`,
+    steps: [
+      {
+        title: "Upload Your Source PDF Locally",
+        text: `Select a PDF up to ${SITE_FACTS.maxFileSizeLabel} directly inside your browser tab.`,
+      },
+      {
+        title: "Pick Your Target Output Format & Options",
+        text: "Choose Document (DOCX, ODT, RTF), Spreadsheet (XLSX, ODS), Presentation (PPTX, ODP), Image (JPG, PNG, SVG, TIFF), Web/Text (HTML, TXT, MD, EPUB), or PDF/A.",
+      },
+      {
+        title: "Download Your Converted Output",
+        text: "Export the finished file (or multi-page ZIP for images) directly from your browser with zero watermarks.",
+      },
+    ],
+    whyUse: [
+      "16 export targets in one selector: switch output formats without re-uploading your PDF.",
+      "Format-specific controls adapt automatically: Editable vs Exact-Visual layout, 72–300 DPI, sheet grouping, or archival PDF/A conformance.",
+      `100% browser-side privacy up to ${SITE_FACTS.maxFileSizeLabel}: ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Export One Report Into Word, PNG & Markdown From One Tab",
+        text: "Upload a PDF once and generate multiple deliverables for editors, designers, and developers.",
+      },
+      {
+        title: "Discover the Right Format for Your Target App",
+        text: "Compare Office (DOCX/XLSX/PPTX), OpenDocument (ODT/ODS/ODP), and web formats side by side before exporting.",
+      },
+      {
+        title: "Jump Directly to Dedicated Converters Anytime",
+        text: "Need repeat single-format bookmarks? Use dedicated links like PDF to Word, PDF to Excel, or PDF to PNG.",
+      },
+    ],
+    faq: [
+      {
+        q: "Which output formats are included in Convert PDF to Any Format?",
+        a: "You can export to DOCX, XLSX, PPTX, JPG, PNG, SVG, TIFF, HTML, TXT, Markdown (.md), EPUB, ODT, ODS, ODP, RTF, and archival PDF/A.",
+      },
+      {
+        q: "Does it work on scanned image-only PDFs?",
+        a: "Image exports (JPG, PNG, TIFF) and Exact-Visual modes work on any PDF; for editable text extraction from scans, run PDF OCR first.",
+      },
+      {
+        q: "Are my PDFs uploaded to bg.tools servers?",
+        a: "No. All conversions execute strictly inside your browser tab.",
+      },
+      {
+        q: "Is Convert PDF to Any Format free and watermark-free?",
+        a: `Yes. Guests get ${SITE_FACTS.guestFreeUsesPerDay} free uses/day, and free accounts get ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens with zero watermarks.`,
+      },
+    ],
+  },
+
+  "pdf-to-ods": {
+    status: "draft",
+    howToHeading: "How to Convert PDF Tables to ODS (LibreOffice Calc)",
+    intro:
+      `Extract tabular figures out of bank statements, price lists, or public data PDFs straight into LibreOffice Calc with this concise pdf to ods converter. Load a text-based PDF up to ${SITE_FACTS.maxFileSizeLabel}, choose Per-Page sheets or Single-Sheet consolidation, and export an OASIS .ods workbook with aligned columns and numeric values locally.`,
+    steps: [
+      {
+        title: "Load Your Tabular PDF Locally",
+        text: `Upload a PDF containing tables (up to ${SITE_FACTS.maxFileSizeLabel}) directly inside your browser tab.`,
+      },
+      {
+        title: "Choose Per-Page Tabs or Single Combined Sheet",
+        text: "Pick Per-Page mode to give each PDF page its own Calc tab, or Single-Sheet mode to stack continuous multi-page tables.",
+      },
+      {
+        title: "Download Your .ODS Workbook",
+        text: "Save the OASIS OpenDocument Spreadsheet (.ods) file locally ready for LibreOffice Calc or OpenOffice.",
+      },
+    ],
+    whyUse: [
+      "Native OASIS .ods output with aligned columns & numeric values: opens cleanly in LibreOffice Calc without converting through Microsoft Excel.",
+      "Per-Page or Single-Sheet layout modes: match multi-page statements or separate departmental tables effortlessly.",
+      `Browser-only processing up to ${SITE_FACTS.maxFileSizeLabel}: financial PDFs never leave your device, with ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Import PDF Expense Statements Into LibreOffice Calc",
+        text: "Use Single-Sheet mode to combine multi-page transaction tables into one sortable Calc ledger.",
+      },
+      {
+        title: "Pull Open-Government Statistical Tables Into OpenDocument Format",
+        text: "Convert published PDF datasets directly into open-standard .ods spreadsheets for Linux workflows.",
+      },
+      {
+        title: "Export Back to Printable PDF After Calculating Totals",
+        text: "Once you finish editing formulas in Calc, convert back cleanly with ODS to PDF.",
+      },
+    ],
+    faq: [
+      {
+        q: "Can I combine all PDF pages onto one Calc sheet or separate them per page?",
+        a: "Yes. Switch between Single-Sheet mode (great for continuous multi-page statements) and Per-Page mode before exporting.",
+      },
+      {
+        q: "Does PDF to ODS work on scanned image-only PDFs?",
+        a: "It extracts embedded PDF text layers into aligned columns. For flat scanned tables, run PDF OCR first.",
+      },
+      {
+        q: "Are my financial PDFs uploaded to a server?",
+        a: "No. Column extraction and .ods packaging run strictly inside your browser tab.",
+      },
+      {
+        q: "Is PDF to ODS free and watermark-free?",
+        a: `Yes. Guests receive ${SITE_FACTS.guestFreeUsesPerDay} free uses/day, and free accounts get ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens.`,
+      },
+    ],
+  },
+
+  "pdf-to-odp": {
+    status: "draft",
+    howToHeading: "How to Convert a PDF to ODP (LibreOffice Impress)",
+    intro:
+      `Bring static PDF slide decks back into LibreOffice Impress for editing or classroom updates using this focused pdf to odp converter. Upload any PDF up to ${SITE_FACTS.maxFileSizeLabel}, choose Editable text-box slides or Exact-Visual slide fidelity, and save a standard OASIS .odp presentation directly inside your browser.`,
+    steps: [
+      {
+        title: "Upload Your PDF Slide Deck Locally",
+        text: `Drop a PDF presentation (up to ${SITE_FACTS.maxFileSizeLabel}) directly into your browser tab.`,
+      },
+      {
+        title: "Pick Editable Text Boxes or Exact-Visual Slides",
+        text: "Choose Editable mode to modify slide headlines and bullets in Impress, or Exact-Visual mode to preserve complex graphic layouts.",
+      },
+      {
+        title: "Download Your .ODP Presentation",
+        text: "Save the OASIS OpenDocument Presentation (.odp) file locally ready for LibreOffice Impress or Apache OpenOffice.",
+      },
+    ],
+    whyUse: [
+      "Native OASIS .odp output with Editable and Exact-Visual modes: tailor slide editability vs visual fidelity per deck.",
+      "Built for open-source Linux & LibreOffice Impress workflows without needing PowerPoint in the middle.",
+      `100% browser-side execution up to ${SITE_FACTS.maxFileSizeLabel}: draft presentations stay on your device, with ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Edit Outdated Course Slides Distributed Only as PDF",
+        text: "Use Editable mode to refresh dates, bullets, and examples directly inside LibreOffice Impress.",
+      },
+      {
+        title: "Import Visual PDF Mockups Into an OpenDocument Deck",
+        text: "Pick Exact-Visual mode to keep intricate charts and diagrams intact on every Impress slide.",
+      },
+      {
+        title: "Export Updated Impress Decks Back to PDF",
+        text: "Lock your revised slides back into a portable PDF with our companion ODP to PDF tool.",
+      },
+    ],
+    faq: [
+      {
+        q: "What is the difference between Editable and Exact-Visual mode in PDF to ODP?",
+        a: "Editable mode builds modifiable Impress text boxes so you can rewrite titles and bullets; Exact-Visual mode preserves exact slide visuals as high-DPI page artwork.",
+      },
+      {
+        q: "Will the .odp file open in LibreOffice Impress and Apache OpenOffice?",
+        a: "Yes. Output follows the OASIS OpenDocument Presentation (.odp) specification.",
+      },
+      {
+        q: "Are my PDF slides uploaded to bg.tools servers?",
+        a: "No. Slide extraction and .odp packaging run strictly inside your browser tab.",
+      },
+      {
+        q: "Is PDF to ODP free and watermark-free?",
+        a: `Yes. Guests get ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free accounts get ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens.`,
       },
     ],
   },

@@ -256,6 +256,12 @@ export async function runRedirectTest(): Promise<{
       expectedFinalStatus: 200,
     },
     {
+      label: "Legacy /use-cases/profile-photos -> /remove-background/profile-photos (1 hop)",
+      url: "https://bg.tools/use-cases/profile-photos",
+      expectedTarget: "https://bg.tools/remove-background/profile-photos",
+      expectedFinalStatus: 200,
+    },
+    {
       label: "Non-Latin-1 www + trailing slash /%E2%80%9Dtest/ -> 1-hop 301 ASCII Location -> 404",
       url: "https://www.bg.tools/%E2%80%9Dtest/",
       expectedTarget: "https://bg.tools/%E2%80%9Dtest",
@@ -310,6 +316,7 @@ export async function runRedirectTest(): Promise<{
       "/pdf-tools",
       "/use-cases/white-background",
       "/use-cases/product-photos",
+      "/use-cases/profile-photos",
     ]) {
       const r = await followRedirects(srv, `https://bg.tools${gatedPath}`);
       if (r.hops.length !== 0 || r.finalStatus !== 200) {
@@ -357,6 +364,7 @@ export async function runRedirectTest(): Promise<{
     "/remove-background/white-background",
     "/remove-background/product-photos",
     "/remove-background/passport-photo",
+    "/remove-background/profile-photos",
     "/remove-background/logo",
     "/remove-background/signature",
     "/remove-background/hair",

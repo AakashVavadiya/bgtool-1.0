@@ -4,6 +4,7 @@ export type RemoveBgUseCaseSlug =
   | "white-background"
   | "product-photos"
   | "passport-photo"
+  | "profile-photos"
   | "logo"
   | "signature"
   | "hair";
@@ -238,6 +239,76 @@ export const REMOVE_BG_USE_CASES: Record<RemoveBgUseCaseSlug, RemoveBgUseCase> =
     ],
   },
 
+  "profile-photos": {
+    slug: "profile-photos",
+    path: "/remove-background/profile-photos",
+    anchorLabel: "Profile photo & LinkedIn headshot background remover",
+    shortLabel: "Profile Photos",
+    title: "Profile Photo Background Remover for LinkedIn | bg.tools",
+    metaDescription:
+      "Replace messy home-office or outdoor backdrops behind LinkedIn, Slack, and team directory headshots with clean studio tones on bg.tools.",
+    h1: "Profile Photo & Headshot Background Remover",
+    intro:
+      `An ordinary laptop snapshot or conference candid can double as a polished LinkedIn avatar, Slack icon, speaker bio, or company directory headshot once distracting shelves and crowds disappear. Load your portrait (PNG, JPG, or WebP up to ${SITE_FACTS.maxFileSizeLabel} and ${SITE_FACTS.maxResolutionLabel}) into Remove Background to separate shoulders, hair, and eyeglasses cleanly, then swap in a cohesive brand hue, muted slate, or warm neutral backdrop.`,
+    scopeNote:
+      "Scope note: Remove Background isolates your portrait and replaces the backdrop color only. It does not auto-format platform-specific avatar crops or file-size presets for LinkedIn, Instagram, or X—use Crop Image, Square Your Image, or Resize Image separately if your profile slot requires custom framing.",
+    demoType: "single-asset",
+    demoImageSrc: "/images/showcase/square-image.webp",
+    demoImageAlt: "Square profile avatar showcase prepared for social and team directory pages on bg.tools",
+    demoCaption: "Real bg.tools square avatar showcase: consistent studio framing across LinkedIn, Slack, and team bio grids.",
+    steps: [
+      {
+        title: "Choose a Casual Portrait With Clear Facial Lighting",
+        text: "Pick a friendly, front-lit photo from your office, balcony, or event—even if bookshelves, monitors, or passersby clutter the scene behind you.",
+      },
+      {
+        title: "Separate Shoulders, Glasses & Hair Automatically",
+        text: `Drop your PNG, JPG, or WebP portrait (up to ${SITE_FACTS.maxFileSizeLabel}) into Remove Background so neural matting isolates your silhouette inside temporary server RAM.`,
+      },
+      {
+        title: "Pick a Subtle Studio Tone or Matching Brand Hue",
+        text: "Swap the busy room for soft warm off-white, cool slate grey, or your company's exact accent color so every teammate's bio card shares one cohesive backdrop.",
+      },
+      {
+        title: "Export Your Clean Avatar PNG",
+        text: "Download the finished portrait at its original pixel resolution with zero watermarks—ready to upload to LinkedIn, GitHub, Slack, or your About page.",
+      },
+    ],
+    tips: [
+      {
+        heading: "Favor soft neutral backdrops over stark pure white",
+        text: "Unlike rigid government ID photos, LinkedIn avatars and company team grids look far warmer against muted grey, light beige, or soft brand tints than blinding #FFFFFF.",
+      },
+      {
+        heading: "Check thin eyeglass rims before saving",
+        text: "Metallic frames catching bright window glare can blend slightly into pale walls—zoom in with the Cutout Brush Editor to restore frame edges cleanly.",
+      },
+    ],
+    companionTools: [
+      { slug: "remove-background", anchor: "Remove Background from Image", reason: "Clean up your LinkedIn or team headshot backdrop now." },
+      { slug: "square-your-image", anchor: "Make Image Square", reason: "Pad your portrait into a centered square frame for circular avatar masks." },
+      { slug: "crop-image", anchor: "Crop Image Online", reason: "Tighten head-and-shoulders framing locally in your browser." },
+    ],
+    faq: [
+      {
+        q: "How is a profile photo workflow different from a passport photo?",
+        a: "Profile photos for LinkedIn, Slack, GitHub, and company team pages allow relaxed expressions, natural clothing, and soft studio or brand-colored backdrops—whereas official passport photos follow strict government biometric rules.",
+      },
+      {
+        q: "Can my whole remote team match the same background color for our About page?",
+        a: "Yes. Each teammate can strip their home-office background and pick the exact same solid hex color or export a transparent PNG to drop onto a shared company template.",
+      },
+      {
+        q: "Does Remove Background automatically resize my avatar for LinkedIn or Instagram?",
+        a: "No. Remove Background handles subject cutout and background color replacement at your original resolution. Pair it with Crop Image or Resize Image locally if you want specific custom pixel dimensions.",
+      },
+      {
+        q: "Are personal headshots kept on bg.tools servers?",
+        a: "No. Portraits upload over HTTPS into volatile server RAM and are discarded right after returning your PNG—never stored or used for AI model training.",
+      },
+    ],
+  },
+
   logo: {
     slug: "logo",
     path: "/remove-background/logo",
@@ -446,6 +517,7 @@ export const REMOVE_BG_USE_CASE_LIST: RemoveBgUseCase[] = [
   REMOVE_BG_USE_CASES["white-background"],
   REMOVE_BG_USE_CASES["product-photos"],
   REMOVE_BG_USE_CASES["passport-photo"],
+  REMOVE_BG_USE_CASES["profile-photos"],
   REMOVE_BG_USE_CASES["logo"],
   REMOVE_BG_USE_CASES["signature"],
   REMOVE_BG_USE_CASES["hair"],
