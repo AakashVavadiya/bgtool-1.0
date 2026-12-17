@@ -363,10 +363,10 @@ export const TOOL_KEYWORD_MAP: Record<string, ToolKeywordSeed> = {
       "table image to excel",
       "screenshot to excel",
     ],
-    title: "Image to Excel Converter Online Free (XLSX) | bg.tools",
+    title: "Image to Excel Converter — Table to XLSX Free | bg.tools",
     h1: "Image to Excel Converter",
     metaDescription:
-      "Convert image to Excel (.xlsx) spreadsheets online in your browser. Turn table screenshots and photographed sheets into structured XLSX workbooks.",
+      "Convert image to Excel (.xlsx) free in your browser. Extract table rows from JPG, PNG, or WebP screenshots via OCR or embed cleanly into a sheet.",
     introOverride:
       "Move tabular screenshots, printed statements, and photographed lists into spreadsheets with our browser-side image to excel converter. Upload your JPG, PNG, or WebP image and export an XLSX workbook you can open immediately in Microsoft Excel or Google Sheets.",
     inputFormats: "PNG, JPG, WebP",
@@ -380,10 +380,10 @@ export const TOOL_KEYWORD_MAP: Record<string, ToolKeywordSeed> = {
       "images to pptx",
       "photo to slides",
     ],
-    title: "Image to PowerPoint Converter Free (PPTX) | bg.tools",
+    title: "Image to PowerPoint — Convert JPG/PNG to PPTX | bg.tools",
     h1: "Image to PowerPoint Converter",
     metaDescription:
-      "Convert image to PowerPoint (.pptx) slides online in your browser. Turn JPG, PNG, and WebP visuals into presentation decks ready to edit and share.",
+      "Convert image to PowerPoint (.pptx) slides free in your browser. Turn JPG, PNG, and WebP photos or screenshots into editable slide decks locally.",
     introOverride:
       "Assemble design mockups, photography portfolios, and visual briefings into slide decks with this browser-based image to powerpoint tool. Import JPG, PNG, or WebP images and export a clean PPTX presentation ready for PowerPoint, Keynote, or Google Slides.",
     inputFormats: "PNG, JPG, WebP",
@@ -432,10 +432,10 @@ export const TOOL_KEYWORD_MAP: Record<string, ToolKeywordSeed> = {
       "word document to png",
       "doc to image",
     ],
-    title: "Word to Image Converter Online Free (PNG) | bg.tools",
+    title: "Word to Image Converter — DOCX to PNG or JPG | bg.tools",
     h1: "Word to Image Converter",
     metaDescription:
-      "Convert Word to image (PNG or JPG) directly in your browser. Render DOCX document pages into crisp shareable images without installing Office.",
+      "Convert Word to image (PNG or JPG) free in your browser. Render multi-page .docx files locally with page selector and clean download—no Office app.",
     introOverride:
       "Turn DOCX document pages into easy-to-preview visuals for messaging apps, social posts, and web galleries with our word to image converter. Render pages locally in your browser and export individual PNG or JPG images.",
     inputFormats: "DOCX",
@@ -486,10 +486,10 @@ export const TOOL_KEYWORD_MAP: Record<string, ToolKeywordSeed> = {
       "base64 to png",
       "base64 string to picture",
     ],
-    title: "Base64 to Image Decoder Online Free | bg.tools",
+    title: "Base64 to Image Decoder — Convert to PNG/JPG | bg.tools",
     h1: "Base64 to Image Decoder",
     metaDescription:
-      "Decode Base64 to image (PNG, JPG, or WebP) directly in your browser. Paste a raw Base64 string or data URI to preview and download instantly.",
+      "Decode Base64 to image (PNG, JPG, or WebP) free in your browser. Paste a raw Base64 string or data URI, tune quality, preview live, and download.",
     introOverride:
       "Inspect API payloads, inline email attachments, and encoded CSS strings fast with our local base64 to image decoder. Paste a raw Base64 string or data URI to render a live preview and download the decoded PNG, JPG, or WebP picture.",
     inputFormats: "Base64 text or Data URI",
@@ -866,6 +866,15 @@ export const TOOL_KEYWORD_MAP: Record<string, ToolKeywordSeed> = {
       "Send polished client bills in minutes using this browser-based free invoice generator. Add your logo, business and client addresses, itemized quantities, automatic GST or VAT calculations, and payment terms, then download an A4 PDF invoice immediately.",
     inputFormats: "Invoice form details & optional logo",
     outputFormat: "Formatted A4 PDF Invoice",
+    canonicalGroup: "invoice-tools-family",
+    twinSlug: "pdf-invoice-to-einvoice",
+    whichOneNote: {
+      summary:
+        "Use Free Invoice Generator when you want to design and download a visual A4 PDF invoice from scratch.",
+      twinAnchor: "PDF Invoice to E-Invoice converter",
+      twinReason:
+        "Switch to PDF Invoice to E-Invoice if you need structured machine-readable XML (UBL 2.1, Peppol BIS, XRechnung) or a ZUGFeRD / Factur-X hybrid PDF/A-3 file.",
+    },
     relatedSlugs: ["pdf-invoice-to-einvoice", "xml-einvoice-to-pdf", "create-pdf", "sign-pdf", "protect-pdf"],
   },
   "add-watermark-pdf": {
@@ -1319,9 +1328,18 @@ export const TOOL_KEYWORD_MAP: Record<string, ToolKeywordSeed> = {
     metaDescription:
       "Convert PDF invoice to e-invoice online in your browser. Export ZUGFeRD / Factur-X EN 16931 hybrid PDF/A-3 or XRechnung UBL, CII, and Peppol XML.",
     introOverride:
-      "Turn standard visual PDF invoices into machine-readable European and global e-invoices with our browser-side pdf invoice to e-invoice studio. Parse line items, edit EN 16931 BT fields, and export ZUGFeRD / Factur-X hybrid PDF/A-3 or standalone XRechnung UBL, CII, and Peppol BIS XML.",
+      "Turn standard visual PDF invoices into machine-readable structured e-invoices with our browser-side pdf invoice to e-invoice studio. Parse line items, edit EN 16931 BT fields, and export ZUGFeRD / Factur-X hybrid PDF/A-3 or standalone XRechnung UBL, CII, and Peppol BIS XML.",
     inputFormats: "PDF Invoice",
     outputFormat: "ZUGFeRD PDF/A-3 or UBL / XRechnung XML",
+    canonicalGroup: "invoice-tools-family",
+    twinSlug: "create-invoice",
+    whichOneNote: {
+      summary:
+        "Use PDF Invoice to E-Invoice when you need structured XML (UBL 2.1, Peppol BIS, XRechnung) or a ZUGFeRD / Factur-X hybrid PDF/A-3 e-invoice.",
+      twinAnchor: "Free Invoice Generator (PDF)",
+      twinReason:
+        "Switch to Free Invoice Generator if you simply want to design and download a visual A4 PDF invoice without XML e-invoice fields.",
+    },
     relatedSlugs: ["xml-einvoice-to-pdf", "create-invoice", "pdf-to-pdfa", "pdf-to-excel", "pdf-ocr"],
   },
   "xml-einvoice-to-pdf": {
@@ -1693,10 +1711,10 @@ export const TOOL_KEYWORD_MAP: Record<string, ToolKeywordSeed> = {
     secondaryKeywords: [
       "pdf to rich text format",
     ],
-    title: "PDF to RTF Converter Online Free — Rich Text | bg.tools",
+    title: "PDF to RTF Converter — Free Rich Text Export | bg.tools",
     h1: "PDF to RTF Converter",
     metaDescription:
-      "Convert PDF to RTF (Rich Text Format) directly in your browser. Create lightweight .rtf documents compatible with WordPad, TextEdit, and Word.",
+      "Convert PDF to RTF (.rtf) free in your browser. Choose Editable or Exact-Visual layout to open extracted text cleanly in Word, WordPad, or Pages.",
     introOverride:
       "Export universally readable rich text files from PDFs using this local pdf to rtf converter. RTF opens cleanly in macOS TextEdit, Windows WordPad, LibreOffice, and Microsoft Word while staying lightweight and portable.",
     inputFormats: "PDF",

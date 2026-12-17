@@ -226,9 +226,9 @@ export async function runRedirectTest(): Promise<{
       expectedFinalStatus: 200,
     },
     {
-      label: "Alias /tools/create-electronic-invoice -> /tools/create-invoice (1 hop)",
+      label: "Alias /tools/create-electronic-invoice -> /tools/pdf-invoice-to-einvoice (1 hop)",
       url: "https://bg.tools/tools/create-electronic-invoice",
-      expectedTarget: "https://bg.tools/tools/create-invoice",
+      expectedTarget: "https://bg.tools/tools/pdf-invoice-to-einvoice",
       expectedFinalStatus: 200,
     },
   ];

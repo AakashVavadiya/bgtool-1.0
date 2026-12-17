@@ -56,7 +56,7 @@ export const LEGACY_TOOL_SLUG_ALIASES: Record<string, string> = {
   "face-blur": "blur-face",
   "convert-image": "convert-to-jpg",
   "batch-png": "convert-from-jpg",
-  "create-electronic-invoice": "create-invoice",
+  "create-electronic-invoice": "pdf-invoice-to-einvoice",
   "create-invoice-visually": "create-invoice",
   "pdf-converter": "pdf-to-word",
   "pdf-to-images": "pdf-to-jpg",

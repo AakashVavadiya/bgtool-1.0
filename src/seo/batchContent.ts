@@ -2154,4 +2154,1125 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
       },
     ],
   },
+
+  // === BATCH 4 — INVOICE PAIR + HIGH-IMPRESSION & PROTECTED TOOLS (16 TOOLS, DRAFT) ===
+  "create-invoice": {
+    status: "draft",
+    howToHeading: "How to Create an Invoice PDF Online",
+    intro:
+      `Draft clean client bills without fighting spreadsheet borders using this browser-based free invoice generator. Enter your business and client details, upload an optional company logo, add itemized line rows with quantities, discounts, and GST or VAT tax percentages, pick your billing currency, and export a formatted A4 PDF invoice directly on your device with zero watermarks.`,
+    steps: [
+      {
+        title: "Enter Business, Client & Currency Details",
+        text: "Fill in your company name, optional logo, client billing address, invoice number, issue and due dates, and preferred currency right inside your browser tab.",
+      },
+      {
+        title: "Add Line Items, Discounts & Tax Rates",
+        text: "Insert products or billable hours with unit rates and quantities, apply percentage or flat discounts, and set GST or VAT tax rates so subtotals and grand totals calculate automatically.",
+      },
+      {
+        title: "Review Live A4 Preview & Payment Notes",
+        text: "Add payment instructions, bank references, or footer notes while inspecting the live A4 layout to verify spacing and line totals.",
+      },
+      {
+        title: "Download Your A4 PDF Invoice",
+        text: "Generate and save the finished A4 PDF invoice locally via client-side pdf-lib with zero watermarks and zero server uploads.",
+      },
+    ],
+    whyUse: [
+      "Visual A4 PDF invoice builder in-browser: add logos, itemized lines, discounts, GST/VAT calculations, and custom payment notes with live total math.",
+      "Private local generation: client names, line-item rates, and bank payment details stay strictly inside your browser tab rather than being stored in a third-party accounting cloud.",
+      `No watermarks and clear daily access: generate clean A4 PDF invoices locally with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Freelance & Consulting Project Billing",
+        text: "Create crisp milestone or hourly A4 PDF invoices for design, engineering, writing, and photography clients in minutes.",
+      },
+      {
+        title: "Small-Business & Agency Client Estimates",
+        text: "Add your business logo, itemized deliverables, tax percentages, and net-14 payment notes before emailing a polished PDF bill.",
+      },
+      {
+        title: "GST or VAT Itemized Service Bills",
+        text: "Calculate line-level tax percentages and totals cleanly on printable A4 sheets without manual spreadsheet formulas.",
+      },
+      {
+        title: "Quick One-Off Printable Receipts",
+        text: "Produce a structured A4 PDF receipt for equipment sales, workshops, or coaching sessions without signing up for monthly bookkeeping software.",
+      },
+    ],
+    faq: [
+      {
+        q: "What file format does Free Invoice Generator output?",
+        a: "It generates a formatted A4 PDF invoice locally in your browser using client-side pdf-lib. It outputs a visual PDF only—not structured XML.",
+      },
+      {
+        q: "How is Free Invoice Generator different from PDF Invoice to E-Invoice?",
+        a: "Free Invoice Generator builds a visual A4 PDF invoice from scratch for emailing or printing. If you need machine-readable structured XML (UBL 2.1, Peppol BIS, XRechnung) or a ZUGFeRD / Factur-X hybrid PDF/A-3 file, use our PDF Invoice to E-Invoice tool.",
+      },
+      {
+        q: "Are my invoice amounts and client details sent to a server?",
+        a: "No. Everything is rendered locally inside your browser tab so sensitive billing details stay on your device.",
+      },
+      {
+        q: "Does this tool guarantee tax-authority compliance in my country?",
+        a: "No. The generator formats standard visual A4 PDF invoices with editable tax and note fields, so always verify that your invoice numbers, tax IDs, and required disclosures match your local accountant or jurisdiction's rules.",
+      },
+      {
+        q: "Is Free Invoice Generator free and watermark-free?",
+        a: `Yes. Exported A4 PDF invoices never carry watermarks. Guests get ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free accounts get ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens.`,
+      },
+    ],
+  },
+
+  "pdf-invoice-to-einvoice": {
+    status: "draft",
+    howToHeading: "How to Convert a PDF Invoice to an E-Invoice",
+    intro:
+      `When a client or accounting platform requests machine-readable billing data instead of a flat document, this browser-side pdf invoice to e-invoice studio extracts fields from a PDF invoice (up to ${SITE_FACTS.maxFileSizeLabel}) into structured EN 16931 BT cards. Review or edit values, export or import a JSON profile, and download ZUGFeRD / Factur-X hybrid PDF/A-3 or standalone UBL 2.1, Peppol BIS, XRechnung UBL, or XRechnung CII XML locally.`,
+    steps: [
+      {
+        title: "Upload Your Source PDF Invoice",
+        text: `Drop a PDF invoice (up to ${SITE_FACTS.maxFileSizeLabel}) into the studio. Text extraction populates structured seller, buyer, line-item, and tax fields locally inside your browser tab.`,
+      },
+      {
+        title: "Review & Edit Structured BT Data Cards",
+        text: "Inspect the structured invoice sections (seller, buyer, tax breakdowns, totals, and optional logo), correct any parsed fields, and optionally save or reload a JSON data profile.",
+      },
+      {
+        title: "Select Your Structured Output Format",
+        text: "Choose ZUGFeRD / Factur-X hybrid PDF/A-3 (embedding XML inside a PDF) or standalone XML in UBL 2.1, Peppol BIS 3.0, XRechnung UBL, or XRechnung CII syntax.",
+      },
+      {
+        title: "Export Your E-Invoice File Locally",
+        text: "Download your generated hybrid PDF/A-3 or XML e-invoice directly from your browser with zero server uploads and zero watermarks.",
+      },
+    ],
+    whyUse: [
+      "Real structured XML & hybrid PDF/A-3 output: exports ZUGFeRD / Factur-X hybrid PDF/A-3 or standalone UBL 2.1, Peppol BIS 3.0, XRechnung UBL, and XRechnung CII XML directly in-browser.",
+      "Editable EN 16931 field studio with JSON profiles: inspect parsed line totals, tax breakdowns, and seller/buyer fields—and save reusable JSON profiles locally.",
+      `Browser-side privacy for accounting documents: PDFs up to ${SITE_FACTS.maxFileSizeLabel} stay on your device, with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Generate ZUGFeRD / Factur-X Hybrid PDF/A-3 Files",
+        text: "Embed structured EN 16931 XML right inside a human-readable PDF invoice so both accounting software and human reviewers can open the same file.",
+      },
+      {
+        title: "Export Standalone UBL 2.1 & Peppol BIS XML",
+        text: "Convert visual PDF bills into structured OASIS UBL 2.1 or Peppol BIS XML payloads ready to import into ERP and AP systems.",
+      },
+      {
+        title: "Create XRechnung UBL or CII XML Files",
+        text: "Populate structured BT fields from an existing PDF bill and export standalone XRechnung UBL or CII XML files locally for downstream validation.",
+      },
+      {
+        title: "Save Reusable JSON Billing Profiles Locally",
+        text: "Export your structured invoice profile as JSON so repeat supplier or customer details can be reloaded cleanly in future sessions.",
+      },
+    ],
+    faq: [
+      {
+        q: "Which e-invoice output formats does PDF Invoice to E-Invoice generate?",
+        a: "It exports ZUGFeRD / Factur-X hybrid PDF/A-3 (PDF with embedded XML) as well as standalone XML files in UBL 2.1, Peppol BIS 3.0, XRechnung UBL, and XRechnung CII formats.",
+      },
+      {
+        q: "How is PDF Invoice to E-Invoice different from Free Invoice Generator?",
+        a: "PDF Invoice to E-Invoice generates structured XML and ZUGFeRD / Factur-X hybrid PDF/A-3 files from parsed or edited invoice fields. If you only need a standard visual A4 PDF invoice, use our Free Invoice Generator instead.",
+      },
+      {
+        q: "Should I validate exported XML before sending it to a portal?",
+        a: "Yes. While the studio formats EN 16931 BT fields into standard UBL/CII/ZUGFeRD XML structures, always run exported files through your recipient's or portal's official XML/Schematron validator before final submission.",
+      },
+      {
+        q: "Are my PDF invoices uploaded to external servers?",
+        a: "No. PDF parsing, form editing, and XML or hybrid PDF/A-3 generation run strictly inside your browser tab on your device.",
+      },
+      {
+        q: "What file size limit and free usage apply?",
+        a: `You can load PDF invoices up to ${SITE_FACTS.maxFileSizeLabel} with zero watermarks—${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day without signing in, or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in.`,
+      },
+    ],
+  },
+
+  "image-to-excel": {
+    status: "draft",
+    howToHeading: "How to Convert an Image to Excel Online",
+    intro:
+      `Move photographed price lists, printed ledgers, and table screenshots straight into a spreadsheet using this browser-based image to excel converter. Upload a PNG, JPG, or WebP picture (up to ${SITE_FACTS.maxFileSizeLabel}), extract table rows via OCR into editable spreadsheet cells—or embed the visual directly inside an .xlsx sheet—and download a clean Excel workbook locally with zero watermarks.`,
+    steps: [
+      {
+        title: "Upload Your Table Photo or Screenshot",
+        text: `Drop a PNG, JPG, or WebP image (up to ${SITE_FACTS.maxFileSizeLabel}) into the workspace. Clear, straight, high-contrast table screenshots give the cleanest column alignment.`,
+      },
+      {
+        title: "Select OCR Language & Table Options",
+        text: "Pick the document language so optical character recognition parses numbers, dates, and column labels accurately inside your browser tab.",
+      },
+      {
+        title: "Build Editable .XLSX Rows Locally",
+        text: "The converter maps detected text lines into spreadsheet columns and builds an Office Open XML (.xlsx) workbook directly on your device.",
+      },
+      {
+        title: "Download & Open in Excel or Google Sheets",
+        text: "Save the watermark-free .xlsx file and open it immediately in Microsoft Excel, Google Sheets, or LibreOffice Calc for sorting and formulas.",
+      },
+    ],
+    whyUse: [
+      "OCR table extraction to real .xlsx workbooks: converts printed table rows from screenshots and scans into spreadsheet cells you can edit and sum.",
+      "Local client-side spreadsheet assembly: builds .xlsx files directly inside your browser tab so financial screenshots and inventory lists stay private.",
+      `Clear upload limits and watermark-free output: convert PNG, JPG, and WebP images up to ${SITE_FACTS.maxFileSizeLabel} with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Screenshot to Excel for Reports & Dashboards",
+        text: "Turn non-selectable web dashboard tables or slide screenshots into editable Excel rows without retyping every cell.",
+      },
+      {
+        title: "Digitize Printed Price Lists & Inventory Sheets",
+        text: "Photograph supplier rate cards or warehouse count sheets and move the rows into an .xlsx workbook for quick filtering.",
+      },
+      {
+        title: "Capture Paper Receipts & Expense Logs",
+        text: "Extract tabular itemized bills into Excel so totals and category sums can be audited cleanly.",
+      },
+      {
+        title: "Convert Multi-Column Notes Into Google Sheets",
+        text: "Export a standard .xlsx file ready to import into Google Sheets or LibreOffice Calc across any operating system.",
+      },
+    ],
+    faq: [
+      {
+        q: "Does Image to Excel extract editable cells or just paste a picture?",
+        a: "It runs OCR text extraction to parse detected lines into editable .xlsx spreadsheet rows, and also supports embedding the visual directly into an Excel sheet when needed.",
+      },
+      {
+        q: "Which image formats and file size limit are supported?",
+        a: `You can upload PNG, JPG, and WebP files up to ${SITE_FACTS.maxFileSizeLabel} and download an Office Open XML (.xlsx) workbook with no watermarks.`,
+      },
+      {
+        q: "How can I get cleaner column alignment from a table photo?",
+        a: "Crop away non-table margins first, keep rows horizontal rather than tilted, and use evenly lit, high-contrast screenshots or scans before running OCR.",
+      },
+      {
+        q: "Does the exported .xlsx work in Google Sheets and LibreOffice Calc?",
+        a: "Yes. The output uses standard .xlsx format compatible with Microsoft Excel, Google Sheets, LibreOffice Calc, and Apple Numbers.",
+      },
+      {
+        q: "Is Image to Excel free to use?",
+        a: `Yes. Guests receive ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free signed-in accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens.`,
+      },
+    ],
+  },
+
+  "binary-to-image": {
+    status: "draft",
+    howToHeading: "How to Convert Binary to an Image Online",
+    intro:
+      `Reconstruct viewable graphics from raw 0-and-1 bitstreams with this browser-based binary to image decoder. Paste 8-bit binary byte strings or load a text file locally inside your tab to detect PNG, JPG, WebP, GIF, or BMP headers automatically, preview the restored picture live, and download it cleanly without server uploads or watermarks.`,
+    steps: [
+      {
+        title: "Paste Binary 0/1 Bits or Load a Text File",
+        text: "Paste space-, comma-, newline-, or unseparated 8-bit binary bytes into the input box—or upload a saved text file—right inside your browser tab.",
+      },
+      {
+        title: "Auto-Detect Image Signature Locally",
+        text: "The decoder groups 8-bit binary bytes into raw octets and inspects magic bytes (PNG, JPEG, WebP, GIF, BMP) locally on your device without network transfer.",
+      },
+      {
+        title: "Inspect Live Reconstructed Preview",
+        text: "Verify pixel dimensions and visual integrity directly in the preview panel to confirm your bitstream decoded without truncation.",
+      },
+      {
+        title: "Download Your Decoded Picture",
+        text: "Save the restored PNG or JPG image locally to your device with zero watermarks added.",
+      },
+    ],
+    whyUse: [
+      "Flexible delimiter parsing: handles space-separated, comma-separated, newline-delimited, or continuous 8-bit binary sequences cleanly.",
+      "100% browser-side decoding: raw binary dumps from CS labs, network captures, and firmware tests stay strictly inside your tab.",
+      `Instant preview and watermark-free download: decode binary streams locally with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Verify Binary Byte Streams in Computer Science Labs",
+        text: "Check whether an 8-bit binary encoding exercise or custom encoder produces a valid PNG or JPEG header and viewable image.",
+      },
+      {
+        title: "Decode Binary Payloads From Logs & Test Fixtures",
+        text: "Paste raw binary sequences from serial monitors, CTF challenges, or automated test snapshots to inspect the embedded picture immediately.",
+      },
+      {
+        title: "Round-Trip Test With Image to Binary",
+        text: "Pair with our Image to Binary converter to demonstrate lossless binary encoding and decoding visually in classrooms or tutorials.",
+      },
+      {
+        title: "Recover Embedded Graphics From Bit-Level Exports",
+        text: "Reassemble binary byte dumps back into downloadable PNG or JPG assets without writing a custom Python script.",
+      },
+    ],
+    faq: [
+      {
+        q: "What binary input formats can Binary to Image decode?",
+        a: "Paste 8-bit binary byte strings separated by spaces, commas, newlines, or no delimiter at all. The decoder converts each 8-bit group into bytes and renders valid PNG, JPG, WebP, GIF, or BMP data.",
+      },
+      {
+        q: "Why did my binary string fail to show an image?",
+        a: "An image requires a valid file header (such as PNG 89 50 4E 47 or JPEG FF D8 FF) and a complete byte count divisible by 8. Truncated snippets or plain text bits will not form a valid raster image.",
+      },
+      {
+        q: "Does Binary to Image upload my data to a server?",
+        a: "No. Decoding runs completely inside your browser tab using client-side JavaScript so your payloads never leave your device.",
+      },
+      {
+        q: "Can I also convert an existing picture into 0s and 1s?",
+        a: "Yes. Use our companion Image to Binary tool to export any PNG, JPG, WebP, GIF, or BMP file into space-, comma-, newline-, or unseparated binary strings.",
+      },
+      {
+        q: "Is Binary to Image free and watermark-free?",
+        a: `Yes. Guests receive ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free signed-in accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens with zero watermarks.`,
+      },
+    ],
+  },
+
+  "html-to-image": {
+    status: "draft",
+    howToHeading: "How to Convert HTML to an Image Online",
+    intro:
+      `Turn styled HTML cards, email headers, invoices, and UI snippets into crisp shareable pictures with this browser-side html to image converter. Paste raw HTML/CSS markup or open the full-screen code editor, configure canvas width, height, and background color, preview the rendered output live, and export a clean PNG or JPG locally with zero watermarks.`,
+    steps: [
+      {
+        title: "Paste HTML & Inline CSS Markup",
+        text: "Paste your HTML snippet directly into the editor (or launch the full-screen HTML editor) right inside your browser tab.",
+      },
+      {
+        title: "Set Canvas Width, Height & Background Color",
+        text: "Customize render dimensions and choose a solid backdrop color so cards, banners, or code blocks frame cleanly without clipping.",
+      },
+      {
+        title: "Pick PNG or JPG Output & Preview Live",
+        text: "Inspect the rendered visual directly in the preview canvas and toggle between PNG (crisp UI text and lines) or JPG (compact photographic sharing).",
+      },
+      {
+        title: "Download Your Rendered Image",
+        text: "Save the generated PNG or JPG straight to your device locally—watermark-free and ready for social posts, docs, or slide decks.",
+      },
+    ],
+    whyUse: [
+      "Custom viewport dimensions and background control: set exact pixel width, height, and backdrop color alongside a full-screen HTML editor.",
+      "Local in-browser canvas rendering: prototype UI cards, internal badges, and HTML email components without sending markup to external screenshot APIs.",
+      `Crisp PNG and JPG exports: capture styled snippets locally with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in and zero watermarks.`,
+    ],
+    useCases: [
+      {
+        title: "HTML to PNG for Social Cards & Open Graph Previews",
+        text: "Render styled HTML/CSS templates into exact 1200×630 PNG share cards for blogs, newsletters, and social announcements.",
+      },
+      {
+        title: "Capture HTML Email Snippets & Badges",
+        text: "Convert promo banners, event passes, or formatted HTML tables into portable PNG or JPG attachments that display identically everywhere.",
+      },
+      {
+        title: "Turn Styled Tables & Invoices Into Pictures",
+        text: "Snapshot clean HTML pricing grids or comparison tables for slide decks, Notion docs, and GitHub READMEs.",
+      },
+      {
+        title: "Generate Visual Mockups From Frontend Code",
+        text: "Share quick static visual previews of HTML/CSS components with clients or teammates without deploying a staging URL.",
+      },
+    ],
+    faq: [
+      {
+        q: "Can I choose between PNG and JPG output formats?",
+        a: "Yes. Toggle between PNG (recommended for sharp text, UI borders, and cards) and JPG (smaller file sizes for web sharing) before downloading.",
+      },
+      {
+        q: "Can I customize the output width, height, and background color?",
+        a: "Yes. Set custom pixel width and height dimensions and pick your canvas background color before rendering the HTML snippet locally.",
+      },
+      {
+        q: "Why don't external third-party images or blocked fonts always load?",
+        a: "Browser security rules (CORS) prevent local Canvas rendering from reading external cross-origin assets that disallow sharing. Inline CSS styles and data-URI images render most reliably.",
+      },
+      {
+        q: "Does HTML to Image upload my code to a server?",
+        a: "No. Rendering happens locally inside your browser tab so private templates and internal UI snippets stay on your device.",
+      },
+      {
+        q: "Is HTML to Image free and watermark-free?",
+        a: `Yes. Exported PNG and JPG files never carry watermarks. Guests get ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free accounts get ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens.`,
+      },
+    ],
+  },
+
+  "base64-to-image": {
+    status: "draft",
+    howToHeading: "How to Decode Base64 to an Image Online",
+    intro:
+      `Inspect API responses, CSS inline icons, and email payload attachments quickly with this browser-side base64 to image decoder. Paste a raw Base64 string, drop a .txt/.b64 file, or paste a full data:image/... URI to preview decoded dimensions live, choose PNG, JPG, or WebP output with adjustable quality, copy the image, or download locally with zero watermarks.`,
+    steps: [
+      {
+        title: "Paste Base64 Text or Drop a .TXT/.B64 File",
+        text: "Paste a raw Base64 payload or complete data URI (such as data:image/png;base64,...)—or load a text file containing Base64—directly in your browser tab.",
+      },
+      {
+        title: "Inspect Live Decoded Image & Metadata",
+        text: "The decoder validates the payload locally, renders the restored picture immediately, and displays decoded image details.",
+      },
+      {
+        title: "Choose PNG, JPG, or WebP Export & Quality",
+        text: "Select PNG for lossless transparency, or switch to JPG or WebP and tune the output quality slider to balance visual clarity and byte size.",
+      },
+      {
+        title: "Copy Image or Download Locally",
+        text: "Copy the decoded picture straight to your clipboard or download the PNG, JPG, or WebP file directly to your device with zero watermarks.",
+      },
+    ],
+    whyUse: [
+      "Supports both raw Base64 strings and full Data URIs: paste strings straight from JSON API logs, HTML img tags, CSS rules, or .txt/.b64 files.",
+      "Flexible PNG, JPG, and WebP re-export with quality control: convert decoded Base64 payloads into your target web format and copy to clipboard in one click.",
+      `100% client-side privacy: sensitive tokens, screenshots, and API payloads decode strictly inside your browser tab with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Debug JSON API & Webhook Image Payloads",
+        text: "Verify Base64-encoded thumbnails, signatures, or receipts returned by REST APIs without writing a throwaway Node or Python decoder.",
+      },
+      {
+        title: "Extract Inline CSS & HTML Data-URI Icons",
+        text: "Paste a data:image/png;base64 string from a stylesheet or HTML email template to recover a standalone PNG, JPG, or WebP file.",
+      },
+      {
+        title: "Convert Base64 Strings to Transparent PNG or WebP",
+        text: "Decode Base64 artwork and immediately re-export it as compact WebP or standard JPG with custom compression quality.",
+      },
+      {
+        title: "Inspect Base64 Files Saved as .TXT or .B64",
+        text: "Drop saved text logs containing encoded image strings to render and download the picture locally.",
+      },
+    ],
+    faq: [
+      {
+        q: "Do I need the data:image/png;base64, prefix or does raw Base64 work too?",
+        a: "Both work. You can paste a full Data URI with its MIME prefix or a raw Base64 string, and the decoder strips whitespace and detects the image format automatically.",
+      },
+      {
+        q: "Which formats can I download after decoding Base64?",
+        a: "You can export the decoded image as PNG, JPG, or WebP (with an adjustable quality slider for JPG and WebP), or copy the decoded image straight to your clipboard.",
+      },
+      {
+        q: "Are my Base64 strings sent to a remote server?",
+        a: "No. Decoding and image export run strictly inside your browser tab so private API payloads and screenshots stay on your device.",
+      },
+      {
+        q: "Can I also convert an image into a Base64 string?",
+        a: "Yes. Use our companion Image to Base64 encoder to generate raw Base64 strings and ready-to-paste HTML/CSS Data URIs locally.",
+      },
+      {
+        q: "Is Base64 to Image free and watermark-free?",
+        a: `Yes. Guests receive ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and signed-in accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens with zero watermarks.`,
+      },
+    ],
+  },
+
+  "image-to-powerpoint": {
+    status: "draft",
+    howToHeading: "How to Convert an Image to PowerPoint Online",
+    intro:
+      `Turn product photos, UI mockups, and whiteboard screenshots into presentation slides without opening desktop Office using this browser-side image to powerpoint converter. Upload a PNG, JPG, or WebP file (up to ${SITE_FACTS.maxFileSizeLabel}), generate a clean .pptx slide locally—either with OCR text extraction alongside your graphic or as a full-bleed slide image—and download with zero watermarks.`,
+    steps: [
+      {
+        title: "Upload Your PNG, JPG, or WebP Visual",
+        text: `Drop an image up to ${SITE_FACTS.maxFileSizeLabel} into the workspace. Your file stays inside your browser tab with zero remote server upload.`,
+      },
+      {
+        title: "Pick Slide Extraction or Visual Placement",
+        text: "Run OCR-assisted slide creation to bring readable slide copy into PowerPoint, or embed your high-resolution visual cleanly onto a presentation slide.",
+      },
+      {
+        title: "Assemble Your .PPTX File Locally",
+        text: "Your browser packages the slide into a standard Office Open XML (.pptx) presentation deck directly on your device.",
+      },
+      {
+        title: "Download & Present in PowerPoint or Slides",
+        text: "Save the watermark-free .pptx file and open it immediately in Microsoft PowerPoint, Google Slides, Apple Keynote, or LibreOffice Impress.",
+      },
+    ],
+    whyUse: [
+      "Standard .pptx output ready for every slide app: opens cleanly in Microsoft PowerPoint, Google Slides, Apple Keynote, and LibreOffice Impress.",
+      "OCR text extraction plus clean visual embedding: turn photographed slide handouts into editable text or frame design mockups directly on slides.",
+      `Browser-side privacy and clear limits: convert PNG, JPG, and WebP images up to ${SITE_FACTS.maxFileSizeLabel} locally with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Turn Whiteboard & Conference Slide Photos Into PPTX",
+        text: "Convert snapshots of conference presentations or brainstorming boards into slides you can refine for your team recap.",
+      },
+      {
+        title: "Drop UI Mockups & Design Exports Into Pitch Decks",
+        text: "Package Figma or Photoshop PNG exports into a ready-to-present .pptx slide without manually resizing canvas frames.",
+      },
+      {
+        title: "Prepare Photo-to-Slides Visual Briefings",
+        text: "Convert architectural renders, product shots, or campaign banners into standalone PowerPoint slides in seconds.",
+      },
+      {
+        title: "Import Into Google Slides & Keynote Cleanly",
+        text: "Generate portable .pptx files that import cleanly across Windows, macOS, and cloud slide editors.",
+      },
+    ],
+    faq: [
+      {
+        q: "What presentation format does Image to PowerPoint export?",
+        a: "It exports a standard .pptx (Office Open XML) file compatible with Microsoft PowerPoint, Google Slides, Apple Keynote, and LibreOffice Impress.",
+      },
+      {
+        q: "Which image formats and file size limit are supported?",
+        a: `You can upload PNG, JPG, and WebP images up to ${SITE_FACTS.maxFileSizeLabel} and export a watermark-free .pptx presentation locally.`,
+      },
+      {
+        q: "Does Image to PowerPoint upload my visuals to external servers?",
+        a: "No. Slide assembly and .pptx packaging run locally inside your browser tab so unreleased mockups and internal photos remain on your device.",
+      },
+      {
+        q: "Can I also convert an existing PowerPoint deck into images?",
+        a: "Yes. Use our PowerPoint to Image tool to export .pptx slides as standalone PNG or JPG pictures.",
+      },
+      {
+        q: "Is Image to PowerPoint free to use?",
+        a: `Yes. Guests get ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without logging in, and free signed-in accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens.`,
+      },
+    ],
+  },
+
+  "word-to-image": {
+    status: "draft",
+    howToHeading: "How to Convert a Word Document to Images Online",
+    intro:
+      `Share a page of a Microsoft Word contract, resume, or flyer inside WhatsApp, Slack, or social posts without forcing recipients to download a document viewer. Drop a .docx file (up to ${SITE_FACTS.maxFileSizeLabel}) into this browser-side word to image converter, step through pages with the built-in page selector, choose PNG or JPG export, and save crisp page pictures locally with zero watermarks.`,
+    steps: [
+      {
+        title: "Upload Your .DOCX Word Document",
+        text: `Select a .docx file up to ${SITE_FACTS.maxFileSizeLabel}. Your document renders locally inside your browser tab without uploading private text to cloud servers.`,
+      },
+      {
+        title: "Preview Pages & Toggle Header Layout",
+        text: "Step through multi-page documents with the page navigator and toggle header styling as needed while checking text legibility.",
+      },
+      {
+        title: "Select PNG or JPG Output Format",
+        text: "Pick PNG for razor-sharp document typography and crisp borders, or choose JPG for compact file sizes when sharing over chat or email.",
+      },
+      {
+        title: "Download Your Document Page Images",
+        text: "Save rendered pages directly to your device—watermark-free and ready for social previews, slides, or messaging apps.",
+      },
+    ],
+    whyUse: [
+      "Multi-page .docx rendering with page navigation: inspect every page of your Word file locally and export clean PNG or JPG snapshots without installing Microsoft Office.",
+      "Zero server uploads for private documents: contracts, resumes, and drafts convert strictly inside your browser tab.",
+      `Clear limits and watermark-free output: convert .docx files up to ${SITE_FACTS.maxFileSizeLabel} with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Share Word Announcements & Flyers on WhatsApp or LinkedIn",
+        text: "Turn .docx event posters and notices into inline PNG or JPG graphics people can read immediately in mobile feeds.",
+      },
+      {
+        title: "Embed Resume or Document Previews in Portfolios",
+        text: "Export crisp PNG thumbnails of Word pages for web case studies, slide decks, and GitHub documentation.",
+      },
+      {
+        title: "Send Read-Only Visual Proofs Without Office",
+        text: "Let reviewers check wording and layout on any phone as a flat image without risking accidental edits.",
+      },
+      {
+        title: "Extract Specific Pages of a Multi-Page DOCX as JPG",
+        text: "Navigate straight to the page you need and save a lightweight JPEG picture in seconds.",
+      },
+    ],
+    faq: [
+      {
+        q: "Which Word format does Word to Image accept?",
+        a: `Word to Image accepts modern .docx documents up to ${SITE_FACTS.maxFileSizeLabel} and exports crisp PNG or JPG page images directly in your browser.`,
+      },
+      {
+        q: "Should I export Word pages as PNG or JPG?",
+        a: "Choose PNG for crisp black-on-white typography, tables, and screenshots with zero compression blur. Choose JPG when you want smaller files for chat apps or photo-heavy flyers.",
+      },
+      {
+        q: "Are my Word files uploaded to external servers?",
+        a: "No. Parsing and canvas rendering run strictly inside your browser tab so sensitive agreements and resumes stay on your device.",
+      },
+      {
+        q: "What if I want a PDF instead of PNG or JPG images?",
+        a: "Use our Word to PDF converter (which supports both .doc and .docx files) to export a paginated, text-selectable PDF document.",
+      },
+      {
+        q: "Is Word to Image free and watermark-free?",
+        a: `Yes. Guests receive ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free signed-in accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens with zero watermarks.`,
+      },
+    ],
+  },
+
+  "ascii-to-image": {
+    status: "draft",
+    howToHeading: "How to Convert ASCII Art to an Image Online",
+    intro:
+      `Monospace ASCII drawings break the moment a social network swaps fonts or wraps narrow mobile lines. With this browser-side ascii to image converter, paste your text art—or an encoded ASCII byte payload—directly in your tab to decode or render crisp fixed-width graphics locally, preview alignment live, and save a clean PNG or JPG with zero watermarks.`,
+    steps: [
+      {
+        title: "Paste Your ASCII Text Art or Encoded String",
+        text: "Drop your multi-line ASCII drawing (or ASCII-encoded image payload) into the input box directly inside your browser tab.",
+      },
+      {
+        title: "Auto-Decode or Render Fixed-Width Canvas",
+        text: "If your input contains an ASCII-encoded image payload, the tool decodes it automatically; otherwise it renders every character cleanly onto a monospace canvas.",
+      },
+      {
+        title: "Verify Alignment & Contrast in Live Preview",
+        text: "Check line spacing, character alignment, and edges directly in the preview panel so nothing wraps awkwardly.",
+      },
+      {
+        title: "Download Your Sharp PNG or JPG",
+        text: "Save the finished graphic locally to your device—watermark-free and locked in crisp pixel alignment for any screen.",
+      },
+    ],
+    whyUse: [
+      "Preserves exact monospace alignment everywhere: freezes character art into crisp raster pixels so Twitter/X, LinkedIn, Discord, and mobile phones never break spacing.",
+      "Dual decode-or-render intelligence: handles both visual ASCII text art rendering and decoding ASCII-encoded image payloads locally in-browser.",
+      `Private local rendering with clear access: convert ASCII text right inside your tab with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Share Terminal Banners & Retro ASCII Art on Social Feeds",
+        text: "Turn CLI logos, figlet headers, and retro text illustrations into PNG images that display identically on desktop and mobile.",
+      },
+      {
+        title: "Embed Monospace Diagrams in Docs & Slide Decks",
+        text: "Convert ASCII architecture boxes and flowcharts from code comments into clean visuals for presentations and Notion pages.",
+      },
+      {
+        title: "Round-Trip Decode ASCII Image Payloads",
+        text: "Pair with our Image to ASCII Art tool to test text-art generation and pixel-locked export locally.",
+      },
+      {
+        title: "Create Crisp Thumbnails for Developer Blogs & READMEs",
+        text: "Export high-contrast terminal art graphics without taking blurry OS window screenshots.",
+      },
+    ],
+    faq: [
+      {
+        q: "Does ASCII to Image keep monospace characters aligned properly?",
+        a: "Yes. Visual text art renders on a fixed-width monospace grid so every column lines up cleanly in the exported PNG or JPG without line-wrap distortion.",
+      },
+      {
+        q: "Can it also decode ASCII-encoded image data back to the original picture?",
+        a: "Yes. The tool first checks whether the pasted string is an ASCII-encoded image payload and decodes it; otherwise it renders your ASCII art onto a crisp image canvas.",
+      },
+      {
+        q: "Are my ASCII files uploaded to a server?",
+        a: "No. Everything runs completely inside your browser tab on your device.",
+      },
+      {
+        q: "Can I generate ASCII art from an existing photo?",
+        a: "Yes. Open our companion Image to ASCII Art Generator to turn PNG, JPG, or WebP photos into copyable monospace drawings.",
+      },
+      {
+        q: "Is ASCII to Image free and watermark-free?",
+        a: `Yes. Exported PNG and JPG graphics never carry watermarks. Guests get ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free accounts get ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens.`,
+      },
+    ],
+  },
+
+  "image-to-binary": {
+    status: "draft",
+    howToHeading: "How to Convert an Image to Binary Online",
+    intro:
+      `See exactly how a picture translates into raw 0s and 1s with this browser-side image to binary converter. Upload a PNG, JPG, WebP, GIF, or BMP file (up to ${SITE_FACTS.maxFileSizeLabel}), choose Space, Comma, None, or Newline byte delimiters, inspect the 8-bit binary bitstream locally in your tab, and copy or download the text with zero server uploads.`,
+    steps: [
+      {
+        title: "Upload Your Raster Image",
+        text: `Drop a PNG, JPG, WebP, GIF, or BMP file (up to ${SITE_FACTS.maxFileSizeLabel}) into the converter. Binary conversion runs locally inside your browser tab.`,
+      },
+      {
+        title: "Select Your Byte Delimiter Format",
+        text: "Choose Space, Comma, None (continuous bitstream), or Newline separation depending on whether you are pasting into code, CSV logs, or classroom worksheets.",
+      },
+      {
+        title: "Generate 8-Bit Binary Output Locally",
+        text: "Each byte of your image encodes into its exact 8-bit 0/1 representation directly on your device without transmitting files.",
+      },
+      {
+        title: "Copy Binary Code or Download Text",
+        text: "Copy the generated binary sequence to your clipboard in one click or save it as a plain text file for testing and study.",
+      },
+    ],
+    whyUse: [
+      "Four clean byte delimiters: switch instantly between Space, Comma, None, and Newline formatting for scripts, arrays, and coursework.",
+      "Local client-side byte encoding: inspect raw binary headers and bitstreams without uploading images to remote servers.",
+      `Broad image intake and clear limits: encode PNG, JPG, WebP, GIF, and BMP files up to ${SITE_FACTS.maxFileSizeLabel} with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Teach Digital Image Representation in CS Classes",
+        text: "Demonstrate how PNG magic bytes and raster files are stored as 8-bit 0-and-1 sequences inside computers.",
+      },
+      {
+        title: "Create Test Fixtures for Bit-Level Parsers",
+        text: "Export space- or comma-delimited binary bytes from tiny icons to unit-test embedded decoders and protocol parsers.",
+      },
+      {
+        title: "Inspect File Headers & Compression Differences",
+        text: "Compare raw bitstreams of tiny PNG versus JPG files side by side directly in your browser.",
+      },
+      {
+        title: "Pair With Binary to Image for Round-Trip Verification",
+        text: "Paste the generated bitstream back into our Binary to Image decoder to verify lossless reconstruction.",
+      },
+    ],
+    faq: [
+      {
+        q: "What delimiters can I use between binary bytes?",
+        a: "You can format the 8-bit binary output using Space, Comma, Newline, or None (continuous 0s and 1s) directly in the settings panel.",
+      },
+      {
+        q: "Why is the binary text output so large for a normal photo?",
+        a: "Every single byte expands into 8 binary characters (plus any delimiter), so a 100 KB photo becomes over 800,000 characters. Small icons and thumbnails under 50 KB are fastest to copy and inspect.",
+      },
+      {
+        q: "Are my images uploaded to a server?",
+        a: "No. Binary encoding runs strictly inside your browser tab using local JavaScript.",
+      },
+      {
+        q: "Can I convert the binary output back into an image?",
+        a: "Yes. Paste the generated binary text into our Binary to Image decoder to reconstruct and download the original image.",
+      },
+      {
+        q: "Which image formats and upload limit are supported?",
+        a: `You can encode PNG, JPG, WebP, GIF, and BMP files up to ${SITE_FACTS.maxFileSizeLabel}, with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in.`,
+      },
+    ],
+  },
+
+  "pdf-to-rtf": {
+    status: "draft",
+    howToHeading: "How to Convert PDF to RTF Online",
+    intro:
+      `Need a lightweight, universally readable rich-text copy of a PDF that opens cleanly in Windows WordPad, macOS TextEdit, LibreOffice, and Microsoft Word? Drop a PDF up to ${SITE_FACTS.maxFileSizeLabel} into this browser-side pdf to rtf converter, pick Editable or Exact-Visual layout mode, convert locally on your device with zero server uploads, and download a clean .rtf file with zero watermarks.`,
+    steps: [
+      {
+        title: "Load Your PDF Document",
+        text: `Drop a PDF up to ${SITE_FACTS.maxFileSizeLabel} into the converter. Locked PDFs prompt for local password unlock right inside your browser tab.`,
+      },
+      {
+        title: "Choose Editable or Exact-Visual Mode",
+        text: "Select Editable mode for clean flowing rich text suited to WordPad, TextEdit, and Word, or Exact-Visual mode when preserving visual structure matters most.",
+      },
+      {
+        title: "Build Unicode-Safe .RTF Locally",
+        text: "Your browser extracts headings, paragraphs, tables, and page breaks into Rich Text Format (.rtf) with Unicode support on your device.",
+      },
+      {
+        title: "Download Your Portable .RTF File",
+        text: "Save the watermark-free .rtf document straight to your device and open it in almost any text or word processor.",
+      },
+    ],
+    whyUse: [
+      "Universal cross-platform rich text: .rtf opens natively in macOS TextEdit, Windows WordPad, Microsoft Word, LibreOffice Writer, and legacy legal/publishing tools.",
+      "Editable & Exact-Visual modes with Unicode support: preserve headings, tables, and page breaks directly inside your browser without uploading files.",
+      `Private local conversion and clear limits: convert PDFs up to ${SITE_FACTS.maxFileSizeLabel} with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Edit PDF Text Without Microsoft Word Installed",
+        text: "Convert a PDF to .rtf so you can revise headings and paragraphs directly inside built-in macOS TextEdit or Windows WordPad.",
+      },
+      {
+        title: "Import Clean Copy Into Desktop Publishing & Legal Apps",
+        text: "Many editorial layout tools, legal drafting suites, and translation systems prefer lightweight .rtf imports over heavy .docx XML.",
+      },
+      {
+        title: "Archive Lightweight Editable Copies of Contracts",
+        text: "Store compact Rich Text versions of agreements and policies that remain readable across older and newer operating systems.",
+      },
+      {
+        title: "Preserve Basic Formatting While Stripping Complex Bloat",
+        text: "Keep bold text, headings, and paragraphs intact without carrying complex PDF layout layers.",
+      },
+    ],
+    faq: [
+      {
+        q: "Which apps open the exported .rtf file?",
+        a: "Rich Text Format (.rtf) opens natively in macOS TextEdit, Windows WordPad, Microsoft Word, LibreOffice Writer, Apple Pages, and Google Docs.",
+      },
+      {
+        q: "What is the difference between Editable and Exact-Visual mode?",
+        a: "Editable mode structures extracted copy into flowing paragraphs for easy rewriting. Exact-Visual mode prioritizes keeping visual page placement closer to the original PDF.",
+      },
+      {
+        q: "Should I choose PDF to RTF or PDF to Word (.docx)?",
+        a: "Choose PDF to RTF when you want a lightweight file for TextEdit, WordPad, or older publishing apps. Choose PDF to Word (.docx) when you need full modern Word styles and collaboration features.",
+      },
+      {
+        q: "Does PDF to RTF upload my document to a server?",
+        a: "No. Text extraction and .rtf assembly run strictly inside your browser tab so private documents stay on your device.",
+      },
+      {
+        q: "Is PDF to RTF free and watermark-free?",
+        a: `Yes. Exported .rtf files (from PDFs up to ${SITE_FACTS.maxFileSizeLabel}) never include watermarks. Guests get ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free accounts get ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens.`,
+      },
+    ],
+  },
+
+  "decimal-to-image": {
+    status: "draft",
+    howToHeading: "How to Decode Decimal Bytes to an Image Online",
+    intro:
+      `Rebuild viewable PNG or JPG pictures directly from numeric 0–255 byte arrays using this browser-side decimal to image decoder. Paste comma- or space-separated decimal values from JavaScript Uint8Array logs, Python bytes lists, or database exports locally in your tab, preview the restored image immediately, and download it with zero server uploads or watermarks.`,
+    steps: [
+      {
+        title: "Paste Your 0–255 Decimal Byte Array",
+        text: "Paste space-, comma-, or newline-separated decimal numbers (each between 0 and 255)—such as 137 80 78 71 for a PNG header—right into the input field.",
+      },
+      {
+        title: "Parse & Validate Numeric Octets Locally",
+        text: "Your browser converts each decimal number into a raw byte locally and identifies valid raster headers (PNG, JPEG, WebP, GIF, BMP) without sending data over the network.",
+      },
+      {
+        title: "Preview Your Reconstructed Graphic",
+        text: "Inspect the rendered picture live in the workspace to verify your byte array is complete and uncorrupted.",
+      },
+      {
+        title: "Download PNG or JPG Output",
+        text: "Save the decoded graphic straight to your device locally with zero watermarks added.",
+      },
+    ],
+    whyUse: [
+      "Direct support for JavaScript/Python byte dumps: accepts space-, comma-, and newline-separated 0–255 integer arrays without manual reformatting.",
+      "Zero network transfer for debug logs: paste serialized buffers from local dev tools, unit tests, or database rows completely inside your browser tab.",
+      `Fast visual verification and watermark-free export: decode decimal byte arrays with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Inspect JavaScript Uint8Array & Node Buffer Dumps",
+        text: "Paste decimal arrays logged from console.log(Array.from(uint8Array)) to see instantly whether a canvas or API buffer holds a valid picture.",
+      },
+      {
+        title: "Verify Python & Embedded C Byte Arrays Visually",
+        text: "Check decimal integer lists exported from Python list(raw_bytes) or microcontroller firmware arrays without writing matplotlib scripts.",
+      },
+      {
+        title: "Debug Serialized Database Image Columns",
+        text: "Confirm that integer-encoded binary blobs stored in JSON fixtures or SQL dumps reconstruct cleanly into PNG or JPG files.",
+      },
+      {
+        title: "Round-Trip Test With Image to Decimal",
+        text: "Combine with our Image to Decimal tool to teach base-10 byte encoding and lossless decoding in coding tutorials.",
+      },
+    ],
+    faq: [
+      {
+        q: "What number format should I paste into Decimal to Image?",
+        a: "Paste base-10 integers between 0 and 255 separated by spaces, commas, or newlines (for example, a PNG starts with 137, 80, 78, 71).",
+      },
+      {
+        q: "Why won't an arbitrary list of numbers render as an image?",
+        a: "The decimal values must represent the complete raw bytes of a valid image format (such as PNG, JPEG, WebP, GIF, or BMP), including its header bytes.",
+      },
+      {
+        q: "Does Decimal to Image upload my byte array to a server?",
+        a: "No. Decoding runs completely inside your browser tab using client-side JavaScript so private test data stays on your device.",
+      },
+      {
+        q: "Can I also convert an image into a decimal 0–255 array?",
+        a: "Yes. Use our companion Image to Decimal converter to export PNG, JPG, WebP, GIF, or BMP files into decimal byte lists locally.",
+      },
+      {
+        q: "Is Decimal to Image free and watermark-free?",
+        a: `Yes. Guests receive ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and signed-in accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens with zero watermarks.`,
+      },
+    ],
+  },
+
+  "meme-generator": {
+    status: "draft",
+    howToHeading: "How to Make a Meme Online",
+    intro:
+      `Caption reaction photos, team announcements, and social jokes fast without watermarks stamped in the corner using this browser-side meme generator. Upload a PNG, JPG, WebP, or GIF image (up to ${SITE_FACTS.maxFileSizeLabel}), type top and bottom captions, pick Impact or modern meme fonts, tune font size, outline stroke width, and vertical placement live, and save directly on your device.`,
+    steps: [
+      {
+        title: "Upload Your Meme Template or Photo",
+        text: `Drop a PNG, JPG, WebP, or GIF picture (up to ${SITE_FACTS.maxFileSizeLabel}) into the editor. Your image stays locally inside your browser tab.`,
+      },
+      {
+        title: "Type Top & Bottom Captions",
+        text: "Enter punchy top and bottom lines and watch the live canvas preview update immediately as you type.",
+      },
+      {
+        title: "Style Font, Size, Stroke Width & Position",
+        text: "Switch between classic outlined Impact and modern fonts, adjust font size and outline stroke thickness, and fine-tune top and bottom vertical position sliders.",
+      },
+      {
+        title: "Download Your Watermark-Free Meme",
+        text: "Export your finished meme as a clean PNG or JPG directly from your browser with zero bg.tools branding stamped onto it.",
+      },
+    ],
+    whyUse: [
+      "Zero watermarks on finished memes: unlike ad-heavy meme sites that stamp logos across the bottom corner, bg.tools exports clean PNG or JPG graphics.",
+      "Full typography & placement control: customize font family (including Impact), font size, outline stroke width, text color, and top/bottom vertical positions live.",
+      `Private in-browser creation: caption personal photos and internal team jokes (up to ${SITE_FACTS.maxFileSizeLabel}) locally on your device with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Add Caption to Image for Social Posts & Threads",
+        text: "Create crisp, readable reaction images for X, Instagram, Reddit, and Discord with bold high-contrast outlined lettering.",
+      },
+      {
+        title: "Make Internal Team & Slack Announcement Memes",
+        text: "Keep private workplace inside jokes and sprint celebration memes strictly inside your browser without uploading team photos to public meme galleries.",
+      },
+      {
+        title: "Create Custom Meme Templates From Personal Photos",
+        text: "Turn pet snapshots, travel bloopers, or product launch reactions into shareable memes with adjustable top and bottom text spacing.",
+      },
+      {
+        title: "Caption Thumbnails & Community Polls",
+        text: "Add bold, readable headline text over screenshots or graphics for YouTube community tabs and group chats.",
+      },
+    ],
+    faq: [
+      {
+        q: "Does Meme Generator add a watermark to my image?",
+        a: "No. Exported memes download cleanly as PNG or JPG with zero watermarks or site logos added.",
+      },
+      {
+        q: "Can I change the font, size, outline thickness, and text position?",
+        a: "Yes. You can switch between classic Impact and additional meme fonts, dial font size and outline stroke width, and adjust top and bottom vertical position percentages live.",
+      },
+      {
+        q: "Are my uploaded meme photos saved to a public gallery?",
+        a: "No. Meme creation runs locally inside your browser tab via HTML5 Canvas, so your images are never uploaded or published anywhere.",
+      },
+      {
+        q: "Which image formats and upload size are supported?",
+        a: `You can upload PNG, JPG, WebP, and GIF images up to ${SITE_FACTS.maxFileSizeLabel} and download the captioned result cleanly.`,
+      },
+      {
+        q: "Is the online meme maker free?",
+        a: `Yes. Guests receive ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free signed-in accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens.`,
+      },
+    ],
+  },
+
+  "change-pdf-document-info": {
+    status: "draft",
+    howToHeading: "How to Edit PDF Metadata Online",
+    intro:
+      `Fix embarrassing browser-tab filenames like "Draft_v7_final" before publishing a brochure or whitepaper when you edit pdf metadata locally on bg.tools. Drop a PDF up to ${SITE_FACTS.maxFileSizeLabel} into your browser to update Title, Author, Subject, Keywords, Creator, Producer, Creation and Modification dates, document Language, custom entries, and optional XMP packet sync—then download cleanly with zero watermarks.`,
+    steps: [
+      {
+        title: "Upload Your PDF to Inspect Current Properties",
+        text: `Drop a PDF up to ${SITE_FACTS.maxFileSizeLabel} into the metadata editor. Existing Title, Author, Subject, Keywords, and date properties load locally inside your browser tab.`,
+      },
+      {
+        title: "Update Title, Author, Subject & Keywords",
+        text: "Edit core PDF Info dictionary fields—plus Creator, Producer, Language, creation/modification timestamps, and optional custom metadata key-value entries.",
+      },
+      {
+        title: "Choose XMP Packet Sync Behavior",
+        text: "Keep Adobe XMP XML metadata synchronized with your edited values (or strip stale XMP packets) so modern browsers and PDF viewers display consistent titles.",
+      },
+      {
+        title: "Save Your Updated PDF Locally",
+        text: "Write the revised properties directly inside your browser via pdf-lib and download the updated PDF with zero watermarks.",
+      },
+    ],
+    whyUse: [
+      "Complete metadata + XMP synchronization: edit Title, Author, Subject, Keywords, Creator, Producer, dates, Language, and custom entries while syncing or clearing the XMP XML stream.",
+      "Zero server uploads for confidential filings: update internal document properties on contracts, resumes, and whitepapers strictly inside your browser tab.",
+      `Clean exports without touching page layout: updates metadata on PDFs up to ${SITE_FACTS.maxFileSizeLabel} without re-rendering pages, with ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Set Clean Browser-Tab Titles for Public PDFs",
+        text: "Make published whitepapers, menus, and product manuals show a polished document title in Chrome, Safari, and search results instead of a raw filename.",
+      },
+      {
+        title: "Update Author & Subject Fields Before Client Delivery",
+        text: "Replace personal contractor usernames or template creator names with your company brand before emailing final reports.",
+      },
+      {
+        title: "Standardize Keywords & Language for Accessibility",
+        text: "Add structured document Language tags, Subject summaries, and Keywords for internal search portals and archival repositories.",
+      },
+      {
+        title: "Sync or Clean Stale Adobe XMP Metadata",
+        text: "Ensure the embedded XMP XML stream matches your updated Info dictionary so conflicting legacy titles never reappear.",
+      },
+    ],
+    faq: [
+      {
+        q: "Which PDF metadata fields can I edit?",
+        a: "You can edit Title, Author, Subject, Keywords, Creator, Producer, Creation Date, Modification Date, Language, and custom metadata entries, plus control Adobe XMP packet synchronization.",
+      },
+      {
+        q: "Does editing PDF metadata alter the visual pages or fonts?",
+        a: "No. Updating metadata modifies only the document's Info dictionary and XMP metadata stream without rasterizing or altering page content.",
+      },
+      {
+        q: "What if I want to wipe all metadata instead of editing it?",
+        a: "Use our companion Remove PDF Metadata tool to scrub author names, creator software strings, and timestamps cleanly in one click.",
+      },
+      {
+        q: "Does Edit PDF Metadata upload my file to a server?",
+        a: "No. Reading and writing PDF metadata run strictly inside your browser tab on your device.",
+      },
+      {
+        q: "Is Edit PDF Metadata free and watermark-free?",
+        a: `Yes. PDFs up to ${SITE_FACTS.maxFileSizeLabel} export cleanly with zero watermarks. Guests get ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free accounts get ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens.`,
+      },
+    ],
+  },
+
+  "pdf-ocr": {
+    status: "draft",
+    howToHeading: "How to Run OCR on a Scanned PDF Online",
+    intro:
+      `Extract copyable text locked inside flat, image-only scans when you ocr pdf documents locally with Tesseract.js on bg.tools. Drop a scanned PDF up to ${SITE_FACTS.maxFileSizeLabel} into your browser, select 150, 200, or 300 DPI scan resolution to balance speed and fine-print legibility, recognize printed text page by page without server uploads, and download a clean .txt file with zero watermarks.`,
+    steps: [
+      {
+        title: "Upload Your Scanned Image-Only PDF",
+        text: `Drop a scanned PDF (up to ${SITE_FACTS.maxFileSizeLabel}) into the workspace. Pages decode locally inside your browser tab without sending documents to remote servers.`,
+      },
+      {
+        title: "Select OCR Scan DPI (150, 200, or 300)",
+        text: "Choose 150 DPI for fast drafts, 200 DPI for standard office scans, or 300 DPI when recognizing small-print contracts and dense book pages.",
+      },
+      {
+        title: "Run Browser-Side Tesseract.js Recognition",
+        text: "Tesseract.js processes each rendered PDF page locally in your tab and extracts readable text lines across the document.",
+      },
+      {
+        title: "Copy Extracted Text or Download .TXT",
+        text: "Review the recognized output directly in your browser and download a clean plain-text (.txt) file ready to paste into Word, Notion, or Docs.",
+      },
+    ],
+    whyUse: [
+      "Client-side Tesseract.js privacy: scanned tax forms, legal contracts, and medical records run OCR inside your browser tab without uploading pages to cloud OCR APIs.",
+      "Adjustable 150, 200, and 300 DPI rasterization: bump scan resolution to 300 DPI when small footnotes or faded photocopies need sharper character recognition.",
+      `Clean .txt output and predictable limits: process scanned PDFs up to ${SITE_FACTS.maxFileSizeLabel} with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Extract Copyable Text From Scanned Contracts",
+        text: "Pull clauses and terms out of flat office-scanner PDFs so you can quote, search, or summarize them without manual retyping.",
+      },
+      {
+        title: "Digitize Printed Book Chapters & Study Readings",
+        text: "Turn photographed syllabus packets and library scans into clean .txt notes ready for Obsidian, Notion, or Google Docs.",
+      },
+      {
+        title: "Recover Text From Legacy Archived Invoices",
+        text: "Convert image-only historical statements into plain text for search indexing and spreadsheet cleanup.",
+      },
+      {
+        title: "Use 300 DPI Mode for Fine Print & Receipts",
+        text: "Increase OCR rendering DPI locally when standard 150 DPI struggles with tight typography or small numerical tables.",
+      },
+    ],
+    faq: [
+      {
+        q: "What output format does OCR PDF produce?",
+        a: "OCR PDF extracts recognized text from every scanned page via Tesseract.js and outputs a clean, copyable plain text (.txt) file.",
+      },
+      {
+        q: "Which OCR DPI resolutions can I select?",
+        a: "You can choose 150 DPI (fastest), 200 DPI (balanced default), or 300 DPI (sharpest for small print and dense pages) before running recognition.",
+      },
+      {
+        q: "Does OCR PDF upload my scanned documents to a server?",
+        a: "No. Page rendering and Tesseract.js optical character recognition run locally inside your browser tab so confidential scans remain on your device.",
+      },
+      {
+        q: "What if my PDF already contains selectable digital text?",
+        a: "If you can already highlight text in your PDF viewer, use our faster PDF to Text tool to pull the exact embedded text layer immediately without running OCR.",
+      },
+      {
+        q: "Is OCR PDF free to use?",
+        a: `Yes. Scanned PDFs up to ${SITE_FACTS.maxFileSizeLabel} run locally with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day without signing in, or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens on a free account.`,
+      },
+    ],
+  },
+
+  "image-to-octal": {
+    status: "draft",
+    howToHeading: "How to Convert an Image to Octal Online",
+    intro:
+      `Generate base-8 numeric streams for POSIX shell escapes, C string literals, and computer science assignments with this local image to octal tool. Load a raster picture (${SITE_FACTS.maxFileSizeLabel} cap) directly inside your browser, pick your separator style, and copy or export the base-8 values privately without remote processing.`,
+    steps: [
+      {
+        title: "Upload Your Source Image",
+        text: `Select a PNG, JPG, WebP, GIF, or BMP image (up to ${SITE_FACTS.maxFileSizeLabel}). Encoding runs completely inside your browser tab.`,
+      },
+      {
+        title: "Pick Space, Comma, Newline, or No Delimiter",
+        text: "Choose how base-8 octal tokens are separated so the output matches your shell script, coursework assignment, or byte-inspection workflow.",
+      },
+      {
+        title: "Encode Raster Bytes to Base-8 Locally",
+        text: "Your browser converts every byte of the file into its octal representation directly on your device without remote uploads.",
+      },
+      {
+        title: "Copy Octal Sequence or Save Text",
+        text: "Copy the generated octal values to your clipboard in one click or export them cleanly as text.",
+      },
+    ],
+    whyUse: [
+      "Four clean output delimiters: switch between Space, Comma, Newline, and None formatting for Unix escape sequences, labs, and scripts.",
+      "100% browser-side byte encoding: inspect base-8 representations of PNG, JPG, WebP, GIF, and BMP headers without uploading assets.",
+      `Clear limits and instant round-trip pairing: encode files up to ${SITE_FACTS.maxFileSizeLabel} with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Generate Base-8 Escapes for Shell & C Strings",
+        text: "Convert tiny icons or test sprites into octal byte sequences usable in POSIX shell scripts and C escape literals.",
+      },
+      {
+        title: "Compare Base-8, Base-2 & Base-16 in CS Coursework",
+        text: "Inspect how identical image file headers look in octal versus binary and hexadecimal encodings.",
+      },
+      {
+        title: "Create Compact Numeric Fixtures for Decoder Tests",
+        text: "Export space- or comma-separated octal sequences from small PNGs to test custom parsers and educational scripts.",
+      },
+      {
+        title: "Verify Round-Trip Decoding With Octal to Image",
+        text: "Paste the generated octal stream into our Octal to Image decoder to confirm lossless visual reconstruction.",
+      },
+    ],
+    faq: [
+      {
+        q: "What output delimiters does Image to Octal support?",
+        a: "You can separate each base-8 byte with Space, Comma, Newline, or None directly in the converter settings.",
+      },
+      {
+        q: "Which image formats and file size limit are supported?",
+        a: `You can upload PNG, JPG, WebP, GIF, and BMP files up to ${SITE_FACTS.maxFileSizeLabel}. Smaller icons and thumbnails under 100 KB are easiest to copy and inspect as text.`,
+      },
+      {
+        q: "Are my images uploaded to a server during encoding?",
+        a: "No. All byte reading and base-8 octal formatting run strictly inside your browser tab.",
+      },
+      {
+        q: "Can I convert octal numbers back into a viewable image?",
+        a: "Yes. Paste your octal byte sequence into our companion Octal to Image decoder to reconstruct and download the picture.",
+      },
+      {
+        q: "Is Image to Octal free to use?",
+        a: `Yes. Guests receive ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and signed-in accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens.`,
+      },
+    ],
+  },
 };

@@ -149,7 +149,7 @@ const LEGACY_SLUG_REDIRECTS: Record<string, string> = {
   "convert-image": "convert-to-jpg",
   "batch-png": "convert-from-jpg",
   "publisher-to-pdf": "pub-to-pdf",
-  "create-electronic-invoice": "create-invoice",
+  "create-electronic-invoice": "pdf-invoice-to-einvoice",
 };
 
 const TRACKING_QUERY_PARAMS = new Set([
