@@ -4676,4 +4676,1338 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
       },
     ],
   },
+
+  // ============================================================================
+  // BATCH 6 (19 TOOLS — DRAFT PENDING OWNER REVIEW)
+  // ============================================================================
+
+  "image-to-word": {
+    status: "draft",
+    howToHeading: "How to Convert an Image to Word (.DOCX) Online",
+    intro:
+      `Turn photographed printed letters, textbook pages, or scanned tables into editable paragraphs using this browser-side image to word converter. Upload a PNG, JPG, or WebP picture (up to ${SITE_FACTS.maxFileSizeLabel}), run client-side OCR with your chosen language and contrast preset—or embed the original image—and export a clean .docx file locally without sending private scans to remote servers.`,
+    steps: [
+      {
+        title: "Upload Your Document Photo or Screenshot",
+        text: `Select a PNG, JPG, or WebP picture (up to ${SITE_FACTS.maxFileSizeLabel}) from your phone or computer. All OCR analysis and DOCX assembly stay locally inside your browser tab.`,
+      },
+      {
+        title: "Select OCR Language, Contrast & Word Mode",
+        text: "Pick the matching document language, tune contrast preprocessing for faint prints, and choose editable OCR text with detected tables or image-embedded DOCX mode.",
+      },
+      {
+        title: "Set Font Family, Size & Inspect Extracted Text",
+        text: "Adjust the output Word font family and font size, then review the extracted OCR text lines and table grid live before saving.",
+      },
+      {
+        title: "Download Your Editable .DOCX File",
+        text: "Save the generated .docx document directly to your device ready for Microsoft Word, Google Docs, or LibreOffice Writer with zero watermarks.",
+      },
+    ],
+    whyUse: [
+      "Client-side OCR + table grid detection: extracts selectable paragraphs and structured tables into standard OOXML .docx locally inside your tab.",
+      "Flexible typography and mode controls: pick your preferred Word font family, font size, contrast preprocessing, or image-only embedding before export.",
+      `Private browser execution up to ${SITE_FACTS.maxFileSizeLabel}: sensitive letters and contracts stay on your device, with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Digitize Printed Contracts & Signed Letters Into Word",
+        text: "Photograph paper correspondence and convert it into editable .docx paragraphs so you can revise clauses instead of retyping from scratch.",
+      },
+      {
+        title: "Capture Textbook Excerpts & Lecture Handouts for Study Notes",
+        text: "Snap clear photos of printed handouts and extract selectable Word text with clean formatting for revision sheets.",
+      },
+      {
+        title: "Pull Printed Tables & Price Lists Into Editable Docs",
+        text: "Preserve simple columnar structures from photographed menus or specification sheets as editable Word tables.",
+      },
+      {
+        title: "Embed High-Resolution Scans Directly in a .DOCX File",
+        text: "Switch to image-only mode when you want a visual scan wrapped neatly inside a Word document without OCR reflow.",
+      },
+    ],
+    faq: [
+      {
+        q: "Does Image to Word produce genuinely editable text inside the .docx file?",
+        a: "Yes. Unless you select image-only mode, built-in client-side OCR recognizes text lines and table grids and writes standard editable OOXML paragraphs into the .docx file.",
+      },
+      {
+        q: "Which image formats and file size limits are supported?",
+        a: `You can upload PNG, JPG, and WebP photos or screenshots up to ${SITE_FACTS.maxFileSizeLabel}. Clear, front-lit, high-contrast shots deliver the most accurate text recognition.`,
+      },
+      {
+        q: "Are my scanned photos uploaded to bg.tools servers?",
+        a: "No. OCR processing and .docx packaging execute locally inside your browser tab so personal documents stay on your device.",
+      },
+      {
+        q: "What if I only want plain copyable text instead of a Word document?",
+        a: "Use our companion Image to Text (OCR) tool to copy plain text straight to your clipboard, or Image to Excel when your scan is primarily a spreadsheet table.",
+      },
+      {
+        q: "Is Image to Word free and watermark-free?",
+        a: `Yes. Guests receive ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free signed-in accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens with zero watermarks.`,
+      },
+    ],
+  },
+
+  "pdf-to-image": {
+    status: "draft",
+    howToHeading: "How to Convert a PDF to Image Files Online",
+    intro:
+      `Render slide decks, receipts, or single-page flyers into crisp shareable pictures with this multi-format pdf to image workspace. Load any PDF up to ${SITE_FACTS.maxFileSizeLabel} directly in your browser (including password-protected PDFs when you know the password), choose PNG or JPG output, pick DPI scale and backdrop color, and save one page or all pages with zero server uploads.`,
+    steps: [
+      {
+        title: "Open Your PDF Document Locally",
+        text: `Drop a PDF up to ${SITE_FACTS.maxFileSizeLabel} into the workspace. If the PDF has an open password, enter it locally in your browser to unlock page previews.`,
+      },
+      {
+        title: "Choose Output Image Format, DPI & Backdrop",
+        text: "Pick PNG for lossless graphics or JPG for compact photo-friendly exports, adjust the DPI render scale, and select a background fill color.",
+      },
+      {
+        title: "Export a Single Page or Every Page at Once",
+        text: "Preview page 1 immediately, jump to a specific page number for single-page export, or toggle All Pages mode for multi-page documents.",
+      },
+      {
+        title: "Download Your Rendered Page Images",
+        text: "Save your exported PNG or JPG files straight to your device locally with zero watermarks.",
+      },
+    ],
+    whyUse: [
+      "Format flexibility in one workspace: switch seamlessly between PNG and JPG output with adjustable DPI scale and background fill color.",
+      "Built-in local password prompt for encrypted PDFs: unlock authorized password-protected files inside your browser tab before rendering.",
+      `100% browser-side rendering up to ${SITE_FACTS.maxFileSizeLabel}: confidential PDFs stay on your device, with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Share PDF Flyers & Menus on WhatsApp or Social Feeds",
+        text: "Convert multi-page restaurant menus, event posters, and brochures into crisp PNG or JPG pictures that open directly in chat apps.",
+      },
+      {
+        title: "Insert Specific PDF Pages Into Keynote or PowerPoint Slides",
+        text: "Render just page 4 of a quarterly deck as a high-DPI picture to drop cleanly into a presentation without blurry screenshots.",
+      },
+      {
+        title: "Generate Thumbnail Previews for Document Portals",
+        text: "Render cover pages of PDF reports into lightweight JPG thumbnails for internal wikis or download cards.",
+      },
+      {
+        title: "Choose Dedicated PNG or JPG Pipelines When Needed",
+        text: "Need transparent PNG backdrops? Use our dedicated PDF to PNG tool; need ultra-small batch JPEGs? Open PDF to JPG.",
+      },
+    ],
+    faq: [
+      {
+        q: "What is the difference between PDF to Image, PDF to PNG, and PDF to JPG?",
+        a: "PDF to Image is the flexible all-in-one renderer where you can toggle between PNG and JPG with custom backdrop colors and password unlock. PDF to PNG adds transparent-background support, while PDF to JPG focuses on compact JPEG compression.",
+      },
+      {
+        q: "Can I convert a password-protected PDF to images?",
+        a: "Yes, if you know the document password. Enter it in the local browser prompt to decrypt and render pages without uploading the file or password.",
+      },
+      {
+        q: "Are my PDF pages sent to remote servers during rendering?",
+        a: "No. Page rendering runs strictly inside your browser tab using client-side PDF rendering.",
+      },
+      {
+        q: "Can I export just one page instead of the whole PDF?",
+        a: "Yes. Switch between Single Page mode (picking any page number) and All Pages mode before clicking convert.",
+      },
+      {
+        q: "Is PDF to Image free and watermark-free?",
+        a: `Yes. Guests get ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free accounts get ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens with zero watermarks.`,
+      },
+    ],
+  },
+
+  "pdf-to-png": {
+    status: "draft",
+    howToHeading: "How to Convert PDF Pages to Lossless PNG Images",
+    intro:
+      `Keep razor-sharp typography, CAD schematics, and UI wireframes free of JPEG ringing artifacts by converting pdf to png locally in your browser. Load a PDF up to ${SITE_FACTS.maxFileSizeLabel}, choose 72, 150, 200, or 300 DPI resolution, optionally enable a transparent background, and download a crisp PNG or multi-page ZIP archive with zero uploads.`,
+    steps: [
+      {
+        title: "Load Your PDF File in Your Browser",
+        text: `Upload a PDF document (up to ${SITE_FACTS.maxFileSizeLabel}) containing diagrams, text layouts, or transparent vector artwork.`,
+      },
+      {
+        title: "Select DPI Resolution (72 to 300 DPI)",
+        text: "Pick 72 DPI for lightweight previews, 150–200 DPI for crisp screen sharing, or 300 DPI for print-sharp typography and fine technical lines.",
+      },
+      {
+        title: "Toggle Optional Transparent Background",
+        text: "Turn on Transparent Background when exporting PDF logos, icons, or vector stamps so the white page backdrop stays transparent in the PNG.",
+      },
+      {
+        title: "Download Single PNG or Multi-Page ZIP",
+        text: "Save a single lossless PNG directly—or download every page neatly numbered inside a ZIP bundle—with zero watermarks.",
+      },
+    ],
+    whyUse: [
+      "Lossless PNG fidelity with 72 / 150 / 200 / 300 DPI presets: preserves sharp text edges and thin diagram strokes without JPEG compression fuzz.",
+      "Optional transparent-background export: lift vector artwork, stamps, and diagrams off white PDF pages cleanly into alpha-channel PNGs.",
+      `Runs strictly in your browser up to ${SITE_FACTS.maxFileSizeLabel}: multi-page ZIP downloads happen locally, with ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Export Crisp Diagrams, Charts & Engineering Drawings",
+        text: "Avoid blurry JPEG haloing around fine lines and small axis labels by rendering technical PDF pages at 300 DPI lossless PNG.",
+      },
+      {
+        title: "Extract Transparent PNG Logos & Stamps From Print PDFs",
+        text: "Enable Transparent Background to turn single-page PDF brand proofs into transparent PNG overlays for web headers and slide decks.",
+      },
+      {
+        title: "Embed High-Contrast PDF Tables in Documentation & Wikis",
+        text: "Render clean PNG snapshots of financial tables or architecture diagrams for Notion, Confluence, and GitHub READMEs.",
+      },
+      {
+        title: "Batch-Convert Multi-Page Slide Decks Into a PNG ZIP",
+        text: "Convert every page of a presentation PDF into numbered lossless PNG images packaged in one local ZIP download.",
+      },
+    ],
+    faq: [
+      {
+        q: "Why choose PDF to PNG instead of PDF to JPG?",
+        a: "PNG uses lossless compression so small text, sharp borders, and diagrams stay crystal clear without JPEG mosquito noise—and PNG also supports our Transparent Background toggle.",
+      },
+      {
+        q: "Which DPI settings are available in PDF to PNG?",
+        a: "You can render pages at 72, 150, 200, or 300 DPI. Higher DPI increases pixel dimensions for sharper zooming and printing.",
+      },
+      {
+        q: "How does multi-page PDF to PNG export work?",
+        a: "A 1-page PDF downloads as a direct .png file, while multi-page PDFs package all rendered PNG pages cleanly into a single ZIP archive.",
+      },
+      {
+        q: "Are my PDFs uploaded to a server during conversion?",
+        a: "No. Canvas rendering and ZIP creation run strictly inside your browser tab on your device.",
+      },
+      {
+        q: "Is PDF to PNG free and watermark-free?",
+        a: `Yes. Files up to ${SITE_FACTS.maxFileSizeLabel} export watermark-free with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens on a free account.`,
+      },
+    ],
+  },
+
+  "pdf-to-text": {
+    status: "draft",
+    howToHeading: "How to Extract Plain Text (.TXT) From a PDF Online",
+    intro:
+      `Strip away heavy page styling and pull raw selectable copy out of manuals, transcripts, and research papers with this browser-side pdf to text extractor. Drop any text-based PDF up to ${SITE_FACTS.maxFileSizeLabel}, optionally include page-break headers to track page numbers, and download clean UTF-8 .txt locally without uploading confidential files.`,
+    steps: [
+      {
+        title: "Select Your PDF Document",
+        text: `Upload a text-based PDF (up to ${SITE_FACTS.maxFileSizeLabel}) directly into your browser tab. Parsing stays 100% local on your device.`,
+      },
+      {
+        title: "Toggle Optional Page Break Headers",
+        text: "Enable Include Page Break Headers if you want clear page markers separating each PDF page inside the exported plain text file.",
+      },
+      {
+        title: "Extract Reading-Order UTF-8 Text Locally",
+        text: "The converter reads text streams in natural reading order across paragraphs and multi-column sections directly in browser memory.",
+      },
+      {
+        title: "Download Your Clean .TXT File",
+        text: "Save the UTF-8 .txt file immediately for scripts, text editors, search indexing, or copy-pasting with zero watermarks.",
+      },
+    ],
+    whyUse: [
+      "Clean UTF-8 plain text in reading order: strips visual PDF clutter while keeping optional page-break headers so references stay traceable.",
+      "Zero server transmission for sensitive documents: legal transcripts, medical summaries, and internal memos extract strictly inside your tab.",
+      `Fast local processing up to ${SITE_FACTS.maxFileSizeLabel}: free to use with ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Feed Clean Document Text Into Scripts & Diff Tools",
+        text: "Extract raw UTF-8 .txt from PDF reports so command-line tools, regex searches, or Python scripts can parse data cleanly.",
+      },
+      {
+        title: "Copy Long Research Quotes Without Broken PDF Line Wraps",
+        text: "Pull continuous paragraphs from academic PDFs without fighting erratic multi-column copy-paste selection inside PDF viewers.",
+      },
+      {
+        title: "Archive Lightweight Searchable Transcripts",
+        text: "Store tiny plain-text copies alongside multi-megabyte PDFs for rapid full-text search across local folders.",
+      },
+      {
+        title: "Pair With PDF OCR for Image-Only Scanned PDFs",
+        text: "If your PDF contains scanned pictures with no embedded text layer, run our PDF OCR tool first to recognize characters.",
+      },
+    ],
+    faq: [
+      {
+        q: "Does PDF to Text work on scanned image-only PDFs?",
+        a: "PDF to Text extracts embedded selectable text layers directly from the PDF. If your PDF is a flat camera scan with no text layer, use our PDF OCR tool instead.",
+      },
+      {
+        q: "What encoding does the exported .txt file use?",
+        a: "Output files are saved as clean UTF-8 plain text (text/plain; charset=utf-8), preserving accented characters and Unicode symbols.",
+      },
+      {
+        q: "Can I keep page boundaries marked in the text output?",
+        a: "Yes. Enable the Include Page Break Headers toggle before converting to insert clear page dividers between pages.",
+      },
+      {
+        q: "Are my PDFs uploaded to bg.tools servers?",
+        a: "No. Text stream extraction runs locally inside your browser tab without uploading your document.",
+      },
+      {
+        q: "Is PDF to Text free to use?",
+        a: `Yes. Guests receive ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free signed-in accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens.`,
+      },
+    ],
+  },
+
+  "pdf-to-html": {
+    status: "draft",
+    howToHeading: "How to Convert a PDF to HTML5 Webpages Online",
+    intro:
+      `Publish policy manuals, product datasheets, and newsletters directly to the web without forcing visitors to download bulky attachments using this browser-side pdf to html converter. Load a PDF up to ${SITE_FACTS.maxFileSizeLabel}, choose Editable semantic HTML5 (headings, lists, tables, clean CSS) or Exact-Visual layout mode, and save a self-contained .html file locally.`,
+    steps: [
+      {
+        title: "Upload Your Source PDF File",
+        text: `Drop a PDF up to ${SITE_FACTS.maxFileSizeLabel} into the converter. Document parsing and HTML generation run locally inside your browser tab.`,
+      },
+      {
+        title: "Choose Editable Semantic or Exact-Visual Mode",
+        text: "Pick Editable mode for responsive semantic HTML5 headings, paragraphs, lists, and tables—or Exact-Visual mode to preserve fixed page appearances.",
+      },
+      {
+        title: "Generate Self-Contained HTML5 & Embedded CSS",
+        text: "Your browser compiles a single clean .html file with embedded styles and no external CDN dependencies.",
+      },
+      {
+        title: "Download Your Web-Ready .HTML File",
+        text: "Save the finished .html page locally to open in any browser, inspect in VS Code, or paste into your CMS.",
+      },
+    ],
+    whyUse: [
+      "Two practical layout modes: generate responsive, editable semantic HTML5 markup or preserve exact visual page fidelity depending on your publishing goal.",
+      "Self-contained single-file HTML5 output: includes clean inline CSS so the exported webpage opens reliably offline or on any static host.",
+      `100% browser-side privacy up to ${SITE_FACTS.maxFileSizeLabel}: draft docs and intranet handbooks convert locally, with ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Migrate PDF Policies & Manuals Into Web Help Centers",
+        text: "Convert static HR handbooks, terms PDFs, and user manuals into clean semantic HTML headings and paragraphs ready for CMS publishing.",
+      },
+      {
+        title: "Make PDF Reports Mobile-Readable in Any Browser",
+        text: "Turn pinch-to-zoom A4 reports into responsive HTML5 pages that reflow comfortably on phones and tablets.",
+      },
+      {
+        title: "Preserve Exact Print Styling for Web Previews",
+        text: "Switch to Exact-Visual mode when displaying brochures or certificates online where fixed visual alignment matters most.",
+      },
+      {
+        title: "Inspect Extracted Markup in Code Editors",
+        text: "Open the standalone .html file in VS Code to borrow structured tables and headings without manually re-coding from a PDF viewer.",
+      },
+    ],
+    faq: [
+      {
+        q: "What is the difference between Editable and Exact-Visual modes in PDF to HTML?",
+        a: "Editable mode outputs clean semantic HTML5 (headings, paragraphs, lists, and tables) with responsive CSS that you can easily edit or paste into a CMS. Exact-Visual mode prioritizes matching the fixed visual look of each PDF page.",
+      },
+      {
+        q: "Does the exported HTML file require external stylesheets or scripts?",
+        a: "No. It exports a self-contained HTML5 document with embedded CSS so it opens cleanly offline or on any web server.",
+      },
+      {
+        q: "Are my PDFs uploaded to a server during conversion?",
+        a: "No. All PDF parsing and HTML generation run strictly inside your browser tab.",
+      },
+      {
+        q: "What if I want Markdown instead of HTML for Notion or GitHub?",
+        a: "Use our companion PDF to Markdown converter, which outputs clean GitHub-Flavored Markdown (.md) with optional YAML frontmatter.",
+      },
+      {
+        q: "Is PDF to HTML free and watermark-free?",
+        a: `Yes. Guests get ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free accounts get ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens with zero watermarks.`,
+      },
+    ],
+  },
+
+  "pdf-to-markdown": {
+    status: "draft",
+    howToHeading: "How to Convert a PDF to Markdown (.MD) Online",
+    intro:
+      `Move technical specs, whitepapers, and SOPs cleanly into Obsidian, Notion, GitHub wikis, or LLM prompt pipelines with this browser-side pdf to markdown converter. Upload a PDF up to ${SITE_FACTS.maxFileSizeLabel}, optionally include YAML frontmatter and page dividers, and export structured GitHub-Flavored Markdown (.md) with headings, bullet lists, and pipe tables locally.`,
+    steps: [
+      {
+        title: "Load Your PDF Into Your Browser",
+        text: `Drop a text-based PDF up to ${SITE_FACTS.maxFileSizeLabel} into the workspace. All text structure analysis runs locally on your device.`,
+      },
+      {
+        title: "Toggle Frontmatter & Page Dividers",
+        text: "Enable Include Frontmatter & Page Dividers to prepend YAML metadata and horizontal page separators for knowledge bases like Obsidian.",
+      },
+      {
+        title: "Convert Structure Into GitHub-Flavored Markdown",
+        text: "Your browser maps PDF heading hierarchy, bulleted lists, paragraphs, and simple tables into clean .md syntax automatically.",
+      },
+      {
+        title: "Download Your Clean .MD File",
+        text: "Save the UTF-8 .md file locally ready to commit to Git, paste into Notion, or chunk for AI retrieval workflows.",
+      },
+    ],
+    whyUse: [
+      "Structured GitHub-Flavored Markdown output: preserves headings, bullet lists, and pipe tables rather than dumping a flat wall of unformatted text.",
+      "Optional YAML frontmatter & page dividers: tailored for Obsidian vaults, Hugo/Docusaurus sites, and structured LLM context pipelines.",
+      `Private local browser conversion up to ${SITE_FACTS.maxFileSizeLabel}: proprietary engineering docs stay on your machine, with ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Prepare Technical PDFs for LLM Prompts & RAG Pipelines",
+        text: "Convert lengthy specs and research PDFs into token-efficient Markdown with clean headings and pipe tables for AI workflows.",
+      },
+      {
+        title: "Import Reference PDFs Into Obsidian & Notion Knowledge Bases",
+        text: "Enable YAML frontmatter and drop clean .md notes straight into your personal wiki or team workspace.",
+      },
+      {
+        title: "Migrate Legacy PDF Docs Into GitHub Repositories",
+        text: "Turn static PDF onboarding guides and API handbooks into version-controlled README.md and docs/*.md files.",
+      },
+      {
+        title: "Round-Trip Back to PDF After Editing",
+        text: "Revise the exported .md file in your favorite editor and re-typeset it anytime with our companion Markdown to PDF tool.",
+      },
+    ],
+    faq: [
+      {
+        q: "Does PDF to Markdown preserve headings, lists, and tables?",
+        a: "Yes. The converter outputs GitHub-Flavored Markdown (.md), translating detected headings, bullet lists, and simple tabular layouts into Markdown headings, lists, and pipe tables.",
+      },
+      {
+        q: "What does the Include Frontmatter & Page Dividers option add?",
+        a: "When enabled, it adds a clean YAML frontmatter metadata header at the top of the .md file and inserts page break dividers between PDF pages.",
+      },
+      {
+        q: "Does PDF to Markdown work on scanned image-only PDFs?",
+        a: "It extracts embedded PDF text layers. For scanned PDFs with no selectable text, run our PDF OCR tool first to create a searchable text layer.",
+      },
+      {
+        q: "Are my confidential technical PDFs uploaded to a server?",
+        a: "No. Conversion runs strictly inside your browser tab without sending files over the network.",
+      },
+      {
+        q: "Is PDF to Markdown free to use?",
+        a: `Yes. Guests receive ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens with zero watermarks.`,
+      },
+    ],
+  },
+
+  "pdf-to-epub": {
+    status: "draft",
+    howToHeading: "How to Convert a PDF to an EPUB 3.0 E-Book Online",
+    intro:
+      `Read long manuscripts, academic articles, and essays comfortably on small e-ink screens without constant zooming using this browser-side pdf to epub converter. Drop any PDF up to ${SITE_FACTS.maxFileSizeLabel}, choose Editable reflowable text or Exact-Visual layout mode, and generate a standard EPUB 3.0 (.epub) e-book with table-of-contents navigation locally.`,
+    steps: [
+      {
+        title: "Upload Your PDF Manuscript or Book",
+        text: `Select a PDF up to ${SITE_FACTS.maxFileSizeLabel} from your device. Parsing and EPUB 3.0 ZIP packaging run completely inside your browser tab.`,
+      },
+      {
+        title: "Pick Editable Reflowable or Exact-Visual Layout",
+        text: "Choose Editable mode so e-readers can resize fonts and reflow paragraphs cleanly, or Exact-Visual mode for illustrated fixed-layout pages.",
+      },
+      {
+        title: "Build Standards-Compliant EPUB 3.0 Package Locally",
+        text: "Your browser generates chapters, table-of-contents navigation, and valid application/epub+zip structure without cloud queues.",
+      },
+      {
+        title: "Download Your .EPUB E-Book",
+        text: "Save the .epub file locally to transfer into Apple Books, Kobo, Calibre, PocketBook, or Send-to-Kindle apps.",
+      },
+    ],
+    whyUse: [
+      "Standards-based EPUB 3.0 with TOC navigation: opens cleanly in Apple Books, Kobo, Calibre, Android readers, and Kindle import workflows.",
+      "Reflowable Editable mode or Exact-Visual mode: adapt prose books for adjustable e-reader font sizes or keep visual pages intact.",
+      `100% client-side conversion up to ${SITE_FACTS.maxFileSizeLabel}: unpublished manuscripts never leave your device, with ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Read Academic Papers & Whitepapers on Kobo or Kindle",
+        text: "Reflow cramped two-column research PDFs into comfortable single-column EPUB chapters with adjustable typography.",
+      },
+      {
+        title: "Preview Self-Published Drafts in Apple Books & Calibre",
+        text: "Test how an exported manuscript PDF reads across mobile phones and tablets before final publishing.",
+      },
+      {
+        title: "Archive Public-Domain Books & Long Essays for Offline E-Readers",
+        text: "Convert lengthy historical PDFs into portable .epub files with built-in chapter navigation.",
+      },
+      {
+        title: "Convert Back to Printable PDF Anytime",
+        text: "Need a fixed-page printable copy from an e-book later? Use our companion EPUB to PDF tool.",
+      },
+    ],
+    faq: [
+      {
+        q: "Which e-readers support the exported EPUB 3.0 files?",
+        a: "Standard EPUB 3.0 (.epub) files work natively in Apple Books, Kobo, Calibre, Google Play Books, PocketBook, and Amazon's Send to Kindle service.",
+      },
+      {
+        q: "Should I pick Editable or Exact-Visual mode for PDF to EPUB?",
+        a: "Choose Editable mode for text-heavy books and essays so you can change font size and margins on your e-reader. Choose Exact-Visual mode for heavily illustrated layouts where page design must stay fixed.",
+      },
+      {
+        q: "Are my manuscripts uploaded to external servers?",
+        a: "No. Everything—from text extraction to EPUB 3.0 packaging—runs locally inside your browser tab.",
+      },
+      {
+        q: "Can it convert DRM-protected PDFs?",
+        a: "No. DRM-locked files cannot be read; standard unprotected PDFs up to 30 MB convert cleanly.",
+      },
+      {
+        q: "Is PDF to EPUB free and watermark-free?",
+        a: `Yes. Guests get ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and signed-in accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens with zero watermarks.`,
+      },
+    ],
+  },
+
+  "pdf-to-svg": {
+    status: "draft",
+    howToHeading: "How to Convert a PDF to Scalable SVG Online",
+    intro:
+      `Bring print diagrams, vector logos, and architectural sheets into Figma, Illustrator, or responsive web pages with this local pdf to svg converter. Load a PDF up to ${SITE_FACTS.maxFileSizeLabel}, switch between Hybrid-Exact fidelity or Pure-Vector-Text SVG output plus 72–300 DPI settings, and export clean .svg files straight from your browser.`,
+    steps: [
+      {
+        title: "Drop Your PDF Artwork Into the Workspace",
+        text: `Select a PDF up to ${SITE_FACTS.maxFileSizeLabel} containing logos, diagrams, charts, or multi-page vector illustrations.`,
+      },
+      {
+        title: "Choose Hybrid-Exact or Pure-Vector-Text SVG Mode",
+        text: "Pick Hybrid-Exact mode for pixel-faithful visual reproduction, or Pure-Vector-Text mode for lightweight editable text and vector shapes.",
+      },
+      {
+        title: "Pick Output Resolution (72, 150, 200, or 300 DPI)",
+        text: "Adjust the DPI setting when raster fallbacks are embedded inside hybrid SVGs so textures and gradients stay crisp.",
+      },
+      {
+        title: "Download Your .SVG File or Multi-Page ZIP",
+        text: "Save a single .svg file directly—or a ZIP archive of numbered SVGs for multi-page PDFs—locally with zero watermarks.",
+      },
+    ],
+    whyUse: [
+      "Dual SVG modes (Hybrid-Exact & Pure-Vector-Text): choose between exact visual matching or lightweight editable SVG text and geometry.",
+      "Resolution control (72–300 DPI) plus multi-page ZIP export: smoothly handle single-page brand marks or multi-page technical sheets.",
+      `Runs strictly in your browser up to ${SITE_FACTS.maxFileSizeLabel}: unreleased design proofs stay on your machine, with ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Import PDF Logos & Brand Sheets Into Figma or Illustrator",
+        text: "Convert single-page PDF brand assets into clean .svg files you can drop directly onto design canvases.",
+      },
+      {
+        title: "Embed Sharp Diagrams & Charts on Retina Websites",
+        text: "Export PDF flowcharts and infographics as scalable SVG markup that stays crisp on high-DPI displays.",
+      },
+      {
+        title: "Extract Selectable Vector Text Layers for Slide Graphics",
+        text: "Use Pure-Vector-Text mode to bring structured diagram labels into vector editors without blurry raster screenshots.",
+      },
+      {
+        title: "Batch-Export Multi-Page PDF Sheets to SVG Archives",
+        text: "Convert multi-page architectural or pattern PDFs into one numbered ZIP of SVG pages locally.",
+      },
+    ],
+    faq: [
+      {
+        q: "What is the difference between Hybrid-Exact and Pure-Vector-Text in PDF to SVG?",
+        a: "Hybrid-Exact preserves exact visual fidelity (combining SVG structure with high-DPI rendering where needed), while Pure-Vector-Text outputs lightweight scalable text and shapes for editing in tools like Figma or Inkscape.",
+      },
+      {
+        q: "Can I open the exported .svg files in Figma, Illustrator, and Inkscape?",
+        a: "Yes. The output uses standards-compliant SVG (image/svg+xml) compatible with modern browsers and vector design apps.",
+      },
+      {
+        q: "Will a scanned photo inside a PDF automatically become traced vector paths?",
+        a: "No. Raster photographs embedded inside a PDF remain bitmap images inside the SVG container; native PDF text and vector drawings convert cleanly.",
+      },
+      {
+        q: "Are my design PDFs uploaded to a server?",
+        a: "No. Conversion executes locally inside your browser tab without remote uploads.",
+      },
+      {
+        q: "Is PDF to SVG free and watermark-free?",
+        a: `Yes. Guests receive ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens with zero watermarks.`,
+      },
+    ],
+  },
+
+  "text-to-pdf": {
+    status: "draft",
+    howToHeading: "How to Convert Plain Text (.TXT / .TEX) to PDF Online",
+    intro:
+      `Package server logs, plain-text notes, LaTeX source files, or structured data dumps into cleanly paginated documents using this local text to pdf converter. Upload .txt, .tex, .latex, .log, .csv, .json, or .xml files (up to ${SITE_FACTS.maxFileSizeLabel}), set page layout and typography locally in your browser, and download a clean PDF with zero watermarks.`,
+    steps: [
+      {
+        title: "Select Your .TXT, .TEX, or Plain-Text File",
+        text: `Upload a .txt, .tex, .latex, .log, .csv, .json, or .xml file (up to ${SITE_FACTS.maxFileSizeLabel}) directly inside your browser tab.`,
+      },
+      {
+        title: "Configure Page Size, Orientation & Margins",
+        text: "Choose A4 or US Letter page dimensions, Portrait or Landscape layout, and readable margins suited to prose or wide log lines.",
+      },
+      {
+        title: "Typeset & Paginate Locally in Your Browser",
+        text: "Your browser wraps long lines cleanly and inserts automatic page breaks without sending private notes or logs to remote servers.",
+      },
+      {
+        title: "Download Your Paginated PDF Document",
+        text: "Save your clean, printable PDF straight to your device with zero watermarks.",
+      },
+    ],
+    whyUse: [
+      "Broad plain-text input support: handles .txt, .tex, .latex, .log, .csv, .json, and .xml source files in one local picker.",
+      "Clean automatic pagination and wrapping: prevents clipped right-hand edges on long server logs, notes, and source listings.",
+      `100% browser-side privacy up to ${SITE_FACTS.maxFileSizeLabel}: sensitive logs and config snippets never leave your machine, with ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Archive Audit Logs, Config Files & Incident Timelines",
+        text: "Turn raw .log, .json, or .xml exports into fixed, printable PDF attachments for compliance reviews and ticket handoffs.",
+      },
+      {
+        title: "Print Plain-Text Drafts, Meeting Notes & Checklists",
+        text: "Convert simple Notepad or macOS TextEdit .txt notes into neat A4 or Letter PDFs that look identical on every device.",
+      },
+      {
+        title: "Share Plain-Text Receipts & Legacy System Reports",
+        text: "Wrap fixed-width ERP or terminal text reports into clean PDF pages for clients and accounting teams.",
+      },
+      {
+        title: "Convert Formatted Markdown When You Need Headings & Tables",
+        text: "If your source file uses Markdown syntax (# headings, tables, code fences), use our dedicated Markdown to PDF converter.",
+      },
+    ],
+    faq: [
+      {
+        q: "Which text file extensions does Text to PDF accept?",
+        a: `It accepts .txt, .tex, .latex, .log, .csv, .json, and .xml plain-text files up to ${SITE_FACTS.maxFileSizeLabel} locally in your browser.`,
+      },
+      {
+        q: "Does Text to PDF compile full TeX/LaTeX packages like pdflatex?",
+        a: "It typesets .txt and .tex source text cleanly into paginated PDF pages inside your browser; complex LaTeX macro packages and custom bibliography engines still require a local TeX distribution.",
+      },
+      {
+        q: "Are my log files or notes uploaded to a server?",
+        a: "No. Reading and PDF generation execute strictly inside your browser tab on your device.",
+      },
+      {
+        q: "Will long lines get cut off at the right margin?",
+        a: "No. The local layout builder wraps long lines cleanly within your selected page margins and paginates automatically.",
+      },
+      {
+        q: "Is Text to PDF free and watermark-free?",
+        a: `Yes. Guests get ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free signed-in accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens with zero watermarks.`,
+      },
+    ],
+  },
+
+  "markdown-to-pdf": {
+    status: "draft",
+    howToHeading: "How to Convert Markdown (.MD) to PDF Online",
+    intro:
+      `Turn GitHub READMEs, architecture specs, and Obsidian notes into polished, shareable documents with this local markdown to pdf converter. Upload any .md, .markdown, or .txt file (up to ${SITE_FACTS.maxFileSizeLabel}), render GitHub-Flavored Markdown headings, tables, fenced code blocks, lists, and blockquotes right in your tab, and save a crisp PDF with zero uploads.`,
+    steps: [
+      {
+        title: "Upload Your .MD or .Markdown File",
+        text: `Select a .md, .markdown, or .txt file (up to ${SITE_FACTS.maxFileSizeLabel}) from your device. Parsing stays strictly inside your browser.`,
+      },
+      {
+        title: "Choose Page Size, Margins & Layout Preferences",
+        text: "Configure A4 or Letter sizing, orientation, and spacing so code blocks and Markdown tables fit comfortably across pages.",
+      },
+      {
+        title: "Render GFM Headings, Code Fences & Tables Locally",
+        text: "The browser parser formats headings, bold/italic text, ordered and bullet lists, blockquotes, pipe tables, and fenced code blocks cleanly.",
+      },
+      {
+        title: "Download Your Typeset PDF",
+        text: "Export the finished PDF straight to your computer with zero watermarks and zero server uploads.",
+      },
+    ],
+    whyUse: [
+      "Full GitHub-Flavored Markdown rendering: neatly styles headings, tables, fenced code blocks, lists, and blockquotes without installing Pandoc or headless Chrome.",
+      "Zero cloud upload for private repositories: internal RFCs, design docs, and proprietary READMEs render strictly in your browser tab.",
+      `Clear limits up to ${SITE_FACTS.maxFileSizeLabel}: export watermark-free PDFs with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Export GitHub READMEs & Technical Proposals for Stakeholders",
+        text: "Share clean PDF versions of repository documentation and engineering RFCs with non-technical clients who don't use Git.",
+      },
+      {
+        title: "Print Study Guides & Notes Written in Obsidian or VS Code",
+        text: "Turn structured Markdown study sheets with code snippets and summary tables into crisp printable PDFs.",
+      },
+      {
+        title: "Create Deliverable Changelogs & Release Notes",
+        text: "Format CHANGELOG.md files into clean PDF handoff documents for enterprise release approvals.",
+      },
+      {
+        title: "Combine With Add Page Numbers or Protect PDF",
+        text: "After exporting your Markdown to PDF, add footers with Add Page Numbers or lock distribution with Password Protect PDF.",
+      },
+    ],
+    faq: [
+      {
+        q: "Which Markdown elements does Markdown to PDF support?",
+        a: "It renders GitHub-Flavored Markdown including H1–H6 headings, paragraphs, bold/italic inline styles, bulleted and numbered lists, pipe tables, blockquotes, and fenced code blocks.",
+      },
+      {
+        q: "Which file extensions are accepted?",
+        a: `You can upload .md, .markdown, and .txt files up to ${SITE_FACTS.maxFileSizeLabel} directly in your browser.`,
+      },
+      {
+        q: "Are my private technical docs sent to a server?",
+        a: "No. Markdown parsing and PDF layout building run 100% locally inside your browser tab.",
+      },
+      {
+        q: "Can I convert a PDF back into Markdown later?",
+        a: "Yes. Use our companion PDF to Markdown converter to extract headings, lists, and tables from a PDF into clean .md syntax.",
+      },
+      {
+        q: "Is Markdown to PDF free and watermark-free?",
+        a: `Yes. Guests receive ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens with zero watermarks.`,
+      },
+    ],
+  },
+
+  "epub-to-pdf": {
+    status: "draft",
+    howToHeading: "How to Convert an EPUB E-Book to PDF Online",
+    intro:
+      `Turn DRM-free digital books into printable, fixed-page documents for highlighting, desktop review, or physical binding with this local epub to pdf converter. Drop any .epub file up to ${SITE_FACTS.maxFileSizeLabel} into your browser to extract chapters in spine reading order with cover metadata and clean pagination—completely on your device.`,
+    steps: [
+      {
+        title: "Select Your DRM-Free .EPUB E-Book",
+        text: `Upload an unprotected .epub file (up to ${SITE_FACTS.maxFileSizeLabel}). Archive unpacking and chapter parsing run locally inside your browser tab.`,
+      },
+      {
+        title: "Pick Page Size, Margins & Orientation",
+        text: "Choose A4 or US Letter page size and comfortable margins for desktop reading, annotation, or two-sided printing.",
+      },
+      {
+        title: "Parse Spine Chapters & Metadata Locally",
+        text: "The browser engine reads the EPUB spine in exact chapter order along with cover metadata and lays out paginated PDF pages.",
+      },
+      {
+        title: "Download Your Printable PDF Book",
+        text: "Save the generated PDF directly to your device with zero watermarks and zero cloud storage.",
+      },
+    ],
+    whyUse: [
+      "Exact spine-order chapter extraction: follows the EPUB OPF spine manifest so chapters, frontmatter, and appendices stay in proper reading order.",
+      "Fixed-page output ready for markup & printing: annotate chapters in any PDF reader or print clean study copies on A4 or Letter paper.",
+      `100% browser-side privacy up to ${SITE_FACTS.maxFileSizeLabel}: DRM-free e-books and draft manuscripts convert locally, with ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Print DRM-Free Technical E-Books & Study Guides",
+        text: "Convert open-source programming books and course readers from .epub into clean paginated PDFs for physical printing.",
+      },
+      {
+        title: "Highlight & Annotate Chapters in Desktop PDF Tools",
+        text: "Move an e-book into fixed PDF pages so you can add margin notes with Annotate PDF or Apple Preview.",
+      },
+      {
+        title: "Share Beta-Reader Manuscripts Without Requiring an E-Reader App",
+        text: "Turn an author-exported .epub draft into a universal PDF reviewers can open on any laptop or phone.",
+      },
+      {
+        title: "Extract Only Specific Chapters After Conversion",
+        text: "Run the resulting PDF through Extract Pages From PDF to pull out a single chapter for class distribution.",
+      },
+    ],
+    faq: [
+      {
+        q: "Does EPUB to PDF work on DRM-protected Kindle or Adobe Digital Editions books?",
+        a: "No. Only DRM-free .epub files can be read and converted. DRM-encrypted store purchases cannot be decrypted by this tool.",
+      },
+      {
+        q: "Does it keep chapters in the book's original reading order?",
+        a: "Yes. The converter reads the EPUB package spine manifest to extract and paginate chapters in their intended reading order along with cover metadata.",
+      },
+      {
+        q: "Are my .epub files uploaded to bg.tools servers?",
+        a: "No. Unpacking the EPUB container and building the PDF run strictly inside your browser tab.",
+      },
+      {
+        q: "What is the maximum .epub file size supported?",
+        a: `You can convert DRM-free .epub files up to ${SITE_FACTS.maxFileSizeLabel} directly in your browser.`,
+      },
+      {
+        q: "Is EPUB to PDF free and watermark-free?",
+        a: `Yes. Guests get ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free accounts get ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens with zero watermarks.`,
+      },
+    ],
+  },
+
+  "rotate-pdf-pages": {
+    status: "draft",
+    howToHeading: "How to Rotate PDF Pages Permanently Online",
+    intro:
+      `Fix upside-down scanner batches, sideways landscape tables, or mixed-orientation contracts permanently when you rotate pdf pages locally in your browser. Load any PDF up to ${SITE_FACTS.maxFileSizeLabel}, spin individual thumbnails or rotate All, Odd, Even, or Current pages by 90°, 180°, or 270°, and save a lossless PDF whose upright orientation sticks in every viewer.`,
+    steps: [
+      {
+        title: "Open Your PDF in the Thumbnail Workspace",
+        text: `Upload a PDF up to ${SITE_FACTS.maxFileSizeLabel}. Every page renders locally in your browser so you can spot sideways or inverted sheets at a glance.`,
+      },
+      {
+        title: "Rotate Individual Pages or Choose a Batch Scope",
+        text: "Click per-page rotate controls on specific sideways pages, or apply 90°, 180°, or 270° rotation uniformly across All, Odd, Even, or Current pages.",
+      },
+      {
+        title: "Verify Upright Alignment in the Live Preview",
+        text: "Check that every portrait and landscape page reads upright before saving—rotation updates native PDF page metadata without re-compressing images.",
+      },
+      {
+        title: "Download Your Permanently Rotated PDF",
+        text: "Save the corrected PDF immediately to your device with zero watermarks and preserved text searchability.",
+      },
+    ],
+    whyUse: [
+      "Per-page and batch rotation scopes: rotate individual thumbnails by custom angles or apply 90°, 180°, or 270° across All, Odd, Even, or Current pages.",
+      "Lossless native PDF rotation via pdf-lib: updates page rotation metadata directly so text stays selectable and embedded photos never lose sharpness.",
+      `100% browser-side privacy up to ${SITE_FACTS.maxFileSizeLabel}: scanned IDs and contracts never leave your machine, with ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Fix Upside-Down Duplex Office Scans",
+        text: "Select Even pages and apply 180° rotation in one click when a double-sided office scanner flips every back page upside down.",
+      },
+      {
+        title: "Turn Sideways Landscape Financial Tables Upright",
+        text: "Rotate just pages 7 and 8 by 90° while keeping the rest of your portrait annual report untouched.",
+      },
+      {
+        title: "Correct Phone-Captured Receipts & Forms Before Filing",
+        text: "Permanently save portrait orientation so accountants and HR portals don't have to rotate pages every time they open the file.",
+      },
+      {
+        title: "Combine Rotation With Reordering or Page Deletion",
+        text: "Need to drag pages into a new order at the same time? Open our companion Rearrange PDF Pages workspace.",
+      },
+    ],
+    faq: [
+      {
+        q: "Does rotating a PDF save the new orientation permanently?",
+        a: "Yes. Unlike temporary viewer rotation buttons, this tool writes the updated 90°, 180°, or 270° rotation directly into the PDF file so it opens upright in Chrome, Acrobat, Preview, and mobile viewers.",
+      },
+      {
+        q: "Can I rotate only specific pages or just odd/even pages?",
+        a: "Yes. You can rotate individual pages independently using per-page controls, or apply a uniform 90°, 180°, or 270° turn to All, Odd, Even, or Current pages.",
+      },
+      {
+        q: "Does rotating a PDF lower image quality or break selectable text?",
+        a: "No. Rotation updates each page's native PDF rotation attribute losslessly via pdf-lib—text remains selectable and images are not re-compressed.",
+      },
+      {
+        q: "Are my PDFs uploaded to a server?",
+        a: "No. Thumbnail previews and PDF saving run strictly inside your browser tab on your device.",
+      },
+      {
+        q: "Is Rotate PDF free and watermark-free?",
+        a: `Yes. Guests get ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free signed-in accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens with zero watermarks.`,
+      },
+    ],
+  },
+
+  "rearrange-pdf-pages": {
+    status: "draft",
+    howToHeading: "How to Rearrange PDF Pages Online",
+    intro:
+      `Put out-of-order scans, appendix sheets, and presentation slides back into the exact sequence you need when you rearrange pdf pages visually in your browser. Load a PDF up to ${SITE_FACTS.maxFileSizeLabel}, drag page thumbnails into place—and duplicate, rotate, delete, or insert blank separator pages as needed—then save a clean PDF locally while keeping document metadata intact.`,
+    steps: [
+      {
+        title: "Upload Your Multi-Page PDF",
+        text: `Drop a PDF up to ${SITE_FACTS.maxFileSizeLabel} into your browser tab to generate an interactive thumbnail grid of every page locally.`,
+      },
+      {
+        title: "Drag & Drop Pages Into Your Desired Sequence",
+        text: "Grab any page thumbnail and move it to its new position to reorganize chapters, move cover sheets, or fix shuffled scan stacks.",
+      },
+      {
+        title: "Optional: Duplicate, Rotate, Delete, or Insert Blank Pages",
+        text: "Fine-tune your deck in the same pass by duplicating key pages, rotating sideways sheets, removing unwanted pages, or inserting blank divider pages.",
+      },
+      {
+        title: "Download Your Reordered PDF",
+        text: "Export the rebuilt PDF directly from your browser with preserved Title, Author, and Subject metadata and zero watermarks.",
+      },
+    ],
+    whyUse: [
+      "Complete page organizer in one visual grid: reorder by drag-and-drop plus duplicate, rotate, delete, or insert blank pages matching your document's page size.",
+      "Lossless page copying with metadata preserved: copies native PDF page objects via pdf-lib without rasterizing text or degrading embedded graphics.",
+      `Private browser-side editing up to ${SITE_FACTS.maxFileSizeLabel}: client binders and legal exhibits stay on your device, with ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Fix Shuffled Multi-Page Scanner Outputs",
+        text: "Drag mis-fed paper scans back into proper chronological order without re-scanning the entire stack.",
+      },
+      {
+        title: "Move Executive Summaries & Cover Pages to the Front",
+        text: "Reorganize merged project reports by pulling summary sheets ahead of technical appendices.",
+      },
+      {
+        title: "Insert Blank Backing Pages for Duplex Book Printing",
+        text: "Drop blank separator pages before new chapters so every section starts cleanly on a right-hand printed page.",
+      },
+      {
+        title: "Duplicate Template Forms Inside One Packet",
+        text: "Clone a reusable checklist or inspection sheet multiple times inside one PDF before printing.",
+      },
+    ],
+    faq: [
+      {
+        q: "Can I also rotate, delete, duplicate, or insert blank pages while rearranging?",
+        a: "Yes. The Rearrange PDF Pages engine supports drag-and-drop reordering, per-page rotation, duplication, page removal, and inserting blank pages sized to match your document.",
+      },
+      {
+        q: "Does rearranging pages reduce PDF text or image quality?",
+        a: "No. Pages are copied losslessly at the PDF object level using pdf-lib, preserving crisp vector text, links, and original Title/Author/Subject metadata.",
+      },
+      {
+        q: "Are my PDFs uploaded to bg.tools servers?",
+        a: "No. All thumbnail rendering and PDF assembly happen locally inside your browser tab.",
+      },
+      {
+        q: "What if I want to combine pages from two different PDF files?",
+        a: "Combine the files first using Merge PDF, then reorder individual pages here if needed.",
+      },
+      {
+        q: "Is Rearrange PDF Pages free and watermark-free?",
+        a: `Yes. Guests receive ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens with zero watermarks.`,
+      },
+    ],
+  },
+
+  "remove-pdf-pages": {
+    status: "draft",
+    howToHeading: "How to Delete Pages From a PDF Online",
+    intro:
+      `Strip out accidental blank scans, outdated cover letters, or confidential internal pages cleanly when you delete pages from pdf files locally in your browser. Open any PDF up to ${SITE_FACTS.maxFileSizeLabel}, click the unwanted thumbnails to mark them for removal (leaving at least one page), and save a trimmed lossless PDF with zero server uploads.`,
+    steps: [
+      {
+        title: "Load Your PDF Document Locally",
+        text: `Upload a PDF up to ${SITE_FACTS.maxFileSizeLabel} directly inside your browser tab to preview every page thumbnail.`,
+      },
+      {
+        title: "Click the Pages You Want to Delete",
+        text: "Select individual blank sheets, duplicate scans, or unneeded appendix pages in the visual grid (at least 1 page must remain in the document).",
+      },
+      {
+        title: "Review Remaining Pages Before Saving",
+        text: "Verify the updated page count and remaining sequence before rebuilding the trimmed PDF losslessly in browser memory.",
+      },
+      {
+        title: "Download Your Trimmed PDF",
+        text: "Save the cleaned PDF straight to your device with preserved document metadata and zero watermarks.",
+      },
+    ],
+    whyUse: [
+      "Visual thumbnail selection prevents accidental cuts: inspect every page before marking blank, duplicate, or sensitive pages for deletion.",
+      "Lossless pdf-lib reconstruction: copies kept pages directly without re-encoding text or embedded images, while preserving Title, Author, and Subject metadata.",
+      `100% browser-side privacy up to ${SITE_FACTS.maxFileSizeLabel}: remove confidential internal sheets before emailing clients, with ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Remove Blank Back-Side Pages From Duplex Scans",
+        text: "Clean up multi-page office scans by clicking out empty reverse pages before archiving or emailing.",
+      },
+      {
+        title: "Strip Internal Pricing Notes Before Sharing Client Proposals",
+        text: "Delete internal-only worksheets or draft cover sheets locally so clients receive only the final pages.",
+      },
+      {
+        title: "Trim Trailing Terms & Boilerplate Pages From Statements",
+        text: "Cut redundant instruction pages from bank statements, travel bookings, or utility bills before expense filing.",
+      },
+      {
+        title: "Pull Out Kept Pages Instead With Extract Pages From PDF",
+        text: "If you want to keep only 2 pages out of a 100-page manual, our companion Extract Pages From PDF tool is even faster.",
+      },
+    ],
+    faq: [
+      {
+        q: "Does deleting pages modify or compress the remaining PDF pages?",
+        a: "No. The kept pages are copied directly into a new PDF document via pdf-lib without rasterizing text or re-compressing embedded images.",
+      },
+      {
+        q: "Can I delete all pages from a PDF?",
+        a: "No. A valid PDF requires at least 1 remaining page, so the tool prevents deleting every page in the document.",
+      },
+      {
+        q: "Are my confidential PDFs uploaded to a server when I remove pages?",
+        a: "No. Page inspection and PDF rebuilding run strictly inside your browser tab on your device.",
+      },
+      {
+        q: "What is the difference between Delete Pages From PDF and Extract Pages From PDF?",
+        a: "Delete Pages removes the pages you select and keeps everything else; Extract Pages keeps only the pages you select (into one combined PDF or separate 1-page PDFs).",
+      },
+      {
+        q: "Is Delete Pages From PDF free and watermark-free?",
+        a: `Yes. Guests get ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free accounts get ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens with zero watermarks.`,
+      },
+    ],
+  },
+
+  "extract-pdf-pages": {
+    status: "draft",
+    howToHeading: "How to Extract Pages From a PDF Online",
+    intro:
+      `Pull a single signed signature page, one tax schedule, or a hand-picked chapter out of a bulky binder when you extract pages from pdf files locally in your browser. Load any PDF up to ${SITE_FACTS.maxFileSizeLabel}, pick individual thumbnails or custom page ranges, and export them either as one combined standalone PDF or as separate 1-page PDF files with zero uploads.`,
+    steps: [
+      {
+        title: "Upload Your Source PDF File",
+        text: `Drop a PDF up to ${SITE_FACTS.maxFileSizeLabel} into your browser tab to inspect page thumbnails locally without uploading sensitive files.`,
+      },
+      {
+        title: "Select Individual Pages or Custom Page Ranges",
+        text: "Click the specific pages you want to pull out—or enter page ranges (such as 1, 3–5, 9)—for exact selection.",
+      },
+      {
+        title: "Choose Combined PDF or Separate 1-Page Files",
+        text: "Save all selected pages together in a single standalone PDF, or export each extracted page as its own individual 1-page PDF file.",
+      },
+      {
+        title: "Download Your Extracted PDF Output",
+        text: "Save your clean extracted PDF (or separate page files) directly to your device with zero watermarks.",
+      },
+    ],
+    whyUse: [
+      "Two export options built in: bundle selected pages into one clean PDF or export every chosen page as its own standalone 1-page PDF.",
+      "Lossless native page extraction via pdf-lib: keeps sharp vector typography, links, and Title/Author/Subject metadata untouched.",
+      `100% browser-side privacy up to ${SITE_FACTS.maxFileSizeLabel}: pull sensitive clauses from multi-page contracts locally, with ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Pull Only the Signed Signature Page Out of a 40-Page Contract",
+        text: "Extract page 39 cleanly as a lightweight standalone PDF for compliance archiving without emailing the whole agreement.",
+      },
+      {
+        title: "Separate Individual Invoices From a Monthly Billing Packet",
+        text: "Export each selected invoice page as its own standalone 1-page PDF file ready for per-vendor bookkeeping folders.",
+      },
+      {
+        title: "Share One Chapter or Worksheet From a Course Textbook",
+        text: "Select a specific chapter page range and save a focused study PDF for students or teammates.",
+      },
+      {
+        title: "Need Embedded Photos Instead of Pages?",
+        text: "To pull raw JPG/PNG photographs out of a PDF brochure, use our companion Extract PDF Images tool.",
+      },
+    ],
+    faq: [
+      {
+        q: "Can I extract pages as one combined PDF or as individual single-page PDFs?",
+        a: "Yes. Both modes are supported: you can save all selected pages together inside one new PDF, or export each selected page as its own standalone 1-page PDF.",
+      },
+      {
+        q: "Does extracting pages reduce text clarity or image quality?",
+        a: "No. Pages are copied losslessly at the PDF object level using pdf-lib, preserving original text searchability and graphic resolution.",
+      },
+      {
+        q: "Are my PDFs uploaded to bg.tools servers?",
+        a: "No. Page previewing and extraction run strictly inside your browser tab on your device.",
+      },
+      {
+        q: "How is Extract Pages From PDF different from Split PDF?",
+        a: "Split PDF divides an entire document at break points or fixed intervals, while Extract Pages lets you cherry-pick exact non-contiguous pages (like pages 2, 5, and 11) to save.",
+      },
+      {
+        q: "Is Extract Pages From PDF free and watermark-free?",
+        a: `Yes. Guests receive ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens with zero watermarks.`,
+      },
+    ],
+  },
+
+  "protect-pdf": {
+    status: "draft",
+    howToHeading: "How to Password Protect a PDF Online",
+    intro:
+      `Add an open password and basic print/copy permissions before emailing salary slips, tax filings, or client drafts when you password protect pdf files locally in your browser. Upload a PDF up to ${SITE_FACTS.maxFileSizeLabel}, set a user password (plus optional owner password and Allow Printing / Allow Copying toggles), and apply ISO 32000-1 128-bit RC4 PDF encryption right inside your tab—neither your file nor your password is ever sent to a server.`,
+    steps: [
+      {
+        title: "Load Your PDF Locally in Your Browser",
+        text: `Select a PDF up to ${SITE_FACTS.maxFileSizeLabel} from your device. Both the PDF bytes and your password stay strictly inside local browser memory.`,
+      },
+      {
+        title: "Set Your User Open Password (and Optional Owner Password)",
+        text: "Type a strong user password required to open the file—or use our built-in random key generator—and optionally define a separate owner password.",
+      },
+      {
+        title: "Configure Printing & Copying Permission Checkboxes",
+        text: "Toggle Allow Printing and Allow Copying according to how recipients should interact with the document in standard PDF viewers.",
+      },
+      {
+        title: "Encrypt Locally & Download Protected PDF",
+        text: "Your browser applies ISO 32000-1 128-bit RC4 PDF encryption and downloads the password-protected PDF straight to your device with zero watermarks.",
+      },
+    ],
+    whyUse: [
+      "100% client-side encryption in your browser tab: neither your PDF document nor the password you type is ever uploaded, transmitted, or logged on bg.tools servers.",
+      "Standard ISO 32000-1 128-bit RC4 PDF encryption with permission flags: compatible with Adobe Acrobat, Chrome, Edge, macOS Preview, and mobile PDF viewers.",
+      `Clear limits up to ${SITE_FACTS.maxFileSizeLabel}: lock payslips and contracts watermark-free with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Require a Password Before Opening Emailed Payslips & Tax Returns",
+        text: "Add a user open password locally so sensitive HR or accounting PDFs prompt for credentials before displaying content.",
+      },
+      {
+        title: "Share Client Proposals With Print & Copy Permission Flags",
+        text: "Set an owner password alongside printing and text-copying toggles for standard PDF viewer restrictions.",
+      },
+      {
+        title: "Protect Scanned ID Copies Sent to Banks or Landlords",
+        text: "Encrypt personal document bundles right inside your browser tab before attaching them to an email, then share the password via a separate channel.",
+      },
+      {
+        title: "Remove the Password Later When No Longer Needed",
+        text: "Whenever you need an unlocked archive copy and still have the password, open our companion Unlock PDF tool.",
+      },
+    ],
+    faq: [
+      {
+        q: "Where does PDF encryption happen—are my file or password sent to a server?",
+        a: "Encryption runs strictly locally inside your browser tab using client-side JavaScript. Neither your PDF nor your password is ever uploaded to or logged by bg.tools servers.",
+      },
+      {
+        q: "What encryption standard does Password Protect PDF use?",
+        a: "It applies standard ISO 32000-1 128-bit RC4 PDF encryption with user/owner passwords and standard Allow Printing and Allow Copying permission flags. For regulatory or high-assurance workflows requiring AES-256, use a dedicated desktop PDF suite.",
+      },
+      {
+        q: "Can bg.tools recover my PDF if I forget the password?",
+        a: "No. Because your password never leaves your browser, we have no way to recover or reset it. Always store the password safely in a password manager before closing the tab.",
+      },
+      {
+        q: "Will every PDF viewer enforce the Allow Printing and Allow Copying flags?",
+        a: "Standard viewers such as Adobe Acrobat and major browsers honor standard PDF permission flags, though third-party tools may ignore owner-only restrictions if no user open password is set.",
+      },
+      {
+        q: "Is Password Protect PDF free and watermark-free?",
+        a: `Yes. Guests receive ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free signed-in accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens with zero watermarks.`,
+      },
+    ],
+  },
+
+  "unlock-pdf": {
+    status: "draft",
+    howToHeading: "How to Unlock a Password-Protected PDF Online",
+    intro:
+      `Remove repetitive password prompts from bank statements, utility bills, or contracts you are authorized to access when you unlock pdf files locally in your browser. Load your PDF up to ${SITE_FACTS.maxFileSizeLabel}, enter the known document password to decrypt RC4-40, RC4-128, AES-128, or AES-256 protection inside your tab, and download a clean unencrypted PDF without uploading your file or password.`,
+    steps: [
+      {
+        title: "Select Your Protected PDF Locally",
+        text: `Upload a password-protected or permission-restricted PDF (up to ${SITE_FACTS.maxFileSizeLabel}). All decryption runs locally inside your browser tab.`,
+      },
+      {
+        title: "Enter the Known Document Password",
+        text: "Type the valid password for the PDF when prompted. Unlock PDF verifies authorization locally and does not crack or brute-force unknown passwords.",
+      },
+      {
+        title: "Decrypt & Rebuild an Unencrypted PDF in Browser Memory",
+        text: "Your browser decrypts supported RC4-40, RC4-128, AES-128, and AES-256 PDFs via pdfjs-dist and rebuilds a brand-new unencrypted PDF (rebuilding unencrypted files losslessly, or reconstructing encrypted pages at 2× crisp resolution).",
+      },
+      {
+        title: "Download Your Unlocked PDF",
+        text: "Save the password-free PDF directly to your device ready for archiving, printing, or merging with zero watermarks.",
+      },
+    ],
+    whyUse: [
+      "100% local browser decryption: your sensitive statements and known password never leave your device or touch bg.tools servers.",
+      "Supports standard RC4-40, RC4-128, AES-128, and AES-256 PDFs (with the valid password): removes open passwords cleanly for everyday filing.",
+      `Transparent limits up to ${SITE_FACTS.maxFileSizeLabel}: unlock authorized files watermark-free with ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Remove Repetitive Passwords From Monthly Bank & Credit Card Statements",
+        text: "Enter your statement password once locally to save an unlocked copy into your encrypted personal tax or bookkeeping folder.",
+      },
+      {
+        title: "Prepare Authorized Protected PDFs for Merging or Splitting",
+        text: "Unlock a password-gated appendix locally first so you can combine it cleanly inside Merge PDF or Extract Pages.",
+      },
+      {
+        title: "Save Permanent Unlocked Copies of Payslips & Insurance Policies",
+        text: "Stop typing your date of birth or policy ID every time you open your own archived documents.",
+      },
+      {
+        title: "Re-Lock With a New Password When Sharing Externally",
+        text: "Need a fresh recipient password afterward? Open our companion Password Protect PDF tool locally.",
+      },
+    ],
+    faq: [
+      {
+        q: "Can Unlock PDF open a file if I don't know the password?",
+        a: "No. For user-password-protected PDFs, you must enter the valid password. This tool decrypts authorized files locally and does not attempt password cracking or brute-forcing.",
+      },
+      {
+        q: "Where are my PDF and password processed?",
+        a: "Strictly locally inside your browser tab via client-side pdfjs-dist and pdf-lib. Neither your file nor your password is ever uploaded to or logged by bg.tools servers.",
+      },
+      {
+        q: "Which PDF encryption formats can Unlock PDF decrypt (with the known password)?",
+        a: "It supports standard RC4-40, RC4-128, AES-128, and AES-256 encrypted PDFs when you provide the valid password.",
+      },
+      {
+        q: "Will text remain selectable after unlocking a password-encrypted PDF?",
+        a: "Unencrypted files are rebuilt losslessly as native vector PDFs; password-encrypted PDFs are decrypted and reconstructed as crisp 2× rendered pages in the new unlocked PDF, so text selection may be flattened on those files.",
+      },
+      {
+        q: "Is Unlock PDF free and watermark-free?",
+        a: `Yes. Guests receive ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens with zero watermarks.`,
+      },
+    ],
+  },
+
+  "compare-pdfs": {
+    status: "draft",
+    howToHeading: "How to Compare Two PDF Files Side by Side Online",
+    intro:
+      `Catch subtle contract edits, revised invoice totals, or shifted page layouts before signing when you compare pdf files directly inside your browser. Load two PDF versions (up to ${SITE_FACTS.maxFileSizeLabel} each), run combined Text + Visual diffing with word-level LCS highlights, visual difference heatmaps (Low/Medium/High sensitivity), and ignore-case/whitespace/punctuation filters, then export a structured PDF comparison report, CSV, or TXT log locally.`,
+    steps: [
+      {
+        title: "Load Original (File A) and Revised (File B) PDFs",
+        text: `Select both PDF versions (up to ${SITE_FACTS.maxFileSizeLabel} each) directly in your browser tab. Confidential legal and financial drafts stay 100% on your device.`,
+      },
+      {
+        title: "Choose Text, Visual, or Combined Diff Mode & Filters",
+        text: "Run Both Text & Visual diffing (or either mode individually), set Visual Sensitivity (Low, Medium, High), and toggle Ignore Case, Ignore Whitespace, or Ignore Punctuation.",
+      },
+      {
+        title: "Inspect Page-by-Page Text Changes & Visual Heatmaps",
+        text: "Review line-aligned and word-level additions, removals, and edits alongside pixel-level visual layout diff overlays and extracted AcroForm field values.",
+      },
+      {
+        title: "Export a PDF Comparison Report, CSV, or TXT Log",
+        text: "Download a structured PDF comparison report with summary metrics, page matrix, change log, and visual snapshots—or export CSV/TXT locally.",
+      },
+    ],
+    whyUse: [
+      "Text + Visual + AcroForm comparison in one browser workspace: combines word-level LCS text diffs with pixel-level visual heatmaps (Low/Medium/High sensitivity) and form-field extraction.",
+      "Noise-reduction filters and audit exports: toggle Ignore Case, Ignore Whitespace, or Ignore Punctuation, then download a PDF Comparison Report, CSV, or TXT summary.",
+      `100% browser-side privacy up to ${SITE_FACTS.maxFileSizeLabel} per file: confidential contract redlines never leave your machine, with ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Audit Contract Redlines & Vendor Agreements Before Signing",
+        text: "Spot quietly added or removed words, altered dates, and changed fee figures between draft v1 and final v2 locally.",
+      },
+      {
+        title: "Verify Print Proofs & Packaging Layout Revisions",
+        text: "Switch to Visual or Both mode with High sensitivity to catch shifted logos, missing icons, or font-wrap changes between design proofs.",
+      },
+      {
+        title: "Check Filled Form Values Across Revised Submissions",
+        text: "Inspect differences in interactive AcroForm fields and annotations across updated application PDFs.",
+      },
+      {
+        title: "Archive a Shareable PDF Diff Report for Compliance Review",
+        text: "Export the executive PDF comparison report or CSV change list to document exactly what changed between policy revisions.",
+      },
+    ],
+    faq: [
+      {
+        q: "Does Compare PDFs check both text changes and visual layout shifts?",
+        a: "Yes. You can run Both mode (text + visual), Text-only word-level LCS diffing, or Visual-only pixel heatmap comparison with Low, Medium, or High sensitivity.",
+      },
+      {
+        q: "Can I ignore harmless formatting differences like extra spaces or capitalization?",
+        a: "Yes. Toggle Ignore Whitespace, Ignore Case, and Ignore Punctuation before comparing so real wording changes stand out clearly.",
+      },
+      {
+        q: "What report formats can I download after comparing two PDFs?",
+        a: "You can export a structured PDF Comparison Report (with summary stats, page matrix, change log, and visual snapshots) as well as CSV or plain TXT logs.",
+      },
+      {
+        q: "Are my confidential contracts uploaded to a server during comparison?",
+        a: "No. Text extraction, visual rendering, diff computation, and report generation all run strictly inside your browser tab.",
+      },
+      {
+        q: "Is Compare PDFs free and watermark-free?",
+        a: `Yes. Guests get ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free accounts get ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens with zero watermarks.`,
+      },
+    ],
+  },
+
+  "add-watermark-pdf": {
+    status: "draft",
+    howToHeading: "How to Add a Watermark to a PDF Online",
+    intro:
+      `Mark draft contracts, confidential board packs, or branded handouts clearly before distribution when you add watermark to pdf files locally in your browser. Upload a PDF up to ${SITE_FACTS.maxFileSizeLabel}, switch between custom Text stamps (6 standard PDF fonts) or PNG/JPG/WebP/SVG Logo overlays, tune opacity, angle, tiled mosaic spacing, and All/Odd/Even/Custom page ranges, and download cleanly with zero server uploads.`,
+    steps: [
+      {
+        title: "Open Your PDF Locally in Your Browser",
+        text: `Upload a PDF up to ${SITE_FACTS.maxFileSizeLabel} into your browser tab. Every page stays strictly on your device throughout stamping.`,
+      },
+      {
+        title: "Choose Text Stamp or Image Logo Mode",
+        text: "Type custom wording like DRAFT or CONFIDENTIAL (choosing from Helvetica, Times, or Courier fonts and hex color) or upload a transparent PNG, JPG, WebP, or SVG logo.",
+      },
+      {
+        title: "Configure Placement, Tiling, Opacity, Angle & Page Range",
+        text: "Pick Center, any of the 8 corners/edges, or Tiled Mosaic mode; dial in opacity (5%–100%), rotation (-180° to 180°), margins, and All, Odd, Even, or Custom pages.",
+      },
+      {
+        title: "Download Your Watermarked PDF",
+        text: "Export the finished PDF directly to your computer with only your chosen watermark and zero bg.tools branding.",
+      },
+    ],
+    whyUse: [
+      "Both Text and Logo overlays plus Tiled Mosaic mode: stamp 6 standard PDF fonts or transparent PNG/SVG logos in 10 placement presets (including full-page tiling).",
+      "Granular page-range and visual controls: target All, Odd, Even, or Custom page numbers with exact opacity (5%–100%), rotation angle (-180° to 180°), and margin tuning.",
+      `100% browser-side execution up to ${SITE_FACTS.maxFileSizeLabel}: confidential drafts never leave your device, with ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Stamp DRAFT or CONFIDENTIAL Across Unapproved Contracts",
+        text: "Apply a subtle diagonal 35% opacity text stamp across every page of draft agreements before external review.",
+      },
+      {
+        title: "Brand Client Proposals & Training Handouts With a Logo",
+        text: "Switch to Image mode and stamp a semi-transparent company PNG or SVG logo cleanly in the corner or center of selected pages.",
+      },
+      {
+        title: "Apply Full-Page Tiled Watermarks on Paid Course E-Books",
+        text: "Enable Tiled mode with custom spacing to repeat subtle attribution text across every sheet of downloadable study materials.",
+      },
+      {
+        title: "Skip the Cover Page With Custom Page Ranges",
+        text: "Use Custom page selection (such as pages 2–20) so your document cover stays clean while all interior pages carry your stamp.",
+      },
+    ],
+    faq: [
+      {
+        q: "Can I add an image logo watermark to a PDF, or only text?",
+        a: "Both are supported. Switch between Text mode (with 6 standard PDF fonts and custom hex colors) and Image mode (accepting PNG, JPG, WebP, or SVG logos).",
+      },
+      {
+        q: "Can I tile a watermark repeatedly across the whole page?",
+        a: "Yes. Select the Tiled placement option and adjust tile spacing, opacity (5%–100%), and rotation angle (-180° to 180°).",
+      },
+      {
+        q: "Can I watermark only specific pages (for example, skipping page 1)?",
+        a: "Yes. Choose All, Odd, Even, or Custom page ranges so cover pages or appendices stay unstamped when needed.",
+      },
+      {
+        q: "Are my PDFs or company logos uploaded to a server?",
+        a: "No. Watermark rendering and PDF saving run strictly inside your browser tab via pdf-lib.",
+      },
+      {
+        q: "Is Add Watermark to PDF free and free of bg.tools branding?",
+        a: `Yes. Only your configured text or logo appears on the exported PDF, with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens on a free account.`,
+      },
+    ],
+  },
 };

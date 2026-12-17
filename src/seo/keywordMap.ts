@@ -884,10 +884,10 @@ export const TOOL_KEYWORD_MAP: Record<string, ToolKeywordSeed> = {
       "text watermark pdf",
       "stamp pdf",
     ],
-    title: "Add Watermark to PDF Online Free — Text Stamp | bg.tools",
+    title: "Add Watermark to PDF Online Free — Text & Logo | bg.tools",
     h1: "Add Watermark to PDF",
     metaDescription:
-      "Add watermark to PDF pages directly in your browser. Apply custom diagonal text stamps like CONFIDENTIAL or DRAFT with opacity and font controls.",
+      "Add watermark to PDF pages directly in your browser. Apply custom text stamps or PNG/SVG logos with opacity, angle, tiled, and page-range controls.",
     introOverride:
       "Stamp DRAFT, CONFIDENTIAL, or brand ownership notices across every page when you add watermark to pdf files locally. Customize text wording, rotation angle, opacity, font family, and placement before downloading your watermarked PDF.",
     inputFormats: "PDF",

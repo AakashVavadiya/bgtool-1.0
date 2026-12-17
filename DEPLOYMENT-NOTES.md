@@ -92,32 +92,34 @@ done
 ```
 
 ### Deploy B (3 to 7 Days After Deploy A — Activate Page-to-Page 301s)
-Once Google has crawled the 5 new hubs as `200` in the sitemap, activate the 4 page-to-page 301s (`/tools/publisher-to-pdf` → `/tools/pub-to-pdf`, `/tools/create-electronic-invoice` → `/tools/pdf-invoice-to-einvoice`, `/image-tools` → `/tools/image`, `/pdf-tools` → `/tools/pdf`):
+Once Google has crawled the 5 new hubs as `200` in the sitemap, activate the hub 301s (`/image-tools` → `/tools/image`, `/pdf-tools` → `/tools/pdf`) in Node — **Deploy B needs NO nginx change**:
 
 ```bash
 cd /var/www/bgtool
 DISABLE_PAGE_301S=false pm2 restart bgtool-web --update-env
 ```
-Then sync the 4 `location =` 301 blocks in `/etc/nginx/sites-available/bg.tools` from `deployment/nginx-security.conf` and run `sudo nginx -t && sudo systemctl reload nginx`.
+*(Note: `/tools/publisher-to-pdf` → `/tools/pub-to-pdf` and `/tools/create-electronic-invoice` → `/tools/pdf-invoice-to-einvoice` are already active 1-hop 301s via `LEGACY_TOOL_SLUG_ALIASES` in `src/routes/tools.$slug.tsx` because those legacy slugs no longer exist in `tools[]`; gating them would serve 404s instead of 200s.)*
 
 *(Phase 5(b) `/news` → `/guides` is prepared separately on local branch `phase-5b-news-to-guides` — do NOT merge or deploy until at least 2 weeks after Deploy B.)*
 
 ---
 
-## 4. Nginx Reverse Proxy Sync (`deployment/nginx-security.conf`)
+## 4. Nginx Reverse Proxy Reference (`deployment/nginx-security.conf`)
 
-Phase 3–5(a) updated `deployment/nginx-security.conf` in the repo with:
-- **Single-hop 301 canonical redirects**: `http://bg.tools` and `http://www.bg.tools` jump directly to `https://bg.tools$request_uri` in 1 hop; `https://www.bg.tools` 301s to `https://bg.tools$request_uri`.
-- **Single-hop page redirects** matching `src/server.ts`: `/auth` -> `/login`, `/image-tools` -> `/tools/image`, `/pdf-tools` -> `/tools/pdf`, `/tools/publisher-to-pdf` -> `/tools/pub-to-pdf`, `/news/publisher-to-pdf` -> `/news/pub-to-pdf`, `/tools/create-electronic-invoice` -> `/tools/pdf-invoice-to-einvoice`, `/news/create-electronic-invoice` -> `/news/pdf-invoice-to-einvoice`.
-- **Compression**: `gzip on` (`gzip_comp_level 6`, HTML/CSS/JS/JSON/XML/SVG). If `ngx_brotli` is installed on the VPS, you may additionally add `brotli on; brotli_comp_level 5;`.
-- **Caching**: `Cache-Control: public, max-age=31536000, immutable` on `/assets/` hashed bundles; short cache (`public, max-age=300, stale-while-revalidate=60`) sent by `src/server.ts` for public HTML and `no-store` for 404/private pages.
-- **Security headers**: `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin`.
+> **WARNING — REFERENCE ONLY, NEVER COPY WHOLE.**  
+> Do **not** overwrite `/etc/nginx/sites-available/bg.tools` with `deployment/nginx-security.conf`.  
+> The live `/etc/nginx/sites-available/bg.tools` file contains real Certbot/Let's Encrypt SSL certificate paths and working upstream rules, whereas `deployment/nginx-security.conf` has SSL cert paths commented out, uses different `limit_req` rate-limit zones, and includes an `admin.bg.tools` server block. **Deploy B needs no nginx change** — `src/server.ts` handles all redirects and headers cleanly at the Node layer.
 
-If your VPS Nginx config lives in `/etc/nginx/sites-available/bg.tools` (outside the repo), diff and sync the updated blocks from `deployment/nginx-security.conf`, then test and reload safely:
+If you later choose to adopt individual nginx optimizations one at a time in `/etc/nginx/sites-available/bg.tools` (always back up first and verify with `sudo nginx -t && sudo systemctl reload nginx`), review each change and its risk below:
 
-```bash
-sudo nginx -t && sudo systemctl reload nginx
-```
+| Optimization (from `deployment/nginx-security.conf`) | Benefit | Risk if misconfigured |
+|---|---|---|
+| **`Cache-Control: public, max-age=31536000, immutable` on `location ^~ /assets/` and `location ^~ /fonts/`** | Long-lived browser/CDN caching for Vite hashed bundles and self-hosted webfonts (improves repeat LCP/CWV). | **Low** — safe as long as it is scoped strictly to `/assets/` and `/fonts/` (never `/`, `/robots.txt`, or `/sitemap.xml`, which would cache stale HTML/sitemaps). |
+| **`gzip on; gzip_comp_level 6;` (plus optional `brotli` if `ngx_brotli` is installed)** | Compresses SSR HTML, CSS, JS, JSON, XML, and SVG (~70% smaller transfers). | **Low** — `nginx -t` will fail if `brotli` is enabled without the `ngx_brotli` module installed; `gzip` is built in. |
+| **Security headers (`Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: SAMEORIGIN`)** | Enforces security headers even on static files or 4xx/5xx responses served before Node. | **Low–Medium** — adding `add_header` inside a nested `location` block drops parent `server`-level `add_header` directives in nginx unless repeated; also verify `includeSubDomains; preload` on HSTS only if every subdomain (`admin.bg.tools`, etc.) has valid HTTPS. |
+| **`client_max_body_size 60M;`** | Matches the 30 MB image/PDF upload limit plus multipart/Base64 overhead so large uploads don't hit nginx `413 Request Entity Too Large`. | **Low** — ensure memory/disk buffers fit VPS RAM. |
+| **Static asset rate-limit bypass (`location ~* \.(js|css|png|...)$`)** | Prevents bursty page loads from triggering `429` on icons/images/chunks if `limit_req` is enabled on `/`. | **Medium** — regex `location` ordering can accidentally intercept `/api/` or SSR routes if placed carelessly; test `/robots.txt`, `/sitemap.xml`, and `/tools/remove-background` after any change. |
+| **Nginx-level `location =` 301 rules (e.g. `/image-tools`, `/pdf-tools`, `/auth`)** | Shaves ~1–2 ms by redirecting before Node. | **Medium** — duplicates `src/server.ts` logic and bypasses `DISABLE_PAGE_301S` gating; not needed for Deploy A or Deploy B since Node already returns single-hop `301`s. |
 
 ---
 
