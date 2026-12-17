@@ -1454,9 +1454,9 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
     ],
   },
 
-  // === BATCH 3 — OFFICE/PDF TWIN CLUSTER (10 TOOLS, DRAFT — PENDING OWNER APPROVAL) ===
+  // === BATCH 3 — OFFICE/PDF TWIN CLUSTER (10 TOOLS, APPROVED) ===
   "docx-to-pdf": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert DOCX to PDF Online",
     intro:
       `Built exclusively around modern Office Open XML (.docx) files, this browser-side docx to pdf converter parses WordprocessingML headings, tables, lists, and embedded graphics into clean paginated PDF pages right on your device. Drop a single .docx file up to ${SITE_FACTS.maxFileSizeLabel} exported from Microsoft 365, Google Docs, or LibreOffice Writer, adjust sheet layout, and save without watermarks.`,
@@ -1526,7 +1526,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "pdf-to-docx": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert PDF to DOCX Online",
     intro:
       `Generate standardized Office Open XML (.docx) documents directly inside your browser with this client-side pdf to docx utility. Ideal when Google Docs, LibreOffice Writer, Apple Pages, or a publishing CMS specifically requires the modern .docx file extension—drop a PDF up to ${SITE_FACTS.maxFileSizeLabel}, pick Editable or Exact-Visual layout mode, and save locally with no watermarks.`,
@@ -1596,7 +1596,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "powerpoint-to-pdf": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert PowerPoint to PDF Online",
     intro:
       `Share pitch decks, classroom lectures, and quarterly review slides without worrying about missing fonts or shifting animations. This browser-side powerpoint to pdf converter accepts both modern .pptx presentations and legacy .ppt slide decks (up to ${SITE_FACTS.maxFileSizeLabel}), preserves slide titles, bullet lists, and embedded graphics, and exports a clean widescreen PDF deck locally with zero watermarks.`,
@@ -1666,7 +1666,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "pptx-to-pdf": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert PPTX to PDF Online",
     intro:
       `Scoped strictly to modern Office Open XML (.pptx) presentation files, this client-side pptx to pdf converter renders PresentationML slide decks at true aspect ratio with text and embedded media right inside your browser. Drop a .pptx export from Google Slides, Keynote, or PowerPoint 365 (up to ${SITE_FACTS.maxFileSizeLabel}) and download a clean PDF handout with zero watermarks.`,
@@ -1736,7 +1736,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "pdf-to-powerpoint": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert PDF to PowerPoint Online",
     intro:
       `Need to revive an exported pitch deck, webinar handout, or classroom slide packet inside Microsoft PowerPoint? Drop a PDF up to ${SITE_FACTS.maxFileSizeLabel} into this browser-side pdf to powerpoint converter, choose Editable or Exact-Visual layout mode, convert directly on your device without server uploads, and download an editable .pptx deck with zero watermarks.`,
@@ -1806,7 +1806,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "pdf-to-pptx": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert PDF to PPTX Online",
     intro:
       `Build portable Office Open XML (.pptx) presentation files straight from PDF documents using this browser-side pdf to pptx converter. Geared toward cross-platform slide workflows across Google Slides, Apple Keynote, LibreOffice Impress, and PowerPoint 365—load a PDF up to ${SITE_FACTS.maxFileSizeLabel}, select Editable or Exact-Visual mode, and save locally with no watermarks.`,
@@ -1876,7 +1876,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "excel-to-pdf": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert Excel to PDF Online",
     intro:
       `Prevent wide financial sheets from splitting awkwardly across random printer pages when you share spreadsheets. This browser-side excel to pdf converter accepts modern .xlsx workbooks, legacy .xls spreadsheets, and .csv data files (up to ${SITE_FACTS.maxFileSizeLabel}), renders worksheets with auto-fitted columns, headers, and grid borders, and exports a clean Portrait or Landscape PDF locally with zero watermarks.`,
@@ -1946,7 +1946,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "xlsx-to-pdf": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert XLSX to PDF Online",
     intro:
       `Lock wide columns, multi-tab budgets, and shift rosters into clean printable pages with this .xlsx-only xlsx to pdf tool. Built strictly for modern .xlsx spreadsheets (up to ${SITE_FACTS.maxFileSizeLabel}), it renders bordered Portrait or Landscape PDFs inside your tab so numbers stay fixed on paper and mobile screens with zero watermarks.`,
@@ -2016,7 +2016,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "pdf-to-excel": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert PDF to Excel Online",
     intro:
       `Retyping rows of numbers from bank statements, supplier invoices, and expense reports wastes hours and introduces copy errors. Drop a PDF up to ${SITE_FACTS.maxFileSizeLabel} into this browser-side pdf to excel converter, choose per-page worksheets or a single combined sheet, extract tabular rows locally with zero server uploads, and open the generated .xlsx file right inside Microsoft Excel with no watermarks.`,
@@ -2086,7 +2086,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "pdf-to-xlsx": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert PDF to XLSX Online",
     intro:
       `Generate clean Office Open XML (.xlsx) workbooks from structured PDF tables directly inside your browser with this client-side pdf to xlsx tool. Built for analysts and teams importing standard .xlsx files into Google Sheets, LibreOffice Calc, Apple Numbers, or BI pipelines—drop a PDF up to ${SITE_FACTS.maxFileSizeLabel}, pick Per-Page or Single-Sheet layout, and save locally without watermarks.`,
