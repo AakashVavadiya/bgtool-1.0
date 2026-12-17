@@ -211,6 +211,11 @@ const robotsRules = getRobotsWildcardRules();
 const staticRoutes: Array<{ path: string; file: string; updatedAt?: string }> = [
   { path: "/", file: "src/routes/index.tsx" },
   { path: "/tools", file: "src/routes/tools.index.tsx" },
+  { path: "/tools/ai", file: "src/routes/tools.ai.tsx" },
+  { path: "/tools/image", file: "src/routes/tools.image.tsx" },
+  { path: "/tools/pdf", file: "src/routes/tools.pdf.tsx" },
+  { path: "/tools/convert", file: "src/routes/tools.convert.tsx" },
+  { path: "/tools/developer", file: "src/routes/tools.developer.tsx" },
   { path: "/image-tools", file: "src/routes/image-tools.tsx" },
   { path: "/pdf-tools", file: "src/routes/pdf-tools.tsx" },
   { path: "/pricing", file: "src/routes/pricing.tsx" },

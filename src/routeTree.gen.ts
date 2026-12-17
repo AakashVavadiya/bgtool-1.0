@@ -56,6 +56,11 @@ import { Route as NewsIndexRouteImport } from './routes/news.index'
 import { Route as NewsSlugRouteImport } from './routes/news.$slug'
 import { Route as ToolsIndexRouteImport } from './routes/tools.index'
 import { Route as ToolsSlugRouteImport } from './routes/tools.$slug'
+import { Route as ToolsAiRouteImport } from './routes/tools.ai'
+import { Route as ToolsConvertRouteImport } from './routes/tools.convert'
+import { Route as ToolsDeveloperRouteImport } from './routes/tools.developer'
+import { Route as ToolsImageRouteImport } from './routes/tools.image'
+import { Route as ToolsPdfRouteImport } from './routes/tools.pdf'
 import { Route as UseCasesProductPhotosRouteImport } from './routes/use-cases.product-photos'
 import { Route as UseCasesProfilePhotosRouteImport } from './routes/use-cases.profile-photos'
 import { Route as UseCasesWhiteBackgroundRouteImport } from './routes/use-cases.white-background'
@@ -295,6 +300,31 @@ const ToolsSlugRoute = ToolsSlugRouteImport.update({
   path: '/tools/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ToolsAiRoute = ToolsAiRouteImport.update({
+  id: '/tools/ai',
+  path: '/tools/ai',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ToolsConvertRoute = ToolsConvertRouteImport.update({
+  id: '/tools/convert',
+  path: '/tools/convert',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ToolsDeveloperRoute = ToolsDeveloperRouteImport.update({
+  id: '/tools/developer',
+  path: '/tools/developer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ToolsImageRoute = ToolsImageRouteImport.update({
+  id: '/tools/image',
+  path: '/tools/image',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ToolsPdfRoute = ToolsPdfRouteImport.update({
+  id: '/tools/pdf',
+  path: '/tools/pdf',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const UseCasesProductPhotosRoute = UseCasesProductPhotosRouteImport.update({
   id: '/use-cases/product-photos',
   path: '/use-cases/product-photos',
@@ -355,6 +385,11 @@ export interface FileRoutesByFullPath {
   '/docs/api': typeof DocsApiRoute
   '/news/$slug': typeof NewsSlugRoute
   '/tools/$slug': typeof ToolsSlugRoute
+  '/tools/ai': typeof ToolsAiRoute
+  '/tools/convert': typeof ToolsConvertRoute
+  '/tools/developer': typeof ToolsDeveloperRoute
+  '/tools/image': typeof ToolsImageRoute
+  '/tools/pdf': typeof ToolsPdfRoute
   '/use-cases/product-photos': typeof UseCasesProductPhotosRoute
   '/use-cases/profile-photos': typeof UseCasesProfilePhotosRoute
   '/use-cases/white-background': typeof UseCasesWhiteBackgroundRoute
@@ -406,6 +441,11 @@ export interface FileRoutesByTo {
   '/docs/api': typeof DocsApiRoute
   '/news/$slug': typeof NewsSlugRoute
   '/tools/$slug': typeof ToolsSlugRoute
+  '/tools/ai': typeof ToolsAiRoute
+  '/tools/convert': typeof ToolsConvertRoute
+  '/tools/developer': typeof ToolsDeveloperRoute
+  '/tools/image': typeof ToolsImageRoute
+  '/tools/pdf': typeof ToolsPdfRoute
   '/use-cases/product-photos': typeof UseCasesProductPhotosRoute
   '/use-cases/profile-photos': typeof UseCasesProfilePhotosRoute
   '/use-cases/white-background': typeof UseCasesWhiteBackgroundRoute
@@ -459,6 +499,11 @@ export interface FileRoutesById {
   '/docs/api': typeof DocsApiRoute
   '/news/$slug': typeof NewsSlugRoute
   '/tools/$slug': typeof ToolsSlugRoute
+  '/tools/ai': typeof ToolsAiRoute
+  '/tools/convert': typeof ToolsConvertRoute
+  '/tools/developer': typeof ToolsDeveloperRoute
+  '/tools/image': typeof ToolsImageRoute
+  '/tools/pdf': typeof ToolsPdfRoute
   '/use-cases/product-photos': typeof UseCasesProductPhotosRoute
   '/use-cases/profile-photos': typeof UseCasesProfilePhotosRoute
   '/use-cases/white-background': typeof UseCasesWhiteBackgroundRoute
@@ -513,6 +558,11 @@ export interface FileRouteTypes {
     | '/docs/api'
     | '/news/$slug'
     | '/tools/$slug'
+    | '/tools/ai'
+    | '/tools/convert'
+    | '/tools/developer'
+    | '/tools/image'
+    | '/tools/pdf'
     | '/use-cases/product-photos'
     | '/use-cases/profile-photos'
     | '/use-cases/white-background'
@@ -564,6 +614,11 @@ export interface FileRouteTypes {
     | '/docs/api'
     | '/news/$slug'
     | '/tools/$slug'
+    | '/tools/ai'
+    | '/tools/convert'
+    | '/tools/developer'
+    | '/tools/image'
+    | '/tools/pdf'
     | '/use-cases/product-photos'
     | '/use-cases/profile-photos'
     | '/use-cases/white-background'
@@ -616,6 +671,11 @@ export interface FileRouteTypes {
     | '/docs/api'
     | '/news/$slug'
     | '/tools/$slug'
+    | '/tools/ai'
+    | '/tools/convert'
+    | '/tools/developer'
+    | '/tools/image'
+    | '/tools/pdf'
     | '/use-cases/product-photos'
     | '/use-cases/profile-photos'
     | '/use-cases/white-background'
@@ -667,6 +727,11 @@ export interface RootRouteChildren {
   DocsApiRoute: typeof DocsApiRoute
   NewsSlugRoute: typeof NewsSlugRoute
   ToolsSlugRoute: typeof ToolsSlugRoute
+  ToolsAiRoute: typeof ToolsAiRoute
+  ToolsConvertRoute: typeof ToolsConvertRoute
+  ToolsDeveloperRoute: typeof ToolsDeveloperRoute
+  ToolsImageRoute: typeof ToolsImageRoute
+  ToolsPdfRoute: typeof ToolsPdfRoute
   UseCasesProductPhotosRoute: typeof UseCasesProductPhotosRoute
   UseCasesProfilePhotosRoute: typeof UseCasesProfilePhotosRoute
   UseCasesWhiteBackgroundRoute: typeof UseCasesWhiteBackgroundRoute
@@ -1006,6 +1071,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ToolsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tools/ai': {
+      id: '/tools/ai'
+      path: '/tools/ai'
+      fullPath: '/tools/ai'
+      preLoaderRoute: typeof ToolsAiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tools/convert': {
+      id: '/tools/convert'
+      path: '/tools/convert'
+      fullPath: '/tools/convert'
+      preLoaderRoute: typeof ToolsConvertRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tools/developer': {
+      id: '/tools/developer'
+      path: '/tools/developer'
+      fullPath: '/tools/developer'
+      preLoaderRoute: typeof ToolsDeveloperRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tools/image': {
+      id: '/tools/image'
+      path: '/tools/image'
+      fullPath: '/tools/image'
+      preLoaderRoute: typeof ToolsImageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tools/pdf': {
+      id: '/tools/pdf'
+      path: '/tools/pdf'
+      fullPath: '/tools/pdf'
+      preLoaderRoute: typeof ToolsPdfRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/use-cases/product-photos': {
       id: '/use-cases/product-photos'
       path: '/use-cases/product-photos'
@@ -1095,6 +1195,11 @@ const rootRouteChildren: RootRouteChildren = {
   DocsApiRoute: DocsApiRoute,
   NewsSlugRoute: NewsSlugRoute,
   ToolsSlugRoute: ToolsSlugRoute,
+  ToolsAiRoute: ToolsAiRoute,
+  ToolsConvertRoute: ToolsConvertRoute,
+  ToolsDeveloperRoute: ToolsDeveloperRoute,
+  ToolsImageRoute: ToolsImageRoute,
+  ToolsPdfRoute: ToolsPdfRoute,
   UseCasesProductPhotosRoute: UseCasesProductPhotosRoute,
   UseCasesProfilePhotosRoute: UseCasesProfilePhotosRoute,
   UseCasesWhiteBackgroundRoute: UseCasesWhiteBackgroundRoute,

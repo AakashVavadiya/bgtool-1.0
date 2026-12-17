@@ -261,3 +261,59 @@ export function buildPricingJsonLd(
     webApp,
   ];
 }
+
+/**
+ * Category hub page JSON-LD: CollectionPage + BreadcrumbList + visible FAQPage.
+ */
+export function buildHubPageJsonLd(opts: {
+  name: string;
+  description: string;
+  path: string;
+  breadcrumbs: Array<{ name: string; path: string }>;
+  faq: Array<{ q: string; a: string }>;
+}): Array<Record<string, unknown>> {
+  const url = `${SITE_URL}${opts.path.startsWith("/") ? opts.path : `/${opts.path}`}`;
+  const collectionPage: Record<string, unknown> = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: opts.name,
+    description: opts.description,
+    url,
+    isPartOf: { "@id": `${SITE_URL}/#website` },
+  };
+  const schemas: Array<Record<string, unknown>> = [
+    collectionPage,
+    buildBreadcrumbsSchema(opts.breadcrumbs),
+  ];
+  const faqSchema = buildFaqSchema(opts.faq);
+  if (faqSchema) schemas.push(faqSchema);
+  return schemas;
+}
+
+/**
+ * Use-case landing page JSON-LD: WebPage + BreadcrumbList + visible FAQPage.
+ */
+export function buildUseCasePageJsonLd(opts: {
+  name: string;
+  description: string;
+  path: string;
+  breadcrumbs: Array<{ name: string; path: string }>;
+  faq: Array<{ q: string; a: string }>;
+}): Array<Record<string, unknown>> {
+  const url = `${SITE_URL}${opts.path.startsWith("/") ? opts.path : `/${opts.path}`}`;
+  const webPage: Record<string, unknown> = {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: opts.name,
+    description: opts.description,
+    url,
+    isPartOf: { "@id": `${SITE_URL}/#website` },
+  };
+  const schemas: Array<Record<string, unknown>> = [
+    webPage,
+    buildBreadcrumbsSchema(opts.breadcrumbs),
+  ];
+  const faqSchema = buildFaqSchema(opts.faq);
+  if (faqSchema) schemas.push(faqSchema);
+  return schemas;
+}
