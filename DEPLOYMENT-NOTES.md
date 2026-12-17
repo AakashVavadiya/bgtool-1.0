@@ -40,7 +40,10 @@ Record the active `script path` / `exec cwd` / `args` shown by `pm2 describe bgt
 
 ---
 
-## 3. Deploy on the VPS (`/var/www/bgtool`)
+## 3. Two-Step VPS Deployment (`/var/www/bgtool`)
+
+### Deploy A (Now — Everything Except Page-to-Page 301s)
+Deploys all content batches, 5 category hubs (`/tools/ai`, `/tools/image`, `/tools/pdf`, `/tools/convert`, `/tools/developer`), 4-level breadcrumbs, footer links, 6 `/remove-background/*` use-case pages, hardened `robots.txt` (with `/login` crawlable), `sitemap.xml` (`269` URLs including `/download`), `/login` `noindex` + `X-Robots-Tag`, and `www` → apex 301s, while keeping page-to-page 301s (`publisher-to-pdf`, `create-electronic-invoice`, `/image-tools`, `/pdf-tools`) disabled via `DISABLE_PAGE_301S=true`:
 
 ```bash
 cd /var/www/bgtool
@@ -48,26 +51,56 @@ cd /var/www/bgtool
 # Verify current PM2 process config before pulling
 pm2 describe bgtool-web
 
-# Pull merged main branch
+# Pull main branch
 git pull origin main
 
-# Install exact dependencies
+# Install exact dependencies & build production client + SSR server + sitemaps + robots.txt
 npm ci
-
-# Build production client + SSR server + sitemap.xml + robots.txt + llms.txt
-# (prebuild runs static SEO guards automatically)
 npm run build
-
-# Run full post-build SEO audit against dist/server/server.js (all 262 routes)
 npm run seo:check
 
-# Restart web app (preserves live PM2 script configuration)
-pm2 restart bgtool-web
+# Start Deploy A with page-to-page 301s deferred (www->apex, http->https, trailing-slash, /auth->/login remain active)
+DISABLE_PAGE_301S=true pm2 restart bgtool-web --update-env
 
-# Confirm processes are online and healthy
+# Confirm process health
 pm2 status
 pm2 logs bgtool-web --lines 40 --nostream
 ```
+
+Verify Deploy A live before proceeding:
+```bash
+# 5 www -> apex 301 checks
+curl -sI https://www.bg.tools/
+curl -sI https://www.bg.tools/tools/remove-background
+curl -sI https://www.bg.tools/pricing
+curl -sI https://www.bg.tools/news/remove-background
+curl -sI "https://www.bg.tools/login?redirect=%2Faccount"
+
+# /login direct 200 + X-Robots-Tag + meta robots
+curl -sI https://bg.tools/login
+curl -sI "https://bg.tools/login?redirect=%2Faccount"
+curl -s https://bg.tools/login | grep -i 'name="robots"'
+
+# /download indexed + in sitemap
+curl -s https://bg.tools/download | grep -i 'name="robots"'
+curl -s https://bg.tools/sitemap-pages.xml | grep '/download'
+
+# 5 category hubs all HTTP 200
+for p in /tools/ai /tools/image /tools/pdf /tools/convert /tools/developer; do
+  echo "$p -> $(curl -s -o /dev/null -w '%{http_code}' https://bg.tools$p)"
+done
+```
+
+### Deploy B (3 to 7 Days After Deploy A — Activate Page-to-Page 301s)
+Once Google has crawled the 5 new hubs as `200` in the sitemap, activate the 4 page-to-page 301s (`/tools/publisher-to-pdf` → `/tools/pub-to-pdf`, `/tools/create-electronic-invoice` → `/tools/pdf-invoice-to-einvoice`, `/image-tools` → `/tools/image`, `/pdf-tools` → `/tools/pdf`):
+
+```bash
+cd /var/www/bgtool
+DISABLE_PAGE_301S=false pm2 restart bgtool-web --update-env
+```
+Then sync the 4 `location =` 301 blocks in `/etc/nginx/sites-available/bg.tools` from `deployment/nginx-security.conf` and run `sudo nginx -t && sudo systemctl reload nginx`.
+
+*(Phase 5(b) `/news` → `/guides` is prepared separately on local branch `phase-5b-news-to-guides` — do NOT merge or deploy until at least 2 weeks after Deploy B.)*
 
 ---
 

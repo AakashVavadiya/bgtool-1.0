@@ -22,6 +22,7 @@ const CORE_INDEXABLE_PATHS = [
   "/remove-background/hair",
   "/pricing",
   "/faq",
+  "/download",
   "/api",
   "/docs/api",
   "/models",
@@ -72,11 +73,6 @@ const NOINDEX_EXPECTED_PATHS: Array<{
     path: "/signup",
     expectedRobots: "noindex, follow",
     expectedCanonical: `${SITE_URL}/signup`,
-  },
-  {
-    path: "/download",
-    expectedRobots: "noindex, follow",
-    expectedCanonical: `${SITE_URL}/download`,
   },
   {
     path: "/search",

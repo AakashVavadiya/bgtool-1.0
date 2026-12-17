@@ -169,7 +169,13 @@ const TRACKING_QUERY_PARAMS = new Set([
   "mc_eid",
 ]);
 
-function resolveCanonicalRedirectPath(pathname: string): string {
+// Page-to-page 301 slugs deferred between Deploy A and Deploy B via DISABLE_PAGE_301S=true
+const DEPLOY_B_DEFERRED_SLUGS = new Set([
+  "publisher-to-pdf",
+  "create-electronic-invoice",
+]);
+
+function resolveCanonicalRedirectPath(pathname: string, disablePage301s = false): string {
   let decoded = pathname;
   try {
     decoded = decodeURIComponent(pathname);
@@ -200,26 +206,33 @@ function resolveCanonicalRedirectPath(pathname: string): string {
   }
 
   // 2.6 Phase 5(a) Category hub consolidation: /image-tools -> /tools/image, /pdf-tools -> /tools/pdf (1-hop 301)
-  if (trimmed === "/image-tools") {
-    return "/tools/image";
-  }
-  if (trimmed === "/pdf-tools") {
-    return "/tools/pdf";
+  // Skipped during Deploy A when DISABLE_PAGE_301S=true; activated in Deploy B (3-7 days later).
+  if (!disablePage301s) {
+    if (trimmed === "/image-tools") {
+      return "/tools/image";
+    }
+    if (trimmed === "/pdf-tools") {
+      return "/tools/pdf";
+    }
   }
 
   // 3. Handle legacy tool & news slugs (e.g. /tools/image-to-text -> /tools/image-to-text-ocr)
   const toolMatch = trimmed.match(/^\/tools\/([^/]+)$/);
   if (toolMatch?.[1]) {
     const slug = toolMatch[1];
-    const mapped = LEGACY_SLUG_REDIRECTS[slug];
-    if (mapped) return `/tools/${mapped}`;
+    if (!(disablePage301s && DEPLOY_B_DEFERRED_SLUGS.has(slug))) {
+      const mapped = LEGACY_SLUG_REDIRECTS[slug];
+      if (mapped) return `/tools/${mapped}`;
+    }
   }
 
   const newsMatch = trimmed.match(/^\/news\/([^/]+)$/);
   if (newsMatch?.[1]) {
     const slug = newsMatch[1];
-    const mapped = LEGACY_SLUG_REDIRECTS[slug];
-    if (mapped) return `/news/${mapped}`;
+    if (!(disablePage301s && DEPLOY_B_DEFERRED_SLUGS.has(slug))) {
+      const mapped = LEGACY_SLUG_REDIRECTS[slug];
+      if (mapped) return `/news/${mapped}`;
+    }
   }
 
   return trimmed;
@@ -248,7 +261,8 @@ export default {
       .trim()
       .toLowerCase();
     const isHttpOnProd = isProdDomain && rawProto === "http";
-    const canonicalPath = resolveCanonicalRedirectPath(url.pathname);
+    const disablePage301s = process.env["DISABLE_PAGE_301S"] === "true";
+    const canonicalPath = resolveCanonicalRedirectPath(url.pathname, disablePage301s);
 
     let hasTrackingParams = false;
     let cleanSearch = url.search;
@@ -269,13 +283,18 @@ export default {
     if (canonicalPath !== url.pathname || isWwwHost || isHttpOnProd || hasTrackingParams) {
       const targetOrigin = isProdDomain ? "https://bg.tools" : url.origin;
       const redirectUrl = `${targetOrigin}${canonicalPath}${cleanSearch}`;
+      const redirectHeaders: Record<string, string> = {
+        Location: redirectUrl,
+        "Cache-Control": "public, max-age=86400",
+      };
+      // Ensure www.bg.tools/login?redirect=... variants also emit X-Robots-Tag: noindex, follow
+      if (canonicalPath === "/login") {
+        redirectHeaders["X-Robots-Tag"] = "noindex, follow";
+      }
       return applySecurityHeaders(
         new Response(null, {
           status: 301,
-          headers: {
-            Location: redirectUrl,
-            "Cache-Control": "public, max-age=86400",
-          },
+          headers: redirectHeaders,
         })
       );
     }
