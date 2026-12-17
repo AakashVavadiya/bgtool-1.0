@@ -68,3 +68,13 @@ Rule: Every claim (processing location, formats, batch/size limits, engine optio
 ### 10. `edit-pdf`
 - **Seven element kinds (`text`, `whiteout`, `highlight`, `rect`, `circle`, `line`, `image`) + 5 image shapes (`rect`, `rounded`, `circle`, `pill`, `diamond`):** `PdfEditElementKind` & `PdfImageShape` in `src/lib/pdf-engine.ts:2881-2896`.
 - **12 standard PostScript PDF fonts + extracted-element replacement (`sourceId`) + Undo/Redo:** `applyEditsToPdf()` (`src/lib/pdf-engine.ts:2898-2912, 3084-3098`); `editUndoStack`/`editRedoStack` (`src/components/PdfToolWorkspace.tsx:690-699`).
+
+---
+
+## Line-by-Line Compliance Verification (Approval Gate)
+| Page | Forbidden / Restricted Claims Checked | Result |
+|---|---|---|
+| `compress-pdf` | No promised `%` reductions (e.g. `"reduce by 90%"`); explicitly states *"Actual compression results depend on the file's structure and embedded images"* | PASS |
+| `merge-pdf` / `split-pdf` | Only code-enforced limits stated (`10` files/selection for `merge-pdf`, `30 MB` per file from `PdfToolWorkspace.tsx:2444, 2462` & `SITE_FACTS.maxFileSizeLabel`); zero invented page limits | PASS |
+| `sign-pdf` | Zero occurrences of `"legally binding"`, `"certified"`, `"bank-grade"`, `"eIDAS"`, or `"ESIGN"`; strictly describes placing a drawn/typed/uploaded signature image + optional date & signer name onto PDF pages | PASS |
+| All 10 tools | Zero `"no sign-up"` claims; all `processingLocation === "browser"` aligned with homepage & `/privacy`; all twin pairs (`pdf-to-word`↔`pdf-to-docx`, `word-to-pdf`↔`docx-to-pdf`, `image-to-pdf`↔`jpg-to-pdf`) verified `<50%` intro similarity | PASS |

@@ -753,9 +753,9 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
     ],
   },
 
-  // === BATCH 2 — TOP 10 PDF TOOLS (DRAFT — PENDING OWNER APPROVAL) ===
+  // === BATCH 2 — TOP 10 PDF TOOLS (APPROVED AFTER CLAIMS AUDIT) ===
   "merge-pdf": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Merge PDF Files Online",
     intro:
       `When contracts, monthly invoices, and scanned appendices live across scattered files, merge pdf documents cleanly in one browser tab with bg.tools. Add up to 10 PDF files per selection (up to ${SITE_FACTS.maxFileSizeLabel} each), verify page counts, arrange files into the exact order you need, unlock password-protected PDFs locally if prompted, and download one combined PDF with zero watermarks.`,
@@ -825,7 +825,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "split-pdf": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Split a PDF Online",
     intro:
       `Pull a single signed page out of a 60-page contract or break an entire scanned handbook into separate files when you split pdf documents locally in your browser. Upload a PDF up to ${SITE_FACTS.maxFileSizeLabel}, switch between custom page ranges (like 1-3, 5, 8-10), burst-all single-page extraction, or halve mode, and download clean separated PDFs with zero watermarks.`,
@@ -895,7 +895,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "compress-pdf": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Compress a PDF Online",
     intro:
       `Oversized pitch decks, portfolio exports, and high-DPI scans regularly exceed email attachment caps and government upload ceilings. When you compress pdf files locally in your browser on bg.tools, pick Target File Size mode to aim for a specific KB/MB budget or choose Extreme, Recommended, or High quality presets—review exact before-and-after byte savings immediately, and download a lighter PDF up to ${SITE_FACTS.maxFileSizeLabel} with no watermark.`,
@@ -950,8 +950,8 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
         a: "No. Compression runs completely inside your browser tab on your device—your document is never uploaded to external cloud storage.",
       },
       {
-        q: "Why do some PDFs shrink dramatically while others shrink only slightly?",
-        a: "PDFs filled with uncompressed photos or scanned pages typically drop in size by a large margin. PDFs that contain mostly plain vector text or already heavily compressed JPEG images have less redundant data left to remove.",
+        q: "Why do some PDFs shrink more than others?",
+        a: "Actual compression results depend on the file's structure and embedded images. PDFs containing large uncompressed scans or high-resolution photos have more redundant visual data to reduce, while PDFs made mostly of plain text or already-compressed JPEGs will see smaller reductions.",
       },
       {
         q: "What is the maximum PDF upload size?",
@@ -965,7 +965,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "image-to-pdf": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert Images to PDF Online",
     intro:
       `When a folder mixes PNG screenshots, iPhone HEIC photos, WebP downloads, SVG graphics, and JPG scans, this browser-side image to pdf converter packs up to 10 mixed-format files (up to ${SITE_FACTS.maxFileSizeLabel} each) into one tidy document. Reorder pages, pick A4, Letter, or Fit page sizing with Portrait, Landscape, or Auto orientation and custom margins, and export locally with zero watermarks.`,
@@ -1035,7 +1035,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "jpg-to-pdf": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert JPG to PDF Online",
     intro:
       `Turn camera-roll JPEG shots, scanned exam papers, and studio contact sheets into a clean document with this browser-based jpg to pdf tool. Queue up to 10 .jpg or .jpeg photographs (${SITE_FACTS.maxFileSizeLabel} cap per photo), pick your preferred sheet dimensions and rotation directly inside your tab, and save a watermark-free PDF straight to your device without server uploads.`,
@@ -1105,7 +1105,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "pdf-to-word": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert PDF to Word Online",
     intro:
       `Updating a locked resume, redlining a client agreement, or revising a school report is much faster once the document opens inside Microsoft Word. Drop a PDF up to ${SITE_FACTS.maxFileSizeLabel} into this browser-side pdf to word converter, pick Editable or Exact-Visual layout mode, convert directly on your device with zero server uploads, and download an editable .docx Word document with no watermark.`,
@@ -1175,7 +1175,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "word-to-pdf": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert Word to PDF Online",
     intro:
       `Share resumes, proposals, and formal letters without worrying about broken fonts or shifted margins on someone else's computer. This browser-side word to pdf converter accepts both modern .docx and legacy Word 97–2003 .doc files (up to ${SITE_FACTS.maxFileSizeLabel}), preserves headings, paragraphs, lists, tables, and embedded images, lets you pick A4, Letter, or Fit page layouts, and exports a clean PDF locally with zero watermarks.`,
@@ -1245,7 +1245,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "pdf-to-jpg": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert PDF to JPG Online",
     intro:
       `Need compact, universally shareable pictures from a multi-page flyer, certificate, or presentation deck? This browser-side pdf to jpg converter renders every page of your PDF (up to ${SITE_FACTS.maxFileSizeLabel}) into crisp .jpg images locally—let you pick 72, 150, 200, or 300 DPI resolution and tune JPEG quality from 50 to 100 before downloading individual images or a multi-page ZIP with zero watermarks.`,
@@ -1315,7 +1315,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "sign-pdf": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Sign a PDF Online",
     intro:
       `Stop printing, signing with a pen, and rescanning every offer letter or rental lease. When you sign pdf online with bg.tools, everything stays private inside your browser tab—draw your signature with a mouse or touchscreen, type a cursive signature, or upload a signature image, place and resize it on one page or every page, optionally add a date stamp and signer name, and download your signed PDF up to ${SITE_FACTS.maxFileSizeLabel} with zero watermarks.`,
@@ -1374,8 +1374,8 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
         a: "No. Both your PDF document and your signature stay strictly inside your browser tab—signing and saving happen locally via client-side pdf-lib.",
       },
       {
-        q: "Is this a visual electronic signature or a cryptographic PKI digital certificate?",
-        a: "This tool embeds a visual electronic signature image (with optional date and signer label) directly into the PDF page—ideal for standard agreements, forms, and acknowledgments. For regulated filings that legally mandate an Aadhaar eSign, USB token, or qualified PKI digital certificate, use a certified digital-signature provider.",
+        q: "What kind of signature does Sign PDF place on my document?",
+        a: "Sign PDF embeds a drawn, typed, or uploaded visual signature image (with optional date text and signer name) directly onto your chosen PDF page or every page. It does not generate or attach a cryptographic digital certificate.",
       },
       {
         q: "Is Sign PDF free and watermark-free?",
@@ -1385,7 +1385,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "edit-pdf": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Edit a PDF Online",
     intro:
       `Fix a typo on a sent quote, whiteout an outdated phone number, highlight key clauses, or insert a company logo without buying desktop software when you edit pdf online in your browser. Open any PDF up to ${SITE_FACTS.maxFileSizeLabel} locally, add or replace text across 12 standard PDF fonts, draw rectangles, circles, lines, highlights, whiteout patches, and shaped images with full Undo/Redo, and download an edited PDF with zero watermarks.`,
