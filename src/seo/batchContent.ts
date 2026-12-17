@@ -3276,9 +3276,9 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
     ],
   },
 
-  // === BATCH 5 — GSC IMPRESSIONS + REMAINING IMAGE & DEVELOPER TOOLS (20 TOOLS, DRAFT) ===
+  // === BATCH 5 — GSC IMPRESSIONS + REMAINING IMAGE & DEVELOPER TOOLS (20 TOOLS, APPROVED) ===
   "pdf-to-tiff": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert PDF to TIFF Online",
     intro:
       `Prepare archival raster files for legal e-filing, fax workflows, and print prepress with this browser-side pdf to tiff converter. Drop a PDF up to ${SITE_FACTS.maxFileSizeLabel}, choose 72, 150, 200, or 300 DPI, toggle linked multi-page Baseline TIFF 6.0 IFDs, pick PackBits or Uncompressed encoding in RGB or Grayscale, and export locally with zero watermarks.`,
@@ -3348,7 +3348,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "pdf-to-odt": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert PDF to ODT Online",
     intro:
       `Move read-only PDFs straight into open-source word processors using this browser-side pdf to odt converter. Drop a PDF up to ${SITE_FACTS.maxFileSizeLabel} into your tab, pick Editable or Exact-Visual layout mode, generate an OASIS OpenDocument Text (.odt) file locally without server uploads, and open it cleanly in LibreOffice Writer, OpenOffice, or Google Docs.`,
@@ -3418,7 +3418,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "pdf-to-pdfa": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert PDF to PDF/A Online",
     intro:
       `Prepare long-term records for archival storage using this browser-side pdf to pdf/a converter. Upload a PDF up to ${SITE_FACTS.maxFileSizeLabel}, choose PDF/A-1b, PDF/A-2b, or PDF/A-3b structure, embed an sRGB ICC OutputIntent alongside XMP pdfaid metadata directly inside your browser tab, and download an archival-formatted PDF with zero server uploads or watermarks.`,
@@ -3488,7 +3488,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "powerpoint-to-image": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert PowerPoint Slides to Images Online",
     intro:
       `Export individual presentation slides as shareable visuals for LinkedIn carousels, blog posts, and review threads with this browser-side powerpoint to image converter. Drop a .pptx file (up to ${SITE_FACTS.maxFileSizeLabel}), navigate slide by slide in the preview, choose PNG or JPG output format, and save crisp slide graphics locally with zero watermarks.`,
@@ -3558,7 +3558,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "excel-to-image": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert an Excel Sheet to an Image Online",
     intro:
       `Share clean spreadsheet snapshots in chats, status emails, and slide decks without exposing raw formulas using this browser-side excel to image converter. Drop an .xlsx workbook (up to ${SITE_FACTS.maxFileSizeLabel}), pick the worksheet you want to capture, select PNG or JPG output, and save crisp table pictures locally with zero server uploads or watermarks.`,
@@ -3628,7 +3628,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "extract-pdf-images": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Extract Images From a PDF Online",
     intro:
       `Pull embedded photos, product shots, and diagrams straight out of a brochure or report without taking blurry screenshots when you extract images from pdf files locally on bg.tools. Drop a PDF up to ${SITE_FACTS.maxFileSizeLabel} into your browser, inspect every extracted asset, choose Original native format, PNG, JPG, or WebP output, and download individual files or a ZIP archive with zero watermarks.`,
@@ -3698,7 +3698,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "change-pdf-page-size": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Change PDF Page Size Online",
     intro:
       `Fix mismatched scanned pages or convert US Letter handouts to international A4 sheets cleanly when you change pdf page size locally on bg.tools. Add up to 25 PDFs (up to ${SITE_FACTS.maxFileSizeLabel} each), pick from 10 standard paper sizes—A4, US Letter, US Legal, A3, A5, A6, B5, B4, Tabloid, and Executive—or enter custom millimeter dimensions, and download standardized PDFs with zero watermarks.`,
@@ -3768,7 +3768,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "set-pdf-viewer-preferences": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Set PDF Viewer Preferences Online",
     intro:
       `Control how readers experience your brochure, ebook, or client deck the instant they open it by configuring pdf viewer preferences locally on bg.tools. Drop a PDF up to ${SITE_FACTS.maxFileSizeLabel} into your browser to set default Page Layout, Page Mode (bookmarks/thumbnails/full screen), Initial Page, Zoom Mode (including 25%–400% custom zoom), and Reading Direction—then download with zero watermarks.`,
@@ -3838,7 +3838,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "image-to-hex": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert an Image to Hex Online",
     intro:
       `Generate clean hexadecimal byte dumps for firmware arrays, file-signature inspection, and unit tests using this browser-side image to hex converter. Upload a PNG, JPG, WebP, GIF, or BMP file (up to ${SITE_FACTS.maxFileSizeLabel}), pick Space, Comma, Newline, or No delimiter, inspect base-16 hex bytes locally in your tab, and copy or save with zero server uploads.`,
@@ -3908,7 +3908,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "hex-to-image": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Decode Hex to an Image Online",
     intro:
       `Reconstruct viewable graphics from raw hexadecimal byte dumps with this browser-side hex to image decoder. Paste space-, comma-, or continuous base-16 strings from network captures, Postgres bytea columns, or firmware buffers directly in your tab, preview the decoded picture live, and download a clean PNG, JPG, or WebP locally with zero watermarks.`,
@@ -3978,7 +3978,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "octal-to-image": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Decode Octal Bytes to an Image Online",
     intro:
       `Turn base-8 octal byte sequences back into viewable graphics with this browser-side octal to image decoder. Paste space-, comma-, or newline-separated octal numbers from Unix shell scripts, C string literals, or CS coursework locally in your tab, preview the reconstructed raster picture immediately, and save PNG or JPG output with zero watermarks.`,
@@ -4048,7 +4048,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "image-to-base64": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert an Image to Base64 Online",
     intro:
       `Inline small UI icons, email logos, and CSS background sprites without extra HTTP requests using this browser-side image to base64 encoder. Upload a PNG, JPG, WebP, GIF, or BMP file (up to ${SITE_FACTS.maxFileSizeLabel}) locally in your tab, generate the raw Base64 payload and ready-to-paste Data URI string, and copy or export with zero server uploads.`,
@@ -4118,7 +4118,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "image-to-ascii": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert an Image to ASCII Art Online",
     intro:
       `Turn portraits, brand icons, and retro sprites into crisp monospace character drawings with this browser-side image to ascii art generator. Upload a PNG, JPG, WebP, GIF, or BMP file (up to ${SITE_FACTS.maxFileSizeLabel}) locally in your tab, map pixel luminance into balanced ASCII character densities, preview the text art live, and copy it straight into READMEs, CLI banners, or code comments.`,
@@ -4188,7 +4188,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "image-to-decimal": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert an Image to Decimal Bytes Online",
     intro:
       `Dump every raw byte of a picture into readable base-10 numbers (0–255) using this browser-side image to decimal converter. Load a PNG, JPG, WebP, GIF, or BMP file (up to ${SITE_FACTS.maxFileSizeLabel}) locally in your tab, pick Space, Comma, Newline, or No delimiter, and copy ready-to-paste numeric arrays for JavaScript Uint8Array fixtures, Python lists, or byte-level study.`,
@@ -4258,7 +4258,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "color-picker-from-image": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Pick HEX & RGB Colors From an Image",
     intro:
       `Match exact brand shades, UI button colors, and photography tones in seconds with this browser-side color picker from image utility. Upload a PNG, JPG, WebP, GIF, or BMP file (up to ${SITE_FACTS.maxFileSizeLabel}), click anywhere on your photo with the precision crosshair eyedropper to inspect exact HEX, RGB, and HSL codes, view extracted palette swatches, and copy values locally with zero server uploads.`,
@@ -4328,7 +4328,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "rotate-image": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Rotate or Flip an Image Online",
     intro:
       `Fix sideways phone portraits, mirror selfies, or straighten crooked scans when you rotate image online locally in your browser. Upload one photo or a multi-image batch (up to ${SITE_FACTS.maxFileSizeLabel} per file), apply 90° left/right rotations, horizontal/vertical flips, or custom angles with solid color, gradient, blur, or transparent corner fills, and export PNG, JPG, or WebP with zero watermarks.`,
@@ -4398,7 +4398,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "square-your-image": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Make an Image Square Online",
     intro:
       `Fit tall portraits or wide product banners into a crisp 1:1 square without slicing off heads or packaging edges when you make image square locally on bg.tools. Upload a PNG, JPG, or WebP file (up to ${SITE_FACTS.maxFileSizeLabel}), choose Blur, Solid Color, Gradient, Transparent, or Fit framing, and download a watermark-free square PNG, JPG, or WebP straight from your browser.`,
@@ -4468,7 +4468,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "convert-from-jpg": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert From JPG to PNG, WebP, or AVIF Online",
     intro:
       `Need a standard camera JPEG re-encoded for modern web performance, print workflows, or legacy desktop apps? When you convert from jpg locally on bg.tools, drop a .jpg or .jpeg file (up to ${SITE_FACTS.maxFileSizeLabel}), pick from seven target formats—PNG, WebP, AVIF, GIF, BMP, TIFF, or JPEG—and download cleanly straight from your browser with zero server uploads or watermarks.`,
@@ -4538,7 +4538,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "watermark-image": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Add a Watermark to an Image Online",
     intro:
       `Protect client photography proofs, storefront visuals, and portfolio previews before sharing them online when you add watermark to image files locally on bg.tools. Load one picture or a multi-image batch (up to ${SITE_FACTS.maxFileSizeLabel} per file), switch between custom Text or PNG/SVG Logo overlays, drag placement live, tune opacity, angle, and tiling, and export single images or a bulk ZIP with zero bg.tools branding.`,
@@ -4608,10 +4608,10 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "generate-password": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Generate a Strong Password Online",
     intro:
-      `Create unpredictable credentials locally using your browser's cryptographic randomness with this client-side password generator. Click Generate Strong Key powered by window.crypto.getRandomValues right inside your tab, toggle visibility to copy your key safely, and optionally apply that key straight onto a PDF (up to ${SITE_FACTS.maxFileSizeLabel}) with Allow Printing and Allow Copy Text permission controls—zero network transmission.`,
+      `Create unpredictable credentials locally using your browser's cryptographic randomness with this client-side password generator. Click Generate Strong Key powered by window.crypto.getRandomValues right inside your tab, toggle visibility to copy your key, and optionally apply that key straight onto a PDF (up to ${SITE_FACTS.maxFileSizeLabel}) with Allow Printing and Allow Copy Text permission controls—zero network transmission.`,
     steps: [
       {
         title: "Click Generate Strong Key Locally",
@@ -4619,7 +4619,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
       },
       {
         title: "Inspect & Copy Your Generated Key",
-        text: "Use the show/hide eye toggle to review the generated key and copy it straight into your password manager or secure notes.",
+        text: "Use the show/hide eye toggle to review the generated key and copy it straight into your password manager.",
       },
       {
         title: "Optionally Attach a PDF & Set Permissions",
