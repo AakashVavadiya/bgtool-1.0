@@ -38,6 +38,8 @@ export interface ToolSeoEntry {
   title: string;
   metaDescription: string;
   h1: string;
+  /** Optional grammatical How-to H2 heading (required for noun-style primaryKeyword; fallback: "How to {primaryKeyword}") */
+  howToHeading?: string | undefined;
   intro: string;
   steps: ToolSeoStep[];
   whyUse: [string, string, string];
@@ -251,6 +253,79 @@ function buildFaqs(
   return faqs.slice(0, 6);
 }
 
+const VERB_STYLE_KEYWORD_PREFIXES = [
+  "remove ",
+  "add ",
+  "blur ",
+  "compress ",
+  "resize ",
+  "crop ",
+  "rotate ",
+  "make ",
+  "convert ",
+  "merge ",
+  "split ",
+  "edit ",
+  "sign ",
+  "annotate ",
+  "fill ",
+  "create ",
+  "rearrange ",
+  "delete ",
+  "extract ",
+  "linearize ",
+  "ocr ",
+  "repair ",
+  "password protect ",
+  "unlock ",
+  "redact ",
+  "compare ",
+  "change ",
+  "rasterize ",
+  "flatten ",
+  "overlay ",
+  "view ",
+];
+
+/**
+ * Returns true when a primary keyword starts with an imperative verb phrase that reads
+ * grammatically after "How to " (e.g., "remove background from image").
+ * Noun-style keywords (e.g., "ai image upscaler", "online photo editor", "pdf to word")
+ * return false and MUST define an explicit `howToHeading`.
+ */
+export function isVerbStylePrimaryKeyword(primaryKeyword: string): boolean {
+  const norm = primaryKeyword.trim().toLowerCase();
+  return VERB_STYLE_KEYWORD_PREFIXES.some((prefix) => norm.startsWith(prefix));
+}
+
+function formatConverterTarget(raw: string): string {
+  const upperTokens = new Set([
+    "pdf", "pdf/a", "jpg", "jpeg", "png", "webp", "heic", "tiff", "svg", "html",
+    "docx", "doc", "xlsx", "xls", "pptx", "ppt", "odt", "odg", "ods", "odp",
+    "rtf", "epub", "pub", "xml", "ascii", "ocr", "ai", "hex", "rgb", "base64",
+  ]);
+  return raw
+    .split(/\s+/)
+    .map((word) => {
+      const lower = word.toLowerCase();
+      if (lower === "to") return "to";
+      if (lower === "base64") return "Base64";
+      if (lower === "e-invoice") return "E-Invoice";
+      if (upperTokens.has(lower)) return lower.toUpperCase();
+      return lower.charAt(0).toUpperCase() + lower.slice(1);
+    })
+    .join(" ");
+}
+
+function deriveConverterHowToHeading(primaryKeyword: string): string | undefined {
+  const norm = primaryKeyword.trim().toLowerCase();
+  // Match noun-style "X to Y" converters (e.g. "pdf to word", "image to base64", "xml e-invoice to pdf")
+  if (!isVerbStylePrimaryKeyword(norm) && /\bto\b/.test(norm) && !/\bconverter\b/.test(norm)) {
+    return `How to Convert ${formatConverterTarget(norm)}`;
+  }
+  return undefined;
+}
+
 function buildEntry(tool: Tool): ToolSeoEntry {
   const seed = TOOL_KEYWORD_MAP[tool.slug];
   const loc = getProcessingLocation(tool.slug);
@@ -280,6 +355,10 @@ function buildEntry(tool: Tool): ToolSeoEntry {
     .slice(0, 6);
 
   const rich = BATCH_TOOL_CONTENT[tool.slug];
+  const howToHeading =
+    rich?.howToHeading ||
+    seed?.howToHeading ||
+    deriveConverterHowToHeading(primaryKeyword);
 
   return {
     slug: tool.slug,
@@ -288,6 +367,7 @@ function buildEntry(tool: Tool): ToolSeoEntry {
     title,
     metaDescription,
     h1,
+    howToHeading,
     intro: rich ? sanitizeBannedText(rich.intro) : intro,
     steps: rich ? rich.steps : buildSteps(tool),
     whyUse: rich ? rich.whyUse : buildWhyUse(tool, inputFormats, outputFormat, loc),

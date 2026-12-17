@@ -11,6 +11,8 @@ export interface ToolKeywordSeed {
   title?: string;
   /** Optional explicit H1 containing primaryKeyword */
   h1?: string;
+  /** Optional grammatical How-to H2 heading (REQUIRED for noun-style primaryKeyword) */
+  howToHeading?: string;
   /** Optional explicit unique meta description (140–155 chars) */
   metaDescription?: string;
   /** Distinct human-written intro (40–80 words, contains primaryKeyword, <50% twin similarity) */
@@ -66,6 +68,7 @@ export const TOOL_KEYWORD_MAP: Record<string, ToolKeywordSeed> = {
     ],
     title: "AI Image Upscaler Online Free (2x & 4x) | bg.tools",
     h1: "AI Image Upscaler Online",
+    howToHeading: "How to Upscale an Image Online",
     metaDescription:
       "Use our AI image upscaler online to enlarge low-resolution photos 2x or 4x in your browser. Sharpen details for print, product listings, and web.",
     introOverride:
@@ -84,10 +87,11 @@ export const TOOL_KEYWORD_MAP: Record<string, ToolKeywordSeed> = {
     ],
     title: "Remove Watermark From Image Online Free | bg.tools",
     h1: "Remove Watermark From Image",
+    howToHeading: "How to Remove a Watermark From an Image You Own",
     metaDescription:
-      "Remove watermark from image files online by painting over unwanted text, date stamps, or marks. Preview cleaned results and download PNG or JPG.",
+      "Remove watermark from image files you own with auto scan, corner stamp cleanup, or reverse alpha blending. Preview live and export PNG or JPG.",
     introOverride:
-      "Clean up distracting date stamps, overlay text, or stray blemishes when you remove watermark from image files you own or are licensed to edit. Brush directly over the unwanted mark, compare the restored texture side by side, and export a crisp PNG or JPG at full resolution.",
+      "Clean up distracting date stamps, overlay text, or corner badges when you remove watermark from image files you own or are licensed to edit. Pick automatic scan, corner cleanup, or reverse alpha blending, compare the restored preview side by side, and export a clean PNG or JPG.",
     inputFormats: "PNG, JPG, WebP",
     outputFormat: "Cleaned PNG or JPG",
     relatedSlugs: ["watermark-image", "remove-background", "photo-editor", "blur-face", "upscale-image"],
@@ -121,7 +125,7 @@ export const TOOL_KEYWORD_MAP: Record<string, ToolKeywordSeed> = {
     title: "Blur Face in Photo Online Free (AI) | bg.tools",
     h1: "Blur Face in Photo",
     metaDescription:
-      "Blur face in photo uploads automatically or with manual brush controls. Anonymize bystanders, street shots, and IDs with instant PNG or JPG export.",
+      "Blur face in photo uploads automatically or with draggable mask regions. Choose blur, pixelate, or blackout and export anonymized PNG or JPG.",
     introOverride:
       "Protect individual privacy in street photography, classroom snapshots, and documentation when you blur face in photo files automatically. Detect faces in seconds, fine-tune Gaussian blur or pixelation strength per region, and download anonymized PNG or JPG files discarded from server RAM immediately after processing.",
     inputFormats: "PNG, JPG, WebP",
@@ -139,6 +143,7 @@ export const TOOL_KEYWORD_MAP: Record<string, ToolKeywordSeed> = {
     ],
     title: "Image to Text Converter (Free OCR) | bg.tools",
     h1: "Image to Text Converter (OCR)",
+    howToHeading: "How to Extract Text From an Image (OCR)",
     metaDescription:
       "Use our free image to text converter (OCR) to extract editable text from JPG, PNG, WebP photos, receipts, and screenshots directly in your browser.",
     introOverride:
@@ -158,6 +163,7 @@ export const TOOL_KEYWORD_MAP: Record<string, ToolKeywordSeed> = {
     ],
     title: "Online Photo Editor Free — Layers & Filters | bg.tools",
     h1: "Online Photo Editor",
+    howToHeading: "How to Edit a Photo Online",
     metaDescription:
       "Edit pictures in a full-screen online photo editor with exposure, curves, HSL, presets, text layers, crop, and brush tools right inside your browser.",
     introOverride:
@@ -176,6 +182,7 @@ export const TOOL_KEYWORD_MAP: Record<string, ToolKeywordSeed> = {
     ],
     title: "Meme Generator Online Free — Custom Captions | bg.tools",
     h1: "Online Meme Generator",
+    howToHeading: "How to Make a Meme Online",
     metaDescription:
       "Create custom captions with our free online meme generator. Upload any PNG, JPG, or WebP photo, style bold top and bottom text, and save without marks.",
     introOverride:
@@ -194,6 +201,7 @@ export const TOOL_KEYWORD_MAP: Record<string, ToolKeywordSeed> = {
     ],
     title: "Color Picker From Image Online (HEX & RGB) | bg.tools",
     h1: "Color Picker From Image",
+    howToHeading: "How to Pick HEX & RGB Colors From an Image",
     metaDescription:
       "Sample exact HEX, RGB, and HSL codes using our color picker from image tool. Extract dominant brand palettes from any PNG, JPG, or WebP in-browser.",
     introOverride:
@@ -658,6 +666,7 @@ export const TOOL_KEYWORD_MAP: Record<string, ToolKeywordSeed> = {
     ],
     title: "Password Generator Online Free — Strong & Local | bg.tools",
     h1: "Strong Random Password Generator",
+    howToHeading: "How to Generate a Strong Password Online",
     metaDescription:
       "Create high-entropy credentials locally with our free password generator. Set length, symbols, numbers, and case rules using browser crypto APIs.",
     introOverride:
@@ -831,6 +840,7 @@ export const TOOL_KEYWORD_MAP: Record<string, ToolKeywordSeed> = {
     ],
     title: "Job Application PDF Template Maker Free | bg.tools",
     h1: "Job Application PDF Template Builder",
+    howToHeading: "How to Create a Job Application PDF",
     metaDescription:
       "Build a structured job application PDF template online in your browser. Customize candidate fields, work history, and consent blocks, then download.",
     introOverride:
@@ -849,6 +859,7 @@ export const TOOL_KEYWORD_MAP: Record<string, ToolKeywordSeed> = {
     ],
     title: "Free Invoice Generator Online — PDF Maker | bg.tools",
     h1: "Free Invoice Generator (PDF)",
+    howToHeading: "How to Create an Invoice PDF Online",
     metaDescription:
       "Build branded PDF bills with our free invoice generator. Add company logo, line items, GST or VAT tax rates, and currency right in your browser.",
     introOverride:
@@ -1173,6 +1184,7 @@ export const TOOL_KEYWORD_MAP: Record<string, ToolKeywordSeed> = {
     ],
     title: "Multiple Pages per Sheet PDF (N-Up) Free | bg.tools",
     h1: "Multiple Pages per Sheet PDF (N-Up)",
+    howToHeading: "How to Put Multiple PDF Pages Per Sheet",
     metaDescription:
       "Arrange multiple pages per sheet PDF layouts (2-up, 4-up, 6-up, or 9-up) directly in your browser to save paper on lecture slides and handouts.",
     introOverride:
@@ -1269,6 +1281,7 @@ export const TOOL_KEYWORD_MAP: Record<string, ToolKeywordSeed> = {
     ],
     title: "PDF Viewer Preferences Editor Online Free | bg.tools",
     h1: "Set PDF Viewer Preferences",
+    howToHeading: "How to Set PDF Viewer Preferences",
     metaDescription:
       "Configure PDF viewer preferences directly in your browser. Set default page layout, initial zoom, full-screen open mode, and toolbar display flags.",
     introOverride:

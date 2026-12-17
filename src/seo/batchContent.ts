@@ -2,6 +2,7 @@ import { SITE_FACTS } from "@/config/siteFacts";
 import type { ToolSeoFaq, ToolSeoStep, ToolSeoUseCase } from "./toolSeo";
 
 export interface ToolRichContentOverride {
+  howToHeading?: string | undefined;
   intro: string;
   steps: ToolSeoStep[];
   whyUse: [string, string, string];
@@ -24,9 +25,10 @@ export interface ToolRichContentOverride {
  * Entries stay status: "draft" until explicitly approved by the owner.
  */
 export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
-  // === BATCH 1, ROUND 1 ===
+  // === BATCH 1, ROUND 1 (APPROVED) ===
   "remove-background": {
-    status: "draft",
+    status: "approved",
+    howToHeading: "How to Remove a Background From an Image",
     intro:
       `When you need to remove background from image files without spending twenty minutes tracing paths by hand, bg.tools isolates people, products, and logos in one pass. Upload a PNG, JPG, or WebP file up to ${SITE_FACTS.maxFileSizeLabel} and ${SITE_FACTS.maxResolutionLabel}, inspect fine hair and glass edges on a transparency checkerboard, refine stray pixels with the erase and restore brush, and download a full-resolution transparent PNG with no watermark.`,
     steps: [
@@ -104,7 +106,8 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "upscale-image": {
-    status: "draft",
+    status: "approved",
+    howToHeading: "How to Upscale an Image Online",
     intro:
       `When a small logo, old portrait, or cropped screenshot turns blurry the moment you stretch it, this browser-based AI image upscaler enlarges your picture cleanly by 2× (200%) or 4× (400%) directly on your device. Preview the exact output pixel dimensions before exporting, tune detail enhancement and denoising locally in your tab, and save a crisp PNG or JPG with zero watermarks.`,
     steps: [
@@ -173,7 +176,8 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "remove-watermark": {
-    status: "draft",
+    status: "approved",
+    howToHeading: "How to Remove a Watermark From an Image You Own",
     rightsNote:
       "Authorized use only: use this tool strictly on images you own, created yourself, or have explicit legal permission to edit (such as your own camera date stamps, draft proofs, or personal AI exports). Do not remove copyright marks from third-party stock photos or work you do not have rights to use.",
     intro:
@@ -198,7 +202,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
     ],
     whyUse: [
       "Browser-first hybrid processing: reverse alpha blending and local inpainting run right in your browser tab; if a server-assisted cleanup mode is invoked, the image travels over HTTPS to temporary server RAM and is discarded immediately.",
-      "Purpose-built cleanup modes: instead of a single blunt blur brush, switch between corner stamp removal, reverse alpha restoration for semi-transparent badges, and detail-preserving inpainting.",
+      "Purpose-built cleanup modes: instead of a single uniform blur pass, switch between corner stamp removal, reverse alpha restoration for semi-transparent badges, and detail-preserving inpainting.",
       `Transparent free allowance and resolution limits: clean PNG, JPG, and WebP files up to ${SITE_FACTS.maxFileSizeLabel} and ${SITE_FACTS.maxResolutionLabel} with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens with a free account.`,
     ],
     useCases: [
@@ -246,5 +250,506 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
       body: `Free guests get ${SITE_FACTS.guestFreeUsesPerDay} uses/day and signed-in accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens. Monthly Silver plans start at ${SITE_FACTS.currencySymbol}${SITE_FACTS.plans.lite.monthlyPrice} (${SITE_FACTS.plans.lite.monthlyCredits} tokens) and permanent Gold Token packs start at ${SITE_FACTS.currencySymbol}${SITE_FACTS.minGoldPackPriceInr}.`,
       ctaLabel: "See Plans & Token Packs",
     },
+  },
+
+  // === BATCH 1, ROUND 2 (DRAFT — PENDING OWNER APPROVAL) ===
+  "compress-image": {
+    status: "draft",
+    howToHeading: "How to Compress an Image Online",
+    intro:
+      `Heavy smartphone shots and unoptimized PNG assets slow down web pages and bounce off strict upload forms. When you compress image online with bg.tools, everything runs locally inside your browser tab—switch between a 5%–98% quality slider or an exact target KB/MB size limit, inspect byte savings before downloading, and export lighter JPG, PNG, or WebP files up to ${SITE_FACTS.maxFileSizeLabel} with no watermarks.`,
+    steps: [
+      {
+        title: "Add Your JPG, PNG, or WebP File",
+        text: `Drop an image up to ${SITE_FACTS.maxFileSizeLabel} into the compressor above. The workspace reads its original byte size and dimensions locally without uploading the file.`,
+      },
+      {
+        title: "Choose Quality Slider or Target File Size",
+        text: "Stay in Quality mode to drag the 5%–98% slider (High Fidelity, Balanced Size, or Max Savings), or switch to Size mode to enter a strict KB or MB ceiling using smart target presets.",
+      },
+      {
+        title: "Compare Visual Clarity & Byte Savings",
+        text: "Run compression in your tab and check the side-by-side preview and exact file-size reduction percentage to verify fine text, skin tones, and product edges stay sharp.",
+      },
+      {
+        title: "Save Your Optimized Image",
+        text: "Download your compressed JPG, PNG, or WebP file directly to your device—watermark-free and ready for web uploads, emails, or portal forms.",
+      },
+    ],
+    whyUse: [
+      "Two precision compression modes: control visual balance directly with the 5%–98% quality seekbar, or let Target Size mode hit strict government, exam, or job-portal KB caps automatically.",
+      "Local in-browser compression: your personal documents, ID scans, and draft marketing visuals stay inside your browser tab without traveling to external cloud storage.",
+      `Generous file limit and free daily allowance: optimize images up to ${SITE_FACTS.maxFileSizeLabel} with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Reduce Photo Size in KB for Application Portals",
+        text: "Passport applications, university admissions, and government portals frequently reject photos above 50 KB, 100 KB, or 200 KB. Enter the exact KB limit in Size mode so your upload passes on the first try.",
+      },
+      {
+        title: "Compress JPG & WebP for Faster Core Web Vitals",
+        text: "Hero banners and blog illustrations are the most common cause of slow LCP scores. Shrink multi-megabyte exports down to lean web-ready weights before publishing to WordPress, Shopify, or custom sites.",
+      },
+      {
+        title: "Shrink PNG Screenshots for Email & Docs",
+        text: "High-DPI Retina screenshots often weigh 3–8 MB each and bloat pitch decks or support tickets. Compress them locally before attaching to emails, Slack threads, or Notion pages.",
+      },
+      {
+        title: "Optimize Product Galleries for Mobile Shoppers",
+        text: "Keep crisp product edges while cutting mobile page weight across catalog photos so storefront pages load quickly on 4G connections.",
+      },
+    ],
+    faq: [
+      {
+        q: "Does image compression upload my files to a remote server?",
+        a: "No. Image compression runs locally in your browser using client-side Canvas encoding. Your original and compressed files remain on your device throughout the entire workflow.",
+      },
+      {
+        q: "Can I compress a photo to an exact KB size like 100 KB or 200 KB?",
+        a: "Yes. Switch from Quality mode to Target Size mode, type your target KB or MB value (or tap one of the smart preset buttons below your original file size), and the encoder iterates locally to meet your target cap.",
+      },
+      {
+        q: "Which image formats and maximum file size are supported?",
+        a: `You can upload JPG, PNG, and WebP files up to ${SITE_FACTS.maxFileSizeLabel} and export compressed JPG, PNG, or WebP files with no watermarks added.`,
+      },
+      {
+        q: "What quality percentage should I pick for web photos?",
+        a: "For most photographs, 75%–85% (Balanced Size to High Fidelity) removes substantial file weight while keeping edges, skin tones, and textures clean. Drop closer to 50%–65% only when hitting tight portal KB limits.",
+      },
+      {
+        q: "Is the image compressor free to use?",
+        a: `Yes. Guests get ${SITE_FACTS.guestFreeUsesPerDay} free uses per day without logging in, and signing in gives ${SITE_FACTS.signedInDailyBronzeTokens} free daily Bronze Tokens across bg.tools with no watermarks on downloads.`,
+      },
+    ],
+  },
+
+  "resize-image": {
+    status: "draft",
+    howToHeading: "How to Resize an Image Online",
+    intro:
+      `Whether you need an exact 1080×1080 Instagram square, a 1200×630 social share card, or a smaller width for an email header, resize image online locally in your browser with bg.tools. Type exact pixel dimensions or apply percentage presets with Aspect Ratio Lock enabled, choose between Same Quality and Quality Improvement modes, verify the live Output Size Summary, and save PNG, JPG, or WebP files up to ${SITE_FACTS.maxFileSizeLabel}.`,
+    steps: [
+      {
+        title: "Load Your Source Image",
+        text: `Drop a PNG, JPG, or WebP image up to ${SITE_FACTS.maxFileSizeLabel} into the workspace. Original pixel dimensions and file size appear immediately inside the Output Size Summary card.`,
+      },
+      {
+        title: "Enter Exact Pixels or Scale Percentage",
+        text: "Type your target width or height in pixels, or tap a percentage preset. Keep Maintain Aspect Ratio checked to prevent stretched portraits or squished product packaging.",
+      },
+      {
+        title: "Pick Same Quality or Quality Improvement",
+        text: "Select Same Quality to keep the file compact and lightweight, or choose Quality Improvement to apply multi-step HD sharpening when you need extra edge crispness.",
+      },
+      {
+        title: "Review Output Summary & Download",
+        text: "Confirm the predicted output dimensions and estimated file weight, run the local resize, and save your resized PNG, JPG, or WebP directly from your browser.",
+      },
+    ],
+    whyUse: [
+      "Exact pixel control with distortion protection: lock aspect ratios automatically while typing width or height, or unlock proportions only when you intentionally need custom dimensions.",
+      "Two dedicated resampling modes: keep file sizes lean with Same Quality, or enable multi-step sharpening with Quality Improvement directly in your browser tab.",
+      `Private client-side processing and clear limits: resize PNG, JPG, and WebP files up to ${SITE_FACTS.maxFileSizeLabel} on your device with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Resize Image for Instagram, LinkedIn & YouTube",
+        text: "Scale high-megapixel DSLR exports cleanly down to 1080×1080, 1080×1350, 1280×720, or 1584×396 pixels so social platforms do not aggressively re-compress your artwork.",
+      },
+      {
+        title: "Standardize Storefront Product Thumbnails",
+        text: "Match uniform pixel widths across every SKU photo in your Shopify, WooCommerce, or Amazon catalog so product grids align evenly without layout shift.",
+      },
+      {
+        title: "Fit Email Newsletter & CMS Width Limits",
+        text: "Downsize 4000 px camera photos to 800 px or 1200 px wide before dropping them into Mailchimp newsletters, Substack posts, or CMS blog templates.",
+      },
+      {
+        title: "Meet Strict Exam, Visa & HR Upload Dimensions",
+        text: "Hit exact width-by-height pixel requirements for passport portals, ID badges, and corporate HR directories in seconds without installing desktop image editors.",
+      },
+    ],
+    faq: [
+      {
+        q: "Does resizing happen in my browser or on a server?",
+        a: "Resizing runs completely inside your browser tab using local Canvas resampling. Your image never uploads to remote storage.",
+      },
+      {
+        q: "How do I resize a photo without stretching or distorting it?",
+        a: "Leave Maintain Aspect Ratio enabled before typing a new width or height. Updating one dimension calculates the matching side automatically so faces and logos stay proportional.",
+      },
+      {
+        q: "What is the difference between Same Quality and Quality Improvement?",
+        a: "Same Quality resizes cleanly while keeping the exported file size compact. Quality Improvement runs multi-step HD sharpening at higher output bitrate to emphasize fine contours, which typically produces a larger file.",
+      },
+      {
+        q: "Which formats and file sizes can I resize?",
+        a: `You can resize PNG, JPG, and WebP images up to ${SITE_FACTS.maxFileSizeLabel} and download the resized file in your chosen web format with no watermark.`,
+      },
+      {
+        q: "Is the online image resizer free?",
+        a: `Yes. Guests receive ${SITE_FACTS.guestFreeUsesPerDay} free uses per day without signing in, and signed-in accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens refreshed every day.`,
+      },
+    ],
+  },
+
+  "crop-image": {
+    status: "draft",
+    howToHeading: "How to Crop an Image Online",
+    intro:
+      `Trim distracting edges, reframe off-center subjects, or cut photos into exact social ratios when you crop image online directly in your browser. Drag corner and edge handles right over the preview canvas, lock to Free, 1:1, 4:3, 16:9, or 9:16 aspect ratios while reading live pixel dimensions, and download your cropped PNG, JPG, or WebP up to ${SITE_FACTS.maxFileSizeLabel} with zero watermarks.`,
+    steps: [
+      {
+        title: "Open Your Photo in the Crop Workspace",
+        text: `Drop a PNG, JPG, or WebP picture (up to ${SITE_FACTS.maxFileSizeLabel}) into the drop zone above. It opens locally in your tab with an interactive crop frame overlaid.`,
+      },
+      {
+        title: "Choose an Aspect Ratio Preset or Freeform",
+        text: "Click Free for custom cuts, or lock proportions to 1:1 (square avatars and Instagram), 4:3 (slides), 16:9 (YouTube thumbnails), or 9:16 (Reels, TikTok, and Shorts).",
+      },
+      {
+        title: "Drag Crop Handles & Verify Pixel Size",
+        text: "Move the crop box and pull any corner or edge handle directly on the preview while watching the live Crop Selection pixel readout update in real time.",
+      },
+      {
+        title: "Apply Crop & Download",
+        text: "Click process to cut the selected region cleanly in your browser and save your cropped PNG, JPG, or WebP with no watermarks added.",
+      },
+    ],
+    whyUse: [
+      "Direct on-canvas framing with live pixel readout: see exact cropped width × height dimensions as you drag handles so you never guess whether a thumbnail meets minimum pixel thresholds.",
+      "Built-in social & widescreen presets: jump immediately between Free, 1:1, 4:3, 16:9, and 9:16 ratios without manually calculating aspect math.",
+      `100% browser-side privacy and clear limits: crop PNG, JPG, and WebP images up to ${SITE_FACTS.maxFileSizeLabel} locally on your device with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens on a free account.`,
+    ],
+    useCases: [
+      {
+        title: "Crop to 1:1 for Profile Pictures & Avatars",
+        text: "Center headshots and brand marks cleanly into a crisp 1:1 square for LinkedIn, GitHub, WhatsApp, X, and Slack profiles without awkward auto-cropping.",
+      },
+      {
+        title: "Crop to 16:9 for YouTube Thumbnails & Slides",
+        text: "Reframe vertical or 4:3 camera shots into widescreen 16:9 frames that fill video players, blog hero cards, and presentation decks cleanly.",
+      },
+      {
+        title: "Cut 9:16 Vertical Frames for Reels & Stories",
+        text: "Turn landscape event photos and horizontal product shots into full-height 9:16 vertical creatives for Instagram Stories, YouTube Shorts, and mobile ads.",
+      },
+      {
+        title: "Trim Screenshots, Receipts & White Margins",
+        text: "Use Free aspect mode to clip away browser chrome, desktop taskbars, or blank margins around scanned documents before attaching them to reports.",
+      },
+    ],
+    faq: [
+      {
+        q: "Which aspect ratio presets are included in Crop Image?",
+        a: "The crop toolbar includes five quick presets: Free (unconstrained), 1:1 (square), 4:3 (standard), 16:9 (widescreen), and 9:16 (vertical mobile). You can drag any corner or edge handle directly on the preview image.",
+      },
+      {
+        q: "Does cropping reduce the resolution of the area I keep?",
+        a: "Cropping removes pixels outside your selection box without rescaling the pixels inside it, so the retained area keeps its original pixel sharpness.",
+      },
+      {
+        q: "Are my photos uploaded to a server when I crop them?",
+        a: "No. Cropping runs strictly inside your browser tab on your device—your photos never leave your computer or phone.",
+      },
+      {
+        q: "What file formats and maximum upload size are supported?",
+        a: `You can crop PNG, JPG, and WebP images up to ${SITE_FACTS.maxFileSizeLabel} and export without any watermark.`,
+      },
+      {
+        q: "Can I crop photos on mobile browsers?",
+        a: "Yes. Touch-drag the crop frame directly inside Safari or Chrome on iPhone and Android to reframe photos straight from your gallery.",
+      },
+    ],
+  },
+
+  "convert-to-jpg": {
+    status: "draft",
+    howToHeading: "How to Convert an Image to JPG",
+    intro:
+      `When a form, printer, or legacy CMS refuses modern WebP, AVIF, or heavy transparent PNG uploads, convert to jpg locally in seconds with bg.tools. Drop a PNG, WebP, GIF, BMP, or AVIF image up to ${SITE_FACTS.maxFileSizeLabel} right into your browser—transparent areas automatically receive a clean solid white backdrop so cutouts never turn black, and your full-quality .jpg downloads with zero watermarks.`,
+    steps: [
+      {
+        title: "Select Your PNG, WebP, GIF, BMP, or AVIF",
+        text: `Drop or browse any supported image up to ${SITE_FACTS.maxFileSizeLabel}. Your file decodes locally in your browser without uploading to external storage.`,
+      },
+      {
+        title: "Automatic White Fill for Transparent Pixels",
+        text: "Because the JPEG format does not support transparency, bg.tools automatically paints a clean solid white (#FFFFFF) canvas beneath transparent PNG or WebP layers so edges stay crisp rather than turning black.",
+      },
+      {
+        title: "Encode Full-Quality JPEG Locally",
+        text: "Run conversion in your tab to encode a universally compatible .jpg file at your image's full pixel dimensions without stripping clarity unnecessarily.",
+      },
+      {
+        title: "Download Your Compatible .JPG File",
+        text: "Save the converted .jpg straight to your device—ready for government portals, print labs, email clients, and older CMS uploaders.",
+      },
+    ],
+    whyUse: [
+      "Clean transparent-to-white handling: transparent PNG and WebP cutouts are automatically flattened onto solid white (#FFFFFF) instead of producing ugly black boxes.",
+      "Broad modern format intake in-browser: convert PNG, WebP, AVIF, GIF, and BMP files directly inside your tab with zero server uploads.",
+      `No watermarks and clear daily access: convert images up to ${SITE_FACTS.maxFileSizeLabel} with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in.`,
+    ],
+    useCases: [
+      {
+        title: "PNG to JPG for Smaller Uploads & Portals",
+        text: "Turn multi-megabyte lossless PNG exports and screenshots into lightweight .jpg files accepted by virtually every HR portal, university form, and email attachment limit.",
+      },
+      {
+        title: "WebP to JPG & AVIF to JPG Compatibility",
+        text: "Images saved from modern websites often download as .webp or .avif files that older desktop apps, PowerPoint versions, and print kiosks refuse to open. Convert them cleanly to standard JPEG in one click.",
+      },
+      {
+        title: "Flatten Transparent Cutouts Onto White",
+        text: "Quickly convert a transparent product PNG into a clean white-background JPEG ready for marketplace guidelines that disallow alpha channels.",
+      },
+      {
+        title: "BMP & Static GIF to JPG Conversion",
+        text: "Shrink uncompressed Windows BMP scans or turn static GIF graphics into compact, universally readable JPEG photographs.",
+      },
+    ],
+    faq: [
+      {
+        q: "What happens to transparent areas when I convert PNG or WebP to JPG?",
+        a: "JPEG does not support transparent pixels. bg.tools automatically fills transparent regions with clean solid white (#FFFFFF) before encoding so product cutouts and logos never show black artifacts.",
+      },
+      {
+        q: "Which input formats can I convert to JPG?",
+        a: `You can convert PNG, WebP, GIF, BMP, and AVIF files up to ${SITE_FACTS.maxFileSizeLabel} into standard .jpg files directly in your browser. If you need to convert from JPG into PNG, WebP, AVIF, GIF, BMP, or TIFF instead, use our Convert From JPG tool.`,
+      },
+      {
+        q: "Are my images uploaded to a server during conversion?",
+        a: "No. Conversion runs completely inside your browser tab via local Canvas decoding and JPEG encoding, so private files never leave your device.",
+      },
+      {
+        q: "Will converting to JPG shrink my file size?",
+        a: "Almost always, especially when converting large PNG or uncompressed BMP images into JPEG. If you also need to hit a strict target KB limit, open the output in our Compress Image tool afterward.",
+      },
+      {
+        q: "Is Convert to JPG free and watermark-free?",
+        a: `Yes. Converted .jpg files never include watermarks. Guests get ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free signed-in accounts get ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens.`,
+      },
+    ],
+  },
+
+  "image-to-text-ocr": {
+    status: "draft",
+    howToHeading: "How to Extract Text From an Image (OCR)",
+    intro:
+      `Stop retyping printed invoices, book pages, or mobile screenshots by hand. This browser-first image to text converter runs optical character recognition across 79 built-in languages—including English, Hindi, Gujarati, Spanish, French, German, and Chinese—plus detects embedded QR codes and barcodes. Upload PNG, JPG, or WebP files up to ${SITE_FACTS.maxFileSizeLabel}, copy clean editable text in one click, or save a TXT file.`,
+    steps: [
+      {
+        title: "Upload a Clear Photo or Screenshot",
+        text: `Drop a PNG, JPG, or WebP image (up to ${SITE_FACTS.maxFileSizeLabel}) into the OCR workspace. Sharp, evenly lit, upright text produces the highest recognition accuracy.`,
+      },
+      {
+        title: "Choose Your OCR Language (79 Supported)",
+        text: "Keep English selected or open the language selector to pick from 79 languages—including Hindi, Gujarati, Spanish, French, German, and Chinese—or enter a custom Tesseract language code.",
+      },
+      {
+        title: "Run Browser-First OCR & Code Detection",
+        text: "Tesseract OCR scans your image locally inside your browser tab (with optional server RAM fallback if needed), extracting printed lines and reading any embedded QR codes or barcodes.",
+      },
+      {
+        title: "Copy Extracted Text or Download TXT",
+        text: "Review the extracted text directly in the output panel, switch formatting as needed, copy everything to your clipboard in one click, or export a clean .txt file.",
+      },
+    ],
+    whyUse: [
+      "79 built-in OCR languages plus custom Tesseract support: extract text from English documents as well as Indian and global scripts like Hindi, Gujarati, Spanish, French, German, and Chinese.",
+      "Browser-first hybrid privacy: standard Tesseract OCR executes inside your browser tab first; when server-assisted fallback is used, uploads travel over HTTPS to volatile server RAM and are discarded immediately.",
+      `Combined text, barcode, and QR reading: capture printed copy and embedded code payloads from PNG, JPG, or WebP files up to ${SITE_FACTS.maxFileSizeLabel} with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Screenshot to Text for Code, Notes & Slides",
+        text: "Pull selectable paragraphs, error messages, and lecture bullet points out of non-selectable PNG or JPG screenshots without manual transcription.",
+      },
+      {
+        title: "Extract Text From Receipts, Bills & Invoices",
+        text: "Digitize vendor names, line totals, and invoice numbers from paper receipts and shipping labels straight into spreadsheets or accounting tools.",
+      },
+      {
+        title: "Multi-Language Printed Documents & Books",
+        text: "Scan printed Hindi, Gujarati, European, or Chinese pages by matching the exact OCR language pack before running recognition.",
+      },
+      {
+        title: "Read Embedded QR Codes & Barcodes Together",
+        text: "Capture product label text alongside QR URLs or serial barcodes in one pass, formatted cleanly as plain text, structured output, or JSON.",
+      },
+    ],
+    faq: [
+      {
+        q: "How many languages does the image to text converter support?",
+        a: "The built-in language selector includes 79 languages—such as English, Hindi, Gujarati, Spanish, French, German, Simplified Chinese, and Traditional Chinese—plus support for entering custom Tesseract language strings.",
+      },
+      {
+        q: "Where does OCR processing happen and is my document stored?",
+        a: "Image to Text OCR runs browser-first using Tesseract inside your tab. If a server-assisted pass is invoked, the image uploads over HTTPS into volatile server memory (RAM) and is discarded immediately after returning the extracted text—never saved or used to train AI models.",
+      },
+      {
+        q: "Does OCR work well on handwritten notes?",
+        a: "Optical character recognition is optimized for crisp printed fonts, screenshots, and clean typed scans. Neat block handwriting can work partially, while cursive or heavily angled notes may require manual proofreading.",
+      },
+      {
+        q: "What image formats and maximum file size can I upload?",
+        a: `You can upload PNG, JPG, and WebP images up to ${SITE_FACTS.maxFileSizeLabel}. Transparent images are automatically flattened onto a white canvas before scanning so dark text stays legible.`,
+      },
+      {
+        q: "Is the online OCR tool free?",
+        a: `Yes. Guests get ${SITE_FACTS.guestFreeUsesPerDay} free uses per day without signing in, and free accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens. For multi-page scanned PDFs, use our dedicated PDF OCR tool.`,
+      },
+    ],
+    pricingCta: {
+      heading: "Digitizing high-volume scans or receipts?",
+      body: `Try ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens on a free account. Upgrade to Silver monthly plans starting at ${SITE_FACTS.currencySymbol}${SITE_FACTS.plans.lite.monthlyPrice} (${SITE_FACTS.plans.lite.monthlyCredits} tokens) or permanent Gold Token packs from ${SITE_FACTS.currencySymbol}${SITE_FACTS.minGoldPackPriceInr}.`,
+      ctaLabel: "View Pricing & Token Packs",
+    },
+  },
+
+  "blur-face": {
+    status: "draft",
+    howToHeading: "How to Blur a Face in a Photo",
+    intro:
+      `Protect bystanders, minors, and private identities before sharing photos online when you blur face in photo uploads on bg.tools. Automatic face detection locates people in your picture over HTTPS in volatile server RAM, lets you drag or resize oval and rectangular masks, switch between Gaussian Blur, Mosaic Pixelation, or solid Blackout, adjust intensity from 5% to 50%, and download an anonymized PNG or JPG up to ${SITE_FACTS.maxFileSizeLabel}.`,
+    steps: [
+      {
+        title: "Upload Your Photo for Face Detection",
+        text: `Drop a PNG, JPG, or WebP photo (up to ${SITE_FACTS.maxFileSizeLabel} and ${SITE_FACTS.maxResolutionLabel}). Face detection runs over HTTPS in temporary server RAM and highlights detected faces automatically.`,
+      },
+      {
+        title: "Adjust, Add, or Remove Face Masks",
+        text: "Drag any mask directly on the photo to reposition it, pull corner handles to resize coverage, remove a mask from someone who consented to appear, or add manual masks for side profiles and license plates.",
+      },
+      {
+        title: "Choose Blur, Pixelate, or Blackout Style",
+        text: "Pick Gaussian Blur, Mosaic Pixelation, or solid Blackout, switch between Oval / Ellipse and Rectangle shapes, and dial Blur Strength or Mosaic Block Intensity between 5% and 50% (with 15%, 25%, and 40% quick presets).",
+      },
+      {
+        title: "Export Your Anonymized Photo",
+        text: "Confirm every sensitive face is cleanly obscured, then download your final PNG or JPG with no watermarks. Your uploaded photo is discarded from server memory immediately after processing.",
+      },
+    ],
+    whyUse: [
+      "Automatic detection plus full manual control: auto-detect group faces in seconds, then drag, resize, add, or delete individual oval or rectangular masks right on the preview.",
+      "Three anonymization styles in one place: choose soft Gaussian Blur for editorial photos, Mosaic Pixelation for street shots, or solid Blackout for strict compliance redaction.",
+      `Ephemeral server-RAM processing and clear allowances: photos upload over encrypted HTTPS, process in volatile server RAM, and are discarded immediately—up to ${SITE_FACTS.maxFileSizeLabel} and ${SITE_FACTS.maxResolutionLabel}, with ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Anonymize Faces in Street & Event Photography",
+        text: "Keep the main subject in focus while blurring strangers and crowd bystanders before publishing event recaps, travel blogs, or local news coverage.",
+      },
+      {
+        title: "Hide Children's Faces for School & Family Sharing",
+        text: "Protect minors' privacy on classroom photos, sports team snapshots, and public social media posts using clean oval blur or pixelation masks.",
+      },
+      {
+        title: "Pixelate Faces for Journalism & Case Studies",
+        text: "Apply unmistakable 25%–40% mosaic blocks or solid blackout bars for witness protection, HR documentation, workplace safety reports, and customer testimonials.",
+      },
+      {
+        title: "Obscure License Plates, Badges & Sensitive Regions",
+        text: "Switch mask shape to Rectangle and drag manual regions over car number plates, employee ID cards, or monitor screens visible in the background.",
+      },
+    ],
+    faq: [
+      {
+        q: "Are my photos stored after face detection and blurring?",
+        a: "No. Blur Face processes images over encrypted HTTPS on bg.tools server CPU workers strictly inside temporary memory (RAM). Image bytes are discarded immediately after returning your anonymized download—never saved to disk, displayed in a gallery, or used to train AI models.",
+      },
+      {
+        q: "Can I blur only certain faces while keeping others visible?",
+        a: "Yes. After automatic detection highlights faces in your photo, click to delete any mask over people who should remain visible, or drag and resize individual masks to fine-tune coverage.",
+      },
+      {
+        q: "What anonymization styles and mask shapes are available?",
+        a: "You can switch between Gaussian Blur, Mosaic Pixelation, and solid Blackout, choose Oval / Ellipse or Rectangle masks, and set strength from 5% to 50% (including 15%, 25%, and 40% quick presets).",
+      },
+      {
+        q: "Can strong pixelation or blur be reversed after download?",
+        a: "Once exported as a flattened PNG or JPG, the original pixels under the blurred or blacked-out region are overwritten and not embedded in the downloaded file. For maximum irreversibility on sensitive records, choose high strength (40%–50%) or solid Blackout.",
+      },
+      {
+        q: "What file formats and limits apply to Blur Face?",
+        a: `You can upload PNG, JPG, and WebP photos up to ${SITE_FACTS.maxFileSizeLabel} and ${SITE_FACTS.maxResolutionLabel}. Guests get ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free accounts get ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens with no watermarks.`,
+      },
+    ],
+    pricingCta: {
+      heading: "Anonymizing large event albums or newsroom shoots?",
+      body: `Start with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens on a free account. Silver monthly plans start at ${SITE_FACTS.currencySymbol}${SITE_FACTS.plans.lite.monthlyPrice} (${SITE_FACTS.plans.lite.monthlyCredits} tokens) and permanent Gold Token packs start at ${SITE_FACTS.currencySymbol}${SITE_FACTS.minGoldPackPriceInr}.`,
+      ctaLabel: "View Pricing & Token Packs",
+    },
+  },
+
+  "photo-editor": {
+    status: "draft",
+    howToHeading: "How to Edit a Photo Online",
+    intro:
+      `Skip heavy desktop installs when you need real darkroom and layer controls in an online photo editor. Open PNG, JPG, or WebP files up to ${SITE_FACTS.maxFileSizeLabel} inside a full-screen browser studio featuring a live RGB and Luminance histogram, Exposure/Highlights/Shadows/Color sliders, RGB & per-channel Tone Curves, Studio Presets, 11 blend modes, text/shape/image layers, and Brush, Eraser, Spot-Blur, and Crop tools—exported locally with zero watermarks.`,
+    steps: [
+      {
+        title: "Open Your Image in the Full-Screen Studio",
+        text: `Drop a PNG, JPG, or WebP photo (up to ${SITE_FACTS.maxFileSizeLabel}) into the upload area. Your photo opens locally inside the full-screen canvas with a live RGB + Luminance histogram and split before/after toggle.`,
+      },
+      {
+        title: "Adjust Light, Color & Tone Curves",
+        text: "Use Auto Enhance or manually dial Exposure, Brightness, Contrast, Highlights, Shadows, Whites, Blacks, Temperature, Tint, Vibrance, Saturation, and interactive RGB/R/G/B Tone Curves.",
+      },
+      {
+        title: "Apply Presets, Effects, Brushes & Layers",
+        text: "Browse one-click Studio Presets, add Clarity, Sharpen, Vignette, Grain, Duotone, or Split Toning, paint with Brush/Eraser/Spot-Blur, crop or straighten, and stack Text, Shape, or Image layers with 11 blend modes.",
+      },
+      {
+        title: "Export Edited PNG, JPG, or WebP",
+        text: "Toggle Split or Before view to verify your color grade, choose PNG, JPG, or WebP export format, and download your finished edit locally with zero watermarks.",
+      },
+    ],
+    whyUse: [
+      "Real darkroom + layer toolset in one browser tab: combines Exposure/Highlights/Shadows, RGB Tone Curves, live RGB histogram, Studio Presets, and multi-layer Text/Shape/Image overlays with 11 blend modes.",
+      "Local client-side canvas rendering: every brush stroke, curve adjustment, and export renders inside your browser so unpublished photos and brand layouts stay on your device.",
+      `Fast desktop-style shortcuts and clean exports: switch tools with keyboard shortcuts (V, H, C, B, E, R, T, U, I), compare Split before/after live, and export PNG, JPG, or WebP up to ${SITE_FACTS.maxFileSizeLabel} without watermarks.`,
+    ],
+    useCases: [
+      {
+        title: "Adjust Brightness, Contrast & Tone Curves on Portraits",
+        text: "Recover blown highlights, lift muddy shadows, balance skin warmth with Temperature and Tint, and apply subtle S-Contrast Tone Curves while watching the live RGB histogram.",
+      },
+      {
+        title: "Apply Photo Filters & Creative Color Grades Online",
+        text: "Test Studio Presets with adjustable strength, add film grain, vignette framing, split toning, or duotone washes to give social galleries and editorial banners a consistent look.",
+      },
+      {
+        title: "Add Typography, Shapes & Logo Overlays With Layers",
+        text: "Build promotional cards, event passes, and YouTube thumbnails by stacking Text, Shape, and PNG logo layers using Multiply, Screen, Overlay, or Soft Light blend modes.",
+      },
+      {
+        title: "Crop, Straighten & Spot-Blur Distractions Locally",
+        text: "Fix crooked horizons with straighten controls, crop to exact ratios, sample exact hex colors with the Eyedropper, and soften background clutter with the Spot-Blur brush.",
+      },
+    ],
+    faq: [
+      {
+        q: "Does the online photo editor upload my pictures to a cloud server?",
+        a: "No. The full-screen Photo Editor runs locally inside your browser using HTML5 Canvas compositing. Your photos, layers, and adjustments stay on your device until you click Export.",
+      },
+      {
+        q: "What editing tools and color controls are included?",
+        a: "You get Light sliders (Exposure, Brightness, Contrast, Highlights, Shadows, Whites, Blacks, Fade), Color sliders (Temperature, Tint, Vibrance, Saturation, Hue, Grayscale, Sepia), RGB & per-channel Tone Curves, a live RGB/Luminance Histogram, Studio Presets, Clarity, Sharpen, Vignette, Grain, Duotone, Split Toning, Crop/Rotate/Straighten, Brush, Eraser, Spot-Blur, Eyedropper, and Text/Shape/Image layers with 11 blend modes.",
+      },
+      {
+        q: "Which export formats does the photo editor support?",
+        a: `You can open PNG, JPG, and WebP files up to ${SITE_FACTS.maxFileSizeLabel} and export finished edits locally as PNG, JPG, or WebP with no watermarks.`,
+      },
+      {
+        q: "Can I compare my edits against the original photo before exporting?",
+        a: "Yes. Use the Split comparison toggle or hold/toggle the Before button in the top toolbar to check your color grade and retouching against the unedited original at any time.",
+      },
+      {
+        q: "Does the photo editor work on mobile screens?",
+        a: "Yes. The full-screen editor adapts its toolbar and tabbed panels (Adjust, Presets, Effects, Layers) for mobile browsers so you can retouch and export photos on phones or tablets without installing an app.",
+      },
+    ],
   },
 };

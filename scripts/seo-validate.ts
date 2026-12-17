@@ -2,7 +2,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { tools } from "../src/lib/tools";
-import { TOOL_SEO, TOOL_SEO_LIST, type ToolSeoEntry } from "../src/seo/toolSeo";
+import {
+  TOOL_SEO,
+  TOOL_SEO_LIST,
+  isVerbStylePrimaryKeyword,
+  type ToolSeoEntry,
+} from "../src/seo/toolSeo";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -135,6 +140,27 @@ export function validateToolSeo(): {
       errors.push(`${p} missing h1`);
     } else if (!containsKeyword(entry.h1, entry.primaryKeyword)) {
       errors.push(`${p} h1 missing primaryKeyword "${entry.primaryKeyword}": "${entry.h1}"`);
+    }
+
+    // How-to heading rule: any noun-style primaryKeyword MUST define a grammatical howToHeading
+    if (!isVerbStylePrimaryKeyword(entry.primaryKeyword)) {
+      if (!entry.howToHeading || !entry.howToHeading.trim()) {
+        errors.push(
+          `${p} noun-style primaryKeyword "${entry.primaryKeyword}" must define howToHeading`,
+        );
+      } else {
+        const heading = entry.howToHeading.trim();
+        if (!/^How to\s+/i.test(heading)) {
+          errors.push(`${p} howToHeading must start with "How to ": "${heading}"`);
+        }
+        if (heading.toLowerCase() === `how to ${entry.primaryKeyword.trim().toLowerCase()}`) {
+          errors.push(
+            `${p} howToHeading cannot blindly concatenate noun-style primaryKeyword: "${heading}"`,
+          );
+        }
+      }
+    } else if (entry.howToHeading && !/^How to\s+/i.test(entry.howToHeading.trim())) {
+      errors.push(`${p} howToHeading must start with "How to ": "${entry.howToHeading}"`);
     }
 
     // Intro rules: contains primary KW in first 100 words, reasonable length

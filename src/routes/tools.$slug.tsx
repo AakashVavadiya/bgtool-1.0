@@ -523,11 +523,15 @@ function ToolPage() {
                       {toolSeo.steps.length}-Step Workflow
                     </p>
                     <h2 className="font-display text-2xl font-semibold md:text-4xl">
-                      {seo?.article?.howToHeading || `How to Use ${toolSeo.h1}`}
+                      {toolSeo.howToHeading || `How to ${toolSeo.primaryKeyword}`}
                     </h2>
                   </div>
                   <p className="text-xs text-muted-foreground font-medium">
-                    Follow these steps to process your files cleanly in your browser.
+                    {toolSeo.specs.processingLocation === "server"
+                      ? "Follow these steps to process your image over HTTPS and download the result."
+                      : toolSeo.specs.processingLocation === "hybrid"
+                        ? "Follow these steps to process locally first with optional server assist."
+                        : "Follow these steps to process your files cleanly in your browser."}
                   </p>
                 </div>
 
