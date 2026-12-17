@@ -1453,4 +1453,705 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
       },
     ],
   },
+
+  // === BATCH 3 — OFFICE/PDF TWIN CLUSTER (10 TOOLS, DRAFT — PENDING OWNER APPROVAL) ===
+  "docx-to-pdf": {
+    status: "draft",
+    howToHeading: "How to Convert DOCX to PDF Online",
+    intro:
+      `Built exclusively around modern Office Open XML (.docx) files, this browser-side docx to pdf converter parses WordprocessingML headings, tables, lists, and embedded graphics into clean paginated PDF pages right on your device. Drop a single .docx file up to ${SITE_FACTS.maxFileSizeLabel} exported from Microsoft 365, Google Docs, or LibreOffice Writer, adjust sheet layout, and save without watermarks.`,
+    steps: [
+      {
+        title: "Select Your .DOCX File (.docx Only)",
+        text: `Choose a modern Office Open XML .docx file (up to ${SITE_FACTS.maxFileSizeLabel}). This dedicated picker accepts .docx files exclusively so older binary formats never slip into an OOXML pipeline.`,
+      },
+      {
+        title: "Pick Sheet Size, Orientation & Margins",
+        text: "Configure A4, US Letter, or Fit page dimensions, select Portrait, Landscape, or Auto orientation, and adjust page margins locally inside your browser tab.",
+      },
+      {
+        title: "Render OOXML Paragraphs, Tables & Graphics",
+        text: "Your browser unpacks the .docx ZIP/XML structure locally, converting headings, body paragraphs, tables, and embedded images into a clean PDF with zero server uploads.",
+      },
+      {
+        title: "Download Your Paginated PDF",
+        text: "Save the generated PDF straight to your computer or phone—watermark-free and ready for printing, archiving, or sharing across platforms.",
+      },
+    ],
+    whyUse: [
+      "Strict .docx (Office Open XML) input scope: filters specifically for modern .docx files exported from Microsoft 365, Google Docs, Apple Pages, or LibreOffice Writer.",
+      "Zero server uploads for sensitive drafts: XML unpacking and PDF assembly run strictly inside your browser tab so private specifications and reports never leave your device.",
+      `Print-ready formatting and clear limits: format .docx files up to ${SITE_FACTS.maxFileSizeLabel} onto A4, Letter, or Fit PDF pages with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Convert Google Docs & LibreOffice .DOCX Exports",
+        text: "Turn downloaded .docx files from Google Workspace or LibreOffice Writer into uniform A4 or Letter PDFs without opening desktop Word.",
+      },
+      {
+        title: "Publish Technical Specs & SOPs From OOXML Drafts",
+        text: "Package structured headings, checklists, and tables authored in modern WordprocessingML (.docx) into clean read-only PDF manuals.",
+      },
+      {
+        title: "Prepare Microsoft 365 Reports for Cross-Platform Viewing",
+        text: "Share quarterly summaries and briefs as fixed-layout PDFs so tables and graphics render predictably on phones, tablets, and Linux desktops.",
+      },
+      {
+        title: "Export Clean .DOCX Manuscripts for Archival Filing",
+        text: "Lock modern .docx whitepapers, grant drafts, and academic theses into portable PDF files before portal submission.",
+      },
+    ],
+    faq: [
+      {
+        q: "Which file extensions does DOCX to PDF accept?",
+        a: `DOCX to PDF accepts modern Office Open XML .docx files only (up to ${SITE_FACTS.maxFileSizeLabel}). If you also have older Word 97–2003 .doc files to convert, use our Word to PDF converter instead.`,
+      },
+      {
+        q: "How is DOCX to PDF different from Word to PDF on bg.tools?",
+        a: "Both tools produce a clean PDF locally in your browser. DOCX to PDF restricts the file picker strictly to modern .docx files, whereas Word to PDF accepts both legacy .doc and modern .docx files.",
+      },
+      {
+        q: "Are my .docx files uploaded to a remote server?",
+        a: "No. Everything runs locally inside your browser tab so confidential documents never leave your device.",
+      },
+      {
+        q: "Can I control A4 or Letter page sizing and margins?",
+        a: "Yes. Before converting, choose A4, US Letter, or Fit page dimensions along with Portrait, Landscape, or Auto orientation and custom page margins.",
+      },
+      {
+        q: "Is DOCX to PDF free and watermark-free?",
+        a: `Yes. Exported PDFs never carry watermarks. Guests get ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and signed-in accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens.`,
+      },
+    ],
+  },
+
+  "pdf-to-docx": {
+    status: "draft",
+    howToHeading: "How to Convert PDF to DOCX Online",
+    intro:
+      `Generate standardized Office Open XML (.docx) documents directly inside your browser with this client-side pdf to docx utility. Ideal when Google Docs, LibreOffice Writer, Apple Pages, or a publishing CMS specifically requires the modern .docx file extension—drop a PDF up to ${SITE_FACTS.maxFileSizeLabel}, pick Editable or Exact-Visual layout mode, and save locally with no watermarks.`,
+    steps: [
+      {
+        title: "Select Your Source PDF File",
+        text: `Drop a PDF up to ${SITE_FACTS.maxFileSizeLabel} into the converter. Locked PDFs prompt for local password entry so files stay strictly inside your browser tab.`,
+      },
+      {
+        title: "Choose Editable or Exact-Visual OOXML Layout",
+        text: "Select Editable mode for reflowable paragraphs suited to Google Docs and LibreOffice editing, or Exact-Visual mode when preserving visual page structure matters most.",
+      },
+      {
+        title: "Build Standards-Compliant .DOCX Locally",
+        text: "Your browser packages extracted text, headings, and page content into a standard Office Open XML (.docx) archive with zero server uploads.",
+      },
+      {
+        title: "Save Your .DOCX Document",
+        text: "Download the watermark-free .docx file and open it in Google Docs, LibreOffice Writer, Apple Pages, or Microsoft 365.",
+      },
+    ],
+    whyUse: [
+      "Modern OOXML (.docx) portability across suites: produces standard .docx files that upload cleanly to Google Drive, import into LibreOffice Writer, and open natively on macOS Pages.",
+      "Two layout strategies locally in-browser: switch between Editable reflowable prose and Exact-Visual positioning without sending documents to remote servers.",
+      `Clear upload limits and watermark-free output: convert PDFs up to ${SITE_FACTS.maxFileSizeLabel} with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Import PDF Content Into Google Docs as .DOCX",
+        text: "Upload the exported .docx file straight into Google Drive to collaborate with comments, suggestions, and version history across remote teams.",
+      },
+      {
+        title: "Open PDF Text Inside LibreOffice Writer & Apple Pages",
+        text: "Move fixed PDF specs and policy handbooks into open-source or macOS word processors using the widely supported .docx extension.",
+      },
+      {
+        title: "Satisfy CMS & Submission Portals Requiring .DOCX",
+        text: "Many editorial portals, translation systems, and academic uploaders explicitly reject .pdf and older .doc formats while requiring modern .docx files.",
+      },
+      {
+        title: "Archive Reusable OOXML Copies of Distributed Handouts",
+        text: "Keep editable .docx working files alongside finalized PDFs so future updates do not require starting from scratch.",
+      },
+    ],
+    faq: [
+      {
+        q: "Does the exported .docx work in Google Docs, LibreOffice, and Apple Pages?",
+        a: "Yes. The output uses the standard Office Open XML (.docx) container format supported across Google Docs, LibreOffice Writer, Apple Pages, and Microsoft 365.",
+      },
+      {
+        q: "How is PDF to DOCX different from PDF to Word on bg.tools?",
+        a: "Both tools produce a .docx file locally using the same browser converter. PDF to DOCX focuses on the modern .docx OOXML file standard and cross-suite compatibility (Google Docs, LibreOffice, Pages), while PDF to Word is written for general Microsoft Word workflows like resumes and contracts.",
+      },
+      {
+        q: "Should I pick Editable or Exact-Visual layout mode?",
+        a: "Pick Editable mode when you want standard flowing paragraphs for rewriting in Google Docs or LibreOffice. Pick Exact-Visual mode when keeping visual page positioning is more important than reflowing text.",
+      },
+      {
+        q: "Does PDF to DOCX work on scanned image-only PDFs?",
+        a: "Digital PDFs with selectable text convert directly into editable paragraphs. For camera scans without an embedded text layer, run our PDF OCR tool first to extract the text.",
+      },
+      {
+        q: "Are my files uploaded to a server during conversion?",
+        a: `No. Conversion runs strictly inside your browser tab (up to ${SITE_FACTS.maxFileSizeLabel}) with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in and zero watermarks.`,
+      },
+    ],
+  },
+
+  "powerpoint-to-pdf": {
+    status: "draft",
+    howToHeading: "How to Convert PowerPoint to PDF Online",
+    intro:
+      `Share pitch decks, classroom lectures, and quarterly review slides without worrying about missing fonts or shifting animations. This browser-side powerpoint to pdf converter accepts both modern .pptx presentations and legacy .ppt slide decks (up to ${SITE_FACTS.maxFileSizeLabel}), preserves slide titles, bullet lists, and embedded graphics, and exports a clean widescreen PDF deck locally with zero watermarks.`,
+    steps: [
+      {
+        title: "Upload Your .PPT or .PPTX Presentation",
+        text: `Select either a modern .pptx deck or an older PowerPoint 97–2003 .ppt file (up to ${SITE_FACTS.maxFileSizeLabel}). Processing stays inside your browser tab without uploading slides.`,
+      },
+      {
+        title: "Configure Page Layout & Orientation",
+        text: "Keep natural slide aspect or select A4, US Letter, or Fit sizing with Landscape, Portrait, or Auto orientation and clean margins.",
+      },
+      {
+        title: "Render Slide Titles, Bullets & Graphics Locally",
+        text: "Your browser converts slide decks into fixed-layout PDF pages directly on your device so charts and layouts stay intact everywhere.",
+      },
+      {
+        title: "Download Your Portable PDF Slide Deck",
+        text: "Save the finished PDF handout straight to your device—watermark-free and ready for email, tablets, or conference projectors.",
+      },
+    ],
+    whyUse: [
+      "Handles both legacy .ppt and modern .pptx files: convert older PowerPoint 97–2003 decks alongside modern Microsoft 365 .pptx slides in one tool.",
+      "Zero cloud uploads for confidential pitch decks: fundraising slides, board reviews, and sales decks convert strictly inside your browser tab.",
+      `Clean widescreen PDFs and clear limits: export PowerPoint files up to ${SITE_FACTS.maxFileSizeLabel} with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Send Investor Pitch Decks as Read-Only PDFs",
+        text: "Lock slide alignment before emailing founders' decks so investors viewing on phones or macOS Preview see crisp, unshifted layouts.",
+      },
+      {
+        title: "Convert Legacy .PPT Lecture Decks Into Handouts",
+        text: "Turn older university .ppt teaching decks into lightweight PDFs students can annotate on tablets and laptops.",
+      },
+      {
+        title: "Share Client Proposals & Sales Presentations",
+        text: "Export polished PDF proposals that open instantaneously in browser tabs without requiring Microsoft PowerPoint installed.",
+      },
+      {
+        title: "Prepare Printable Conference & Workshop Slides",
+        text: "Convert slide decks to PDF first so print shops and office printers preserve margins and slide order accurately.",
+      },
+    ],
+    faq: [
+      {
+        q: "Does PowerPoint to PDF accept both .ppt and .pptx files?",
+        a: `Yes. PowerPoint to PDF accepts both modern .pptx and legacy PowerPoint 97–2003 .ppt presentations up to ${SITE_FACTS.maxFileSizeLabel} locally in your browser.`,
+      },
+      {
+        q: "What is the difference between PowerPoint to PDF and PPTX to PDF?",
+        a: "Both tools export a clean PDF locally in your browser. PowerPoint to PDF accepts both legacy .ppt and modern .pptx files, whereas PPTX to PDF limits the file picker strictly to modern .pptx files.",
+      },
+      {
+        q: "Are my presentation slides uploaded to a server?",
+        a: "No. Slide parsing and PDF assembly execute strictly inside your browser tab so unreleased strategies and client decks stay private on your device.",
+      },
+      {
+        q: "Will animations or embedded videos play inside the exported PDF?",
+        a: "No. PDF is a static document format, so each slide exports as a clean visual page without slide transitions or active video playback.",
+      },
+      {
+        q: "Is PowerPoint to PDF free and watermark-free?",
+        a: `Yes. Exported PDF decks never carry watermarks. Guests receive ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free accounts get ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens.`,
+      },
+    ],
+  },
+
+  "pptx-to-pdf": {
+    status: "draft",
+    howToHeading: "How to Convert PPTX to PDF Online",
+    intro:
+      `Scoped strictly to modern Office Open XML (.pptx) presentation files, this client-side pptx to pdf converter renders PresentationML slide decks at true aspect ratio with text and embedded media right inside your browser. Drop a .pptx export from Google Slides, Keynote, or PowerPoint 365 (up to ${SITE_FACTS.maxFileSizeLabel}) and download a clean PDF handout with zero watermarks.`,
+    steps: [
+      {
+        title: "Choose Your .PPTX File (.pptx Only)",
+        text: `Select a modern .pptx presentation file (up to ${SITE_FACTS.maxFileSizeLabel}). The dedicated OOXML picker accepts .pptx files exclusively for clean PresentationML workflows.`,
+      },
+      {
+        title: "Confirm Aspect Ratio & Page Settings",
+        text: "Choose Fit-to-Slide for native 16:9 presentation framing or A4/Letter sheets with Landscape or Auto orientation for printed packets.",
+      },
+      {
+        title: "Parse PresentationML Slides in Your Browser",
+        text: "Your browser unpacks the .pptx XML structure locally and lays out slide text, shapes, and embedded images onto PDF pages with zero server uploads.",
+      },
+      {
+        title: "Save Your Fixed-Layout PDF",
+        text: "Download the watermark-free PDF deck directly to your device for consistent sharing across browsers and mobile screens.",
+      },
+    ],
+    whyUse: [
+      "Dedicated .pptx-only OOXML scope: tailored specifically for modern .pptx exports from PowerPoint 365, Google Slides, Apple Keynote, and Canva.",
+      "Private local PresentationML rendering: board decks and product roadmaps stay inside your browser tab without touching cloud servers.",
+      `True-aspect slide export and clear allowances: convert .pptx files up to ${SITE_FACTS.maxFileSizeLabel} with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Export Google Slides & Keynote .PPTX Files to PDF",
+        text: "Turn downloaded .pptx decks from Google Slides or Apple Keynote into fixed-layout PDFs ready for web portals and email distribution.",
+      },
+      {
+        title: "Lock Modern PowerPoint 365 Widescreen Decks",
+        text: "Freeze 16:9 widescreen slide proportions so external stakeholders see clean slides without installing Office fonts.",
+      },
+      {
+        title: "Archive Training Modules & Onboarding Decks",
+        text: "Convert .pptx SOPs and employee training presentations into lightweight PDFs for internal wikis and LMS platforms.",
+      },
+      {
+        title: "Prepare Webinar Slide Handouts for Attendees",
+        text: "Export clean post-webinar PDF decks attendees can download and view on any smartphone immediately.",
+      },
+    ],
+    faq: [
+      {
+        q: "Which file format does PPTX to PDF accept?",
+        a: `PPTX to PDF accepts modern Office Open XML .pptx presentations only (up to ${SITE_FACTS.maxFileSizeLabel}). If you also need to convert older PowerPoint 97–2003 .ppt files, use our PowerPoint to PDF converter.`,
+      },
+      {
+        q: "How is PPTX to PDF different from PowerPoint to PDF?",
+        a: "Both tools generate a PDF locally in your browser. PPTX to PDF is scoped strictly to modern .pptx files, while PowerPoint to PDF accepts both legacy .ppt and modern .pptx presentations.",
+      },
+      {
+        q: "Does PPTX to PDF upload my presentation to external servers?",
+        a: "No. Unpacking the .pptx file and generating the PDF happen entirely inside your browser tab on your device.",
+      },
+      {
+        q: "Can I keep widescreen slide dimensions instead of forcing portrait pages?",
+        a: "Yes. Select Fit page sizing or Landscape orientation to keep widescreen slides framed cleanly without awkward vertical whitespace.",
+      },
+      {
+        q: "Is PPTX to PDF free and watermark-free?",
+        a: `Yes. Exported PDFs never carry watermarks. Guests get ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without logging in, and signed-in accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens.`,
+      },
+    ],
+  },
+
+  "pdf-to-powerpoint": {
+    status: "draft",
+    howToHeading: "How to Convert PDF to PowerPoint Online",
+    intro:
+      `Need to revive an exported pitch deck, webinar handout, or classroom slide packet inside Microsoft PowerPoint? Drop a PDF up to ${SITE_FACTS.maxFileSizeLabel} into this browser-side pdf to powerpoint converter, choose Editable or Exact-Visual layout mode, convert directly on your device without server uploads, and download an editable .pptx deck with zero watermarks.`,
+    steps: [
+      {
+        title: "Add Your PDF Slide Handout",
+        text: `Select a PDF deck or report (up to ${SITE_FACTS.maxFileSizeLabel}). Password-protected PDFs can be unlocked locally in your browser tab before converting.`,
+      },
+      {
+        title: "Choose Editable or Exact-Visual Mode",
+        text: "Pick Editable mode when you want movable text blocks to update titles and bullets in PowerPoint, or Exact-Visual mode to preserve exact page visuals slide by slide.",
+      },
+      {
+        title: "Generate PowerPoint Slides Locally",
+        text: "Your browser maps each PDF page onto its own presentation slide inside a clean .pptx deck without uploading confidential materials.",
+      },
+      {
+        title: "Download & Edit in Microsoft PowerPoint",
+        text: "Save the watermark-free .pptx file straight to your device and open it immediately in Microsoft PowerPoint to customize themes, speaker notes, or slide order.",
+      },
+    ],
+    whyUse: [
+      "Two practical slide layout modes: switch between Editable slide text for revising headlines and bullets or Exact-Visual mode for faithful page-to-slide rendering.",
+      "Zero server uploads for sensitive decks: client pitches, executive summaries, and class decks convert inside your browser tab on your own device.",
+      `Clear limits and watermark-free .pptx output: convert PDFs up to ${SITE_FACTS.maxFileSizeLabel} with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Recover Lost PowerPoint Source Files From PDFs",
+        text: "When only the finalized PDF version of last year's sales deck remains, convert it back to a PowerPoint deck so you can refresh dates and metrics.",
+      },
+      {
+        title: "Turn PDF Reports Into Meeting Slide Decks",
+        text: "Convert executive summaries and quarterly PDFs into individual slides you can present live in boardrooms or Zoom calls.",
+      },
+      {
+        title: "Reuse Training Handouts & Course PDFs",
+        text: "Bring professor-distributed PDF handouts into PowerPoint to add speaker notes, highlight slides, or reorganize study sections.",
+      },
+      {
+        title: "Extract Individual Visual Slides From Brochures",
+        text: "Convert multi-page PDF lookbooks into a slide deck so your marketing team can drop specific pages into wider presentations.",
+      },
+    ],
+    faq: [
+      {
+        q: "What file format does PDF to PowerPoint export?",
+        a: "PDF to PowerPoint outputs a standard .pptx presentation file that opens directly in Microsoft PowerPoint as well as Google Slides, Apple Keynote, and LibreOffice Impress.",
+      },
+      {
+        q: "What is the difference between PDF to PowerPoint and PDF to PPTX on bg.tools?",
+        a: "Both tools generate a .pptx deck locally using the same browser converter. This PDF to PowerPoint page is tailored for everyday Microsoft PowerPoint decks and presentations, while PDF to PPTX focuses on cross-platform OOXML .pptx compatibility across Google Slides, Keynote, and Impress.",
+      },
+      {
+        q: "Should I select Editable or Exact-Visual layout mode?",
+        a: "Choose Editable mode when you want to edit slide headlines and bullet copy directly. Choose Exact-Visual mode when preserving exact graphic placement on each slide matters most.",
+      },
+      {
+        q: "Does PDF to PowerPoint upload my PDF to external servers?",
+        a: "No. Slide extraction and .pptx packaging run strictly inside your browser tab so private decks stay on your device.",
+      },
+      {
+        q: "Is PDF to PowerPoint free and watermark-free?",
+        a: `Yes. Exported decks (up to ${SITE_FACTS.maxFileSizeLabel} input) never carry watermarks. Guests get ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens.`,
+      },
+    ],
+  },
+
+  "pdf-to-pptx": {
+    status: "draft",
+    howToHeading: "How to Convert PDF to PPTX Online",
+    intro:
+      `Build portable Office Open XML (.pptx) presentation files straight from PDF documents using this browser-side pdf to pptx converter. Geared toward cross-platform slide workflows across Google Slides, Apple Keynote, LibreOffice Impress, and PowerPoint 365—load a PDF up to ${SITE_FACTS.maxFileSizeLabel}, select Editable or Exact-Visual mode, and save locally with no watermarks.`,
+    steps: [
+      {
+        title: "Load Your Source PDF",
+        text: `Drop a PDF up to ${SITE_FACTS.maxFileSizeLabel} into the converter. Every page decodes locally inside your browser tab without uploading files.`,
+      },
+      {
+        title: "Select Editable or Exact-Visual Slide Layout",
+        text: "Pick Editable layout for adjustable text boxes suited to Google Slides and Keynote, or Exact-Visual mode when preserving visual page fidelity is top priority.",
+      },
+      {
+        title: "Assemble Standards-Based .PPTX Locally",
+        text: "Your browser packages slides into a modern PresentationML (.pptx) archive directly on your device with zero server transfer.",
+      },
+      {
+        title: "Download & Import Into Your Slide Suite",
+        text: "Save the watermark-free .pptx deck and import it cleanly into Google Slides, Apple Keynote, LibreOffice Impress, or Microsoft 365.",
+      },
+    ],
+    whyUse: [
+      "Cross-platform OOXML (.pptx) standard: opens reliably in Google Slides, macOS Keynote, Linux LibreOffice Impress, and Microsoft 365 without legacy binary issues.",
+      "Editable and Exact-Visual modes in-browser: tailor the slide structure to your workflow while keeping files completely on your local device.",
+      `Transparent limits and zero watermarks: convert PDFs up to ${SITE_FACTS.maxFileSizeLabel} with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Import PDF Decks Into Google Slides as .PPTX",
+        text: "Upload the resulting .pptx file straight into Google Drive to collaborate on slides live with teammates across browsers.",
+      },
+      {
+        title: "Open PDF Presentations in Apple Keynote & LibreOffice",
+        text: "Convert shared PDF decks into the universal .pptx container so Mac and Linux presenters can refine slides natively.",
+      },
+      {
+        title: "Meet Learning-Platform & Conference .PPTX Requirements",
+        text: "Many event organizers and LMS portals specifically request modern .pptx uploads rather than raw PDFs.",
+      },
+      {
+        title: "Repurpose Multi-Page PDFs Across Cloud Design Tools",
+        text: "Import clean .pptx slide containers into Canva, Pitch, or Figma slide plugins for rapid redesign.",
+      },
+    ],
+    faq: [
+      {
+        q: "Can I open the exported .pptx file in Google Slides and Apple Keynote?",
+        a: "Yes. The output uses the modern Office Open XML (.pptx) container supported natively by Google Slides, Apple Keynote, LibreOffice Impress, and Microsoft PowerPoint.",
+      },
+      {
+        q: "How is PDF to PPTX different from PDF to PowerPoint on bg.tools?",
+        a: "Both tools produce a .pptx file locally using the same browser converter. PDF to PPTX is written for cross-platform OOXML .pptx workflows (Google Slides, Keynote, Impress), while PDF to PowerPoint focuses on everyday Microsoft PowerPoint decks.",
+      },
+      {
+        q: "What do Editable and Exact-Visual layout modes do?",
+        a: "Editable mode converts extracted text into editable slide elements you can revise in your presentation app. Exact-Visual mode prioritizes visual appearance slide by slide.",
+      },
+      {
+        q: "Does PDF to PPTX send my file to external servers?",
+        a: "No. Conversion executes locally in your browser tab so sensitive slide decks remain private on your device.",
+      },
+      {
+        q: "What file size limit and free usage apply?",
+        a: `You can convert PDFs up to ${SITE_FACTS.maxFileSizeLabel} with zero watermarks—${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day without signing in, or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens on a free account.`,
+      },
+    ],
+  },
+
+  "excel-to-pdf": {
+    status: "draft",
+    howToHeading: "How to Convert Excel to PDF Online",
+    intro:
+      `Prevent wide financial sheets from splitting awkwardly across random printer pages when you share spreadsheets. This browser-side excel to pdf converter accepts modern .xlsx workbooks, legacy .xls spreadsheets, and .csv data files (up to ${SITE_FACTS.maxFileSizeLabel}), renders worksheets with auto-fitted columns, headers, and grid borders, and exports a clean Portrait or Landscape PDF locally with zero watermarks.`,
+    steps: [
+      {
+        title: "Upload Your .XLSX, .XLS, or .CSV File",
+        text: `Select a modern .xlsx workbook, legacy Excel 97–2003 .xls spreadsheet, or .csv table (up to ${SITE_FACTS.maxFileSizeLabel}). Your financial data stays strictly inside your browser tab.`,
+      },
+      {
+        title: "Choose Portrait or Landscape Page Layout",
+        text: "Switch to Landscape for wide multi-column ledgers or Portrait for compact invoices and lists, and choose A4, US Letter, or Fit sizing with custom margins.",
+      },
+      {
+        title: "Render Auto-Fitted Worksheet Tables Locally",
+        text: "Your browser reads all workbook sheets and formats headers, cell values, and grid borders cleanly onto paginated PDF sheets with zero cloud upload.",
+      },
+      {
+        title: "Download Your Shareable PDF Ledger",
+        text: "Save the finished PDF straight to your device—watermark-free and ready for clients, auditors, or printing.",
+      },
+    ],
+    whyUse: [
+      "Broad Excel intake (.xlsx, .xls, and .csv): convert modern workbooks, legacy Excel 97–2003 files, and raw CSV exports in one browser tool.",
+      "Auto-fitted columns and crisp grid borders: render wide spreadsheets into readable Landscape or Portrait PDF tables without manually wrestling with print areas.",
+      `Private local conversion for financial data: payroll sheets, budgets, and client quotes (up to ${SITE_FACTS.maxFileSizeLabel}) never leave your device, with ${SITE_FACTS.guestFreeUsesPerDay} guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Export Financial Statements & Budgets as Read-Only PDFs",
+        text: "Lock monthly P&L statements, cash-flow sheets, and expense ledgers so stakeholders cannot accidentally break formulas.",
+      },
+      {
+        title: "Convert Legacy .XLS & .CSV Exports Into Clean Reports",
+        text: "Turn older .xls accounting files or ERP .csv downloads into neatly bordered PDF tables suitable for email attachments.",
+      },
+      {
+        title: "Fit Wide Spreadsheets Onto Landscape A4 or Letter Pages",
+        text: "Switch orientation to Landscape so 10-column schedules, price lists, and inventory rosters remain legible on printed pages.",
+      },
+      {
+        title: "Share Client Quotes, Schedules & Timesheets",
+        text: "Send clean, printable PDF versions of Excel estimates and project timelines that open cleanly on phones.",
+      },
+    ],
+    faq: [
+      {
+        q: "Which spreadsheet formats does Excel to PDF accept?",
+        a: `Excel to PDF accepts modern .xlsx workbooks, legacy Excel 97–2003 .xls files, and .csv spreadsheets up to ${SITE_FACTS.maxFileSizeLabel} locally in your browser.`,
+      },
+      {
+        q: "What is the difference between Excel to PDF and XLSX to PDF?",
+        a: "Both tools generate a clean PDF locally in your browser. Excel to PDF accepts .xlsx, legacy .xls, and .csv files in one picker, whereas XLSX to PDF restricts uploads strictly to modern .xlsx workbooks.",
+      },
+      {
+        q: "Are my spreadsheets uploaded to a server?",
+        a: "No. Parsing worksheets and rendering PDF tables run strictly inside your browser tab so sensitive financial numbers never leave your device.",
+      },
+      {
+        q: "Can I render wide Excel sheets in Landscape orientation?",
+        a: "Yes. Select Landscape orientation along with A4, Letter, or Fit page sizing to give wide column tables comfortable horizontal room.",
+      },
+      {
+        q: "Is Excel to PDF free and watermark-free?",
+        a: `Yes. Exported PDFs never carry watermarks. Guests get ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and signed-in accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens.`,
+      },
+    ],
+  },
+
+  "xlsx-to-pdf": {
+    status: "draft",
+    howToHeading: "How to Convert XLSX to PDF Online",
+    intro:
+      `Lock wide columns, multi-tab budgets, and shift rosters into clean printable pages with this .xlsx-only xlsx to pdf tool. Built strictly for modern .xlsx spreadsheets (up to ${SITE_FACTS.maxFileSizeLabel}), it renders bordered Portrait or Landscape PDFs inside your tab so numbers stay fixed on paper and mobile screens with zero watermarks.`,
+    steps: [
+      {
+        title: "Select Your .XLSX Workbook (.xlsx Only)",
+        text: `Choose a modern .xlsx spreadsheet (up to ${SITE_FACTS.maxFileSizeLabel}). This OOXML-only picker accepts .xlsx files exclusively for clean modern workbook workflows.`,
+      },
+      {
+        title: "Set Landscape or Portrait Page Layout",
+        text: "Choose Landscape for wide multi-column workbooks or Portrait for narrow tables, plus A4, US Letter, or Fit page dimensions and margins.",
+      },
+      {
+        title: "Convert Multi-Sheet .XLSX Tables Locally",
+        text: "Your browser unpacks the .xlsx XML worksheets locally and renders clean headers, auto-fitted columns, and bordered rows with zero server uploads.",
+      },
+      {
+        title: "Download Your Formatted PDF Tables",
+        text: "Save the finished PDF straight to your device—watermark-free and ready for distribution or printing.",
+      },
+    ],
+    whyUse: [
+      "Strict .xlsx-only OOXML input scope: built specifically for modern .xlsx files exported from Google Sheets, Microsoft 365, Apple Numbers, and LibreOffice Calc.",
+      "Zero server uploads for private workbooks: SpreadsheetML parsing and PDF table layout execute strictly inside your browser tab.",
+      `Clean multi-sheet pagination and clear limits: convert .xlsx files up to ${SITE_FACTS.maxFileSizeLabel} with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Convert Google Sheets & Numbers .XLSX Exports to PDF",
+        text: "Turn downloaded .xlsx workbooks into clean, printable PDF tables without installing desktop Excel.",
+      },
+      {
+        title: "Publish Multi-Sheet Inventory & Pricing Tables",
+        text: "Format multi-tab .xlsx catalogs into crisp bordered PDFs customers and vendors can read on any device.",
+      },
+      {
+        title: "Archive Monthly KPI & Analytics Workbooks",
+        text: "Freeze modern .xlsx dashboards and reporting tables into static PDFs for quarterly board packs and compliance folders.",
+      },
+      {
+        title: "Print Wide Schedules & Rosters Cleanly",
+        text: "Use Landscape A4 or Letter layouts to prevent awkward right-edge column cutoffs when printing shift rosters or class timetables.",
+      },
+    ],
+    faq: [
+      {
+        q: "Which files does XLSX to PDF accept?",
+        a: `XLSX to PDF accepts modern Office Open XML .xlsx workbooks only (up to ${SITE_FACTS.maxFileSizeLabel}). If you also need to convert older .xls spreadsheets or .csv files, use our Excel to PDF converter.`,
+      },
+      {
+        q: "How is XLSX to PDF different from Excel to PDF?",
+        a: "Both tools produce a formatted PDF locally in your browser. XLSX to PDF restricts the file picker strictly to modern .xlsx files, while Excel to PDF accepts .xlsx, legacy .xls, and .csv files.",
+      },
+      {
+        q: "Does XLSX to PDF upload my workbook to external servers?",
+        a: "No. Worksheet parsing and PDF generation run completely inside your browser tab on your own device.",
+      },
+      {
+        q: "Does it handle workbooks with multiple sheets?",
+        a: "Yes. Multi-sheet .xlsx workbooks are rendered cleanly across paginated PDF pages in either Portrait or Landscape orientation.",
+      },
+      {
+        q: "Is XLSX to PDF free and watermark-free?",
+        a: `Yes. Exported PDFs never carry watermarks. Guests receive ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free accounts get ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens.`,
+      },
+    ],
+  },
+
+  "pdf-to-excel": {
+    status: "draft",
+    howToHeading: "How to Convert PDF to Excel Online",
+    intro:
+      `Retyping rows of numbers from bank statements, supplier invoices, and expense reports wastes hours and introduces copy errors. Drop a PDF up to ${SITE_FACTS.maxFileSizeLabel} into this browser-side pdf to excel converter, choose per-page worksheets or a single combined sheet, extract tabular rows locally with zero server uploads, and open the generated .xlsx file right inside Microsoft Excel with no watermarks.`,
+    steps: [
+      {
+        title: "Load Your Tabular PDF Statement or Invoice",
+        text: `Drop a PDF containing tables, statements, or price lists (up to ${SITE_FACTS.maxFileSizeLabel}) into the converter. Locked PDFs prompt for local unlock in your browser.`,
+      },
+      {
+        title: "Choose Per-Page or Single-Sheet Grouping",
+        text: "Select Per-Page mode to place each PDF page on its own Excel worksheet tab, or Single-Sheet mode to stack multi-page tables into one continuous sheet.",
+      },
+      {
+        title: "Extract Rows & Columns Locally",
+        text: "Your browser reads PDF text coordinates locally to reconstruct rows and columns into an Excel (.xlsx) workbook without uploading financial records.",
+      },
+      {
+        title: "Download & Analyze in Microsoft Excel",
+        text: "Save the watermark-free .xlsx workbook to your device and open it straight in Microsoft Excel for sorting, totals, and pivot tables.",
+      },
+    ],
+    whyUse: [
+      "Per-page or single-sheet Excel organization: stack long multi-page bank statements onto one worksheet for easy SUM formulas, or split each PDF page into its own tab.",
+      "Zero cloud uploads for confidential finances: bank statements, payroll PDFs, and vendor invoices extract strictly inside your browser tab.",
+      `Clear limits and watermark-free .xlsx output: convert PDFs up to ${SITE_FACTS.maxFileSizeLabel} with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Convert PDF Bank & Card Statements to Excel",
+        text: "Pull transaction dates, descriptions, and amounts into one continuous Excel sheet for reconciliation and budgeting.",
+      },
+      {
+        title: "Extract Line Items From Supplier Invoices & POs",
+        text: "Move itemized invoice tables out of locked PDFs into Excel spreadsheets for bookkeeping and tax prep.",
+      },
+      {
+        title: "Import Vendor Price Lists & Product Catalogs",
+        text: "Convert SKU tables and wholesale rate sheets into sortable Excel columns without manual data entry.",
+      },
+      {
+        title: "Audit Financial Reports & Survey Tables",
+        text: "Extract published tabular datasets from quarterly PDF reports so you can chart and filter numbers in Excel.",
+      },
+    ],
+    faq: [
+      {
+        q: "What file format does PDF to Excel export?",
+        a: "PDF to Excel outputs a standard .xlsx spreadsheet workbook that opens natively in Microsoft Excel as well as Google Sheets, LibreOffice Calc, and Apple Numbers.",
+      },
+      {
+        q: "What is the difference between PDF to Excel and PDF to XLSX on bg.tools?",
+        a: "Both tools generate an .xlsx workbook locally using the same browser converter. PDF to Excel is tailored for everyday Microsoft Excel tasks like bank statements and invoices, while PDF to XLSX focuses on cross-platform OOXML .xlsx workflows across Google Sheets, LibreOffice Calc, and BI imports.",
+      },
+      {
+        q: "What is the difference between Per-Page and Single-Sheet mode?",
+        a: "Per-Page mode creates a separate worksheet tab for every PDF page. Single-Sheet mode combines all extracted rows into one continuous sheet, which is handy for multi-page statements.",
+      },
+      {
+        q: "Does PDF to Excel upload my financial statements to a server?",
+        a: "No. Extraction and .xlsx creation run strictly inside your browser tab, so private statements stay on your device.",
+      },
+      {
+        q: "Is PDF to Excel free and watermark-free?",
+        a: `Yes. Exported workbooks (up to ${SITE_FACTS.maxFileSizeLabel} input) never carry watermarks. Guests get ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without logging in, and signed-in accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens.`,
+      },
+    ],
+  },
+
+  "pdf-to-xlsx": {
+    status: "draft",
+    howToHeading: "How to Convert PDF to XLSX Online",
+    intro:
+      `Generate clean Office Open XML (.xlsx) workbooks from structured PDF tables directly inside your browser with this client-side pdf to xlsx tool. Built for analysts and teams importing standard .xlsx files into Google Sheets, LibreOffice Calc, Apple Numbers, or BI pipelines—drop a PDF up to ${SITE_FACTS.maxFileSizeLabel}, pick Per-Page or Single-Sheet layout, and save locally without watermarks.`,
+    steps: [
+      {
+        title: "Select Your Structured PDF",
+        text: `Load a digital PDF with tabular data (up to ${SITE_FACTS.maxFileSizeLabel}). All parsing stays strictly inside your browser tab with no remote upload.`,
+      },
+      {
+        title: "Pick Per-Page Tabs or Single-Sheet Output",
+        text: "Choose Per-Page mode to mirror PDF pagination as separate OOXML worksheet tabs, or Single-Sheet mode to consolidate tabular rows into one sheet.",
+      },
+      {
+        title: "Build Standards-Based .XLSX Locally",
+        text: "Your browser packages detected rows and cells into a clean SpreadsheetML (.xlsx) file directly on your device.",
+      },
+      {
+        title: "Save & Import Into Your Spreadsheet Suite",
+        text: "Download the watermark-free .xlsx workbook and open it cleanly in Google Sheets, LibreOffice Calc, Apple Numbers, Power BI, or Excel.",
+      },
+    ],
+    whyUse: [
+      "Portable OOXML (.xlsx) container: imports cleanly into Google Sheets, LibreOffice Calc, Apple Numbers, Python/pandas scripts, and cloud BI dashboards.",
+      "Flexible sheet grouping locally in-browser: toggle between Per-Page tabs and Single-Sheet consolidation without uploading internal datasets to remote storage.",
+      `Predictable limits and zero watermarks: convert PDFs up to ${SITE_FACTS.maxFileSizeLabel} with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Import Tabular PDFs Into Google Sheets as .XLSX",
+        text: "Upload the exported .xlsx workbook straight into Google Drive to collaborate on live formulas, filters, and shared charts.",
+      },
+      {
+        title: "Open Extracted Tables in LibreOffice Calc & Apple Numbers",
+        text: "Work with structured PDF data on Linux or macOS without requiring a Microsoft Office desktop license.",
+      },
+      {
+        title: "Feed Clean .XLSX Datasets Into BI & Data Pipelines",
+        text: "Generate standardized .xlsx files ready for Power BI, Looker Studio, Tableau, or pandas ingestion scripts.",
+      },
+      {
+        title: "Consolidate Multi-Page Reference Tables Into One Sheet",
+        text: "Use Single-Sheet mode to flatten multi-page PDF directories or logs into one clean tabular dataset.",
+      },
+    ],
+    faq: [
+      {
+        q: "Does the exported .xlsx work in Google Sheets, LibreOffice Calc, and Apple Numbers?",
+        a: "Yes. The output uses the standard Office Open XML (.xlsx) workbook format supported natively across Google Sheets, LibreOffice Calc, Apple Numbers, and Microsoft Excel.",
+      },
+      {
+        q: "How is PDF to XLSX different from PDF to Excel on bg.tools?",
+        a: "Both tools produce an .xlsx file locally using the same browser converter. PDF to XLSX is written for the modern .xlsx OOXML workbook format across Google Sheets, LibreOffice, and BI tools, while PDF to Excel focuses on everyday Microsoft Excel statements and invoices.",
+      },
+      {
+        q: "Can I combine all PDF pages onto one .xlsx worksheet?",
+        a: "Yes. Switch Sheet Mode to Single-Sheet to place every extracted row onto one continuous tab, or keep Per-Page mode to give each PDF page its own tab.",
+      },
+      {
+        q: "Does PDF to XLSX upload my data to a server?",
+        a: "No. Extraction and .xlsx workbook creation happen strictly inside your browser tab on your device.",
+      },
+      {
+        q: "What file size limit and free allowance apply?",
+        a: `You can convert PDFs up to ${SITE_FACTS.maxFileSizeLabel} with zero watermarks—${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day without signing in, or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens on a free account.`,
+      },
+    ],
+  },
 };
