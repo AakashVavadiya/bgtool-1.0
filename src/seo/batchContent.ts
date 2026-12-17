@@ -7351,7 +7351,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   // ============================================================================
 
   "convert-to-pdf": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert Any File to PDF Online",
     intro:
       `When you have a mix of office attachments, plain notes, e-books, and photos to bundle as portable documents, use this universal convert to pdf hub right in your browser. It auto-detects 25+ extensions—including DOCX, DOC, XLSX, XLS, PPTX, PPT, ODT, ODG, ODS, ODP, RTF, EPUB, Markdown, TXT, TEX, PUB, PNG, JPG, WebP, SVG, TIFF, and HEIC (up to ${SITE_FACTS.maxFileSizeLabel})—and exports clean PDFs locally.`,
@@ -7409,7 +7409,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "png-to-pdf": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert PNG Images to PDF Online",
     intro:
       `Keep sharp UI captures, transparent diagrams, and lossless design exports free of JPEG muddiness with this dedicated png to pdf packer. Select one or multiple .png files (up to ${SITE_FACTS.maxFileSizeLabel}), arrange page order, pick A4, Letter, or Fit page bounds, and build a crisp PDF inside your browser without uploading screenshots.`,
@@ -7467,7 +7467,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "webp-to-pdf": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert WebP Images to PDF Online",
     intro:
       `Many portals and office printers still reject modern .webp downloads saved from web browsers. This local webp to pdf converter decodes one or multiple .webp images at native pixel resolution (up to ${SITE_FACTS.maxFileSizeLabel}) inside your tab and wraps them into a standard PDF anyone can print or archive.`,
@@ -7525,7 +7525,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "heic-to-pdf": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert iPhone HEIC Photos to PDF Online",
     intro:
       `Share Apple iPhone and iPad camera-roll shots cleanly with Windows PCs, HR portals, and print shops using this browser-side heic to pdf converter. Pick up to 10 .heic or .heif photos per selection (up to ${SITE_FACTS.maxFileSizeLabel} each), set A4, Letter, or Fit page layout, and bundle them into one universal PDF without uploading personal photos.`,
@@ -7583,7 +7583,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "svg-to-pdf": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert SVG Vector Graphics to PDF Online",
     intro:
       `Prepare Figma icons, web charts, and vector logos for print proofs or slide handoffs with this browser-side svg to pdf converter. Drop one or multiple .svg files (up to ${SITE_FACTS.maxFileSizeLabel}), choose Fit-to-Artwork or standard A4/Letter framing, and export sharp print-ready PDF pages locally with zero server uploads.`,
@@ -7641,7 +7641,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "tiff-to-pdf": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert Single & Multi-Page TIFF Files to PDF",
     intro:
       `Turn bulky fax archives, medical film scans, and multi-page flatbed captures into compact, easy-to-email documents with this local tiff to pdf converter. Drop one or more .tif or .tiff files (up to ${SITE_FACTS.maxFileSizeLabel})—supporting single and multi-page Baseline TIFF (Uncompressed, PackBits, and LZW)—and export a standard PDF right inside your browser.`,
@@ -7699,7 +7699,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "doc-to-pdf": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert Legacy Word 97–2003 (.DOC) Files to PDF",
     intro:
       `Rescue older Word 97–2003 binary attachments when modern viewers stumble with this legacy doc to pdf converter. Built to read OLE2 binary .doc text streams directly inside your browser (up to ${SITE_FACTS.maxFileSizeLabel}; also accepts .docx and .rtf), it typesets archived letters and reports into clean, paginated PDF pages without uploading files.`,
@@ -7757,7 +7757,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "ppt-to-pdf": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert Legacy PowerPoint 97–2003 (.PPT) to PDF",
     intro:
       `Open and preserve classic PowerPoint 97–2003 slide decks without hunting for legacy Office software using this browser-side ppt to pdf converter. Drop a binary OLE2 .ppt deck (up to ${SITE_FACTS.maxFileSizeLabel}; .pptx also accepted) to extract slide text and layout locally into a clean, shareable PDF presentation.`,
@@ -7815,7 +7815,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "xls-to-pdf": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert Legacy Excel 97–2003 (.XLS) to PDF",
     intro:
       `Turn older BIFF8 Excel 97–2003 workbooks into fixed, printable tables with this browser-side xls to pdf converter. Upload a legacy .xls file (up to ${SITE_FACTS.maxFileSizeLabel}; .xlsx and .csv also accepted), parse binary worksheets locally inside your tab, and export structured Portrait or Landscape PDF tables with zero server uploads.`,
@@ -7873,7 +7873,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "odt-to-pdf": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert ODT (LibreOffice Writer) to PDF Online",
     intro:
       `Share LibreOffice Writer and Apache OpenOffice prose documents reliably with Microsoft Office or mobile readers using this concise odt to pdf converter. Load any .odt file up to ${SITE_FACTS.maxFileSizeLabel} to render headings, paragraphs, tables, and inline images cleanly to PDF inside your browser.`,
@@ -7931,7 +7931,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "odg-to-pdf": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert ODG (LibreOffice Draw) Drawings to PDF",
     intro:
       `Turn OpenDocument Graphics flowcharts, organizational charts, and technical sketches into printable sheets with this focused odg to pdf converter. Drop any .odg drawing up to ${SITE_FACTS.maxFileSizeLabel} to render shapes, diagrams, text frames, and embedded graphics into a portable PDF locally.`,
@@ -7989,7 +7989,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "ods-to-pdf": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert ODS (LibreOffice Calc) Spreadsheets to PDF",
     intro:
       `Export OpenDocument Calc budgets, timetables, and inventory logs as locked printable tables with this concise ods to pdf converter. Upload any .ods workbook up to ${SITE_FACTS.maxFileSizeLabel} to align columns, headers, and worksheet data into crisp Landscape or Portrait PDF pages inside your browser.`,
@@ -8047,7 +8047,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "odp-to-pdf": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert ODP (LibreOffice Impress) Slides to PDF",
     intro:
       `Freeze OpenDocument Impress slide decks into fixed presentation pages before stepping onto a projector laptop with this lean odp to pdf converter. Drop any .odp file up to ${SITE_FACTS.maxFileSizeLabel} to package slides and embedded graphics into a portable PDF locally—preventing missing-font layout drift.`,
@@ -8105,7 +8105,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "rtf-to-pdf": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert RTF (Rich Text Format) to PDF Online",
     intro:
       `Turn macOS TextEdit notes, Windows WordPad letters, and legal court exports saved as Rich Text Format into clean paginated documents with this focused rtf to pdf converter. Upload any .rtf file up to ${SITE_FACTS.maxFileSizeLabel} to parse headings, bold/italic styles, tables, and Unicode locally into a standard PDF.`,
@@ -8163,7 +8163,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "pub-to-pdf": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert PUB (Microsoft Publisher to PDF) Online",
     intro:
       `Open and archive legacy Microsoft Publisher flyers, church bulletins, and newsletters without needing Microsoft Publisher installed using this local pub to pdf converter. Drop any .pub file up to ${SITE_FACTS.maxFileSizeLabel} to extract OLE2 text frames and embedded images directly inside your browser and save a readable PDF.`,
@@ -8221,7 +8221,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "convert-pdf-to": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert a PDF to Any Format Online",
     intro:
       `Start from one PDF upload and export into 15+ document, spreadsheet, presentation, image, web, and archival targets using this all-in-one convert pdf to any format hub. Drop a PDF up to ${SITE_FACTS.maxFileSizeLabel} into your browser, pick DOCX, XLSX, PPTX, JPG, PNG, SVG, TIFF, HTML, TXT, Markdown, EPUB, ODT, ODS, ODP, RTF, or PDF/A, and download locally with zero server uploads.`,
@@ -8279,7 +8279,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "pdf-to-ods": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert PDF Tables to ODS (LibreOffice Calc)",
     intro:
       `Extract tabular figures out of bank statements, price lists, or public data PDFs straight into LibreOffice Calc with this concise pdf to ods converter. Load a text-based PDF up to ${SITE_FACTS.maxFileSizeLabel}, choose Per-Page sheets or Single-Sheet consolidation, and export an OASIS .ods workbook with aligned columns and numeric values locally.`,
@@ -8337,7 +8337,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "pdf-to-odp": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert a PDF to ODP (LibreOffice Impress)",
     intro:
       `Bring static PDF slide decks back into LibreOffice Impress for editing or classroom updates using this focused pdf to odp converter. Upload any PDF up to ${SITE_FACTS.maxFileSizeLabel}, choose Editable text-box slides or Exact-Visual slide fidelity, and save a standard OASIS .odp presentation directly inside your browser.`,

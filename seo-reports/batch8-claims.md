@@ -2,7 +2,13 @@
 
 Audit date: 2026-12-17  
 Scope: `convert-to-pdf`, `png-to-pdf`, `webp-to-pdf`, `heic-to-pdf`, `svg-to-pdf`, `tiff-to-pdf`, `doc-to-pdf`, `ppt-to-pdf`, `xls-to-pdf`, `odt-to-pdf`, `odg-to-pdf`, `ods-to-pdf`, `odp-to-pdf`, `rtf-to-pdf`, `pub-to-pdf`, `convert-pdf-to`, `pdf-to-ods`, `pdf-to-odp`.  
-Status: **`draft`** (pending owner review before flipping to `approved` — flipping completes **122 / 122 tools**!).
+Status: **`approved`** (all 18 Batch 8 tools verified against source & `siteFacts`, OpenDocument/RTF max pairwise similarity `25.5%` intro / `33.7%` full copy, flipped to `approved` — **122 / 122 tools approved**).
+
+## OpenDocument + RTF Pairwise Similarity Summary (28 Pairs Checked)
+- Highest intro Jaccard similarity: **`25.5%`** (well under `60%` limit)
+- Highest full-copy Jaccard similarity: **`33.7%`** (`odt-to-pdf` ↔ `rtf-to-pdf`), followed by `odt-to-pdf` ↔ `pdf-to-odt` (`31.0%`), `odp-to-pdf` ↔ `pdf-to-odp` (`30.8%`), `ods-to-pdf` ↔ `pdf-to-ods` (`30.5%`).
+- Zero pairs exceed similarity limits; no merges required.
+- Deliberately short, non-padded pages: `odt-to-pdf`, `odg-to-pdf`, `ods-to-pdf`, `odp-to-pdf`, `rtf-to-pdf`, `pdf-to-ods`, `pdf-to-odp`, `png-to-pdf`, `webp-to-pdf`, `svg-to-pdf`, `tiff-to-pdf`, `doc-to-pdf`, `ppt-to-pdf`, `xls-to-pdf`.
 
 ## Site-Wide Verified Constants (`src/config/siteFacts.ts`)
 - `maxFileSizeLabel`: `30 MB` (`src/config/siteFacts.ts`)

@@ -91,8 +91,21 @@ for p in /tools/ai /tools/image /tools/pdf /tools/convert /tools/developer; do
 done
 ```
 
-### Deploy B (3 to 7 Days After Deploy A — Activate Gated 301s Only)
-Once Google has crawled the 5 new hubs as `200` in the sitemap, activate ONLY the gated 301s (`/image-tools` → `/tools/image`, `/pdf-tools` → `/tools/pdf`, `/use-cases/white-background` → `/remove-background/white-background`, `/use-cases/product-photos` → `/remove-background/product-photos`, `/use-cases/profile-photos` → `/remove-background/profile-photos`) in Node — **Deploy B needs NO nginx change**:
+### Deploy A.2 (Content-Only Update — `DISABLE_PAGE_301S=true` Stays True)
+Pushes Batches 6–8 (**122 / 122 approved tools**), the 7th use-case page (`/remove-background/profile-photos`, now `270` sitemap URLs), aligned `RC4-128` visual badges, and Deploy A/B redirect gating tests while keeping **`DISABLE_PAGE_301S=true`** (so `/image-tools`, `/pdf-tools`, `/use-cases/white-background`, `/use-cases/product-photos`, and `/use-cases/profile-photos` stay `200` and do NOT fire 301s yet):
+
+```bash
+cd /var/www/bgtool
+git pull origin main
+npm ci
+npm run build
+npm run seo:check
+DISABLE_PAGE_301S=true pm2 restart bgtool-web --update-env
+pm2 status
+```
+
+### Deploy B (3 to 7 Days After Deploy A.1/A.2 — Activate Gated 301s Only, Flag `false`)
+Once Google has crawled the 5 new hubs and `/remove-background/profile-photos` as `200` in the sitemap, flip **`DISABLE_PAGE_301S=false`** to activate ONLY the gated 301s (`/image-tools` → `/tools/image`, `/pdf-tools` → `/tools/pdf`, `/use-cases/white-background` → `/remove-background/white-background`, `/use-cases/product-photos` → `/remove-background/product-photos`, `/use-cases/profile-photos` → `/remove-background/profile-photos`) in Node — **Deploy B needs NO nginx change**:
 
 ```bash
 cd /var/www/bgtool
