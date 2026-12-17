@@ -165,9 +165,9 @@ export const TOOL_KEYWORD_MAP: Record<string, ToolKeywordSeed> = {
     h1: "Online Photo Editor",
     howToHeading: "How to Edit a Photo Online",
     metaDescription:
-      "Edit pictures in a full-screen online photo editor with exposure, curves, HSL, presets, text layers, crop, and brush tools right inside your browser.",
+      "Edit pictures in a full-screen online photo editor with exposure, curves, color sliders, presets, text layers, crop, and brush tools in-browser.",
     introOverride:
-      "Retouch portraits, color-grade travel shots, and prepare social graphics in a full-screen online photo editor that runs locally in your browser. Fine-tune exposure, curves, HSL sliders, creative filters, annotations, and multi-layer overlays, then export high-resolution PNG, JPG, or WebP files with zero watermarks.",
+      "Retouch portraits, color-grade travel shots, and prepare social graphics in a full-screen online photo editor that runs locally in your browser. Fine-tune exposure, curves, color sliders, creative filters, annotations, and multi-layer overlays, then export high-resolution PNG, JPG, or WebP files with zero watermarks.",
     inputFormats: "PNG, JPG, WebP",
     outputFormat: "Edited PNG, JPG, or WebP",
     relatedSlugs: ["crop-image", "resize-image", "rotate-image", "remove-background", "compress-image"],

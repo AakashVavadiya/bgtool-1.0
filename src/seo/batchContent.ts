@@ -252,9 +252,9 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
     },
   },
 
-  // === BATCH 1, ROUND 2 (DRAFT — PENDING OWNER APPROVAL) ===
+  // === BATCH 1, ROUND 2 (APPROVED AFTER FACT AUDIT) ===
   "compress-image": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Compress an Image Online",
     intro:
       `Heavy smartphone shots and unoptimized PNG assets slow down web pages and bounce off strict upload forms. When you compress image online with bg.tools, everything runs locally inside your browser tab—switch between a 5%–98% quality slider or an exact target KB/MB size limit, inspect byte savings before downloading, and export lighter JPG, PNG, or WebP files up to ${SITE_FACTS.maxFileSizeLabel} with no watermarks.`,
@@ -324,7 +324,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "resize-image": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Resize an Image Online",
     intro:
       `Whether you need an exact 1080×1080 Instagram square, a 1200×630 social share card, or a smaller width for an email header, resize image online locally in your browser with bg.tools. Type exact pixel dimensions or apply percentage presets with Aspect Ratio Lock enabled, choose between Same Quality and Quality Improvement modes, verify the live Output Size Summary, and save PNG, JPG, or WebP files up to ${SITE_FACTS.maxFileSizeLabel}.`,
@@ -394,7 +394,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "crop-image": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Crop an Image Online",
     intro:
       `Trim distracting edges, reframe off-center subjects, or cut photos into exact social ratios when you crop image online directly in your browser. Drag corner and edge handles right over the preview canvas, lock to Free, 1:1, 4:3, 16:9, or 9:16 aspect ratios while reading live pixel dimensions, and download your cropped PNG, JPG, or WebP up to ${SITE_FACTS.maxFileSizeLabel} with zero watermarks.`,
@@ -464,7 +464,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "convert-to-jpg": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert an Image to JPG",
     intro:
       `When a form, printer, or legacy CMS refuses modern WebP, AVIF, or heavy transparent PNG uploads, convert to jpg locally in seconds with bg.tools. Drop a PNG, WebP, GIF, BMP, or AVIF image up to ${SITE_FACTS.maxFileSizeLabel} right into your browser—transparent areas automatically receive a clean solid white backdrop so cutouts never turn black, and your full-quality .jpg downloads with zero watermarks.`,
@@ -534,10 +534,10 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "image-to-text-ocr": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Extract Text From an Image (OCR)",
     intro:
-      `Stop retyping printed invoices, book pages, or mobile screenshots by hand. This browser-first image to text converter runs optical character recognition across 79 built-in languages—including English, Hindi, Gujarati, Spanish, French, German, and Chinese—plus detects embedded QR codes and barcodes. Upload PNG, JPG, or WebP files up to ${SITE_FACTS.maxFileSizeLabel}, copy clean editable text in one click, or save a TXT file.`,
+      `Stop retyping printed invoices, book pages, or mobile screenshots by hand. This hybrid image to text converter runs optical character recognition across 79 built-in languages—including English, Hindi, Gujarati, Spanish, French, German, and Chinese—plus detects embedded QR codes and barcodes. Upload PNG, JPG, or WebP files up to ${SITE_FACTS.maxFileSizeLabel}, copy clean editable text in one click, or save a TXT file.`,
     steps: [
       {
         title: "Upload a Clear Photo or Screenshot",
@@ -548,8 +548,8 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
         text: "Keep English selected or open the language selector to pick from 79 languages—including Hindi, Gujarati, Spanish, French, German, and Chinese—or enter a custom Tesseract language code.",
       },
       {
-        title: "Run Browser-First OCR & Code Detection",
-        text: "Tesseract OCR scans your image locally inside your browser tab (with optional server RAM fallback if needed), extracting printed lines and reading any embedded QR codes or barcodes.",
+        title: "Run Hybrid OCR & Code Detection",
+        text: "The OCR pipeline scans embedded QR codes and barcodes locally, then runs Tesseract.js in your browser tab (or optional /api/ocr server RAM pass when available) to extract printed text cleanly.",
       },
       {
         title: "Copy Extracted Text or Download TXT",
@@ -558,7 +558,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
     ],
     whyUse: [
       "79 built-in OCR languages plus custom Tesseract support: extract text from English documents as well as Indian and global scripts like Hindi, Gujarati, Spanish, French, German, and Chinese.",
-      "Browser-first hybrid privacy: standard Tesseract OCR executes inside your browser tab first; when server-assisted fallback is used, uploads travel over HTTPS to volatile server RAM and are discarded immediately.",
+      "Hybrid privacy architecture: runs client-side Tesseract.js in your browser tab, and when an optional /api/ocr server RAM pass is used, files travel over HTTPS into volatile memory and are discarded immediately.",
       `Combined text, barcode, and QR reading: capture printed copy and embedded code payloads from PNG, JPG, or WebP files up to ${SITE_FACTS.maxFileSizeLabel} with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in.`,
     ],
     useCases: [
@@ -586,7 +586,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
       },
       {
         q: "Where does OCR processing happen and is my document stored?",
-        a: "Image to Text OCR runs browser-first using Tesseract inside your tab. If a server-assisted pass is invoked, the image uploads over HTTPS into volatile server memory (RAM) and is discarded immediately after returning the extracted text—never saved or used to train AI models.",
+        a: "Image to Text OCR uses a hybrid pipeline: Tesseract.js runs locally inside your browser tab, and when an optional /api/ocr server pass is active, the image uploads over HTTPS into volatile server memory (RAM) and is discarded immediately after returning the extracted text—never archived or used to train AI models.",
       },
       {
         q: "Does OCR work well on handwritten notes?",
@@ -609,7 +609,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "blur-face": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Blur a Face in a Photo",
     intro:
       `Protect bystanders, minors, and private identities before sharing photos online when you blur face in photo uploads on bg.tools. Automatic face detection locates people in your picture over HTTPS in volatile server RAM, lets you drag or resize oval and rectangular masks, switch between Gaussian Blur, Mosaic Pixelation, or solid Blackout, adjust intensity from 5% to 50%, and download an anonymized PNG or JPG up to ${SITE_FACTS.maxFileSizeLabel}.`,
@@ -684,7 +684,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "photo-editor": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Edit a Photo Online",
     intro:
       `Skip heavy desktop installs when you need real darkroom and layer controls in an online photo editor. Open PNG, JPG, or WebP files up to ${SITE_FACTS.maxFileSizeLabel} inside a full-screen browser studio featuring a live RGB and Luminance histogram, Exposure/Highlights/Shadows/Color sliders, RGB & per-channel Tone Curves, Studio Presets, 11 blend modes, text/shape/image layers, and Brush, Eraser, Spot-Blur, and Crop tools—exported locally with zero watermarks.`,
