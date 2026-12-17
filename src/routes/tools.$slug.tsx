@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
-import { getTool, tools, LEGACY_TOOL_SLUG_ALIASES } from "@/lib/tools";
+import { getTool, tools, LEGACY_TOOL_SLUG_ALIASES, type Tool } from "@/lib/tools";
 import { getToolSeo } from "@/seo/toolSeo";
 import {
   getProcessingLocationLabel,
@@ -98,12 +98,16 @@ function getStepMeta(step: string, i: number, total: number, usedTitles: Set<str
 
 import { buildPageMeta } from "@/lib/seo";
 import { buildToolPageJsonLd } from "@/seo/schema";
+import { getPrimaryHubForTool } from "@/seo/hubs";
+import { REMOVE_BG_USE_CASE_LIST } from "@/seo/useCases";
 
-function getToolBreadcrumbs(slug: string, name: string) {
+function getToolBreadcrumbs(tool: Tool) {
+  const hub = getPrimaryHubForTool(tool);
   return [
     { name: "Home", path: "/" },
     { name: "Tools", path: "/tools" },
-    { name, path: `/tools/${slug}` },
+    { name: hub.shortName, path: hub.path },
+    { name: tool.name, path: `/tools/${tool.slug}` },
   ];
 }
 
@@ -145,7 +149,7 @@ export const Route = createFileRoute("/tools/$slug")({
       ? buildToolPageJsonLd({
           tool,
           toolSeo,
-          breadcrumbs: getToolBreadcrumbs(loaderData.slug, loaderData.name),
+          breadcrumbs: getToolBreadcrumbs(tool),
           hasFreeTier: true,
         })
       : [];
@@ -306,7 +310,7 @@ function ToolPage() {
               aria-label="Breadcrumb"
               className="mb-4 inline-flex flex-wrap items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground"
             >
-              {getToolBreadcrumbs(tool.slug, tool.name).map((crumb, idx, arr) => (
+              {getToolBreadcrumbs(tool).map((crumb, idx, arr) => (
                 <span key={crumb.path} className="inline-flex items-center gap-2">
                   {idx < arr.length - 1 ? (
                     <>
@@ -692,6 +696,42 @@ function ToolPage() {
                   ))}
                 </div>
               </div>
+
+              {/* 6.5 Dedicated Remove-Background Use-Case Guides (linked on /tools/remove-background) */}
+              {tool.slug === "remove-background" && (
+                <div className="space-y-4">
+                  <div>
+                    <p className="font-display text-xs uppercase tracking-[0.3em] text-accent font-semibold mb-1.5">
+                      Specialized Cutout Guides
+                    </p>
+                    <h2 className="font-display text-2xl font-semibold md:text-3xl">
+                      Background Removal Use-Case Guides
+                    </h2>
+                  </div>
+                  <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+                    {REMOVE_BG_USE_CASE_LIST.map((uc) => (
+                      <a
+                        key={uc.slug}
+                        href={uc.path}
+                        className="group rounded-2xl border border-border bg-card/70 p-4 hover:border-accent/60 transition-all flex flex-col justify-between gap-2"
+                      >
+                        <div>
+                          <h3 className="font-display text-sm sm:text-base font-bold text-foreground group-hover:text-accent transition-colors">
+                            {uc.anchorLabel}
+                          </h3>
+                          <p className="mt-1 text-xs text-muted-foreground leading-relaxed line-clamp-2">
+                            {uc.metaDescription}
+                          </p>
+                        </div>
+                        <span className="inline-flex items-center gap-1 text-xs font-bold text-accent">
+                          <span>Read {uc.shortLabel} guide</span>
+                          <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-0.5 transition-transform" />
+                        </span>
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* 7. Guide Link Callout */}
               <div className="rounded-2xl border border-accent/30 bg-accent/5 p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 shadow-xs">

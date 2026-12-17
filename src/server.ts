@@ -199,6 +199,14 @@ function resolveCanonicalRedirectPath(pathname: string): string {
     return "/login";
   }
 
+  // 2.6 Phase 5(a) Category hub consolidation: /image-tools -> /tools/image, /pdf-tools -> /tools/pdf (1-hop 301)
+  if (trimmed === "/image-tools") {
+    return "/tools/image";
+  }
+  if (trimmed === "/pdf-tools") {
+    return "/tools/pdf";
+  }
+
   // 3. Handle legacy tool & news slugs (e.g. /tools/image-to-text -> /tools/image-to-text-ocr)
   const toolMatch = trimmed.match(/^\/tools\/([^/]+)$/);
   if (toolMatch?.[1]) {

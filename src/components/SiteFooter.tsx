@@ -7,7 +7,47 @@ import { ProductHuntBadge } from "@/components/ProductHuntBadge";
 import { AdminStore, type UiEditSettings } from "@/admin/lib/admin-store";
 import { REALTIME_EVENT_NAME } from "@/lib/telemetry";
 import { PRICING_CONFIG, PAYG_PACKS } from "@/lib/pricing-config";
+import { SITE_FACTS } from "@/config/siteFacts";
 import { COMPANY_CONFIG } from "@/lib/company-config";
+
+const FOOTER_POPULAR_TOOLS: Array<{ slug: string; label: string }> = [
+  { slug: "remove-background", label: "Remove Background From Image" },
+  { slug: "upscale-image", label: "AI Image Upscaler (2x & 4x)" },
+  { slug: "remove-watermark", label: "Remove Watermark From Image" },
+  { slug: "blur-face", label: "Blur Face in Photo" },
+  { slug: "image-to-text-ocr", label: "Image to Text Converter (OCR)" },
+  { slug: "photo-editor", label: "Online Photo Editor" },
+  { slug: "merge-pdf", label: "Merge PDF Files" },
+  { slug: "compress-pdf", label: "Compress PDF Online" },
+  { slug: "pdf-to-word", label: "Convert PDF to Word" },
+  { slug: "pdf-to-docx", label: "Convert PDF to DOCX" },
+];
+
+const FOOTER_PDF_TOOLS: Array<{ slug: string; label: string }> = [
+  { slug: "split-pdf", label: "Split PDF Online" },
+  { slug: "edit-pdf", label: "Edit PDF Online" },
+  { slug: "sign-pdf", label: "Sign PDF Online" },
+  { slug: "word-to-pdf", label: "Convert Word to PDF" },
+  { slug: "docx-to-pdf", label: "Convert DOCX to PDF" },
+  { slug: "image-to-pdf", label: "Convert Images to PDF" },
+  { slug: "jpg-to-pdf", label: "Convert JPG to PDF" },
+  { slug: "pdf-to-jpg", label: "Convert PDF to JPG" },
+  { slug: "pdf-invoice-to-einvoice", label: "PDF Invoice to E-Invoice" },
+  { slug: "create-invoice", label: "Free Invoice Generator (PDF)" },
+];
+
+const FOOTER_IMAGE_TOOLS: Array<{ slug: string; label: string }> = [
+  { slug: "compress-image", label: "Compress Image Online" },
+  { slug: "resize-image", label: "Resize Image Online" },
+  { slug: "crop-image", label: "Crop Image Online" },
+  { slug: "rotate-image", label: "Rotate & Flip Image" },
+  { slug: "square-your-image", label: "Make Image Square" },
+  { slug: "convert-to-jpg", label: "Convert Image to JPG" },
+  { slug: "convert-from-jpg", label: "Convert From JPG" },
+  { slug: "watermark-image", label: "Add Watermark to Image" },
+  { slug: "meme-generator", label: "Online Meme Generator" },
+  { slug: "color-picker-from-image", label: "Color Picker From Image" },
+];
 import {
   ArrowRight,
   CheckCircle2,
@@ -59,7 +99,7 @@ export function SiteFooter() {
                 Stay ahead with AI image processing releases
               </h3>
               <p className="mt-1.5 text-xs sm:text-sm text-muted-foreground font-medium">
-                Get weekly updates on model accuracy improvements, 4K batch features & bonus credits.
+                Get updates on background removal edge quality, browser PDF workflows, and new {SITE_FACTS.toolCountLabel} utilities.
               </p>
             </div>
 
@@ -95,15 +135,22 @@ export function SiteFooter() {
 
       {/* Main Grid Section */}
       <div className="w-full px-4 sm:px-8 md:px-12 lg:px-16 xl:px-20 py-12 sm:py-16 md:py-20">
-        <div className="grid gap-10 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-6">
           {/* Brand Column */}
-          <div className="sm:col-span-2 md:col-span-3 lg:col-span-1">
+          <div className="sm:col-span-2 lg:col-span-1">
             <Link to="/" className="notranslate font-display text-4xl font-extrabold tracking-tight">
               bg<span className="text-accent">.</span>
             </Link>
             <p className="mt-4 text-sm leading-relaxed font-medium text-muted-foreground">
-              Ultra-fast online AI image toolkit. Sub-pixel alpha matting background removal, 4K upscaling, and object cleaning.
+              Online AI background remover and {SITE_FACTS.toolCountLabel} browser image, PDF, and developer tools—exports up to {SITE_FACTS.maxResolutionLabel} with zero watermarks.
             </p>
+            <div className="mt-4 flex flex-wrap gap-1.5 text-[11px] font-bold">
+              <Link to="/tools/ai" className="rounded-lg border border-border px-2.5 py-1 hover:border-accent hover:text-accent transition-colors">AI Tools</Link>
+              <Link to="/tools/image" className="rounded-lg border border-border px-2.5 py-1 hover:border-accent hover:text-accent transition-colors">Image Tools</Link>
+              <Link to="/tools/pdf" className="rounded-lg border border-border px-2.5 py-1 hover:border-accent hover:text-accent transition-colors">PDF Tools</Link>
+              <Link to="/tools/convert" className="rounded-lg border border-border px-2.5 py-1 hover:border-accent hover:text-accent transition-colors">Converters</Link>
+              <Link to="/tools/developer" className="rounded-lg border border-border px-2.5 py-1 hover:border-accent hover:text-accent transition-colors">Developer</Link>
+            </div>
             <div className="mt-5 space-y-2.5">
               <ProductHuntBadge variant="compact" />
               <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-muted-foreground pt-1">
@@ -128,95 +175,75 @@ export function SiteFooter() {
             </div>
           </div>
 
-          {/* Tools & Shortcuts */}
+          {/* Popular Tools (Top 10) */}
           <div>
             <h4 className="font-display text-xs font-bold uppercase tracking-widest text-muted-foreground">
-              AI Tools & Shortcuts
+              Popular Tools
             </h4>
-            <ul className="mt-4 space-y-2.5 text-sm font-semibold">
-              {AdminStore.isToolEnabled("remove-background") && (
-                <li>
-                  <Link to="/tools/$slug" params={{ slug: "remove-background" }} className="hover:text-accent transition-colors">
-                    Background Remover (4K)
+            <ul className="mt-4 space-y-2 text-xs sm:text-sm font-semibold">
+              {FOOTER_POPULAR_TOOLS.map((item) => (
+                <li key={item.slug}>
+                  <Link
+                    to="/tools/$slug"
+                    params={{ slug: item.slug }}
+                    className="hover:text-accent transition-colors"
+                  >
+                    {item.label}
                   </Link>
                 </li>
-              )}
-              {AdminStore.isToolEnabled("rotate-image") && (
-                <li>
-                  <Link to="/tools/$slug" params={{ slug: "rotate-image" }} className="hover:text-accent transition-colors">
-                    Rotate & Flip Image
+              ))}
+            </ul>
+          </div>
+
+          {/* PDF Tools (Top 10) */}
+          <div>
+            <h4 className="font-display text-xs font-bold uppercase tracking-widest text-muted-foreground">
+              <Link to="/tools/pdf" className="hover:text-accent transition-colors">
+                PDF Tools
+              </Link>
+            </h4>
+            <ul className="mt-4 space-y-2 text-xs sm:text-sm font-semibold">
+              {FOOTER_PDF_TOOLS.map((item) => (
+                <li key={item.slug}>
+                  <Link
+                    to="/tools/$slug"
+                    params={{ slug: item.slug }}
+                    className="hover:text-accent transition-colors"
+                  >
+                    {item.label}
                   </Link>
                 </li>
-              )}
-              {AdminStore.isToolEnabled("remove-watermark") && (
-                <li>
-                  <Link to="/tools/$slug" params={{ slug: "remove-watermark" }} className="hover:text-accent transition-colors">
-                    Watermark & Eraser
+              ))}
+            </ul>
+          </div>
+
+          {/* Image Tools (Top 10) */}
+          <div>
+            <h4 className="font-display text-xs font-bold uppercase tracking-widest text-muted-foreground">
+              <Link to="/tools/image" className="hover:text-accent transition-colors">
+                Image Tools
+              </Link>
+            </h4>
+            <ul className="mt-4 space-y-2 text-xs sm:text-sm font-semibold">
+              {FOOTER_IMAGE_TOOLS.map((item) => (
+                <li key={item.slug}>
+                  <Link
+                    to="/tools/$slug"
+                    params={{ slug: item.slug }}
+                    className="hover:text-accent transition-colors"
+                  >
+                    {item.label}
                   </Link>
                 </li>
-              )}
-              {AdminStore.isToolEnabled("upscale-image") && (
-                <li>
-                  <Link to="/tools/$slug" params={{ slug: "upscale-image" }} className="hover:text-accent transition-colors">
-                    Clean & 4K Upscale
-                  </Link>
-                </li>
-              )}
-              {AdminStore.isToolEnabled("compress-image") && (
-                <li>
-                  <Link to="/tools/$slug" params={{ slug: "compress-image" }} className="hover:text-accent transition-colors">
-                    Compress JPG, PNG &amp; WebP
-                  </Link>
-                </li>
-              )}
+              ))}
               <li className="pt-1 border-t border-border/50">
                 <Link to="/tools" className="font-bold text-accent hover:underline flex items-center gap-1">
-                  <span>Browse All 130+ Tools</span>
+                  <span>Browse All {SITE_FACTS.toolCountLabel} Tools</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </li>
             </ul>
           </div>
-
-          {/* AI Models Suite - Hidden when AI Models is turned OFF */}
-          {uiSettings.aiMasterEnabled &&
-            uiSettings.aiModelsPageEnabled &&
-            uiSettings.aiFooterLinksEnabled &&
-            AdminStore.isPageEnabled("/models") && (
-              <div>
-                <h4 className="font-display text-xs font-bold uppercase tracking-widest text-muted-foreground">
-                  AI Models Suite
-                </h4>
-                <ul className="mt-4 space-y-2.5 text-sm font-semibold">
-                  <li>
-                    <Link to="/models" className="hover:text-accent transition-colors flex items-center gap-1.5">
-                      <span>Karudi (Universal Master)</span>
-                      <span className="rounded-full bg-foreground text-background px-1.5 py-0.2 text-[9px] font-bold">★</span>
-                    </Link>
-                  </li>
-                  <li>
-                    <Link to="/models" className="hover:text-accent transition-colors">
-                      Ganga (Background Removal)
-                    </Link>
-                  </li>
-                  <li>
-                    <Link to="/models" className="hover:text-accent transition-colors">
-                      Brahmaputra (Format Conversion)
-                    </Link>
-                  </li>
-                  <li>
-                    <Link to="/models" className="hover:text-accent transition-colors">
-                      Narmada (OCR, Summary & Memes)
-                    </Link>
-                  </li>
-                  <li>
-                    <Link to="/models" className="hover:text-accent transition-colors">
-                      Saraswati (Research Tools)
-                    </Link>
-                  </li>
-                </ul>
-              </div>
-            )}
 
           {/* Pricing & Accounts */}
           <div>

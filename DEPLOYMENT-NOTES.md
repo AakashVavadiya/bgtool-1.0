@@ -1,7 +1,7 @@
 # bg.tools SEO Remediation — Deployment & Verification Notes
 
 Target production site: **https://bg.tools**  
-Branch: `seo-remediation` (base: `main`)  
+Branch: `main`  
 VPS directory: `/var/www/bgtool`  
 PM2 web process: `bgtool-web`
 
@@ -73,9 +73,9 @@ pm2 logs bgtool-web --lines 40 --nostream
 
 ## 4. Nginx Reverse Proxy Sync (`deployment/nginx-security.conf`)
 
-Phase 3 updated `deployment/nginx-security.conf` in the repo with:
+Phase 3–5(a) updated `deployment/nginx-security.conf` in the repo with:
 - **Single-hop 301 canonical redirects**: `http://bg.tools` and `http://www.bg.tools` jump directly to `https://bg.tools$request_uri` in 1 hop; `https://www.bg.tools` 301s to `https://bg.tools$request_uri`.
-- **`/auth` -> `/login` 301** matching the Node server redirect.
+- **Single-hop page redirects** matching `src/server.ts`: `/auth` -> `/login`, `/image-tools` -> `/tools/image`, `/pdf-tools` -> `/tools/pdf`, `/tools/publisher-to-pdf` -> `/tools/pub-to-pdf`, `/news/publisher-to-pdf` -> `/news/pub-to-pdf`, `/tools/create-electronic-invoice` -> `/tools/pdf-invoice-to-einvoice`, `/news/create-electronic-invoice` -> `/news/pdf-invoice-to-einvoice`.
 - **Compression**: `gzip on` (`gzip_comp_level 6`, HTML/CSS/JS/JSON/XML/SVG). If `ngx_brotli` is installed on the VPS, you may additionally add `brotli on; brotli_comp_level 5;`.
 - **Caching**: `Cache-Control: public, max-age=31536000, immutable` on `/assets/` hashed bundles; short cache (`public, max-age=300, stale-while-revalidate=60`) sent by `src/server.ts` for public HTML and `no-store` for 404/private pages.
 - **Security headers**: `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin`.

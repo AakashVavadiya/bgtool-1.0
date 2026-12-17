@@ -9,8 +9,17 @@ const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const VALID_STATIC_ROUTES = new Set([
   "/",
   "/tools",
-  "/image-tools",
-  "/pdf-tools",
+  "/tools/ai",
+  "/tools/image",
+  "/tools/pdf",
+  "/tools/convert",
+  "/tools/developer",
+  "/remove-background/white-background",
+  "/remove-background/product-photos",
+  "/remove-background/passport-photo",
+  "/remove-background/logo",
+  "/remove-background/signature",
+  "/remove-background/hair",
   "/pricing",
   "/faq",
   "/api",
@@ -25,6 +34,8 @@ const VALID_STATIC_ROUTES = new Set([
 ]);
 
 const FORBIDDEN_PATHS = new Set([
+  "/image-tools",
+  "/pdf-tools",
   "/search",
   "/auth",
   "/admin",
@@ -46,6 +57,8 @@ const FORBIDDEN_PATHS = new Set([
   "/use-cases/profile-photos",
   "/tools/publisher-to-pdf",
   "/news/publisher-to-pdf",
+  "/tools/create-electronic-invoice",
+  "/news/create-electronic-invoice",
 ]);
 
 const EXPECTED_CHILD_SITEMAPS = [

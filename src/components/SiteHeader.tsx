@@ -208,8 +208,7 @@ export function SiteHeader({ floating = false }: { floating?: boolean }) {
             if (l.to === "/tools") {
               const isToolsActive =
                 routerState.location.pathname.startsWith("/tools") ||
-                routerState.location.pathname === "/image-tools" ||
-                routerState.location.pathname === "/pdf-tools";
+                routerState.location.pathname.startsWith("/remove-background/");
               return (
                 <div key={l.label} className="relative inline-flex items-center shrink-0" ref={toolsMenuRef}>
                   <button
@@ -253,18 +252,42 @@ export function SiteHeader({ floating = false }: { floating?: boolean }) {
                               All Tools
                             </div>
                             <div className="text-[11px] text-muted-foreground font-normal truncate">
-                              Explore all 130+ creative AI & utilities
+                              Explore all 120+ AI, image, PDF &amp; dev tools
                             </div>
                           </div>
                         </div>
                         <span className="shrink-0 rounded-md bg-secondary border border-border/60 px-2 py-0.5 text-[10px] font-mono font-bold text-muted-foreground">
-                          130+
+                          120+
                         </span>
                       </Link>
 
-                      {/* Image Tools. */}
+                      {/* AI Tools */}
                       <Link
-                        to="/image-tools"
+                        to="/tools/ai"
+                        onClick={() => setToolsMenuOpen(false)}
+                        className="flex items-center justify-between gap-3 rounded-xl p-2.5 hover:bg-muted/70 transition-all group cursor-pointer"
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent group-hover:scale-105 transition-transform">
+                            <Wand2 className="h-4.5 w-4.5" />
+                          </div>
+                          <div className="min-w-0 text-left">
+                            <div className="font-bold text-xs sm:text-sm text-foreground group-hover:text-accent transition-colors">
+                              AI Tools<span className="text-accent font-bold">.</span>
+                            </div>
+                            <div className="text-[11px] text-muted-foreground font-normal truncate">
+                              Background removal, face blur, OCR &amp; upscale
+                            </div>
+                          </div>
+                        </div>
+                        <span className="shrink-0 rounded-md bg-accent/10 text-accent border border-accent/20 px-2 py-0.5 text-[10px] font-bold">
+                          AI
+                        </span>
+                      </Link>
+
+                      {/* Image Tools */}
+                      <Link
+                        to="/tools/image"
                         onClick={() => setToolsMenuOpen(false)}
                         className="flex items-center justify-between gap-3 rounded-xl p-2.5 hover:bg-muted/70 transition-all group cursor-pointer"
                       >
@@ -277,7 +300,7 @@ export function SiteHeader({ floating = false }: { floating?: boolean }) {
                               Image Tools<span className="text-accent font-bold">.</span>
                             </div>
                             <div className="text-[11px] text-muted-foreground font-normal truncate">
-                              Dedicated photo studio, background removal & 4K editing
+                              Photo editor, compress, resize, crop &amp; watermark
                             </div>
                           </div>
                         </div>
@@ -286,9 +309,9 @@ export function SiteHeader({ floating = false }: { floating?: boolean }) {
                         </span>
                       </Link>
 
-                      {/* PDF tools Space. */}
+                      {/* PDF Tools */}
                       <Link
-                        to="/pdf-tools"
+                        to="/tools/pdf"
                         onClick={() => setToolsMenuOpen(false)}
                         className="flex items-center justify-between gap-3 rounded-xl p-2.5 hover:bg-muted/70 transition-all group cursor-pointer"
                       >
@@ -298,17 +321,35 @@ export function SiteHeader({ floating = false }: { floating?: boolean }) {
                           </div>
                           <div className="min-w-0 text-left">
                             <div className="font-bold text-xs sm:text-sm text-foreground group-hover:text-accent transition-colors">
-                              PDF tools Space<span className="text-accent font-bold">.</span>
+                              PDF Tools<span className="text-accent font-bold">.</span>
                             </div>
                             <div className="text-[11px] text-muted-foreground font-normal truncate">
-                              Merge, convert, compress, protect & OCR
+                              Merge, split, compress, sign, edit &amp; OCR
                             </div>
                           </div>
                         </div>
                         <span className="shrink-0 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 px-2 py-0.5 text-[10px] font-bold">
-                          94 Tools
+                          PDF
                         </span>
                       </Link>
+
+                      {/* File Converters & Developer Tools Row */}
+                      <div className="grid grid-cols-2 gap-1.5 pt-1 border-t border-border/50">
+                        <Link
+                          to="/tools/convert"
+                          onClick={() => setToolsMenuOpen(false)}
+                          className="rounded-xl px-2.5 py-2 text-xs font-bold text-foreground hover:bg-muted/70 hover:text-accent transition-colors text-center"
+                        >
+                          File Converters
+                        </Link>
+                        <Link
+                          to="/tools/developer"
+                          onClick={() => setToolsMenuOpen(false)}
+                          className="rounded-xl px-2.5 py-2 text-xs font-bold text-foreground hover:bg-muted/70 hover:text-accent transition-colors text-center"
+                        >
+                          Developer Tools
+                        </Link>
+                      </div>
                     </div>
                   )}
                 </div>
@@ -633,39 +674,56 @@ export function SiteHeader({ floating = false }: { floating?: boolean }) {
                               <Layers className="h-4 w-4 text-orange-500" />
                               <span>All Tools</span>
                             </span>
-                            <span className="text-xs font-mono text-muted-foreground">130+</span>
+                            <span className="text-xs font-mono text-muted-foreground">120+</span>
                           </Link>
 
                           <Link
-                            to="/image-tools"
+                            to="/tools/ai"
                             onClick={() => setMobileMenuOpen(false)}
                             className="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-foreground hover:bg-muted/70 transition-colors"
                           >
                             <span className="flex items-center gap-2.5">
                               <Wand2 className="h-4 w-4 text-accent" />
-                              <span>
-                                Image Tools<span className="text-accent font-bold">.</span>
-                              </span>
-                            </span>
-                            <span className="text-[10px] font-bold text-accent bg-accent/10 px-2 py-0.5 rounded-md">
-                              Popular
+                              <span>AI Tools</span>
                             </span>
                           </Link>
 
                           <Link
-                            to="/pdf-tools"
+                            to="/tools/image"
+                            onClick={() => setMobileMenuOpen(false)}
+                            className="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-foreground hover:bg-muted/70 transition-colors"
+                          >
+                            <span className="flex items-center gap-2.5">
+                              <Wand2 className="h-4 w-4 text-accent" />
+                              <span>Image Tools</span>
+                            </span>
+                          </Link>
+
+                          <Link
+                            to="/tools/pdf"
                             onClick={() => setMobileMenuOpen(false)}
                             className="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-foreground hover:bg-muted/70 transition-colors"
                           >
                             <span className="flex items-center gap-2.5">
                               <FileText className="h-4 w-4 text-emerald-500" />
-                              <span>
-                                PDF tools Space<span className="text-accent font-bold">.</span>
-                              </span>
+                              <span>PDF Tools</span>
                             </span>
-                            <span className="text-[10px] font-bold text-emerald-600 bg-emerald-500/10 px-2 py-0.5 rounded-md">
-                              94
-                            </span>
+                          </Link>
+
+                          <Link
+                            to="/tools/convert"
+                            onClick={() => setMobileMenuOpen(false)}
+                            className="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-foreground hover:bg-muted/70 transition-colors"
+                          >
+                            <span>File Converters</span>
+                          </Link>
+
+                          <Link
+                            to="/tools/developer"
+                            onClick={() => setMobileMenuOpen(false)}
+                            className="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-foreground hover:bg-muted/70 transition-colors"
+                          >
+                            <span>Developer Tools</span>
                           </Link>
                         </div>
                       )}

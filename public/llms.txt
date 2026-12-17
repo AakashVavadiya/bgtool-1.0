@@ -5,9 +5,12 @@
 ## Core Pages
 
 - [Home](https://bg.tools/): AI background remover and online image and PDF toolkit overview.
-- [All Tools](https://bg.tools/tools): Complete directory of 123 image, PDF, and utility tools.
-- [Image Tools](https://bg.tools/image-tools): Browser and AI image editors, converters, resizers, and compressors.
-- [PDF Tools](https://bg.tools/pdf-tools): Browser-based PDF merging, splitting, signing, protection, and conversion tools.
+- [All Tools](https://bg.tools/tools): Complete directory of 120+ image, PDF, and developer tools.
+- [AI Image Tools](https://bg.tools/tools/ai): Background removal, face blur, watermark cleanup, upscaling, and OCR.
+- [Image Tools](https://bg.tools/tools/image): Browser photo editor, compression, resizing, cropping, rotation, and watermarking.
+- [PDF Tools](https://bg.tools/tools/pdf): Browser-based PDF merging, splitting, signing, protection, and conversion tools.
+- [File Converters](https://bg.tools/tools/convert): Two-way PDF, Office, and image format converters running locally.
+- [Developer Tools](https://bg.tools/tools/developer): Base64, Binary, Hex, Octal, Decimal, ASCII, HTML-to-Image, Color Picker, and Web Crypto keys.
 - [Pricing](https://bg.tools/pricing): Free daily Bronze Tokens, monthly Silver Token plans (Lite, Medium, Pro), and permanent Gold Token packs from ₹199.
 - [FAQ](https://bg.tools/faq): Answers about free guest limits, daily Bronze Tokens, plans, privacy, and refunds.
 - [AI Models](https://bg.tools/models): Overview of bg.tools processing engines and segmentation workflows.

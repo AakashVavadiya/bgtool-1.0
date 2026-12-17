@@ -54,6 +54,12 @@ import { Route as ChatThreadIdRouteImport } from './routes/chat.$threadId'
 import { Route as DocsApiRouteImport } from './routes/docs.api'
 import { Route as NewsIndexRouteImport } from './routes/news.index'
 import { Route as NewsSlugRouteImport } from './routes/news.$slug'
+import { Route as RemoveBackgroundHairRouteImport } from './routes/remove-background.hair'
+import { Route as RemoveBackgroundLogoRouteImport } from './routes/remove-background.logo'
+import { Route as RemoveBackgroundPassportPhotoRouteImport } from './routes/remove-background.passport-photo'
+import { Route as RemoveBackgroundProductPhotosRouteImport } from './routes/remove-background.product-photos'
+import { Route as RemoveBackgroundSignatureRouteImport } from './routes/remove-background.signature'
+import { Route as RemoveBackgroundWhiteBackgroundRouteImport } from './routes/remove-background.white-background'
 import { Route as ToolsIndexRouteImport } from './routes/tools.index'
 import { Route as ToolsSlugRouteImport } from './routes/tools.$slug'
 import { Route as ToolsAiRouteImport } from './routes/tools.ai'
@@ -290,6 +296,40 @@ const NewsSlugRoute = NewsSlugRouteImport.update({
   path: '/news/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RemoveBackgroundHairRoute = RemoveBackgroundHairRouteImport.update({
+  id: '/remove-background/hair',
+  path: '/remove-background/hair',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RemoveBackgroundLogoRoute = RemoveBackgroundLogoRouteImport.update({
+  id: '/remove-background/logo',
+  path: '/remove-background/logo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RemoveBackgroundPassportPhotoRoute =
+  RemoveBackgroundPassportPhotoRouteImport.update({
+    id: '/remove-background/passport-photo',
+    path: '/remove-background/passport-photo',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const RemoveBackgroundProductPhotosRoute =
+  RemoveBackgroundProductPhotosRouteImport.update({
+    id: '/remove-background/product-photos',
+    path: '/remove-background/product-photos',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const RemoveBackgroundSignatureRoute =
+  RemoveBackgroundSignatureRouteImport.update({
+    id: '/remove-background/signature',
+    path: '/remove-background/signature',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const RemoveBackgroundWhiteBackgroundRoute =
+  RemoveBackgroundWhiteBackgroundRouteImport.update({
+    id: '/remove-background/white-background',
+    path: '/remove-background/white-background',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ToolsIndexRoute = ToolsIndexRouteImport.update({
   id: '/tools/',
   path: '/tools/',
@@ -384,6 +424,12 @@ export interface FileRoutesByFullPath {
   '/chat/$threadId': typeof ChatThreadIdRoute
   '/docs/api': typeof DocsApiRoute
   '/news/$slug': typeof NewsSlugRoute
+  '/remove-background/hair': typeof RemoveBackgroundHairRoute
+  '/remove-background/logo': typeof RemoveBackgroundLogoRoute
+  '/remove-background/passport-photo': typeof RemoveBackgroundPassportPhotoRoute
+  '/remove-background/product-photos': typeof RemoveBackgroundProductPhotosRoute
+  '/remove-background/signature': typeof RemoveBackgroundSignatureRoute
+  '/remove-background/white-background': typeof RemoveBackgroundWhiteBackgroundRoute
   '/tools/$slug': typeof ToolsSlugRoute
   '/tools/ai': typeof ToolsAiRoute
   '/tools/convert': typeof ToolsConvertRoute
@@ -440,6 +486,12 @@ export interface FileRoutesByTo {
   '/chat/$threadId': typeof ChatThreadIdRoute
   '/docs/api': typeof DocsApiRoute
   '/news/$slug': typeof NewsSlugRoute
+  '/remove-background/hair': typeof RemoveBackgroundHairRoute
+  '/remove-background/logo': typeof RemoveBackgroundLogoRoute
+  '/remove-background/passport-photo': typeof RemoveBackgroundPassportPhotoRoute
+  '/remove-background/product-photos': typeof RemoveBackgroundProductPhotosRoute
+  '/remove-background/signature': typeof RemoveBackgroundSignatureRoute
+  '/remove-background/white-background': typeof RemoveBackgroundWhiteBackgroundRoute
   '/tools/$slug': typeof ToolsSlugRoute
   '/tools/ai': typeof ToolsAiRoute
   '/tools/convert': typeof ToolsConvertRoute
@@ -498,6 +550,12 @@ export interface FileRoutesById {
   '/chat/$threadId': typeof ChatThreadIdRoute
   '/docs/api': typeof DocsApiRoute
   '/news/$slug': typeof NewsSlugRoute
+  '/remove-background/hair': typeof RemoveBackgroundHairRoute
+  '/remove-background/logo': typeof RemoveBackgroundLogoRoute
+  '/remove-background/passport-photo': typeof RemoveBackgroundPassportPhotoRoute
+  '/remove-background/product-photos': typeof RemoveBackgroundProductPhotosRoute
+  '/remove-background/signature': typeof RemoveBackgroundSignatureRoute
+  '/remove-background/white-background': typeof RemoveBackgroundWhiteBackgroundRoute
   '/tools/$slug': typeof ToolsSlugRoute
   '/tools/ai': typeof ToolsAiRoute
   '/tools/convert': typeof ToolsConvertRoute
@@ -557,6 +615,12 @@ export interface FileRouteTypes {
     | '/chat/$threadId'
     | '/docs/api'
     | '/news/$slug'
+    | '/remove-background/hair'
+    | '/remove-background/logo'
+    | '/remove-background/passport-photo'
+    | '/remove-background/product-photos'
+    | '/remove-background/signature'
+    | '/remove-background/white-background'
     | '/tools/$slug'
     | '/tools/ai'
     | '/tools/convert'
@@ -613,6 +677,12 @@ export interface FileRouteTypes {
     | '/chat/$threadId'
     | '/docs/api'
     | '/news/$slug'
+    | '/remove-background/hair'
+    | '/remove-background/logo'
+    | '/remove-background/passport-photo'
+    | '/remove-background/product-photos'
+    | '/remove-background/signature'
+    | '/remove-background/white-background'
     | '/tools/$slug'
     | '/tools/ai'
     | '/tools/convert'
@@ -670,6 +740,12 @@ export interface FileRouteTypes {
     | '/chat/$threadId'
     | '/docs/api'
     | '/news/$slug'
+    | '/remove-background/hair'
+    | '/remove-background/logo'
+    | '/remove-background/passport-photo'
+    | '/remove-background/product-photos'
+    | '/remove-background/signature'
+    | '/remove-background/white-background'
     | '/tools/$slug'
     | '/tools/ai'
     | '/tools/convert'
@@ -726,6 +802,12 @@ export interface RootRouteChildren {
   ApiUsersRoute: typeof ApiUsersRoute
   DocsApiRoute: typeof DocsApiRoute
   NewsSlugRoute: typeof NewsSlugRoute
+  RemoveBackgroundHairRoute: typeof RemoveBackgroundHairRoute
+  RemoveBackgroundLogoRoute: typeof RemoveBackgroundLogoRoute
+  RemoveBackgroundPassportPhotoRoute: typeof RemoveBackgroundPassportPhotoRoute
+  RemoveBackgroundProductPhotosRoute: typeof RemoveBackgroundProductPhotosRoute
+  RemoveBackgroundSignatureRoute: typeof RemoveBackgroundSignatureRoute
+  RemoveBackgroundWhiteBackgroundRoute: typeof RemoveBackgroundWhiteBackgroundRoute
   ToolsSlugRoute: typeof ToolsSlugRoute
   ToolsAiRoute: typeof ToolsAiRoute
   ToolsConvertRoute: typeof ToolsConvertRoute
@@ -1057,6 +1139,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NewsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/remove-background/hair': {
+      id: '/remove-background/hair'
+      path: '/remove-background/hair'
+      fullPath: '/remove-background/hair'
+      preLoaderRoute: typeof RemoveBackgroundHairRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/remove-background/logo': {
+      id: '/remove-background/logo'
+      path: '/remove-background/logo'
+      fullPath: '/remove-background/logo'
+      preLoaderRoute: typeof RemoveBackgroundLogoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/remove-background/passport-photo': {
+      id: '/remove-background/passport-photo'
+      path: '/remove-background/passport-photo'
+      fullPath: '/remove-background/passport-photo'
+      preLoaderRoute: typeof RemoveBackgroundPassportPhotoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/remove-background/product-photos': {
+      id: '/remove-background/product-photos'
+      path: '/remove-background/product-photos'
+      fullPath: '/remove-background/product-photos'
+      preLoaderRoute: typeof RemoveBackgroundProductPhotosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/remove-background/signature': {
+      id: '/remove-background/signature'
+      path: '/remove-background/signature'
+      fullPath: '/remove-background/signature'
+      preLoaderRoute: typeof RemoveBackgroundSignatureRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/remove-background/white-background': {
+      id: '/remove-background/white-background'
+      path: '/remove-background/white-background'
+      fullPath: '/remove-background/white-background'
+      preLoaderRoute: typeof RemoveBackgroundWhiteBackgroundRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/tools/': {
       id: '/tools/'
       path: '/tools'
@@ -1194,6 +1318,12 @@ const rootRouteChildren: RootRouteChildren = {
   ApiUsersRoute: ApiUsersRoute,
   DocsApiRoute: DocsApiRoute,
   NewsSlugRoute: NewsSlugRoute,
+  RemoveBackgroundHairRoute: RemoveBackgroundHairRoute,
+  RemoveBackgroundLogoRoute: RemoveBackgroundLogoRoute,
+  RemoveBackgroundPassportPhotoRoute: RemoveBackgroundPassportPhotoRoute,
+  RemoveBackgroundProductPhotosRoute: RemoveBackgroundProductPhotosRoute,
+  RemoveBackgroundSignatureRoute: RemoveBackgroundSignatureRoute,
+  RemoveBackgroundWhiteBackgroundRoute: RemoveBackgroundWhiteBackgroundRoute,
   ToolsSlugRoute: ToolsSlugRoute,
   ToolsAiRoute: ToolsAiRoute,
   ToolsConvertRoute: ToolsConvertRoute,

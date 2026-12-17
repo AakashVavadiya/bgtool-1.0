@@ -271,6 +271,14 @@ export async function runSchemaTest(): Promise<{
       }
     }
 
+    const CATEGORY_HUB_ROUTES = new Set([
+      "/tools/ai",
+      "/tools/image",
+      "/tools/pdf",
+      "/tools/convert",
+      "/tools/developer",
+    ]);
+
     if (routePath === "/") {
       if (!seenTypes.has("Organization")) errors.push("/: missing Organization JSON-LD");
       if (!seenTypes.has("WebSite")) errors.push("/: missing WebSite JSON-LD");
@@ -278,6 +286,14 @@ export async function runSchemaTest(): Promise<{
     } else if (routePath === "/pricing") {
       if (!seenTypes.has("OfferCatalog")) errors.push("/pricing: missing OfferCatalog JSON-LD");
       if (!seenTypes.has("BreadcrumbList")) errors.push("/pricing: missing BreadcrumbList JSON-LD");
+    } else if (CATEGORY_HUB_ROUTES.has(routePath)) {
+      if (!seenTypes.has("CollectionPage")) errors.push(`${routePath}: missing CollectionPage JSON-LD`);
+      if (!seenTypes.has("BreadcrumbList")) errors.push(`${routePath}: missing BreadcrumbList JSON-LD`);
+      if (!seenTypes.has("FAQPage")) errors.push(`${routePath}: missing FAQPage JSON-LD`);
+    } else if (routePath.startsWith("/remove-background/")) {
+      if (!seenTypes.has("WebPage")) errors.push(`${routePath}: missing WebPage JSON-LD`);
+      if (!seenTypes.has("BreadcrumbList")) errors.push(`${routePath}: missing BreadcrumbList JSON-LD`);
+      if (!seenTypes.has("FAQPage")) errors.push(`${routePath}: missing FAQPage JSON-LD`);
     } else if (routePath.startsWith("/tools/")) {
       if (!seenTypes.has("WebApplication")) errors.push(`${routePath}: missing WebApplication JSON-LD`);
       if (!seenTypes.has("BreadcrumbList")) errors.push(`${routePath}: missing BreadcrumbList JSON-LD`);

@@ -231,6 +231,18 @@ export async function runRedirectTest(): Promise<{
       expectedTarget: "https://bg.tools/tools/pdf-invoice-to-einvoice",
       expectedFinalStatus: 200,
     },
+    {
+      label: "Hub 301 /image-tools -> /tools/image (1 hop)",
+      url: "https://bg.tools/image-tools",
+      expectedTarget: "https://bg.tools/tools/image",
+      expectedFinalStatus: 200,
+    },
+    {
+      label: "Hub 301 /pdf-tools -> /tools/pdf (1 hop)",
+      url: "https://bg.tools/pdf-tools",
+      expectedTarget: "https://bg.tools/tools/pdf",
+      expectedFinalStatus: 200,
+    },
   ];
 
   for (const tc of normalizationCases) {
@@ -256,8 +268,21 @@ export async function runRedirectTest(): Promise<{
     errors.push(`[404 check] expected direct 404 (0 hops), got ${notFoundRes.hops.length} hops, status ${notFoundRes.finalStatus}`);
   }
 
-  // 3. Confirm ALL 14 twin-pair URLs + /image-tools + /pdf-tools return direct 200 (NO unintended redirects)
-  for (const p of [...TWIN_PAIR_URLS, "/image-tools", "/pdf-tools"]) {
+  // 3. Confirm ALL 12 twin-pair URLs + merged pub-to-pdf + all 5 new category hubs return direct 200 (NO unintended redirects)
+  for (const p of [
+    ...TWIN_PAIR_URLS,
+    "/tools/ai",
+    "/tools/image",
+    "/tools/pdf",
+    "/tools/convert",
+    "/tools/developer",
+    "/remove-background/white-background",
+    "/remove-background/product-photos",
+    "/remove-background/passport-photo",
+    "/remove-background/logo",
+    "/remove-background/signature",
+    "/remove-background/hair",
+  ]) {
     const res = await followRedirects(srv, `https://bg.tools${p}`);
     if (res.hops.length !== 0 || res.finalStatus !== 200) {
       errors.push(`[no-redirect guard] ${p} expected direct 200 (0 hops), got ${res.hops.length} hops, final ${res.finalStatus}`);

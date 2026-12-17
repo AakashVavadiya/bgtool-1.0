@@ -8,9 +8,12 @@ const SITE_URL = COMPANY_CONFIG.url.replace(/\/+$/, "");
 
 const CORE_LINKS: Array<{ label: string; path: string; note: string }> = [
   { label: "Home", path: "/", note: "AI background remover and online image and PDF toolkit overview." },
-  { label: "All Tools", path: "/tools", note: "Complete directory of 123 image, PDF, and utility tools." },
-  { label: "Image Tools", path: "/image-tools", note: "Browser and AI image editors, converters, resizers, and compressors." },
-  { label: "PDF Tools", path: "/pdf-tools", note: "Browser-based PDF merging, splitting, signing, protection, and conversion tools." },
+  { label: "All Tools", path: "/tools", note: "Complete directory of 120+ image, PDF, and developer tools." },
+  { label: "AI Image Tools", path: "/tools/ai", note: "Background removal, face blur, watermark cleanup, upscaling, and OCR." },
+  { label: "Image Tools", path: "/tools/image", note: "Browser photo editor, compression, resizing, cropping, rotation, and watermarking." },
+  { label: "PDF Tools", path: "/tools/pdf", note: "Browser-based PDF merging, splitting, signing, protection, and conversion tools." },
+  { label: "File Converters", path: "/tools/convert", note: "Two-way PDF, Office, and image format converters running locally." },
+  { label: "Developer Tools", path: "/tools/developer", note: "Base64, Binary, Hex, Octal, Decimal, ASCII, HTML-to-Image, Color Picker, and Web Crypto keys." },
   { label: "Pricing", path: "/pricing", note: "Free daily Bronze Tokens, monthly Silver Token plans (Lite, Medium, Pro), and permanent Gold Token packs from ₹199." },
   { label: "FAQ", path: "/faq", note: "Answers about free guest limits, daily Bronze Tokens, plans, privacy, and refunds." },
   { label: "AI Models", path: "/models", note: "Overview of bg.tools processing engines and segmentation workflows." },

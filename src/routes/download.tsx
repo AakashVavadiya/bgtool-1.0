@@ -914,7 +914,7 @@ export function DownloadPage() {
                     </div>
                     <div className="flex items-center gap-2.5 flex-wrap">
                       <Link
-                        to="/pdf-tools"
+                        to="/tools/pdf"
                         className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background hover:border-accent px-3.5 py-1.5 text-xs font-bold text-foreground transition-colors"
                       >
                         <span>Use Online Now</span>
@@ -1035,7 +1035,7 @@ export function DownloadPage() {
                     </div>
                     <div className="flex items-center gap-2.5 flex-wrap">
                       <Link
-                        to="/image-tools"
+                        to="/tools/image"
                         className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background hover:border-accent px-3.5 py-1.5 text-xs font-bold text-foreground transition-colors"
                       >
                         <span>Use Online Now</span>
@@ -1530,13 +1530,13 @@ export function DownloadPage() {
                     <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                   <Link
-                    to="/image-tools"
+                    to="/tools/image"
                     className="rounded-2xl border border-border bg-background px-5 py-3 text-xs font-bold text-foreground hover:border-accent transition-colors"
                   >
                     Image Tools
                   </Link>
                   <Link
-                    to="/pdf-tools"
+                    to="/tools/pdf"
                     className="rounded-2xl border border-border bg-background px-5 py-3 text-xs font-bold text-foreground hover:border-accent transition-colors"
                   >
                     PDF Tools
