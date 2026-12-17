@@ -1731,12 +1731,22 @@ export const TOOL_KEYWORD_MAP: Record<string, ToolKeywordSeed> = {
     ],
     title: "Image to PDF Converter Online Free (Batch) | bg.tools",
     h1: "Image to PDF Converter",
+    howToHeading: "How to Convert Images to PDF Online",
     metaDescription:
-      "Combine JPG, PNG, and WebP pictures with our browser-side image to PDF converter. Merge up to 10 images per selection into one A4 or Letter PDF.",
+      "Combine JPG, PNG, WebP, HEIC, SVG, and TIFF files with our browser-side image to PDF converter. Merge up to 10 images into one A4 or Letter PDF.",
     introOverride:
-      "Compile receipts, ID scans, and multi-photo portfolios into a single document with our local image to pdf converter. Add up to 10 JPG, PNG, or WebP files per selection, arrange page order, choose margins and orientation, and download your PDF immediately.",
-    inputFormats: "JPG, PNG, WebP (up to 10 files)",
+      "Compile receipts, ID scans, and multi-photo portfolios into a single document with our local image to pdf converter. Add up to 10 JPG, PNG, WebP, HEIC, SVG, or TIFF files per selection, arrange page order, choose margins and orientation, and download your PDF immediately.",
+    inputFormats: "JPG, PNG, WebP, HEIC, SVG, TIFF, BMP (up to 10 files)",
     outputFormat: "Multi-page PDF",
+    canonicalGroup: "image-to-pdf-family",
+    twinSlug: "jpg-to-pdf",
+    whichOneNote: {
+      summary:
+        "Both tools build a multi-page PDF locally in your browser. Image to PDF accepts mixed formats (JPG, PNG, WebP, HEIC, SVG, TIFF, and BMP) in one batch.",
+      twinAnchor: "JPG to PDF converter",
+      twinReason:
+        "Use JPG to PDF if your folder contains only .jpg or .jpeg camera photos and you want a dedicated JPEG-only file picker.",
+    },
     relatedSlugs: ["jpg-to-pdf", "png-to-pdf", "heic-to-pdf", "webp-to-pdf", "merge-pdf"],
   },
   "jpg-to-pdf": {
@@ -1747,12 +1757,22 @@ export const TOOL_KEYWORD_MAP: Record<string, ToolKeywordSeed> = {
     ],
     title: "JPG to PDF Converter Online Free — Fast | bg.tools",
     h1: "JPG to PDF Converter",
+    howToHeading: "How to Convert JPG to PDF Online",
     metaDescription:
-      "Convert JPG to PDF directly in your browser. Turn one or more JPEG camera photos into a clean A4 or Letter PDF with adjustable margins and layout.",
+      "Convert JPG to PDF directly in your browser. Turn up to 10 JPEG camera photos into a clean A4, Letter, or Fit-size PDF with adjustable margins.",
     introOverride:
       "Turn JPEG camera shots, scanned certificates, and assignment photos into printable documents with this browser-based jpg to pdf converter. Set page size, orientation, and margins locally and save a clean PDF without uploading files.",
-    inputFormats: "JPG, JPEG",
+    inputFormats: "JPG, JPEG (up to 10 files)",
     outputFormat: "PDF Document",
+    canonicalGroup: "image-to-pdf-family",
+    twinSlug: "image-to-pdf",
+    whichOneNote: {
+      summary:
+        "Both tools build a multi-page PDF locally in your browser. JPG to PDF is scoped specifically to .jpg and .jpeg photo files.",
+      twinAnchor: "Image to PDF converter",
+      twinReason:
+        "Switch to Image to PDF when you need to mix PNG screenshots, WebP downloads, iPhone HEIC shots, SVG graphics, or TIFF scans in the same PDF.",
+    },
     relatedSlugs: ["image-to-pdf", "png-to-pdf", "pdf-to-jpg", "convert-to-jpg", "compress-pdf"],
   },
   "png-to-pdf": {

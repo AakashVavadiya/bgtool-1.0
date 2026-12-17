@@ -752,4 +752,705 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
       },
     ],
   },
+
+  // === BATCH 2 — TOP 10 PDF TOOLS (DRAFT — PENDING OWNER APPROVAL) ===
+  "merge-pdf": {
+    status: "draft",
+    howToHeading: "How to Merge PDF Files Online",
+    intro:
+      `When contracts, monthly invoices, and scanned appendices live across scattered files, merge pdf documents cleanly in one browser tab with bg.tools. Add up to 10 PDF files per selection (up to ${SITE_FACTS.maxFileSizeLabel} each), verify page counts, arrange files into the exact order you need, unlock password-protected PDFs locally if prompted, and download one combined PDF with zero watermarks.`,
+    steps: [
+      {
+        title: "Add Up to 10 PDF Documents",
+        text: `Drop or select up to 10 PDF files (up to ${SITE_FACTS.maxFileSizeLabel} per file) into the workspace. Every file stays inside your browser tab, and password-protected PDFs trigger a local unlock prompt if needed.`,
+      },
+      {
+        title: "Arrange File Sequence & Check Page Counts",
+        text: "Review each file's page count and reorder your queued PDFs so cover letters, statements, and appendices appear in the exact sequence you want.",
+      },
+      {
+        title: "Combine Pages Locally via PDF-Lib",
+        text: "Click Merge to copy every page cleanly in sequence using client-side pdf-lib assembly—preserving text selectability and vector graphics without uploading files to external storage.",
+      },
+      {
+        title: "Download Your Single Merged PDF",
+        text: "Save the combined PDF straight to your device with zero watermarks added and the total page count confirmed immediately.",
+      },
+    ],
+    whyUse: [
+      "Private client-side merging: sensitive legal contracts, tax filings, and HR packets assemble directly inside your browser tab without uploading documents to remote servers.",
+      "Up to 10 files per selection with encryption handling: combine up to 10 PDFs at once (up to 30 MB each), with built-in unlock prompts for password-protected PDFs.",
+      `Clean exports and predictable free allowance: merge PDFs watermark-free with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Combine PDF Files for Job & Visa Applications",
+        text: "Bundle your resume, cover letter, reference letters, and degree certificates into a single ordered PDF packet required by online hiring or immigration portals.",
+      },
+      {
+        title: "Join Monthly Receipts & Expense Reports",
+        text: "Merge scattered airline tickets, hotel bills, and supplier invoices into one clean monthly PDF for finance teams and accounting audits.",
+      },
+      {
+        title: "Assemble Client Proposals & Signed Addenda",
+        text: "Attach pricing schedules, statements of work, and signed signature pages behind your main agreement without needing desktop Acrobat licenses.",
+      },
+      {
+        title: "Compile Course Chapters & Study Handouts",
+        text: "Unite weekly lecture PDFs and syllabus sheets into one searchable study binder before exams.",
+      },
+    ],
+    faq: [
+      {
+        q: "How many PDF files can I merge at once, and what is the file size limit?",
+        a: `You can select up to 10 PDF files per batch, with each file up to ${SITE_FACTS.maxFileSizeLabel}. Everything merges locally in your browser into a single combined PDF.`,
+      },
+      {
+        q: "Are my PDF documents uploaded to a server during merging?",
+        a: "No. Merge PDF runs strictly inside your browser tab using client-side pdf-lib processing, so confidential contracts and personal records never leave your device.",
+      },
+      {
+        q: "Can I merge a password-protected PDF?",
+        a: "Yes. If you add a password-locked PDF, the workspace detects encryption locally and prompts you to enter its password so the unlocked pages can be included cleanly in the merged output.",
+      },
+      {
+        q: "Does merging PDFs keep original text selectable?",
+        a: "Yes. Pages are copied directly at the PDF document object level rather than rasterized into images, so searchable text and links stay intact.",
+      },
+      {
+        q: "Is Merge PDF free and watermark-free?",
+        a: `Yes. Merged PDFs never receive a watermark. Guests receive ${SITE_FACTS.guestFreeUsesPerDay} free uses per day without logging in, and free signed-in accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens.`,
+      },
+    ],
+  },
+
+  "split-pdf": {
+    status: "draft",
+    howToHeading: "How to Split a PDF Online",
+    intro:
+      `Pull a single signed page out of a 60-page contract or break an entire scanned handbook into separate files when you split pdf documents locally in your browser. Upload a PDF up to ${SITE_FACTS.maxFileSizeLabel}, switch between custom page ranges (like 1-3, 5, 8-10), burst-all single-page extraction, or halve mode, and download clean separated PDFs with zero watermarks.`,
+    steps: [
+      {
+        title: "Load Your Multi-Page PDF",
+        text: `Drop a PDF file up to ${SITE_FACTS.maxFileSizeLabel} into the workspace. Page count and thumbnails load locally inside your browser tab without server uploads.`,
+      },
+      {
+        title: "Pick Custom Ranges, All Pages, or Halve Mode",
+        text: "Enter exact page numbers and ranges (such as 1-3, 6, 9-12), choose All Pages to burst every page into its own standalone PDF, or switch to Halve mode when splitting spreads.",
+      },
+      {
+        title: "Split Locally With PDF-Lib",
+        text: "Run splitting directly on your device so text layers, vector shapes, and embedded images remain crisp without re-encoding pages unnecessarily.",
+      },
+      {
+        title: "Download Your Separated PDF Files",
+        text: "Save your extracted range PDF or multi-file bundle immediately to your device with zero watermarks added.",
+      },
+    ],
+    whyUse: [
+      "Three flexible splitting modes: extract custom comma-separated page ranges, burst every page into individual PDFs, or split double-page spreads in one browser workspace.",
+      "Zero server uploads for sensitive binders: legal briefs, bank statements, and HR packets split directly inside your browser tab on your own device.",
+      `Clear limits and watermark-free downloads: split PDFs up to ${SITE_FACTS.maxFileSizeLabel} with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Split PDF by Pages for Single Invoices or Receipts",
+        text: "Separate individual customer invoices out of a combined monthly billing export so each client receives only their own pages.",
+      },
+      {
+        title: "Separate Signature & Cover Pages From Long Contracts",
+        text: "Pull just the final executed signature pages (for example, pages 14-15) to share with legal or accounting without attaching the entire agreement.",
+      },
+      {
+        title: "Break Large Textbooks & Manuals Into Chapters",
+        text: "Divide heavy reference manuals into chapter-by-chapter PDFs that open faster on phones, tablets, and e-readers.",
+      },
+      {
+        title: "Burst Multi-Page Scans Into Standalone Files",
+        text: "When an office feeder scans five separate forms into one PDF, split every page into its own file in one pass.",
+      },
+    ],
+    faq: [
+      {
+        q: "How do I specify custom page ranges when splitting a PDF?",
+        a: "In Ranges mode, enter comma-separated page numbers or hyphenated spans—such as 1-3, 5, 8-10. The splitter extracts only those exact pages into a clean new PDF.",
+      },
+      {
+        q: "Can I split every page of a PDF into separate single-page PDF files?",
+        a: "Yes. Switch to All Pages mode to burst every page of your uploaded PDF into its own standalone single-page file locally in your browser.",
+      },
+      {
+        q: "Does Split PDF upload my document to external servers?",
+        a: "No. Splitting runs entirely in your browser tab via client-side pdf-lib processing, so private financial and legal documents stay on your device.",
+      },
+      {
+        q: "What is the maximum PDF file size supported?",
+        a: `You can split PDF files up to ${SITE_FACTS.maxFileSizeLabel}. Password-protected PDFs are detected automatically so you can unlock them locally before splitting.`,
+      },
+      {
+        q: "Are watermarks added to split PDF files?",
+        a: `Never. Guests receive ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free signed-in accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens across bg.tools.`,
+      },
+    ],
+  },
+
+  "compress-pdf": {
+    status: "draft",
+    howToHeading: "How to Compress a PDF Online",
+    intro:
+      `Oversized pitch decks, portfolio exports, and high-DPI scans regularly exceed email attachment caps and government upload ceilings. When you compress pdf files locally in your browser on bg.tools, pick Target File Size mode to aim for a specific KB/MB budget or choose Extreme, Recommended, or High quality presets—review exact before-and-after byte savings immediately, and download a lighter PDF up to ${SITE_FACTS.maxFileSizeLabel} with no watermark.`,
+    steps: [
+      {
+        title: "Drop Your Oversized PDF",
+        text: `Select a PDF up to ${SITE_FACTS.maxFileSizeLabel}. The tool reads your original byte size and page count locally inside your browser tab without uploading the document.`,
+      },
+      {
+        title: "Choose Target Size Mode or Quality Preset",
+        text: "Stay in Target mode to specify an exact KB/MB file-size goal, or switch to Preset mode to select Extreme (maximum shrinkage), Recommended (balanced clarity), or High (minimal visual change).",
+      },
+      {
+        title: "Run Local PDF Compression",
+        text: "Compress the document directly in your browser and inspect the exact original versus compressed byte size comparison before saving.",
+      },
+      {
+        title: "Download Your Lighter PDF",
+        text: "Save the smaller PDF straight to your device—watermark-free and ready for strict portal uploads or email attachments.",
+      },
+    ],
+    whyUse: [
+      "Target size AND three quality presets: aim for strict 1 MB / 500 KB / 200 KB portal caps in Target mode, or choose Extreme, Recommended, or High in Preset mode.",
+      "100% browser-side compression privacy: tax returns, resumes, medical reports, and legal scans shrink inside your own browser tab with zero server uploads.",
+      `Exact before/after byte reporting and clear limits: compress PDFs up to ${SITE_FACTS.maxFileSizeLabel} with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Compress PDF to 1 MB or Under for Job & Visa Portals",
+        text: "Government forms, university portals, and HR uploaders frequently enforce 500 KB or 1 MB ceilings. Use Target mode to bring scanned certificates and resumes under the cap cleanly.",
+      },
+      {
+        title: "Shrink Pitch Decks & Design Portfolios for Email",
+        text: "Reduce 20 MB Canva, Figma, or PowerPoint PDF exports into lean attachments that pass corporate email gateways without requiring cloud-drive links.",
+      },
+      {
+        title: "Reduce Scanned Contract & Invoice Weight",
+        text: "Office multifunction scanners often save unoptimized multi-megabyte PDFs. Run Recommended compression locally before archiving or sharing over WhatsApp and Slack.",
+      },
+      {
+        title: "Optimize Brochures & Manuals for Web Downloads",
+        text: "Lighter PDF catalogs open faster for mobile visitors and reduce bandwidth across product documentation hubs.",
+      },
+    ],
+    faq: [
+      {
+        q: "What compression modes are available in Compress PDF?",
+        a: "You can choose Target Size mode to aim for a specific KB or MB file-size goal, or switch to Preset mode with three levels: Extreme (smallest output), Recommended (balanced size and readability), and High (gentlest compression).",
+      },
+      {
+        q: "Does compressing a PDF upload my file to a remote server?",
+        a: "No. Compression runs completely inside your browser tab on your device—your document is never uploaded to external cloud storage.",
+      },
+      {
+        q: "Why do some PDFs shrink dramatically while others shrink only slightly?",
+        a: "PDFs filled with uncompressed photos or scanned pages typically drop in size by a large margin. PDFs that contain mostly plain vector text or already heavily compressed JPEG images have less redundant data left to remove.",
+      },
+      {
+        q: "What is the maximum PDF upload size?",
+        a: `You can compress PDF files up to ${SITE_FACTS.maxFileSizeLabel} per file. Password-protected PDFs can be unlocked locally in the browser before compression.`,
+      },
+      {
+        q: "Is Compress PDF free and watermark-free?",
+        a: `Yes. Compressed PDFs never carry watermarks. Guests get ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and signed-in accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens.`,
+      },
+    ],
+  },
+
+  "image-to-pdf": {
+    status: "draft",
+    howToHeading: "How to Convert Images to PDF Online",
+    intro:
+      `When a folder mixes PNG screenshots, iPhone HEIC photos, WebP downloads, SVG graphics, and JPG scans, this browser-side image to pdf converter packs up to 10 mixed-format files (up to ${SITE_FACTS.maxFileSizeLabel} each) into one tidy document. Reorder pages, pick A4, Letter, or Fit page sizing with Portrait, Landscape, or Auto orientation and custom margins, and export locally with zero watermarks.`,
+    steps: [
+      {
+        title: "Select Up to 10 Mixed-Format Images",
+        text: `Drop up to 10 JPG, PNG, WebP, HEIC, SVG, TIFF, or BMP images (up to ${SITE_FACTS.maxFileSizeLabel} each) into the workspace. Everything decodes locally in your browser tab.`,
+      },
+      {
+        title: "Order Images Into Your Page Sequence",
+        text: "Review thumbnails and arrange your selected files so cover graphics, receipts, and supporting screenshots land on the exact PDF pages you want.",
+      },
+      {
+        title: "Configure Page Size, Orientation & Margins",
+        text: "Select A4, US Letter, or Fit-to-Image sizing, choose Portrait, Landscape, or Auto orientation, and adjust page margins cleanly for print or screen reading.",
+      },
+      {
+        title: "Build & Download Your Multi-Page PDF",
+        text: "Assemble the finished PDF directly on your device with client-side pdf-lib and save it watermark-free.",
+      },
+    ],
+    whyUse: [
+      "True multi-format intake in one PDF: combine JPG, PNG, WebP, HEIC, SVG, TIFF, and BMP assets together without pre-converting every file first.",
+      "Print-ready page controls in-browser: switch between A4, Letter, or Fit page dimensions with Portrait, Landscape, or Auto orientation and custom margins locally.",
+      `Private local assembly up to 10 files: process up to 10 images per batch (up to ${SITE_FACTS.maxFileSizeLabel} each) on your device with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in.`,
+    ],
+    useCases: [
+      {
+        title: "JPG, PNG & WebP Screenshots Into One Report",
+        text: "Combine web screenshots (PNG/WebP) and mobile camera photos (JPG/HEIC) into one unified bug report, QA walkthrough, or client update PDF.",
+      },
+      {
+        title: "Multiple Images to One PDF for Expense Claims",
+        text: "Merge restaurant bills, taxi receipts, and hotel screenshots captured in mixed phone formats into a single accounting submission.",
+      },
+      {
+        title: "Build Printable Lookbooks & Mood Boards",
+        text: "Pack product mockups, SVG brand marks, and reference photography onto uniform A4 or Letter pages with consistent whitespace margins.",
+      },
+      {
+        title: "Submit Mixed ID & Document Scans to Portals",
+        text: "Compile front-and-back ID photos, PNG signatures, and supporting scans into one PDF accepted by bank, KYC, and admission uploaders.",
+      },
+    ],
+    faq: [
+      {
+        q: "Which image formats does Image to PDF accept in a single batch?",
+        a: "Image to PDF accepts JPG, JPEG, PNG, WebP, HEIC, HEIF, SVG, TIFF, and BMP files—allowing you to mix multiple image formats inside one combined PDF.",
+      },
+      {
+        q: "How is Image to PDF different from the JPG to PDF page?",
+        a: "Both tools build a PDF locally in your browser with the same layout controls. Image to PDF is built for mixed image formats (PNG, WebP, HEIC, SVG, TIFF, BMP, and JPG), whereas JPG to PDF uses a focused .jpg/.jpeg-only file picker for pure JPEG photo sets.",
+      },
+      {
+        q: "How many images can I combine at once?",
+        a: `You can combine up to 10 images per selection (up to ${SITE_FACTS.maxFileSizeLabel} per file) into one multi-page PDF locally in your browser.`,
+      },
+      {
+        q: "Can I choose A4, Letter, or original image page dimensions?",
+        a: "Yes. Pick A4 or US Letter with Portrait, Landscape, or Auto orientation and adjustable margins for printing, or choose Fit so each PDF page matches its image proportions.",
+      },
+      {
+        q: "Are my images uploaded to a server?",
+        a: "No. Decoding and PDF generation happen strictly inside your browser tab, so personal photos and ID scans never leave your device.",
+      },
+    ],
+  },
+
+  "jpg-to-pdf": {
+    status: "draft",
+    howToHeading: "How to Convert JPG to PDF Online",
+    intro:
+      `Turn camera-roll JPEG shots, scanned exam papers, and studio contact sheets into a clean document with this browser-based jpg to pdf tool. Queue up to 10 .jpg or .jpeg photographs (${SITE_FACTS.maxFileSizeLabel} cap per photo), pick your preferred sheet dimensions and rotation directly inside your tab, and save a watermark-free PDF straight to your device without server uploads.`,
+    steps: [
+      {
+        title: "Pick Up to 10 JPG or JPEG Photos",
+        text: `Select up to 10 .jpg or .jpeg files (up to ${SITE_FACTS.maxFileSizeLabel} each) from your computer or phone gallery. The dedicated JPEG picker filters out unrelated files automatically.`,
+      },
+      {
+        title: "Order Your JPEG Pages",
+        text: "Arrange photos in the exact reading order for multi-page assignments, scanned letters, or photography contact sheets.",
+      },
+      {
+        title: "Set A4, Letter, or Fit Layout & Margins",
+        text: "Choose standard A4 or US Letter sheets for clean home printing, or Fit-to-Photo pages for borderless digital viewing, with Portrait, Landscape, or Auto rotation.",
+      },
+      {
+        title: "Export Your JPEG-Based PDF Locally",
+        text: "Generate and download your print-ready PDF straight inside your browser tab with zero watermarks added.",
+      },
+    ],
+    whyUse: [
+      "Focused JPEG-only photo workflow: tailored specifically for .jpg and .jpeg camera shots, DSLR proofs, and scanner outputs without extra clutter.",
+      "Print-ready page formatting locally: embed JPEG photos cleanly onto A4, Letter, or Fit pages with adjustable orientation and whitespace margins.",
+      `Browser-only privacy and clear limits: combine up to 10 JPGs per selection (up to ${SITE_FACTS.maxFileSizeLabel} each) on your device with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Convert JPEG Camera Photos of Handwritten Notes",
+        text: "Photograph class notebooks, whiteboard sketches, or homework sheets on your phone and bundle the .jpg files into one neat PDF submission.",
+      },
+      {
+        title: "Combine JPGs Into PDF for Certificates & Paper Scans",
+        text: "Package signed paper agreements, diplomas, and passport-copy JPEGs into a standard A4 PDF for email or HR filing.",
+      },
+      {
+        title: "Share Photography Proof Sheets With Clients",
+        text: "Assemble up to 10 JPEG portrait or product selects into one easy-to-scroll client review PDF without attaching ten separate photos.",
+      },
+      {
+        title: "Prepare Print-Ready Photo Flyers on Letter or A4",
+        text: "Place full-bleed or margined JPEG artwork onto exact print paper sizes so local print shops reproduce dimensions accurately.",
+      },
+    ],
+    faq: [
+      {
+        q: "Does JPG to PDF accept both .jpg and .jpeg file extensions?",
+        a: "Yes. Both .jpg and .jpeg files (MIME type image/jpeg) are supported—up to 10 photos per selection and up to 30 MB per file.",
+      },
+      {
+        q: "When should I use JPG to PDF versus Image to PDF?",
+        a: "Use JPG to PDF when all your files are .jpg/.jpeg photos and you want a dedicated JPEG picker. If you also need to mix PNG screenshots, iPhone HEIC photos, WebP, SVG, or TIFF files in the same PDF, use our Image to PDF converter.",
+      },
+      {
+        q: "Does converting JPG to PDF happen in my browser?",
+        a: "Yes. PDF creation runs locally inside your browser tab using client-side pdf-lib, so your photos are never uploaded to external servers.",
+      },
+      {
+        q: "Can I put each JPEG on standard A4 or US Letter pages?",
+        a: "Yes. Choose A4, Letter, or Fit page sizing along with Portrait, Landscape, or Auto orientation and custom page margins before downloading.",
+      },
+      {
+        q: "Is JPG to PDF free without watermarks?",
+        a: `Yes. Exported PDFs never carry watermarks. Guests get ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free accounts get ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens.`,
+      },
+    ],
+  },
+
+  "pdf-to-word": {
+    status: "draft",
+    howToHeading: "How to Convert PDF to Word Online",
+    intro:
+      `Updating a locked resume, redlining a client agreement, or revising a school report is much faster once the document opens inside Microsoft Word. Drop a PDF up to ${SITE_FACTS.maxFileSizeLabel} into this browser-side pdf to word converter, pick Editable or Exact-Visual layout mode, convert directly on your device with zero server uploads, and download an editable .docx Word document with no watermark.`,
+    steps: [
+      {
+        title: "Open Your PDF Document",
+        text: `Drop a PDF resume, contract, or report (up to ${SITE_FACTS.maxFileSizeLabel}) into the converter. If the PDF is password-protected, enter its password locally when prompted.`,
+      },
+      {
+        title: "Choose Editable or Exact-Visual Layout Mode",
+        text: "Select Editable mode when you want flowing paragraphs you can rewrite freely in Microsoft Word, or Exact-Visual mode when preserving visual page positioning matters most.",
+      },
+      {
+        title: "Convert Locally Inside Your Browser",
+        text: "Your browser extracts text runs, paragraphs, and page visuals into a clean Word (.docx) package locally—never uploading private agreements to cloud servers.",
+      },
+      {
+        title: "Download & Edit in Microsoft Word",
+        text: "Save the finished .docx file to your device with zero watermarks and open it straight inside Microsoft Word, Word Online, or Google Docs.",
+      },
+    ],
+    whyUse: [
+      "Two practical Word layout modes: switch between Editable reflowable paragraphs for heavy revisions and Exact-Visual mode when visual page fidelity is the priority.",
+      "Zero server uploads for confidential paperwork: employment offers, legal contracts, and academic manuscripts convert locally inside your own browser tab.",
+      `Clear limits and watermark-free .docx exports: convert PDFs up to ${SITE_FACTS.maxFileSizeLabel} with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Update Locked PDF Resumes & Cover Letters",
+        text: "Lost the original Word file for your CV? Convert your exported PDF back into an editable Microsoft Word document to add new roles, update dates, and tweak bullet points.",
+      },
+      {
+        title: "Redline Contracts & Business Proposals in Word",
+        text: "Move client agreements and vendor terms out of read-only PDFs so you can use Microsoft Word's Track Changes and inline comments during negotiation.",
+      },
+      {
+        title: "Edit School Assignments, Reports & Study Guides",
+        text: "Repurpose classroom PDFs, lab templates, and research summaries into editable Word documents without retyping paragraphs manually.",
+      },
+      {
+        title: "Extract Reusable Copy From Brochures & Manuals",
+        text: "Pull product specifications, policies, and SOP text from legacy PDF manuals into fresh Word drafts for your team.",
+      },
+    ],
+    faq: [
+      {
+        q: "What file format does PDF to Word output?",
+        a: "PDF to Word exports a standard .docx Word document that opens directly in Microsoft Word (Windows, macOS, and Web) as well as Google Docs, LibreOffice Writer, and Apple Pages.",
+      },
+      {
+        q: "What is the difference between PDF to Word and PDF to DOCX on bg.tools?",
+        a: "Both tools generate a .docx file locally in your browser using the same converter. This PDF to Word page is tailored for everyday Microsoft Word workflows (resumes, contracts, reports), while the PDF to DOCX page focuses on OOXML .docx compatibility across Google Docs, LibreOffice, and cross-platform suites.",
+      },
+      {
+        q: "What is the difference between Editable and Exact-Visual mode?",
+        a: "Editable mode structures extracted text into standard paragraphs so you can insert sentences and reformat freely. Exact-Visual mode prioritizes visual page positioning when exact appearance matters more than heavy text reflow.",
+      },
+      {
+        q: "Can I convert a scanned image-only PDF to Word?",
+        a: "Native digital PDFs with selectable text convert directly into editable paragraphs. If your PDF is a flat camera scan with no text layer, run it through our PDF OCR tool first to extract the text cleanly.",
+      },
+      {
+        q: "Does PDF to Word upload my documents to a server?",
+        a: `No. Conversion runs completely inside your browser tab up to ${SITE_FACTS.maxFileSizeLabel}, with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in and no watermarks.`,
+      },
+    ],
+  },
+
+  "word-to-pdf": {
+    status: "draft",
+    howToHeading: "How to Convert Word to PDF Online",
+    intro:
+      `Share resumes, proposals, and formal letters without worrying about broken fonts or shifted margins on someone else's computer. This browser-side word to pdf converter accepts both modern .docx and legacy Word 97–2003 .doc files (up to ${SITE_FACTS.maxFileSizeLabel}), preserves headings, paragraphs, lists, tables, and embedded images, lets you pick A4, Letter, or Fit page layouts, and exports a clean PDF locally with zero watermarks.`,
+    steps: [
+      {
+        title: "Upload Your .DOC or .DOCX Word File",
+        text: `Select either a modern .docx file or a legacy Word 97–2003 .doc document (up to ${SITE_FACTS.maxFileSizeLabel}). Your file stays inside your browser tab with no remote server upload.`,
+      },
+      {
+        title: "Adjust PDF Page Size, Orientation & Margins",
+        text: "Pick A4, US Letter, or Fit page dimensions, select Portrait, Landscape, or Auto orientation, and tune page margins to match your document layout.",
+      },
+      {
+        title: "Parse Headings, Tables & Images Locally",
+        text: "Your browser converts Word headings, paragraphs, bullet lists, tables, and embedded graphics into clean paginated PDF pages.",
+      },
+      {
+        title: "Download Your Portable PDF",
+        text: "Save the locked, universally readable PDF straight to your device—watermark-free and consistent across Windows, macOS, iOS, and Android.",
+      },
+    ],
+    whyUse: [
+      "Accepts both .doc and .docx in one picker: convert modern Microsoft 365 .docx files and older Word 97–2003 .doc documents without switching tools.",
+      "Complete browser-side privacy: confidential NDAs, HR offer letters, and client proposals never leave your computer or phone during conversion.",
+      `Consistent print layouts and clear limits: format Word files up to ${SITE_FACTS.maxFileSizeLabel} onto A4 or Letter PDFs with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Lock Resume & CV Formatting Before Applying",
+        text: "Prevent recruiter software or different Word versions from shifting your tables and column spacing by converting your .docx or .doc resume to PDF before uploading.",
+      },
+      {
+        title: "Convert Legacy .DOC Archives Into Portable PDFs",
+        text: "Modernize older Microsoft Word 97–2003 .doc files sitting in project folders so teammates on phones, Chromebooks, or Macs can open them instantly.",
+      },
+      {
+        title: "Finalize Client Proposals, Quotes & Agreements",
+        text: "Export clean, read-only PDF versions of Word proposals and contracts ready for e-signing or print distribution.",
+      },
+      {
+        title: "Submit Academic Essays & Print-Ready Handouts",
+        text: "Turn Word essays, lab reports, and formatted guides into crisp A4 or US Letter PDFs that print identically on campus or office printers.",
+      },
+    ],
+    faq: [
+      {
+        q: "Does Word to PDF support both legacy .doc and modern .docx files?",
+        a: "Yes. Word to PDF accepts both .docx (Office Open XML) and legacy .doc (Word 97–2003) files up to 30 MB directly in your browser.",
+      },
+      {
+        q: "What is the difference between Word to PDF and DOCX to PDF?",
+        a: "Both tools produce a clean PDF in your browser. Word to PDF accepts both .doc and .docx files—ideal when your folder mixes older and newer Word formats—while DOCX to PDF restricts the file picker strictly to modern .docx files.",
+      },
+      {
+        q: "Are my Word documents uploaded to a server?",
+        a: "No. Parsing and PDF generation run completely inside your browser tab, keeping sensitive contracts, resumes, and drafts private on your device.",
+      },
+      {
+        q: "Will tables, bullet lists, and embedded images carry over into the PDF?",
+        a: "Yes. The converter preserves standard Word headings, paragraphs, lists, tables, and embedded images when paginating your document onto A4, Letter, or Fit PDF pages.",
+      },
+      {
+        q: "Is Word to PDF free and watermark-free?",
+        a: `Yes. Exported PDFs never carry watermarks. Guests get ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free signed-in accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens.`,
+      },
+    ],
+  },
+
+  "pdf-to-jpg": {
+    status: "draft",
+    howToHeading: "How to Convert PDF to JPG Online",
+    intro:
+      `Need compact, universally shareable pictures from a multi-page flyer, certificate, or presentation deck? This browser-side pdf to jpg converter renders every page of your PDF (up to ${SITE_FACTS.maxFileSizeLabel}) into crisp .jpg images locally—let you pick 72, 150, 200, or 300 DPI resolution and tune JPEG quality from 50 to 100 before downloading individual images or a multi-page ZIP with zero watermarks.`,
+    steps: [
+      {
+        title: "Load Your PDF Document",
+        text: `Drop a PDF up to ${SITE_FACTS.maxFileSizeLabel} into the converter. Page previews render directly inside your browser tab with zero remote server uploads.`,
+      },
+      {
+        title: "Choose DPI Resolution & JPEG Quality",
+        text: "Select 72 DPI for lightweight web thumbnails, 150 DPI for standard screens, or 200–300 DPI for sharp print and slide inserts, then dial JPEG quality between 50 and 100.",
+      },
+      {
+        title: "Render PDF Pages Locally",
+        text: "Your browser rasterizes each page cleanly onto a white background and encodes compact JPEG images without sending private documents off your device.",
+      },
+      {
+        title: "Download Single JPG or Multi-Page ZIP",
+        text: "Save a single page immediately as a .jpg file, or download all rendered pages bundled in one clean ZIP archive with zero watermarks.",
+      },
+    ],
+    whyUse: [
+      "Selectable 72, 150, 200, and 300 DPI output: match lightweight web previews or sharp high-DPI slide inserts with an adjustable 50–100 JPEG quality control.",
+      "Automatic multi-page ZIP bundling locally: convert multi-page decks and catalogs inside your browser tab without saving dozens of images one by one.",
+      `Private client-side rendering and clear limits: convert PDFs up to ${SITE_FACTS.maxFileSizeLabel} on your device with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in.`,
+    ],
+    useCases: [
+      {
+        title: "Share PDF Flyers & Menus on WhatsApp & Instagram",
+        text: "Social feeds and chat apps display JPG images inline without forcing recipients to open an external PDF viewer.",
+      },
+      {
+        title: "Embed PDF Pages Into PowerPoint, Docs & Web Pages",
+        text: "Turn certificates, charts, and executive summary pages into compact 150–200 DPI JPEGs that drop cleanly into slides, CMS posts, and newsletters.",
+      },
+      {
+        title: "Create Lightweight Visual Previews for Portals",
+        text: "Render 72–150 DPI JPEG thumbnails from multi-page brochures for fast-loading web galleries and product listings.",
+      },
+      {
+        title: "Export Photo-Heavy Brochures at Smaller File Sizes",
+        text: "For photographic PDFs, JPG output is much smaller than lossless PNG—keeping sharing fast while preserving crisp visual detail at quality 85–95.",
+      },
+    ],
+    faq: [
+      {
+        q: "What DPI and quality settings can I choose when converting PDF to JPG?",
+        a: "You can render pages at 72, 150, 200, or 300 DPI and adjust JPEG output quality from 50 to 100 before exporting.",
+      },
+      {
+        q: "How are multi-page PDFs downloaded?",
+        a: "Single-page PDFs download directly as a .jpg image, while multi-page PDFs are automatically packaged into one convenient ZIP archive containing every numbered page.",
+      },
+      {
+        q: "Should I pick PDF to JPG or PDF to PNG?",
+        a: "Choose PDF to JPG for photographic brochures, flyers, and social sharing where smaller file sizes matter. Choose PDF to PNG for text-heavy pages, schematics, or transparent backgrounds where lossless edge sharpness matters most.",
+      },
+      {
+        q: "Does PDF to JPG upload my files to a server?",
+        a: "No. Page rendering and JPEG encoding run strictly inside your browser tab, so private documents stay on your device.",
+      },
+      {
+        q: "What is the maximum file size and free usage limit?",
+        a: `You can convert PDFs up to ${SITE_FACTS.maxFileSizeLabel} with no watermarks. Guests get ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free signed-in accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens.`,
+      },
+    ],
+  },
+
+  "sign-pdf": {
+    status: "draft",
+    howToHeading: "How to Sign a PDF Online",
+    intro:
+      `Stop printing, signing with a pen, and rescanning every offer letter or rental lease. When you sign pdf online with bg.tools, everything stays private inside your browser tab—draw your signature with a mouse or touchscreen, type a cursive signature, or upload a signature image, place and resize it on one page or every page, optionally add a date stamp and signer name, and download your signed PDF up to ${SITE_FACTS.maxFileSizeLabel} with zero watermarks.`,
+    steps: [
+      {
+        title: "Open Your PDF Agreement",
+        text: `Drop a PDF up to ${SITE_FACTS.maxFileSizeLabel} into the signing workspace. Pages render locally in your browser without uploading confidential agreements to external servers.`,
+      },
+      {
+        title: "Draw, Type, or Upload Your Signature",
+        text: "Sketch a natural signature on the drawing pad, type your name in a cursive signature style, or upload a clean signature image from your device.",
+      },
+      {
+        title: "Position Signature, Date & Signer Name",
+        text: "Drag and resize your signature directly onto the exact signature line, toggle optional date text and signer name stamps, or apply the signature across all pages when initialing multi-page contracts.",
+      },
+      {
+        title: "Embed & Download Signed PDF",
+        text: "Click Apply to embed your signature directly into the PDF locally via pdf-lib and download the ready-to-send file with zero watermarks.",
+      },
+    ],
+    whyUse: [
+      "Three signature creation methods: draw smoothly with mouse or touch, type a live cursive signature, or place an existing signature image without leaving your browser.",
+      "Built-in date, signer name, and all-pages support: stamp today's date and signer label cleanly or apply your initials/signature across every page of a multi-page agreement.",
+      `Private local signing with clear limits: sensitive HR letters, NDAs, and leases stay inside your browser tab (up to ${SITE_FACTS.maxFileSizeLabel}) with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in.`,
+    ],
+    useCases: [
+      {
+        title: "E-Sign Offer Letters, NDAs & Freelance Contracts",
+        text: "Sign onboarding paperwork, independent contractor agreements, and SOWs in under a minute from your laptop or phone without touching a printer.",
+      },
+      {
+        title: "Approve Leases, Invoices & Purchase Orders",
+        text: "Place an authorized signatory stamp with date and signer name directly onto rental agreements, vendor POs, and client estimates.",
+      },
+      {
+        title: "Initial Every Page of Multi-Page Legal Forms",
+        text: "Enable Sign All Pages when a multi-page tenancy agreement or compliance policy requires your mark at the bottom of every sheet.",
+      },
+      {
+        title: "Complete School Permission Slips & Consent Forms",
+        text: "Sign parent consent forms and medical intake PDFs straight from a mobile browser and email them right back.",
+      },
+    ],
+    faq: [
+      {
+        q: "How can I create my signature in Sign PDF?",
+        a: "You can draw your signature directly with a mouse, trackpad, or touchscreen, type your name to generate a cursive signature automatically, or upload an image of your handwritten signature.",
+      },
+      {
+        q: "Can I add the signing date, signer name, or sign every page at once?",
+        a: "Yes. Sign PDF supports toggling an optional date stamp and signer name alongside your signature, as well as a Sign All Pages option for multi-page documents.",
+      },
+      {
+        q: "Does Sign PDF upload my contract or signature image to a server?",
+        a: "No. Both your PDF document and your signature stay strictly inside your browser tab—signing and saving happen locally via client-side pdf-lib.",
+      },
+      {
+        q: "Is this a visual electronic signature or a cryptographic PKI digital certificate?",
+        a: "This tool embeds a visual electronic signature image (with optional date and signer label) directly into the PDF page—ideal for standard agreements, forms, and acknowledgments. For regulated filings that legally mandate an Aadhaar eSign, USB token, or qualified PKI digital certificate, use a certified digital-signature provider.",
+      },
+      {
+        q: "Is Sign PDF free and watermark-free?",
+        a: `Yes. Signed PDFs (up to ${SITE_FACTS.maxFileSizeLabel}) never receive watermarks. Guests get ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without logging in, and free signed-in accounts receive ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens.`,
+      },
+    ],
+  },
+
+  "edit-pdf": {
+    status: "draft",
+    howToHeading: "How to Edit a PDF Online",
+    intro:
+      `Fix a typo on a sent quote, whiteout an outdated phone number, highlight key clauses, or insert a company logo without buying desktop software when you edit pdf online in your browser. Open any PDF up to ${SITE_FACTS.maxFileSizeLabel} locally, add or replace text across 12 standard PDF fonts, draw rectangles, circles, lines, highlights, whiteout patches, and shaped images with full Undo/Redo, and download an edited PDF with zero watermarks.`,
+    steps: [
+      {
+        title: "Load Your PDF Into the Interactive Editor",
+        text: `Drop a PDF up to ${SITE_FACTS.maxFileSizeLabel} into the workspace. Pages render locally in your browser with clickable text/element extraction and full Undo/Redo support.`,
+      },
+      {
+        title: "Add or Edit Text, Whiteout & Highlights",
+        text: "Place new text boxes using 12 standard PDF fonts, cover mistakes cleanly with Whiteout boxes, or mark key paragraphs with translucent Highlight strips.",
+      },
+      {
+        title: "Insert Shapes & Masked Images",
+        text: "Draw rectangles, circles, and divider lines, or insert logos and photos cropped into rectangle, rounded, circle, pill, or diamond shapes directly onto any page.",
+      },
+      {
+        title: "Apply Edits & Download Clean PDF",
+        text: "Save your updated PDF locally via client-side pdf-lib with zero watermarks and all changes embedded cleanly onto the selected pages.",
+      },
+    ],
+    whyUse: [
+      "Seven native PDF edit tools plus Undo/Redo: combine Text (12 standard PDF fonts), Whiteout, Highlight, Rectangle, Circle, Line, and shaped Image insertion in one clean browser editor.",
+      "Direct in-browser privacy: edit confidential invoices, contracts, and forms directly inside your tab without sending files to external servers.",
+      `No software install and clear limits: edit PDFs up to ${SITE_FACTS.maxFileSizeLabel} with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in, with zero watermarks.`,
+    ],
+    useCases: [
+      {
+        title: "Add Text to PDF Forms & Non-Fillable Worksheets",
+        text: "Type dates, addresses, and notes directly onto flat PDF applications that lack interactive AcroForm fields, without printing or handwriting.",
+      },
+      {
+        title: "Whiteout Outdated Prices, Dates & Typos",
+        text: "Cover obsolete contact numbers or typo lines cleanly with Whiteout and type the corrected text right on top using matching font sizes.",
+      },
+      {
+        title: "Insert Logos, Stamps & Photos Onto PDF Pages",
+        text: "Drop brand marks, QR graphics, or headshot badges (rectangle, rounded, circle, pill, or diamond) onto invoices, proposals, and certificates.",
+      },
+      {
+        title: "Call Out Clauses With Highlights & Vector Shapes",
+        text: "Highlight action items, box totals with rectangles, and add divider lines before sharing reviewed PDFs with clients or teammates.",
+      },
+    ],
+    faq: [
+      {
+        q: "What editing elements can I add to a PDF online?",
+        a: "Edit PDF includes seven element types: Text (across 12 standard PostScript PDF fonts), Whiteout cover boxes, Highlights, Rectangles, Circles, Lines, and Images (with rectangle, rounded, circle, pill, and diamond mask shapes), plus full Undo and Redo.",
+      },
+      {
+        q: "Can I edit existing text inside a PDF?",
+        a: "Yes. The editor extracts existing text boxes so you can replace or cover outdated lines cleanly with Whiteout and new text aligned to the page baseline. For heavy multi-page paragraph rewrites, consider converting via PDF to Word first.",
+      },
+      {
+        q: "Does Edit PDF upload my document to a server?",
+        a: "No. Page rendering and PDF editing run strictly inside your browser tab via client-side pdf-lib, so sensitive files stay on your device.",
+      },
+      {
+        q: "Does Edit PDF handle password-protected PDFs?",
+        a: "Yes. Password-locked PDFs are detected on load and prompt you to unlock them locally in your browser before you begin editing.",
+      },
+      {
+        q: "Is Edit PDF free and watermark-free?",
+        a: `Yes. Edited PDFs (up to ${SITE_FACTS.maxFileSizeLabel}) never include watermarks. Guests get ${SITE_FACTS.guestFreeUsesPerDay} free uses/day without signing in, and free accounts get ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens.`,
+      },
+    ],
+  },
 };
