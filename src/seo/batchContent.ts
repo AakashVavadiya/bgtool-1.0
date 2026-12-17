@@ -2155,9 +2155,9 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
     ],
   },
 
-  // === BATCH 4 — INVOICE PAIR + HIGH-IMPRESSION & PROTECTED TOOLS (16 TOOLS, DRAFT) ===
+  // === BATCH 4 — INVOICE PAIR + HIGH-IMPRESSION & PROTECTED TOOLS (16 TOOLS, APPROVED) ===
   "create-invoice": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Create an Invoice PDF Online",
     intro:
       `Draft clean client bills without fighting spreadsheet borders using this browser-based free invoice generator. Enter your business and client details, upload an optional company logo, add itemized line rows with quantities, discounts, and GST or VAT tax percentages, pick your billing currency, and export a formatted A4 PDF invoice directly on your device with zero watermarks.`,
@@ -2209,7 +2209,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
       },
       {
         q: "How is Free Invoice Generator different from PDF Invoice to E-Invoice?",
-        a: "Free Invoice Generator builds a visual A4 PDF invoice from scratch for emailing or printing. If you need machine-readable structured XML (UBL 2.1, Peppol BIS, XRechnung) or a ZUGFeRD / Factur-X hybrid PDF/A-3 file, use our PDF Invoice to E-Invoice tool.",
+        a: "Free Invoice Generator builds a visual A4 PDF invoice from scratch for emailing or printing. If you need a structured XML electronic invoice (XRechnung 3.0, OASIS UBL 2.1, Peppol BIS 3.0) or a ZUGFeRD / Factur-X hybrid PDF/A-3 file, use our PDF Invoice to E-Invoice tool.",
       },
       {
         q: "Are my invoice amounts and client details sent to a server?",
@@ -2227,77 +2227,77 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "pdf-invoice-to-einvoice": {
-    status: "draft",
-    howToHeading: "How to Convert a PDF Invoice to an E-Invoice",
+    status: "approved",
+    howToHeading: "How to Convert a PDF Invoice to an Electronic Invoice (E-Invoice)",
     intro:
-      `When a client or accounting platform requests machine-readable billing data instead of a flat document, this browser-side pdf invoice to e-invoice studio extracts fields from a PDF invoice (up to ${SITE_FACTS.maxFileSizeLabel}) into structured EN 16931 BT cards. Review or edit values, export or import a JSON profile, and download ZUGFeRD / Factur-X hybrid PDF/A-3 or standalone UBL 2.1, Peppol BIS, XRechnung UBL, or XRechnung CII XML locally.`,
+      `When a client or accounting workflow asks for a structured electronic invoice instead of a plain PDF, this browser-side pdf invoice to e-invoice studio parses an uploaded PDF invoice (up to ${SITE_FACTS.maxFileSizeLabel}) into 12 editable billing sections. Review seller, buyer, tax, and line-item values, optionally save a JSON profile, and generate files in the ZUGFeRD / Factur-X hybrid PDF/A-3, XRechnung 3.0 (UBL 2.1), OASIS UBL 2.1, or Peppol BIS 3.0 XML formats locally.`,
     steps: [
       {
         title: "Upload Your Source PDF Invoice",
-        text: `Drop a PDF invoice (up to ${SITE_FACTS.maxFileSizeLabel}) into the studio. Text extraction populates structured seller, buyer, line-item, and tax fields locally inside your browser tab.`,
+        text: `Drop an existing PDF invoice (up to ${SITE_FACTS.maxFileSizeLabel}) into the e-invoicing studio. Text parsing extracts seller, buyer, line-item, and tax values into editable cards inside your browser tab.`,
       },
       {
-        title: "Review & Edit Structured BT Data Cards",
-        text: "Inspect the structured invoice sections (seller, buyer, tax breakdowns, totals, and optional logo), correct any parsed fields, and optionally save or reload a JSON data profile.",
+        title: "Review & Edit the 12 Structured Invoice Cards",
+        text: "Check parsed totals, tax breakdowns, currency, language (EN, DE, or FR), and optional biller logo, fix any extracted fields, run the built-in field completeness check, or export/import a JSON data profile.",
       },
       {
-        title: "Select Your Structured Output Format",
-        text: "Choose ZUGFeRD / Factur-X hybrid PDF/A-3 (embedding XML inside a PDF) or standalone XML in UBL 2.1, Peppol BIS 3.0, XRechnung UBL, or XRechnung CII syntax.",
+        title: "Choose Your E-Invoice Output Format",
+        text: "Select ZUGFeRD / Factur-X hybrid PDF/A-3 (PDF with embedded factur-x.xml) or standalone XML in XRechnung 3.0 (UBL 2.1), OASIS UBL 2.1, or Peppol BIS Billing 3.0 format.",
       },
       {
-        title: "Export Your E-Invoice File Locally",
-        text: "Download your generated hybrid PDF/A-3 or XML e-invoice directly from your browser with zero server uploads and zero watermarks.",
+        title: "Download Your Electronic Invoice Locally",
+        text: "Save the generated hybrid PDF/A-3 or XML e-invoice directly from your browser with zero server uploads and zero watermarks.",
       },
     ],
     whyUse: [
-      "Real structured XML & hybrid PDF/A-3 output: exports ZUGFeRD / Factur-X hybrid PDF/A-3 or standalone UBL 2.1, Peppol BIS 3.0, XRechnung UBL, and XRechnung CII XML directly in-browser.",
-      "Editable EN 16931 field studio with JSON profiles: inspect parsed line totals, tax breakdowns, and seller/buyer fields—and save reusable JSON profiles locally.",
-      `Browser-side privacy for accounting documents: PDFs up to ${SITE_FACTS.maxFileSizeLabel} stay on your device, with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in.`,
+      "Four real structured e-invoicing outputs: generates ZUGFeRD / Factur-X hybrid PDF/A-3 (embedded factur-x.xml) or standalone XML in XRechnung 3.0 (UBL 2.1), OASIS UBL 2.1, and Peppol BIS 3.0 formats.",
+      "Editable 12-card studio with JSON profiles & field check: refine extracted PDF fields in EN, DE, or FR, run the built-in completeness check, and reuse JSON profiles locally.",
+      `Browser-side privacy for accounting documents: uploaded PDF invoices (up to ${SITE_FACTS.maxFileSizeLabel}) stay on your device, with ${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in.`,
     ],
     useCases: [
       {
-        title: "Generate ZUGFeRD / Factur-X Hybrid PDF/A-3 Files",
-        text: "Embed structured EN 16931 XML right inside a human-readable PDF invoice so both accounting software and human reviewers can open the same file.",
+        title: "Generate ZUGFeRD / Factur-X Hybrid PDF/A-3 Electronic Invoices",
+        text: "Attach structured factur-x.xml data inside a PDF/A-3 file so both accounting software and human reviewers can open the same electronic invoice.",
       },
       {
-        title: "Export Standalone UBL 2.1 & Peppol BIS XML",
-        text: "Convert visual PDF bills into structured OASIS UBL 2.1 or Peppol BIS XML payloads ready to import into ERP and AP systems.",
+        title: "Export Standalone OASIS UBL 2.1 & Peppol BIS 3.0 XML",
+        text: "Convert an uploaded visual PDF bill into structured UBL 2.1 or Peppol BIS 3.0 XML files formatted for B2B e-invoicing imports.",
       },
       {
-        title: "Create XRechnung UBL or CII XML Files",
-        text: "Populate structured BT fields from an existing PDF bill and export standalone XRechnung UBL or CII XML files locally for downstream validation.",
+        title: "Create XRechnung 3.0 (UBL 2.1) Format XML Files",
+        text: "Extract fields from an existing PDF invoice, review required buyer and seller identifiers, and output standalone XML in the XRechnung 3.0 (UBL 2.1) format.",
       },
       {
-        title: "Save Reusable JSON Billing Profiles Locally",
-        text: "Export your structured invoice profile as JSON so repeat supplier or customer details can be reloaded cleanly in future sessions.",
+        title: "Reuse Saved JSON Profiles Across Repeat E-Invoicing Runs",
+        text: "Export your edited billing profile as JSON locally so repeat supplier and buyer details reload cleanly on your next PDF conversion.",
       },
     ],
     faq: [
       {
-        q: "Which e-invoice output formats does PDF Invoice to E-Invoice generate?",
-        a: "It exports ZUGFeRD / Factur-X hybrid PDF/A-3 (PDF with embedded XML) as well as standalone XML files in UBL 2.1, Peppol BIS 3.0, XRechnung UBL, and XRechnung CII formats.",
+        q: "Which electronic invoice formats does PDF Invoice to E-Invoice generate?",
+        a: "It generates files in four formats exposed in the studio: ZUGFeRD / Factur-X hybrid PDF/A-3 (PDF with embedded factur-x.xml), XRechnung 3.0 (UBL 2.1) XML, OASIS UBL 2.1 XML, and Peppol BIS Billing 3.0 XML.",
       },
       {
-        q: "How is PDF Invoice to E-Invoice different from Free Invoice Generator?",
-        a: "PDF Invoice to E-Invoice generates structured XML and ZUGFeRD / Factur-X hybrid PDF/A-3 files from parsed or edited invoice fields. If you only need a standard visual A4 PDF invoice, use our Free Invoice Generator instead.",
+        q: "Does this tool convert an uploaded PDF invoice or create one from scratch?",
+        a: "It is designed around uploading an existing PDF invoice (up to 30 MB) to extract billing data into 12 editable structured cards for e-invoicing XML or hybrid PDF/A-3 export. If you want to design a visual A4 PDF invoice from scratch without XML, use our Free Invoice Generator.",
       },
       {
-        q: "Should I validate exported XML before sending it to a portal?",
-        a: "Yes. While the studio formats EN 16931 BT fields into standard UBL/CII/ZUGFeRD XML structures, always run exported files through your recipient's or portal's official XML/Schematron validator before final submission.",
+        q: "Should I validate exported e-invoice XML before sending it to a buyer or portal?",
+        a: "Yes. While the studio includes a built-in field completeness check and formats files in ZUGFeRD, XRechnung 3.0, UBL 2.1, and Peppol BIS 3.0 syntax, it does not replace official third-party validation—always verify output files with your recipient's or portal's validator.",
       },
       {
-        q: "Are my PDF invoices uploaded to external servers?",
-        a: "No. PDF parsing, form editing, and XML or hybrid PDF/A-3 generation run strictly inside your browser tab on your device.",
+        q: "Are my uploaded PDF invoices sent to external servers?",
+        a: "No. PDF text extraction, form editing, and XML or hybrid PDF/A-3 generation run strictly inside your browser tab on your device.",
       },
       {
         q: "What file size limit and free usage apply?",
-        a: `You can load PDF invoices up to ${SITE_FACTS.maxFileSizeLabel} with zero watermarks—${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day without signing in, or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in.`,
+        a: `You can upload PDF invoices up to ${SITE_FACTS.maxFileSizeLabel} with zero watermarks—${SITE_FACTS.guestFreeUsesPerDay} free guest uses/day without signing in, or ${SITE_FACTS.signedInDailyBronzeTokens} daily Bronze Tokens when signed in.`,
       },
     ],
   },
 
   "image-to-excel": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert an Image to Excel Online",
     intro:
       `Move photographed price lists, printed ledgers, and table screenshots straight into a spreadsheet using this browser-based image to excel converter. Upload a PNG, JPG, or WebP picture (up to ${SITE_FACTS.maxFileSizeLabel}), extract table rows via OCR into editable spreadsheet cells—or embed the visual directly inside an .xlsx sheet—and download a clean Excel workbook locally with zero watermarks.`,
@@ -2367,7 +2367,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "binary-to-image": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert Binary to an Image Online",
     intro:
       `Reconstruct viewable graphics from raw 0-and-1 bitstreams with this browser-based binary to image decoder. Paste 8-bit binary byte strings or load a text file locally inside your tab to detect PNG, JPG, WebP, GIF, or BMP headers automatically, preview the restored picture live, and download it cleanly without server uploads or watermarks.`,
@@ -2437,7 +2437,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "html-to-image": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert HTML to an Image Online",
     intro:
       `Turn styled HTML cards, email headers, invoices, and UI snippets into crisp shareable pictures with this browser-side html to image converter. Paste raw HTML/CSS markup or open the full-screen code editor, configure canvas width, height, and background color, preview the rendered output live, and export a clean PNG or JPG locally with zero watermarks.`,
@@ -2507,7 +2507,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "base64-to-image": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Decode Base64 to an Image Online",
     intro:
       `Inspect API responses, CSS inline icons, and email payload attachments quickly with this browser-side base64 to image decoder. Paste a raw Base64 string, drop a .txt/.b64 file, or paste a full data:image/... URI to preview decoded dimensions live, choose PNG, JPG, or WebP output with adjustable quality, copy the image, or download locally with zero watermarks.`,
@@ -2577,7 +2577,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "image-to-powerpoint": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert an Image to PowerPoint Online",
     intro:
       `Turn product photos, UI mockups, and whiteboard screenshots into presentation slides without opening desktop Office using this browser-side image to powerpoint converter. Upload a PNG, JPG, or WebP file (up to ${SITE_FACTS.maxFileSizeLabel}), generate a clean .pptx slide locally—either with OCR text extraction alongside your graphic or as a full-bleed slide image—and download with zero watermarks.`,
@@ -2647,7 +2647,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "word-to-image": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert a Word Document to Images Online",
     intro:
       `Share a page of a Microsoft Word contract, resume, or flyer inside WhatsApp, Slack, or social posts without forcing recipients to download a document viewer. Drop a .docx file (up to ${SITE_FACTS.maxFileSizeLabel}) into this browser-side word to image converter, step through pages with the built-in page selector, choose PNG or JPG export, and save crisp page pictures locally with zero watermarks.`,
@@ -2717,7 +2717,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "ascii-to-image": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert ASCII Art to an Image Online",
     intro:
       `Monospace ASCII drawings break the moment a social network swaps fonts or wraps narrow mobile lines. With this browser-side ascii to image converter, paste your text art—or an encoded ASCII byte payload—directly in your tab to decode or render crisp fixed-width graphics locally, preview alignment live, and save a clean PNG or JPG with zero watermarks.`,
@@ -2787,7 +2787,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "image-to-binary": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert an Image to Binary Online",
     intro:
       `See exactly how a picture translates into raw 0s and 1s with this browser-side image to binary converter. Upload a PNG, JPG, WebP, GIF, or BMP file (up to ${SITE_FACTS.maxFileSizeLabel}), choose Space, Comma, None, or Newline byte delimiters, inspect the 8-bit binary bitstream locally in your tab, and copy or download the text with zero server uploads.`,
@@ -2857,7 +2857,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "pdf-to-rtf": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert PDF to RTF Online",
     intro:
       `Need a lightweight, universally readable rich-text copy of a PDF that opens cleanly in Windows WordPad, macOS TextEdit, LibreOffice, and Microsoft Word? Drop a PDF up to ${SITE_FACTS.maxFileSizeLabel} into this browser-side pdf to rtf converter, pick Editable or Exact-Visual layout mode, convert locally on your device with zero server uploads, and download a clean .rtf file with zero watermarks.`,
@@ -2927,7 +2927,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "decimal-to-image": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Decode Decimal Bytes to an Image Online",
     intro:
       `Rebuild viewable PNG or JPG pictures directly from numeric 0–255 byte arrays using this browser-side decimal to image decoder. Paste comma- or space-separated decimal values from JavaScript Uint8Array logs, Python bytes lists, or database exports locally in your tab, preview the restored image immediately, and download it with zero server uploads or watermarks.`,
@@ -2997,7 +2997,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "meme-generator": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Make a Meme Online",
     intro:
       `Caption reaction photos, team announcements, and social jokes fast without watermarks stamped in the corner using this browser-side meme generator. Upload a PNG, JPG, WebP, or GIF image (up to ${SITE_FACTS.maxFileSizeLabel}), type top and bottom captions, pick Impact or modern meme fonts, tune font size, outline stroke width, and vertical placement live, and save directly on your device.`,
@@ -3067,7 +3067,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "change-pdf-document-info": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Edit PDF Metadata Online",
     intro:
       `Fix embarrassing browser-tab filenames like "Draft_v7_final" before publishing a brochure or whitepaper when you edit pdf metadata locally on bg.tools. Drop a PDF up to ${SITE_FACTS.maxFileSizeLabel} into your browser to update Title, Author, Subject, Keywords, Creator, Producer, Creation and Modification dates, document Language, custom entries, and optional XMP packet sync—then download cleanly with zero watermarks.`,
@@ -3137,7 +3137,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "pdf-ocr": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Run OCR on a Scanned PDF Online",
     intro:
       `Extract copyable text locked inside flat, image-only scans when you ocr pdf documents locally with Tesseract.js on bg.tools. Drop a scanned PDF up to ${SITE_FACTS.maxFileSizeLabel} into your browser, select 150, 200, or 300 DPI scan resolution to balance speed and fine-print legibility, recognize printed text page by page without server uploads, and download a clean .txt file with zero watermarks.`,
@@ -3207,7 +3207,7 @@ export const BATCH_TOOL_CONTENT: Record<string, ToolRichContentOverride> = {
   },
 
   "image-to-octal": {
-    status: "draft",
+    status: "approved",
     howToHeading: "How to Convert an Image to Octal Online",
     intro:
       `Generate base-8 numeric streams for POSIX shell escapes, C string literals, and computer science assignments with this local image to octal tool. Load a raster picture (${SITE_FACTS.maxFileSizeLabel} cap) directly inside your browser, pick your separator style, and copy or export the base-8 values privately without remote processing.`,

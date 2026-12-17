@@ -1322,20 +1322,22 @@ export const TOOL_KEYWORD_MAP: Record<string, ToolKeywordSeed> = {
       "factur-x converter",
       "pdf to xml invoice",
       "xrechnung ubl generator",
+      "electronic invoice",
+      "e-invoicing",
     ],
     title: "PDF Invoice to E-Invoice (ZUGFeRD & UBL) | bg.tools",
-    h1: "PDF Invoice to E-Invoice Converter",
+    h1: "PDF Invoice to E-Invoice (Electronic Invoice)",
     metaDescription:
-      "Convert PDF invoice to e-invoice online in your browser. Export ZUGFeRD / Factur-X EN 16931 hybrid PDF/A-3 or XRechnung UBL, CII, and Peppol XML.",
+      "Convert PDF invoice to e-invoice online in your browser. Generate electronic invoice files in ZUGFeRD hybrid PDF/A-3, XRechnung, UBL 2.1, or Peppol.",
     introOverride:
-      "Turn standard visual PDF invoices into machine-readable structured e-invoices with our browser-side pdf invoice to e-invoice studio. Parse line items, edit EN 16931 BT fields, and export ZUGFeRD / Factur-X hybrid PDF/A-3 or standalone XRechnung UBL, CII, and Peppol BIS XML.",
+      "Turn visual PDF invoices into structured electronic invoice files for e-invoicing workflows using our browser-side pdf invoice to e-invoice studio. Upload a PDF invoice, review parsed fields, and generate ZUGFeRD / Factur-X hybrid PDF/A-3 or standalone XRechnung 3.0, OASIS UBL 2.1, and Peppol BIS XML.",
     inputFormats: "PDF Invoice",
-    outputFormat: "ZUGFeRD PDF/A-3 or UBL / XRechnung XML",
+    outputFormat: "ZUGFeRD PDF/A-3 or XRechnung / UBL / Peppol XML",
     canonicalGroup: "invoice-tools-family",
     twinSlug: "create-invoice",
     whichOneNote: {
       summary:
-        "Use PDF Invoice to E-Invoice when you need structured XML (UBL 2.1, Peppol BIS, XRechnung) or a ZUGFeRD / Factur-X hybrid PDF/A-3 e-invoice.",
+        "Use PDF Invoice to E-Invoice when you need a structured XML electronic invoice (XRechnung 3.0, OASIS UBL 2.1, Peppol BIS 3.0) or a ZUGFeRD / Factur-X hybrid PDF/A-3 file.",
       twinAnchor: "Free Invoice Generator (PDF)",
       twinReason:
         "Switch to Free Invoice Generator if you simply want to design and download a visual A4 PDF invoice without XML e-invoice fields.",
