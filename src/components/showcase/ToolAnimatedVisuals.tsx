@@ -184,10 +184,10 @@ export function classifyToolVisual(tool: Tool): ToolVisualProfile {
     return {
       archetype: "pdf-security",
       srcBadge: s === "unlock-pdf" ? "LOCKED" : "PDF",
-      dstBadge: s === "unlock-pdf" ? "UNLOCKED" : "AES-256",
+      dstBadge: s === "unlock-pdf" ? "UNLOCKED" : "RC4-128",
       srcKind: "pdf",
       dstKind: "pdf",
-      engineTag: "Zero-Knowledge Crypto Engine",
+      engineTag: "In-Browser PDF Encryption",
     };
   }
   if (s.includes("invoice") || s.includes("einvoice")) {
@@ -197,7 +197,7 @@ export function classifyToolVisual(tool: Tool): ToolVisualProfile {
       dstBadge: s.includes("einvoice") && !s.startsWith("xml-") ? "PDF+XML" : "PDF",
       srcKind: s.startsWith("xml-") ? "code" : "pdf",
       dstKind: s.includes("einvoice") && !s.startsWith("xml-") ? "code" : "pdf",
-      engineTag: "EN 16931 / ZUGFeRD Engine",
+      engineTag: "ZUGFeRD / UBL XML Builder",
     };
   }
   if (s === "pdf-ocr" || s === "image-to-text-ocr") {
@@ -813,7 +813,7 @@ export function AnimatedToolHeroVisual({ tool }: { tool: Tool }) {
               <div className="flex items-center justify-between gap-2">
                 <span className="text-sm font-black text-foreground">{tool.name}</span>
                 <span className="rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 px-2.5 py-0.5 font-mono text-[10px] font-bold">
-                  AES-256
+                  {tool.slug.includes("unlock") ? "UNLOCKED" : "RC4-128"}
                 </span>
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed">
