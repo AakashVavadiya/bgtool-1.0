@@ -1,5 +1,5 @@
-import { lazy, Suspense, useCallback, useState } from "react";
-import { Upload, ArrowRight, ShieldCheck, Loader2 } from "lucide-react";
+import { lazy, Suspense, useEffect, useState } from "react";
+import { Upload, ShieldCheck } from "lucide-react";
 import type { Tool } from "@/lib/tools";
 
 const InteractiveToolWorkspace = lazy(() =>
@@ -25,102 +25,125 @@ interface DeferredToolWorkspaceProps {
   tool: Tool;
 }
 
-/**
- * Defers downloading and hydrating heavy tool workspaces (PDF.js / pdf-lib / Tesseract /
- * HEIC / Canvas editors) until the user interacts with the upload zone.
- * Preserves full interactivity without touching protected workspace files.
- */
-export function DeferredToolWorkspace({ kind, tool }: DeferredToolWorkspaceProps) {
-  const [activated, setActivated] = useState(false);
+const MULTI_PDF_SLUGS = new Set(["merge-pdf", "compare-pdfs"]);
+const IMAGE_TO_PDF_SLUGS = new Set([
+  "image-to-pdf",
+  "images-to-pdf",
+  "jpg-to-pdf",
+  "png-to-pdf",
+  "heic-to-pdf",
+]);
 
-  const activate = useCallback(() => {
-    setActivated(true);
-  }, []);
-
-  if (activated) {
-    const loadingHeight = kind === "photo-editor" ? "min-h-[480px]" : "min-h-[360px]";
-    const loadingLabel =
-      kind === "photo-editor"
-        ? "Loading Photo Editor Studio..."
-        : kind === "pdf"
-          ? `Loading ${tool.name} PDF workspace...`
-          : `Loading ${tool.name} workspace...`;
-
+function UploadShellPlaceholder({ kind, tool }: { kind: DeferredWorkspaceKind; tool: Tool }) {
+  if (kind === "photo-editor") {
     return (
-      <Suspense
-        fallback={
-          <div
-            className={`${loadingHeight} rounded-3xl border-2 border-dashed border-border bg-card/60 flex flex-col items-center justify-center gap-3 text-sm font-medium text-muted-foreground`}
-          >
-            <Loader2 className="h-6 w-6 animate-spin text-accent" aria-hidden="true" />
-            <span>{loadingLabel}</span>
-          </div>
-        }
+      <div
+        role="region"
+        aria-label={`${tool.name} upload area`}
+        className="w-full min-h-[380px] sm:min-h-[430px] rounded-3xl border-2 border-dashed border-foreground/50 bg-card px-6 py-14 sm:py-20 flex flex-col items-center justify-center text-center select-none"
       >
-        {kind === "photo-editor" ? (
-          <PhotoEditorStudio key="photo-editor-studio" />
-        ) : kind === "pdf" ? (
-          <PdfToolWorkspace key={`pdf-${tool.slug}`} tool={tool} />
-        ) : (
-          <InteractiveToolWorkspace key={`workspace-${tool.slug}`} tool={tool} />
-        )}
-      </Suspense>
+        <div className="mx-auto max-w-md flex flex-col items-center">
+          <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-foreground text-background shadow-xl">
+            <Upload className="h-6 w-6" strokeWidth={2} aria-hidden="true" />
+          </div>
+          <p className="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-foreground">
+            Select File or Drag &amp; Drop Image Here
+          </p>
+          <p className="mt-2 text-xs sm:text-sm text-muted-foreground leading-relaxed">
+            Accepts <strong className="font-semibold text-foreground">{tool.accepts}</strong> · Returns{" "}
+            <strong className="font-semibold text-foreground">{tool.outputs}</strong>
+          </p>
+          <div className="mt-6 inline-flex items-center gap-2 rounded-full bg-foreground px-7 py-3.5 text-xs sm:text-sm font-bold text-background shadow-lg">
+            <span>Select Image File</span>
+            <span aria-hidden="true">→</span>
+          </div>
+          <p className="mt-5 inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
+            <ShieldCheck className="h-3.5 w-3.5 text-emerald-500 shrink-0" aria-hidden="true" />
+            <span>Enterprise-grade security &amp; privacy · Safe File Processing</span>
+          </p>
+        </div>
+      </div>
     );
   }
 
-  const buttonText =
-    kind === "photo-editor"
-      ? "Open Photo Editor"
-      : kind === "pdf"
-        ? `Launch ${tool.name}`
-        : `Start ${tool.name}`;
+  const isPdf = kind === "pdf";
+  const heading = isPdf
+    ? tool.slug === "view-as-pdf"
+      ? "Drop Any File Here to View as PDF"
+      : tool.slug === "webp-to-pdf"
+        ? "Select WEBP Images or Drag & Drop Here"
+        : IMAGE_TO_PDF_SLUGS.has(tool.slug)
+          ? "Select Images or Drag & Drop Multiple Photos Here"
+          : MULTI_PDF_SLUGS.has(tool.slug)
+            ? "Select PDF Files or Drag & Drop Multiple PDFs Here"
+            : "Select PDF File or Drag & Drop Here"
+    : "Select File or Drag & Drop Here";
 
-  const heightClass = kind === "photo-editor" ? "min-h-[480px]" : "min-h-[360px]";
+  const ctaLabel = isPdf
+    ? MULTI_PDF_SLUGS.has(tool.slug)
+      ? "Select PDF Files"
+      : "Select PDF Document"
+    : `Select ${tool.name} File`;
 
   return (
     <div
       role="region"
-      aria-label={`${tool.name} workspace launcher`}
-      onPointerEnter={activate}
-      onTouchStart={activate}
-      onDragEnter={activate}
-      onFocus={activate}
-      onClick={activate}
-      className={`${heightClass} rounded-3xl border-2 border-dashed border-border bg-card/70 hover:border-foreground/40 transition-colors flex flex-col items-center justify-center px-6 py-12 text-center cursor-pointer select-none`}
+      aria-label={`${tool.name} upload area`}
+      className="flex flex-col items-center justify-center text-center rounded-3xl border-3 border-dashed border-border bg-card/60 shadow-lg px-8 py-24 sm:py-32 w-full select-none"
     >
-      <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-foreground text-background shadow-sm">
-        <Upload className="h-6 w-6" aria-hidden="true" />
+      <div className="relative flex h-20 w-20 items-center justify-center rounded-3xl bg-foreground text-background shadow-xl">
+        <Upload className="h-10 w-10 text-background" aria-hidden="true" />
       </div>
 
-      <p className="font-display text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-        Select File or Drag &amp; Drop Here
+      <p className="mt-8 font-display text-3xl font-extrabold md:text-4xl text-foreground">
+        {heading}
       </p>
 
-      <p className="mt-2 max-w-md text-xs sm:text-sm text-muted-foreground">
-        Accepts <strong className="text-foreground">{tool.accepts}</strong> · Returns{" "}
-        <strong className="text-foreground">{tool.outputs}</strong>
+      <p className="mt-3 max-w-md text-sm font-semibold text-muted-foreground md:text-base">
+        Accepts <span className="font-extrabold text-foreground">{tool.accepts}</span> · Returns{" "}
+        <span className="font-extrabold text-foreground">{tool.outputs}</span>
       </p>
 
-      <button
-        type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          activate();
-        }}
-        className="mt-6 inline-flex items-center gap-2 rounded-full bg-foreground px-7 py-3.5 text-xs sm:text-sm font-bold text-background shadow-sm hover:opacity-90 transition-opacity cursor-pointer"
-      >
-        <span>{buttonText}</span>
-        <ArrowRight className="h-4 w-4" aria-hidden="true" />
-      </button>
+      <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
+        <div className="inline-flex items-center gap-3 rounded-full bg-foreground px-8 sm:px-10 py-4 sm:py-5 text-base font-extrabold text-background shadow-2xl">
+          <span>{ctaLabel}</span>
+          <span aria-hidden="true">→</span>
+        </div>
+      </div>
 
-      <p className="mt-4 inline-flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
-        <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" aria-hidden="true" />
-        <span>
-          {kind === "pdf" || kind === "photo-editor"
-            ? "Runs directly in your browser — files stay on your device"
-            : "Fast interactive controls with instant download"}
-        </span>
+      <p className="mt-4 inline-flex items-center justify-center gap-1.5 text-xs font-bold text-muted-foreground">
+        <ShieldCheck className="h-3.5 w-3.5 text-emerald-500 shrink-0" aria-hidden="true" />
+        <span>Enterprise-grade security &amp; privacy · Safe File Processing</span>
       </p>
     </div>
+  );
+}
+
+/**
+ * Keeps SSR HTML lightweight (no PDF.js / canvas SSR overhead) while matching the exact
+ * dimensions and styling of the live upload zone so hydration completes seamlessly with
+ * zero layout shift or "small-box to big-box" flash.
+ */
+export function DeferredToolWorkspace({ kind, tool }: DeferredToolWorkspaceProps) {
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted) {
+    return <UploadShellPlaceholder kind={kind} tool={tool} />;
+  }
+
+  return (
+    <Suspense fallback={<UploadShellPlaceholder kind={kind} tool={tool} />}>
+      {kind === "photo-editor" ? (
+        <PhotoEditorStudio key="photo-editor-studio" />
+      ) : kind === "pdf" ? (
+        <PdfToolWorkspace key={`pdf-${tool.slug}`} tool={tool} />
+      ) : (
+        <InteractiveToolWorkspace key={`workspace-${tool.slug}`} tool={tool} />
+      )}
+    </Suspense>
   );
 }

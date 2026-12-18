@@ -2,6 +2,10 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { buildCanonicalUrl } from "@/lib/seo";
 import { useState, useEffect } from "react";
 import { AuthUser } from "@/lib/auth-user";
+import {
+  completeDesktopHandoff,
+  rememberDesktopHandoff,
+} from "@/lib/desktop-handoff-client";
 import { COUNTRIES, detectUserCountry, isCountryRestricted, type CountryInfo } from "@/lib/countries";
 import { setSavedCurrency } from "@/lib/currency";
 import { Input } from "@/components/ui/input";
@@ -22,6 +26,20 @@ export const Route = createFileRoute("/signup")({
       { name: "robots", content: "noindex, follow" },
     ],
     links: [{ rel: "canonical", href: buildCanonicalUrl("/signup") }],
+  }),
+  validateSearch: (
+    search: Record<string, unknown>
+  ): {
+    redirect?: string | undefined;
+    desktop_callback?: string | undefined;
+    state?: string | undefined;
+    app?: string | undefined;
+  } => ({
+    redirect: typeof search["redirect"] === "string" ? (search["redirect"] as string) : undefined,
+    desktop_callback:
+      typeof search["desktop_callback"] === "string" ? (search["desktop_callback"] as string) : undefined,
+    state: typeof search["state"] === "string" ? (search["state"] as string) : undefined,
+    app: typeof search["app"] === "string" ? (search["app"] as string) : undefined,
   }),
   component: SignupPage,
 });
@@ -52,12 +70,31 @@ function SignupPage() {
     }
   }, []);
 
-  // If already logged in, redirect to account
+  // Remember desktop handoff params if launched from Bg. Images / Bg. PDF
+  const desktopHandoff = (() => {
+    if (typeof window === "undefined") return null;
+    const params = new URLSearchParams(window.location.search);
+    return rememberDesktopHandoff({
+      desktop_callback: params.get("desktop_callback") || undefined,
+      state: params.get("state") || undefined,
+      app: params.get("app") || undefined,
+    });
+  })();
+
+  // If already logged in, hand off to desktop app or redirect to account
   useEffect(() => {
-    const user = AuthUser.getCurrentUser();
-    if (user) {
+    let cancelled = false;
+    async function check() {
+      const user = AuthUser.getCurrentUser() || (await AuthUser.refreshSession());
+      if (cancelled || !user) return;
+      const handedOff = await completeDesktopHandoff(desktopHandoff ?? undefined);
+      if (handedOff) return;
       navigate({ to: "/account" });
     }
+    void check();
+    return () => {
+      cancelled = true;
+    };
   }, [navigate]);
 
   // Password Strength Calculator
@@ -221,6 +258,11 @@ function SignupPage() {
           {/* Clean Card Container (NO gradients) */}
           <div className="rounded-3xl border border-border bg-card p-6 sm:p-10 shadow-xl">
             <div className="mb-8 space-y-2">
+              {desktopHandoff && (
+                <div className="mb-4 rounded-2xl border border-[#f97316]/35 bg-[#f97316]/10 px-4 py-3 text-xs font-semibold text-foreground">
+                  Connecting to <strong>{desktopHandoff.app || "BG. Desktop App"}</strong> — after creating and verifying your account, you will be signed in to the desktop app automatically.
+                </div>
+              )}
               <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
                 Create an account
               </h1>
@@ -228,6 +270,15 @@ function SignupPage() {
                 Already have an account?{" "}
                 <Link
                   to="/login"
+                  search={
+                    desktopHandoff
+                      ? {
+                          desktop_callback: desktopHandoff.desktop_callback,
+                          state: desktopHandoff.state,
+                          app: desktopHandoff.app,
+                        }
+                      : {}
+                  }
                   className="font-bold text-foreground underline underline-offset-4 hover:text-accent transition-colors"
                 >
                   Log in

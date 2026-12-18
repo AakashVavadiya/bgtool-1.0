@@ -491,25 +491,25 @@ function ToolPage() {
 
             <div className="relative z-10 space-y-16">
               {/* 1. Unique Intro Copy (Primary Keyword in First 100 Words) */}
-              <div className="max-w-4xl">
-                <p className="text-base sm:text-lg leading-relaxed text-foreground/90 font-medium">
+              <div className="w-full">
+                <p className="w-full text-base sm:text-lg leading-relaxed text-foreground/90 font-medium text-justify">
                   {toolSeo.intro}
                 </p>
 
                 {/* Optional Authorized-Use / Rights Notice (e.g., remove-watermark) */}
                 {toolSeo.rightsNote && (
-                  <p className="mt-4 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs sm:text-sm text-amber-800 dark:text-amber-200 leading-relaxed">
+                  <p className="mt-4 w-full rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs sm:text-sm text-amber-800 dark:text-amber-200 leading-relaxed text-justify">
                     {toolSeo.rightsNote}
                   </p>
                 )}
 
                 {/* Honest "Which one should I use?" block on differentiated twin pairs */}
                 {toolSeo.whichOneNote && toolSeo.twinSlug && (
-                  <div className="mt-6 rounded-2xl border border-border bg-card/70 p-5 sm:p-6">
+                  <div className="mt-6 w-full rounded-2xl border border-border bg-card/70 p-5 sm:p-6">
                     <h2 className="font-display text-base sm:text-lg font-bold text-foreground">
                       Which one should I use?
                     </h2>
-                    <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">
+                    <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed text-justify">
                       {toolSeo.whichOneNote.summary}{" "}
                       {toolSeo.whichOneNote.twinReason}{" "}
                       <Link

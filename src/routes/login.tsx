@@ -2,6 +2,10 @@ import { createFileRoute, Link, useNavigate, useSearch } from "@tanstack/react-r
 import { buildCanonicalUrl } from "@/lib/seo";
 import { useState, useEffect } from "react";
 import { AuthUser } from "@/lib/auth-user";
+import {
+  completeDesktopHandoff,
+  rememberDesktopHandoff,
+} from "@/lib/desktop-handoff-client";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -27,9 +31,20 @@ export const Route = createFileRoute("/login")({
     ],
     links: [{ rel: "canonical", href: buildCanonicalUrl("/login") }],
   }),
-  validateSearch: (search: Record<string, unknown>): { redirect?: string | undefined } => {
+  validateSearch: (
+    search: Record<string, unknown>
+  ): {
+    redirect?: string | undefined;
+    desktop_callback?: string | undefined;
+    state?: string | undefined;
+    app?: string | undefined;
+  } => {
     return {
       redirect: typeof search["redirect"] === "string" ? (search["redirect"] as string) : undefined,
+      desktop_callback:
+        typeof search["desktop_callback"] === "string" ? (search["desktop_callback"] as string) : undefined,
+      state: typeof search["state"] === "string" ? (search["state"] as string) : undefined,
+      app: typeof search["app"] === "string" ? (search["app"] as string) : undefined,
     };
   },
   component: LoginPage,
@@ -45,13 +60,31 @@ function LoginPage() {
   const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
-  // If already logged in, redirect
+  const desktopHandoff = rememberDesktopHandoff({
+    desktop_callback: search.desktop_callback,
+    state: search.state,
+    app: search.app,
+  });
+
+  // If already logged in, hand off to desktop app (if launched from desktop) or redirect
   useEffect(() => {
-    const user = AuthUser.getCurrentUser();
-    if (user) {
+    let cancelled = false;
+    async function checkExistingSession() {
+      const user = AuthUser.getCurrentUser() || (await AuthUser.refreshSession());
+      if (cancelled || !user) return;
+      const handedOff = await completeDesktopHandoff({
+        desktop_callback: search.desktop_callback,
+        state: search.state,
+        app: search.app,
+      });
+      if (handedOff) return;
       navigate({ to: search.redirect || "/account" });
     }
-  }, [navigate, search.redirect]);
+    void checkExistingSession();
+    return () => {
+      cancelled = true;
+    };
+  }, [navigate, search.redirect, search.desktop_callback, search.state, search.app]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -86,6 +119,12 @@ function LoginPage() {
       }
 
       toast.success(`Welcome back, ${res.user!.name}!`);
+      const handedOff = await completeDesktopHandoff({
+        desktop_callback: search.desktop_callback,
+        state: search.state,
+        app: search.app,
+      });
+      if (handedOff) return;
       const target = search.redirect && search.redirect !== "/login" ? search.redirect : "/account";
       navigate({ to: target as any });
     } catch {
@@ -164,6 +203,11 @@ function LoginPage() {
           {/* Clean Card Container (NO gradients) */}
           <div className="rounded-3xl border border-border bg-card p-6 sm:p-10 shadow-xl">
             <div className="mb-8 space-y-2">
+              {desktopHandoff && (
+                <div className="mb-4 rounded-2xl border border-[#f97316]/35 bg-[#f97316]/10 px-4 py-3 text-xs font-semibold text-foreground">
+                  Connecting to <strong>{desktopHandoff.app || "BG. Desktop App"}</strong> — once signed in, you will be redirected back to the desktop app automatically.
+                </div>
+              )}
               <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
                 Sign in to your account
               </h1>
@@ -171,6 +215,15 @@ function LoginPage() {
                 Don't have an account?{" "}
                 <Link
                   to="/signup"
+                  search={
+                    desktopHandoff
+                      ? {
+                          desktop_callback: desktopHandoff.desktop_callback,
+                          state: desktopHandoff.state,
+                          app: desktopHandoff.app,
+                        }
+                      : {}
+                  }
                   className="font-bold text-foreground underline underline-offset-4 hover:text-accent transition-colors"
                 >
                   Create one now

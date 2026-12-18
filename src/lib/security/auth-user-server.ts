@@ -900,3 +900,55 @@ export async function handleDeductCredit(
     return applySecurityHeaders(createSafeErrorResponse(400, "Malformed credit deduction request."));
   }
 }
+
+/**
+ * POST /api/auth/desktop-handoff
+ * Issues a dedicated session token for the official BG. Desktop Apps (Bg. Images / Bg. PDF)
+ * when a signed-in user authenticates via browser redirect (Antigravity / VS Code style).
+ */
+export async function handleDesktopHandoff(request: Request, clientIp: string): Promise<Response> {
+  const auth = getUserFromRequest(request);
+  if (!auth) {
+    return applySecurityHeaders(
+      createSafeErrorResponse(401, "Please log in to bg.tools first.")
+    );
+  }
+
+  if (auth.user.status === "banned" || auth.user.status === "restricted") {
+    return applySecurityHeaders(
+      createSafeErrorResponse(403, "This account cannot be used with desktop apps.")
+    );
+  }
+
+  let appLabel = "BG. Desktop App";
+  try {
+    const body = (await request.json().catch(() => ({}))) as { app?: string };
+    if (body.app && typeof body.app === "string") {
+      appLabel = body.app.slice(0, 64);
+    }
+  } catch {}
+
+  const rawToken = crypto.randomBytes(32).toString("hex");
+  sessionsRepo.createSession(auth.user.id, rawToken, clientIp, appLabel);
+
+  const refreshedUser = usersRepo.resetDailyCreditsIfNeeded(auth.user.id) || auth.user;
+  usersRepo.updateLastActive(auth.user.id);
+
+  securityEventsRepo.logEvent({
+    eventType: "login_success",
+    userId: auth.user.id,
+    email: auth.user.email,
+    ip: clientIp,
+  });
+
+  return applySecurityHeaders(
+    new Response(
+      JSON.stringify({
+        success: true,
+        token: rawToken,
+        user: toSafeUser(refreshedUser),
+      }),
+      { status: 200, headers: { "Content-Type": "application/json" } }
+    )
+  );
+}

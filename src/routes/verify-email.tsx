@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useState, useEffect, useRef } from "react";
 import { AuthUser } from "@/lib/auth-user";
+import { completeDesktopHandoff } from "@/lib/desktop-handoff-client";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Loader2, Mail, ShieldCheck, RefreshCw, AlertCircle, CheckCircle2, Clock } from "lucide-react";
@@ -164,6 +165,9 @@ function VerifyEmailPage() {
       if (typeof window !== "undefined") {
         sessionStorage.removeItem("bg_verify_email");
       }
+
+      const handedOff = await completeDesktopHandoff();
+      if (handedOff) return;
 
       setTimeout(() => {
         navigate({ to: "/account" });
