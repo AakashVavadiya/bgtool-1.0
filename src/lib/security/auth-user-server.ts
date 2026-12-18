@@ -278,9 +278,18 @@ export async function handleVerifyOtp(request: Request, clientIp: string): Promi
       return applySecurityHeaders(createSafeErrorResponse(404, "User account not found."));
     }
 
-    usersRepo.markEmailVerified(user.id);
+    if (user.status === "banned") {
+      return applySecurityHeaders(createSafeErrorResponse(403, "This account is permanently suspended."));
+    }
+    if (user.status === "restricted") {
+      return applySecurityHeaders(createSafeErrorResponse(403, "This account is currently restricted."));
+    }
+
+    if (user.email_verified === 0) {
+      usersRepo.markEmailVerified(user.id);
+    }
     securityEventsRepo.logEvent({
-      eventType: "account_activated",
+      eventType: purpose === "desktop_login" ? "desktop_login_otp_verified" : "account_activated",
       userId: user.id,
       email,
       ip: clientIp,
@@ -351,8 +360,9 @@ export async function handleResendOtp(request: Request, clientIp: string): Promi
 
     const user = usersRepo.findByEmail(email);
 
-    // If user exists and is already verified
-    if (user && user.email_verified === 1) {
+    // If signup verification resend for an already-verified account, inform caller
+    // (Allow resending when purpose === "desktop_login" for 2-step desktop login OTP)
+    if (purpose !== "desktop_login" && user && user.email_verified === 1) {
       return applySecurityHeaders(
         new Response(
           JSON.stringify({
@@ -363,6 +373,10 @@ export async function handleResendOtp(request: Request, clientIp: string): Promi
           { status: 200, headers: { "Content-Type": "application/json" } }
         )
       );
+    }
+
+    if (purpose === "desktop_login" && (!user || user.status === "banned" || user.status === "restricted")) {
+      return applySecurityHeaders(createSafeErrorResponse(403, "Unable to resend login code for this account."));
     }
 
     // Generate new OTP
@@ -511,8 +525,51 @@ export async function handleLogin(request: Request, clientIp: string): Promise<R
       );
     }
 
-    // Login succeeded: reset failed attempts
+    // Login credentials verified: reset failed attempts
     userLockout.resetAttempts(clientIp, email);
+
+    // 2-Step Desktop Login OTP: verify password first, then email 6-digit OTP before issuing session
+    if (body.requireOtp === true) {
+      const cooldown = otpRepo.checkResendCooldown(email, "desktop_login");
+      if (!cooldown.onCooldown) {
+        const { plainOtp } = otpRepo.createChallenge({
+          userId: user.id,
+          email,
+          purpose: "desktop_login",
+          ip: clientIp,
+        });
+        const mailResult = await mailer.sendVerificationOtp({
+          to: email,
+          name: user.name,
+          otp: plainOtp,
+        });
+        if (!mailResult.success) {
+          return applySecurityHeaders(
+            createSafeErrorResponse(500, "Could not send login OTP email. Please try again.")
+          );
+        }
+      }
+
+      securityEventsRepo.logEvent({
+        eventType: "desktop_login_otp_issued",
+        userId: user.id,
+        email,
+        ip: clientIp,
+      });
+
+      return applySecurityHeaders(
+        new Response(
+          JSON.stringify({
+            success: true,
+            otpRequired: true,
+            purpose: "desktop_login",
+            email: user.email,
+            message: "A 6-digit login OTP has been sent to your email.",
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        )
+      );
+    }
 
     // Rotate session token
     const rawToken = crypto.randomBytes(32).toString("hex");

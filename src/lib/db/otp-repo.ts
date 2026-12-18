@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import { getDb } from "./client";
 
-export type OtpPurpose = "signup_verification" | "resend_verification" | "password_reset";
+export type OtpPurpose = "signup_verification" | "resend_verification" | "password_reset" | "desktop_login";
 
 export interface DbOtpChallenge {
   id: string;
