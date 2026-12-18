@@ -61,6 +61,8 @@ function isH3SwallowedErrorBody(body: string): boolean {
 import { execSync, spawn } from "child_process";
 import path from "path";
 import fs from "fs";
+import { Readable } from "node:stream";
+import { ALLOWED_DOWNLOAD_FILES } from "./lib/desktop-releases";
 
 function getPythonCommand(): string {
   const pythonPath = process.env["PYTHON_PATH"];
@@ -380,6 +382,123 @@ export default {
           })
         );
       }
+    }
+
+    // 0.25 Hardened Allowlisted Desktop Installer Downloads (/downloads/<fileName>)
+    if (url.pathname.startsWith("/downloads/")) {
+      if (request.method !== "GET" && request.method !== "HEAD") {
+        return applySecurityHeaders(new Response("Method Not Allowed", { status: 405 }));
+      }
+      const requestedName = url.pathname.slice("/downloads/".length);
+      const allowed = ALLOWED_DOWNLOAD_FILES[requestedName];
+      if (!allowed || requestedName.includes("/") || requestedName.includes("\\") || requestedName.includes("..")) {
+        return applySecurityHeaders(
+          new Response("Not Found", {
+            status: 404,
+            headers: { "Content-Type": "text/plain; charset=utf-8", "X-Robots-Tag": "noindex, nofollow" },
+          })
+        );
+      }
+
+      const candidateDirs = [
+        process.env["BG_DOWNLOADS_DIR"],
+        path.join(process.cwd(), "public", "downloads"),
+        path.join(process.cwd(), "desktop", "release"),
+      ].filter((d): d is string => Boolean(d && d.trim()));
+
+      let resolvedFile: string | null = null;
+      for (const dir of candidateDirs) {
+        const full = path.resolve(dir, allowed.fileName);
+        if (full.startsWith(path.resolve(dir)) && fs.existsSync(full) && fs.statSync(full).isFile()) {
+          resolvedFile = full;
+          break;
+        }
+      }
+
+      if (!resolvedFile) {
+        const cdnBase = (process.env["BG_DOWNLOADS_CDN_BASE"] || "").trim().replace(/\/+$/, "");
+        if (cdnBase) {
+          return applySecurityHeaders(
+            new Response(null, {
+              status: 302,
+              headers: {
+                Location: sanitizeAsciiHeaderUrl(`${cdnBase}/${encodeURIComponent(allowed.fileName)}`),
+                "Cache-Control": "no-store",
+                "X-Robots-Tag": "noindex, nofollow",
+              },
+            })
+          );
+        }
+        return applySecurityHeaders(
+          new Response(
+            JSON.stringify({
+              error: "Installer file is currently syncing to this server. Please retry shortly or contact support.",
+              fileName: allowed.fileName,
+            }),
+            {
+              status: 503,
+              headers: {
+                "Content-Type": "application/json; charset=utf-8",
+                "Cache-Control": "no-store",
+                "X-Robots-Tag": "noindex, nofollow",
+              },
+            }
+          )
+        );
+      }
+
+      const stat = fs.statSync(resolvedFile);
+      const totalSize = stat.size;
+      const baseHeaders: Record<string, string> = {
+        "Content-Type": allowed.contentType,
+        "Accept-Ranges": "bytes",
+        "Cache-Control": "public, max-age=3600",
+        "X-Content-Type-Options": "nosniff",
+        "X-Robots-Tag": "noindex, nofollow",
+      };
+      if (allowed.fileName.endsWith(".exe")) {
+        baseHeaders["Content-Disposition"] = `attachment; filename="${allowed.fileName}"`;
+      }
+
+      if (request.method === "HEAD") {
+        baseHeaders["Content-Length"] = String(totalSize);
+        return applySecurityHeaders(new Response(null, { status: 200, headers: baseHeaders }));
+      }
+
+      const rangeHeader = request.headers.get("range");
+      if (rangeHeader) {
+        const m = /^bytes=(\d*)-(\d*)$/i.exec(rangeHeader.trim());
+        if (m) {
+          const start = m[1] ? parseInt(m[1], 10) : 0;
+          const end = m[2] ? Math.min(totalSize - 1, parseInt(m[2], 10)) : totalSize - 1;
+          if (!Number.isNaN(start) && !Number.isNaN(end) && start <= end && start < totalSize) {
+            const chunkSize = end - start + 1;
+            const stream = fs.createReadStream(resolvedFile, { start, end });
+            const webStream = Readable.toWeb(stream) as unknown as ReadableStream;
+            return applySecurityHeaders(
+              new Response(webStream, {
+                status: 206,
+                headers: {
+                  ...baseHeaders,
+                  "Content-Range": `bytes ${start}-${end}/${totalSize}`,
+                  "Content-Length": String(chunkSize),
+                },
+              })
+            );
+          }
+        }
+        return applySecurityHeaders(
+          new Response("Range Not Satisfiable", {
+            status: 416,
+            headers: { "Content-Range": `bytes */${totalSize}` },
+          })
+        );
+      }
+
+      const stream = fs.createReadStream(resolvedFile);
+      const webStream = Readable.toWeb(stream) as unknown as ReadableStream;
+      baseHeaders["Content-Length"] = String(totalSize);
+      return applySecurityHeaders(new Response(webStream, { status: 200, headers: baseHeaders }));
     }
 
     // Static Branded Security Error Pages: /429 & /403
